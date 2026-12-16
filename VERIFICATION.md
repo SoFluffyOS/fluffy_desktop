@@ -22,14 +22,15 @@ From the shared workspace root on Windows, `./scripts/check.ps1 -Offline -BuildW
 | Core | 8 | Movement, resize bounds, edge targets, restore order, invalid and duplicate layout data |
 | Design | 3 | Theme and common controls |
 | Window manager | 20 | Instance identity, focus, delayed completion, callback isolation, disposal, keyboard-safe bounds, logical sizes, scale and final resize |
-| Desktop | 36 | Builder slots, independent hosts, shortcuts, stale results, editing, search, selection, pointer and touch gestures, lifecycle and layout errors |
+| Desktop | 38 | Builder slots, independent hosts, shortcuts, stale results, accessible dock and editor actions, editing, search, selection, pointer and touch gestures, lifecycle and layout errors |
 | Playground | 14 | Host switching, launch recovery, simulated connection, active menus, compact views and large text |
-| **Total** | **81** | **All passed** |
+| **Total** | **83** | **All passed** |
 
 ## Runtime checks
 
 - The Windows and Linux x64 release bundles built successfully. The Linux build ran in Ubuntu 26.04.1 under WSL2 with a private X display and Mesa software rendering. Keyboard and pointer checks covered launcher search, cycling, paired file search, viewer screens and disconnection. A rendering artifact on large gradients was reproduced and fixed by painting in a smaller coordinate space.
 - The web release built with `flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run`. Chrome loaded the bundle over loopback with external requests blocked. Both desktops, the launcher, switcher, settings, context menu, snap preview and disconnected state were exercised. The screenshots in the READMEs show the running web app.
+- With Flutter web accessibility enabled, Chrome initially exposed the dock names separately from the buttons. The dock and host switch now keep the tooltip and action on one control. The editable draft keeps its name when it contains text. Widget tests check the control roles, actions and selection state. These checks cover the accessibility tree. A screen reader listening test remains open.
 - The host tests mount both desktops together and separately. They exercise matching window IDs without shared settings, editors or focus. Responsive tests go down to 190 × 150 logical pixels with double text scaling. Compact layouts prioritize access to the launcher and window controls.
 - A rebuild counter checks that moving or resizing a neighboring window leaves other application content intact. Timed tests cover the 80 ms resize interval, pointer release and deferred hidden-surface updates. GPU throughput has not been benchmarked.
 

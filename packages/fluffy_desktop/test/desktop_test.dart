@@ -123,6 +123,41 @@ void main() {
     },
   );
 
+  testWidgets('dock actions announce their window, selection and next action', (
+    t,
+  ) async {
+    await start(t);
+    void check(String name, String action, {bool selected = false}) {
+      final button = find.descendant(
+        of: find.byTooltip(name),
+        matching: find.byType(IconButton),
+      );
+      expect(
+        t.getSemantics(button),
+        isSemantics(
+          tooltip: name,
+          hint: action,
+          isButton: true,
+          hasTapAction: true,
+          hasLongPressAction: true,
+          isSelected: selected,
+        ),
+      );
+    }
+
+    check('Open Notes', 'Launch');
+    await tap(t, find.byTooltip('Open Notes'));
+    check('Notes · 1', 'Minimize', selected: true);
+    controller.open(notes);
+    await t.pumpAndSettle();
+    check('Notes · 1', 'Activate');
+    check('Notes · 2', 'Minimize', selected: true);
+    await tap(t, find.byTooltip('Notes · 2'));
+    check('Notes · 2', 'Restore');
+    await tap(t, find.byTooltip('Launcher'));
+    check('Notes · 1', 'Activate', selected: true);
+  });
+
   testWidgets('a Ctrl-only cycle keeps its order until Ctrl is released', (
     t,
   ) async {

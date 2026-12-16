@@ -244,93 +244,99 @@ class _DockIconState extends State<_DockIcon> {
       }
     }
 
-    return GestureDetector(
-      onSecondaryTapUp: (details) => menu(details.globalPosition),
-      onLongPressStart: (details) => menu(details.globalPosition),
-      child: Semantics(
-        selected: selected,
-        hint: window == null
-            ? 'Launch'
-            : window.minimized
-            ? 'Restore'
-            : window.active
-            ? 'Minimize'
-            : 'Activate',
-        child: SizedBox(
-          width: chip + 4,
-          height: DesktopStyle.dockHeight,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Tooltip(
-                triggerMode: TooltipTriggerMode.manual,
-                message: window == null
-                    ? 'Open ${app.title}'
-                    : '${app.title} · ${window.id.value}',
-                child: IconButton(
-                  style: IconButton.styleFrom(
-                    fixedSize: Size.square(chip),
-                    backgroundColor: selected ? colors.well : null,
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
+    final label = window == null
+        ? 'Open ${app.title}'
+        : '${app.title} · ${window.id.value}';
+    // The button creates its own semantics node. Keep its name, status and
+    // long-press menu on the same control for assistive technology.
+    return MergeSemantics(
+      child: GestureDetector(
+        onSecondaryTapUp: (details) => menu(details.globalPosition),
+        onLongPressStart: (details) => menu(details.globalPosition),
+        child: Semantics(
+          selected: selected,
+          hint: window == null
+              ? 'Launch'
+              : window.minimized
+              ? 'Restore'
+              : window.active && !shell._launcher
+              ? 'Minimize'
+              : 'Activate',
+          child: SizedBox(
+            width: chip + 4,
+            height: DesktopStyle.dockHeight,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Tooltip(
+                  triggerMode: TooltipTriggerMode.manual,
+                  message: label,
+                  child: IconButton(
+                    style: IconButton.styleFrom(
+                      fixedSize: Size.square(chip),
+                      backgroundColor: selected ? colors.well : null,
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
                     ),
+                    onPressed: press,
+                    icon: ExcludeSemantics(child: shell.icon(app.id, iconSize)),
                   ),
-                  onPressed: press,
-                  icon: shell.icon(app.id, iconSize),
                 ),
-              ),
-              if (widget.multiple && window != null)
-                Positioned(
-                  top: 3,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: colors.hairline),
-                      ),
-                      child: Text(
-                        '${window.id.value}',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                if (widget.multiple && window != null)
+                  Positioned(
+                    top: 3,
+                    right: 0,
+                    child: IgnorePointer(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: colors.hairline),
+                        ),
+                        child: Text(
+                          '${window.id.value}',
+                          semanticsLabel: '',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              if (window != null)
-                Positioned(
-                  bottom: 2,
-                  child: IgnorePointer(
-                    child: AnimatedContainer(
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : DesktopStyle.motion,
-                      width: selected ? 14 : 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: window.minimized
-                            ? Colors.transparent
-                            : selected
-                            ? colors.primary
-                            : colors.onSurface,
-                        border: window.minimized
-                            ? Border.all(color: colors.secondaryText)
-                            : null,
-                        borderRadius: BorderRadius.circular(4),
+                if (window != null)
+                  Positioned(
+                    bottom: 2,
+                    child: IgnorePointer(
+                      child: AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : DesktopStyle.motion,
+                        width: selected ? 14 : 4,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: window.minimized
+                              ? Colors.transparent
+                              : selected
+                              ? colors.primary
+                              : colors.onSurface,
+                          border: window.minimized
+                              ? Border.all(color: colors.secondaryText)
+                              : null,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

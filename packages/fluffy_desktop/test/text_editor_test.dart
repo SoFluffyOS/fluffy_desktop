@@ -20,6 +20,26 @@ void main() {
   }
 
   testWidgets(
+    'a filled draft retains its accessible name and editing actions',
+    (t) async {
+      await mount(t, initial: 'A draft');
+      final field = find.byType(EditableText);
+      await t.showKeyboard(field);
+      await t.pump();
+      expect(
+        t.getSemantics(field),
+        isSemantics(
+          label: 'Quick note',
+          value: 'A draft',
+          isTextField: true,
+          isMultiline: true,
+          hasSetTextAction: true,
+        ),
+      );
+    },
+  );
+
+  testWidgets(
     'draft counts graphemes and preserves IME composition and plain text',
     (t) async {
       await mount(t);

@@ -86,21 +86,23 @@ class _DemoHostState extends State<DemoHost> {
           ),
         ],
         if (widget.onSwitch != null)
-          Tooltip(
-            message: widget._paired ? 'Switch to Otter' : 'Switch to Ferret',
-            child: compact && widget._paired
-                ? IconButton(
-                    onPressed: widget.onSwitch,
-                    icon: const Icon(Icons.swap_horiz_rounded),
-                  )
-                : TextButton.icon(
-                    onPressed: widget.onSwitch,
-                    icon: const Icon(Icons.swap_horiz_rounded, size: 19),
-                    label: Text(
-                      session.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+          MergeSemantics(
+            child: Tooltip(
+              message: widget._paired ? 'Switch to Otter' : 'Switch to Ferret',
+              child: compact && widget._paired
+                  ? IconButton(
+                      onPressed: widget.onSwitch,
+                      icon: const Icon(Icons.swap_horiz_rounded),
+                    )
+                  : TextButton.icon(
+                      onPressed: widget.onSwitch,
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 19),
+                      label: Text(
+                        session.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
-                  ),
+            ),
           )
         else
           Padding(

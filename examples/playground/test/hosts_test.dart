@@ -293,6 +293,12 @@ void main() {
   testWidgets(
     'touch controls are reachable on a phone with and without the keyboard',
     (t) async {
+      // Exercise compact controls selected using MediaQuery as well as
+      // the constraints that change when the soft keyboard appears.
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(412, 836);
+      addTearDown(t.view.resetDevicePixelRatio);
+      addTearDown(t.view.resetPhysicalSize);
       await start(t, size: const Size(412, 836));
       await tap(t, find.byTooltip('Open Settings'));
       await tap(t, find.text('Shortcuts'));
@@ -308,6 +314,19 @@ void main() {
       await t.binding.setSurfaceSize(const Size(412, 836));
       await t.pumpAndSettle();
       await tap(t, find.byTooltip('Switch to Ferret'));
+      expect(
+        t.getSemantics(
+          find.descendant(
+            of: find.byTooltip('Switch to Otter'),
+            matching: find.byType(IconButton),
+          ),
+        ),
+        isSemantics(
+          tooltip: 'Switch to Otter',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
       await tap(t, find.byTooltip('Disconnect'));
       await tap(t, find.byTooltip('Reconnect'));
       await tap(t, find.byTooltip('Switch to Otter'));
