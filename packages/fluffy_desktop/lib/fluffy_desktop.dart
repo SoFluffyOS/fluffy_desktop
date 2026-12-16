@@ -207,6 +207,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
           !widget.visible ||
           _launcher ||
           _switcher.open ||
+          ModalRoute.isCurrentOf(context) == false ||
           !_interactive) {
         return;
       }

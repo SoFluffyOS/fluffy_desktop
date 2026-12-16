@@ -29,7 +29,12 @@ class _FindScopeState extends State<FindScope> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (FocusScope.of(context).hasPrimaryFocus) _idle.requestFocus();
+    // Right-click can raise a window and push its menu within one frame.
+    // The newer route must keep keyboard focus until it is dismissed.
+    if (FocusScope.of(context).hasPrimaryFocus &&
+        ModalRoute.isCurrentOf(context) != false) {
+      _idle.requestFocus();
+    }
   }
 
   @override

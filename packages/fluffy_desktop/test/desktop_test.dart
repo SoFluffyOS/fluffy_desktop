@@ -395,6 +395,65 @@ void main() {
     expect(controller.active?.id.value, 1);
   });
 
+  testWidgets(
+    'a host supplies a launcher, tray, wallpaper and access message',
+    (t) async {
+      await t.pumpWidget(
+        MaterialApp(
+          home: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            showClock: false,
+            wallpaper: const Text('Custom background'),
+            systemTrayBuilder: (context) => const Text('Guest'),
+            launcherBuilder: (context, launch) => TextButton(
+              onPressed: () => launch(files),
+              child: const Text('Browse samples'),
+            ),
+            accessBuilder: (context, access) => Text('Guest ${access.name}'),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Guest'), findsOneWidget);
+      expect(find.text('Custom background'), findsOneWidget);
+      await tap(t, find.byTooltip('Launcher'));
+      expect(find.text('Search apps'), findsNothing);
+      await tap(t, find.text('Browse samples'));
+      expect(find.text('Browse samples'), findsNothing);
+      expect(controller.active?.app.id, files);
+      controller.setAccess(Access.denied);
+      await t.pumpAndSettle();
+      expect(find.text('Guest denied'), findsOneWidget);
+      expect(find.byTooltip('Launcher'), findsNothing);
+    },
+  );
+
+  testWidgets('backend focus and visibility follow the host app lifecycle', (
+    t,
+  ) async {
+    final id = controller.open(notes)!;
+    await start(t);
+    await tap(t, find.byType(TextField));
+    expect(apps.focus[id], isTrue);
+    final lifecycle = t.binding.handleAppLifecycleStateChanged;
+    try {
+      lifecycle(AppLifecycleState.inactive);
+      expect(apps.focus[id], isFalse);
+      expect(apps.visibility[id], isTrue);
+      lifecycle(AppLifecycleState.hidden);
+      expect(apps.visibility[id], isFalse);
+      lifecycle(AppLifecycleState.inactive);
+      expect(apps.visibility[id], isTrue);
+      expect(apps.focus[id], isFalse);
+    } finally {
+      lifecycle(AppLifecycleState.resumed);
+    }
+    await t.pumpAndSettle();
+    expect(apps.focus[id], isTrue);
+    expect(apps.visibility[id], isTrue);
+  });
+
   testWidgets('unpinning a running app keeps it available until close', (
     t,
   ) async {

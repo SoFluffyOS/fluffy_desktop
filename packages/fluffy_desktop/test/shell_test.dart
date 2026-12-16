@@ -161,7 +161,6 @@ void main() {
             Expanded(
               child: FluffyDesktop(
                 controller: other,
-                keymap: DesktopKeymap(),
                 style: const DesktopStyle(dark: false),
               ),
             ),

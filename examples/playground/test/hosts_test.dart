@@ -1,4 +1,6 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -214,6 +216,29 @@ void main() {
       expect(desktop.access, Access.available);
       expect(find.byTooltip('Disconnect'), findsOneWidget);
       expect(find.text('Downloads'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'right-clicking a background window leaves Escape with its menu',
+    (t) async {
+      await start(t);
+      await tap(t, find.byTooltip('Switch to Ferret'));
+      final desktop = host(t).controller;
+      expect(desktop.active?.app.id, viewer);
+
+      await t.tapAt(
+        const Offset(283, 34),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryMouseButton,
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Snap left'), findsOneWidget);
+      expect(desktop.active?.app.id, files);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect(find.text('Snap left'), findsNothing);
+      expect(desktop.active!.focus.hasFocus, isTrue);
     },
   );
 
