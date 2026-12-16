@@ -54,6 +54,7 @@ class FluffyDesktop extends StatefulWidget {
     this.showClock = true,
     this.allowSnap = true,
     this.visible = true,
+    this.minimizeOnBack = false,
     this.accessBuilder,
   });
 
@@ -75,6 +76,10 @@ class FluffyDesktop extends StatefulWidget {
 
   /// Keep this desktop mounted offstage while another host is visible.
   final bool visible;
+
+  /// On a host with system back navigation, preserve the active draft by
+  /// minimizing its window before allowing the route to be popped.
+  final bool minimizeOnBack;
 
   @override
   State<FluffyDesktop> createState() => _DesktopState();
@@ -321,6 +326,28 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     return KeyEventResult.handled;
   }
 
+  Widget _backScope(BuildContext context, Widget? child) {
+    final minimize = widget.minimizeOnBack && controller.active != null;
+    return PopScope(
+      canPop: !widget.visible || (!_launcher && !_switcher.open && !minimize),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || !widget.visible) return;
+        if (_launcher) {
+          toggleLauncher();
+          return;
+        }
+        if (_switcher.open) {
+          _endSwitch(cancel: true);
+          return;
+        }
+        if (controller.active case final window? when widget.minimizeOnBack) {
+          controller.minimize(window.id);
+        }
+      },
+      child: child!,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: preferences,
@@ -345,13 +372,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
                   descendantsAreFocusable: widget.visible,
                   onFocusChange: _onFocusChange,
                   onKeyEvent: _key,
-                  child: PopScope(
-                    canPop: !widget.visible || (!_launcher && !_switcher.open),
-                    onPopInvokedWithResult: (didPop, _) {
-                      if (didPop || !widget.visible) return;
-                      if (_launcher) toggleLauncher();
-                      if (_switcher.open) _endSwitch(cancel: true);
-                    },
+                  child: ListenableBuilder(
+                    listenable: controller,
+                    builder: _backScope,
                     child: _Workspace(shell: this),
                   ),
                 ),

@@ -23,6 +23,7 @@ class DesktopPreferences extends ChangeNotifier {
   bool _dark;
   DesktopAccent _accent;
   DesktopWallpaper _wallpaper;
+  bool _restoreOnStart = false;
   bool _showClock = true;
   bool _hideDock = false;
   bool _edgeSnap = true;
@@ -50,6 +51,14 @@ class DesktopPreferences extends ChangeNotifier {
   set wallpaper(DesktopWallpaper value) {
     if (value == _wallpaper) return;
     _wallpaper = value;
+    notifyListeners();
+  }
+
+  /// Host opt-in. The shell never launches applications on its own.
+  bool get restoreOnStart => _restoreOnStart;
+  set restoreOnStart(bool value) {
+    if (value == _restoreOnStart) return;
+    _restoreOnStart = value;
     notifyListeners();
   }
 
@@ -99,6 +108,7 @@ class DesktopPreferences extends ChangeNotifier {
     'dark': dark,
     'accent': accent.name,
     'wallpaper': wallpaper.name,
+    'restore_on_start': restoreOnStart,
     'show_clock': showClock,
     'hide_dock': hideDock,
     'edge_snap': edgeSnap,
@@ -114,6 +124,7 @@ class DesktopPreferences extends ChangeNotifier {
       final json = jsonDecode(snapshot);
       if (json is! Map || json['version'] != 1) return;
       if (json['dark'] case bool dark) _dark = dark;
+      if (json['restore_on_start'] case bool restore) _restoreOnStart = restore;
       if (json['show_clock'] case bool show) _showClock = show;
       if (json['hide_dock'] case bool hide) _hideDock = hide;
       if (json['edge_snap'] case bool snap) _edgeSnap = snap;

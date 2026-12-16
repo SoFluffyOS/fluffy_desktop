@@ -19,11 +19,15 @@ class DesktopSettings extends StatefulWidget {
     this.allowSnap = true,
     this.showClock = true,
     this.allowWallpaper = true,
+    this.allowStartupRestore = false,
   });
 
   final DesktopController controller;
   final DesktopPreferences preferences;
   final bool allowSnap, showClock, allowWallpaper;
+
+  /// Enable if the host checks DesktopPreferences.restoreOnStart at startup.
+  final bool allowStartupRestore;
 
   @override
   State<DesktopSettings> createState() => _DesktopSettingsState();
@@ -170,6 +174,16 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         _Page.windows,
         'Layout save restore window positions',
         _LayoutPanel(controller: widget.controller),
+      );
+    }
+    if (widget.controller.store != null && widget.allowStartupRestore) {
+      yield toggle(
+        _Page.windows,
+        'Open saved layout at startup',
+        'restore on start resume',
+        Icons.restore_page_outlined,
+        prefs.restoreOnStart,
+        (v) => prefs.restoreOnStart = v,
       );
     }
     final apps = widget.controller.provider.applications.toList();

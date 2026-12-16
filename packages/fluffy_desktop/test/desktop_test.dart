@@ -93,6 +93,7 @@ void main() {
       prefs.keymap.profile = ShortcutProfile.navigation;
       prefs.keymap.unbind(DesktopCommand.close);
       prefs.hideDock = true;
+      prefs.restoreOnStart = true;
       prefs.pin(notes, pinned: false);
       final encoded = prefs.encode();
       expect(encoded, isNot(contains('"bounds"')));
@@ -104,6 +105,7 @@ void main() {
       expect(loaded.keymap.profile, ShortcutProfile.navigation);
       expect(loaded.keymap.binding(DesktopCommand.close), isNull);
       expect(loaded.hideDock, isTrue);
+      expect(loaded.restoreOnStart, isTrue);
       expect(loaded.isPinned(notes), isFalse);
       loaded.pin(notes, pinned: true);
       expect(prefs.isPinned(notes), isFalse);
@@ -156,6 +158,34 @@ void main() {
     other.open(files);
     expect(other.active!.bounds, const Bounds(8, 8, 384, 700));
   });
+
+  testWidgets(
+    'system back dismisses overlays before minimizing an active app',
+    (t) async {
+      final id = controller.open(notes)!;
+      await t.pumpWidget(
+        MaterialApp(
+          home: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            minimizeOnBack: true,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'Keep me');
+      await tap(t, find.byTooltip('Launcher'));
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Search apps'), findsNothing);
+      expect(controller.active?.id, id);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(controller.active, isNull);
+      await tap(t, find.byTooltip('Notes · 1'));
+      expect(find.text('Keep me'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'drag previews a corner, snaps on release and lifts back at the grab point',
