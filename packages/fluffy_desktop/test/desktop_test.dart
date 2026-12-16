@@ -145,8 +145,8 @@ void main() {
     await t.binding.setSurfaceSize(const Size(1440, 900));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await build(controller);
-    expect(controller.windows.first.bounds, const Bounds(16, 16, 696, 792));
-    expect(controller.active!.bounds, const Bounds(728, 16, 696, 792));
+    expect(controller.windows.first.bounds, const Bounds(16, 16, 696, 796));
+    expect(controller.active!.bounds, const Bounds(728, 16, 696, 796));
     await t.binding.setSurfaceSize(const Size(400, 800));
     await build(controller);
     expect(calls, [controller]);

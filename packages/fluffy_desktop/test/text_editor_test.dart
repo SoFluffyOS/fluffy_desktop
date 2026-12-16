@@ -1,0 +1,116 @@
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  Future<void> mount(
+    WidgetTester t, {
+    String initial = '',
+    VoidCallback? onNew,
+  }) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: const DesktopStyle().theme,
+        home: Scaffold(
+          body: DesktopTextEditor(initialText: initial, onNew: onNew),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  testWidgets(
+    'draft counts graphemes and preserves IME composition and plain text',
+    (t) async {
+      await mount(t);
+      const text = 'One\nCafe\u0301 👩🏽‍💻';
+      final field = find.byType(TextField);
+      await t.showKeyboard(field);
+      const value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: 6),
+        composing: TextRange(start: 1, end: 6),
+      );
+      t.testTextInput.updateEditingValue(value);
+      await t.pump();
+      final controller = t.widget<TextField>(field).controller!;
+      expect(controller.value, value);
+      final span = controller.buildTextSpan(
+        context: t.element(field),
+        withComposing: true,
+      );
+      expect(span.toPlainText(), text);
+      final composing = span.children!
+          .whereType<TextSpan>()
+          .where((s) => s.style?.decoration == TextDecoration.underline)
+          .map((s) => s.text)
+          .join();
+      expect(composing, 'ne\nCa');
+      expect(find.text('3 words   ·   10 characters'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'toolbar undo and redo restore edits, zoom preserves text and selection',
+    (t) async {
+      int newDrafts = 0;
+      await mount(t, initial: 'Sample', onNew: () => newDrafts++);
+      final field = find.byType(TextField);
+      Future<void> tap(Finder button) async {
+        await t.tap(button);
+        await t.pumpAndSettle();
+      }
+
+      final controller = t.widget<TextField>(field).controller!;
+      await t.tap(field);
+      await t.pump(const Duration(milliseconds: 650));
+      await t.enterText(field, 'First');
+      await t.pump(const Duration(milliseconds: 650));
+      await t.enterText(field, 'First\nAnother line');
+      await t.pump(const Duration(milliseconds: 650));
+      await tap(find.byTooltip('Undo'));
+      expect(controller.text, 'First');
+      await tap(find.byTooltip('Redo'));
+      expect(controller.text, 'First\nAnother line');
+      const selection = TextSelection(baseOffset: 2, extentOffset: 8);
+      controller.selection = selection;
+      await t.pump();
+      await tap(find.byTooltip('Text size'));
+      await tap(find.text('Large'));
+      expect(t.widget<TextField>(field).style!.fontSize, 19);
+      expect(controller.selection, selection);
+      await tap(find.byTooltip('New note'));
+      expect(newDrafts, 1);
+    },
+  );
+
+  testWidgets(
+    'keyboard-height changes leave the same editable and undo stack mounted',
+    (t) async {
+      await mount(t);
+      final field = find.byType(TextField);
+      await t.enterText(field, 'Draft');
+      await t.pumpAndSettle();
+      final state = t.state<EditableTextState>(find.byType(EditableText));
+      final controller = state.widget.controller;
+      const selection = TextSelection(baseOffset: 1, extentOffset: 4);
+      controller.selection = selection;
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      for (final size in [
+        const Size(280, 260),
+        const Size(220, 80),
+        const Size(690, 400),
+      ]) {
+        await t.binding.setSurfaceSize(size);
+        await t.pumpAndSettle();
+        expect(
+          t.state<EditableTextState>(find.byType(EditableText)),
+          same(state),
+        );
+        expect(controller.selection, selection);
+        expect(state.widget.focusNode.hasFocus, isTrue);
+        expect(controller.text, 'Draft');
+      }
+    },
+  );
+}

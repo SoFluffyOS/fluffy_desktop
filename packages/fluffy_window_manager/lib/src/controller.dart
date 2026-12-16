@@ -182,8 +182,8 @@ class DesktopController extends ChangeNotifier {
 
     if (split) {
       final pane = width / 2 - 24;
-      placeInitial(companion, Bounds(16, 16, pane, height - 24));
-      placeInitial(primary, Bounds(width / 2 + 8, 16, pane, height - 24));
+      placeInitial(companion, Bounds(16, 16, pane, height - 20));
+      placeInitial(primary, Bounds(width / 2 + 8, 16, pane, height - 20));
     } else if (width < 840) {
       final inset = width < 600 ? 8.0 : 16.0;
       placeInitial(
