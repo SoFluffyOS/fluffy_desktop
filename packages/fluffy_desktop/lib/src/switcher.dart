@@ -4,8 +4,17 @@ part of '../fluffy_desktop.dart';
 /// activates must not trap a three-window cycle between the last two windows.
 class _SwitchOrder {
   List<WindowId> order = const [];
+  bool _shift = false;
+  bool _alt = false;
   bool get open => order.isNotEmpty;
   void clear() => order = const [];
+
+  bool get modifiersHeld {
+    final keys = HardwareKeyboard.instance;
+    return keys.isControlPressed &&
+        (!_shift || keys.isShiftPressed) &&
+        (!_alt || keys.isAltPressed);
+  }
 
   bool validFor(DesktopController controller) {
     final ids = controller.windows
@@ -23,6 +32,8 @@ class _SwitchOrder {
       if (live.length < 2) return null;
       order = [for (final window in live) window.id];
     }
+    _shift = HardwareKeyboard.instance.isShiftPressed;
+    _alt = HardwareKeyboard.instance.isAltPressed;
     final current = order.indexOf(controller.active?.id ?? order.first);
     return order[(current + (backwards ? -1 : 1)) % order.length];
   }
@@ -61,8 +72,7 @@ class _Switcher extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
+                    _HorizontalLane(
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

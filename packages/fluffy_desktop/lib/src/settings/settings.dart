@@ -4,6 +4,7 @@ import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../find_scope.dart';
 import '../preferences.dart';
 
 part 'appearance.dart';
@@ -334,115 +335,121 @@ class _DesktopSettingsState extends State<DesktopSettings> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.preferences,
-    builder: (context, _) => LayoutBuilder(
-      builder: (context, box) {
-        final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
-        final rail = box.maxWidth >= 578 && !largeText;
-        final short = box.maxHeight < (largeText ? 310 : 222);
-        final inset = box.maxWidth < 340 ? 10.0 : 16.0;
-        final colors = Theme.of(context).colorScheme;
-        final terms = _query
-            .split(RegExp(r'[\s+]+'))
-            .where((v) => v.isNotEmpty)
-            .toList();
-        final items = _catalog().where((row) {
-          if (_query.isEmpty) return row.page == _page;
-          // Match complete chords without matching "L" inside "Ctrl".
-          if (_query.contains('+')) {
-            return row.keywords
-                .replaceAll(' ', '')
-                .contains(_query.replaceAll(' ', ''));
-          }
-          return terms.every(row.keywords.contains);
-        }).toList();
-        final search = Column(
-          key: _searchBar,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DesktopSearch(
-              controller: _search,
-              focusNode: _focus,
-              hint: 'Search settings',
-            ),
-            if (!rail && _query.isEmpty) _navigation(false),
-          ],
-        );
-        final content = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (short) search,
-            if (_query.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 14),
-                child: Text(
-                  items.isEmpty
-                      ? 'No matching settings'
-                      : '${items.length} ${items.length == 1 ? 'result' : 'results'}',
-                  style: TextStyle(fontSize: 13, color: colors.secondaryText),
-                ),
-              ),
-            for (final page in _Page.values)
-              if (items.any((e) => e.page == page)) ...[
-                if (rail || _query.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16, bottom: 4),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        page.label,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                _SettingsGroup(
-                  children: [
-                    for (final item in items.where((e) => e.page == page))
-                      item.control,
-                  ],
-                ),
-              ],
-          ],
-        );
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (rail) _navigation(true),
-            Expanded(
-              key: const ValueKey('settings-content'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!short)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(inset, inset, inset, 4),
-                      child: search,
-                    ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      controller: _scroll,
-                      padding: EdgeInsets.fromLTRB(
-                        inset,
-                        short ? inset : 0,
-                        inset,
-                        inset + 10,
-                      ),
-                      child: content,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+  Widget build(BuildContext context) => FindScope(
+    controller: _search,
+    search: _focus,
+    onFind: _toTop,
+    onDismiss: _query.isEmpty ? null : _search.clear,
+    child: ListenableBuilder(
+      listenable: widget.preferences,
+      builder: (context, _) => LayoutBuilder(builder: _body),
     ),
   );
+
+  Widget _body(BuildContext context, BoxConstraints box) {
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
+    final rail = box.maxWidth >= 578 && !largeText;
+    final short = box.maxHeight < (largeText ? 310 : 222);
+    final inset = box.maxWidth < 340 ? 10.0 : 16.0;
+    final colors = Theme.of(context).colorScheme;
+    final terms = _query
+        .split(RegExp(r'[\s+]+'))
+        .where((v) => v.isNotEmpty)
+        .toList();
+    final items = _catalog().where((row) {
+      if (_query.isEmpty) return row.page == _page;
+      // Match complete chords without matching "L" inside "Ctrl".
+      if (_query.contains('+')) {
+        return row.keywords
+            .replaceAll(' ', '')
+            .contains(_query.replaceAll(' ', ''));
+      }
+      return terms.every(row.keywords.contains);
+    }).toList();
+    final search = Column(
+      key: _searchBar,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DesktopSearch(
+          controller: _search,
+          focusNode: _focus,
+          hint: 'Search settings',
+        ),
+        if (!rail && _query.isEmpty) _navigation(false),
+      ],
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (short) search,
+        if (_query.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Text(
+              items.isEmpty
+                  ? 'No matching settings'
+                  : '${items.length} ${items.length == 1 ? 'result' : 'results'}',
+              style: TextStyle(fontSize: 13, color: colors.secondaryText),
+            ),
+          ),
+        for (final page in _Page.values)
+          if (items.any((e) => e.page == page)) ...[
+            if (rail || _query.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 4),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    page.label,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            _SettingsGroup(
+              children: [
+                for (final item in items.where((e) => e.page == page))
+                  item.control,
+              ],
+            ),
+          ],
+      ],
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (rail) _navigation(true),
+        Expanded(
+          key: const ValueKey('settings-content'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!short)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(inset, inset, inset, 4),
+                  child: search,
+                ),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  padding: EdgeInsets.fromLTRB(
+                    inset,
+                    short ? inset : 0,
+                    inset,
+                    inset + 10,
+                  ),
+                  child: content,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _SettingsGroup extends StatelessWidget {

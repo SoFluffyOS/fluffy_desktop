@@ -80,6 +80,66 @@ void main() {
   );
 
   testWidgets(
+    'Ctrl+F follows the active file window even before a toolbar click',
+    (t) async {
+      await start(t);
+      final desktop = host(t).controller;
+      final editor = desktop.active!;
+      final browser = desktop.windows.first;
+
+      Future<void> search() async {
+        await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await t.sendKeyEvent(LogicalKeyboardKey.keyF);
+        await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await t.pumpAndSettle();
+      }
+
+      await t.enterText(find.byType(TextField), 'Find my draft');
+      await search();
+      expect(find.text('Search this folder'), findsNothing);
+      desktop.activate(browser.id);
+      await t.pumpAndSettle();
+      await search();
+      expect(find.text('Search this folder'), findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect(find.text('Search this folder'), findsNothing);
+      await search();
+      expect(find.text('Search this folder'), findsOneWidget);
+      desktop.activate(editor.id);
+      await t.pumpAndSettle();
+      expect(editor.focus.hasFocus, isTrue);
+      expect(browser.focus.hasFocus, isFalse);
+      expect(find.text('Find my draft'), findsOneWidget);
+    },
+  );
+
+  testWidgets('settings search accepts a chord query and Escape clears it', (
+    t,
+  ) async {
+    await start(t);
+    await tap(t, find.byTooltip('Open Settings'));
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+    final search = find.descendant(
+      of: find.byType(DesktopSettings),
+      matching: find.byType(TextField),
+    );
+    expect(t.widget<TextField>(search).focusNode!.hasFocus, isTrue);
+    await t.enterText(search, 'ctrl+shift+l');
+    await t.pumpAndSettle();
+    expect(find.text('Show launcher'), findsOneWidget);
+    expect(find.text('1 result'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(find.text('Dark theme'), findsOneWidget);
+    expect(t.widget<TextField>(search).controller!.text, isEmpty);
+    expect(host(t).controller.active?.app.id, settings);
+  });
+
+  testWidgets(
     'edit a copy and arrange, minimize, maximize and restore a live draft',
     (t) async {
       await start(t);

@@ -108,8 +108,7 @@ class _Dock extends StatelessWidget {
                       if (pinned.isNotEmpty || running.isNotEmpty) ...[
                         divider,
                         Flexible(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
+                          child: _HorizontalLane(
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -155,6 +154,41 @@ class _Dock extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Also accept a conventional mouse wheel when the row is wider than its
+/// viewport. Leave horizontal trackpad gestures to the scrollable itself.
+class _HorizontalLane extends StatelessWidget {
+  const _HorizontalLane({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Builder(
+      builder: (context) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerSignal: (event) {
+          if (event is! PointerScrollEvent ||
+              event.scrollDelta.dx != 0 ||
+              event.scrollDelta.dy == 0) {
+            return;
+          }
+          final position = Scrollable.of(context).position;
+          final delta = event.scrollDelta.dy;
+          if (delta > 0
+              ? position.extentAfter > 0
+              : position.extentBefore > 0) {
+            GestureBinding.instance.pointerSignalResolver.register(
+              event,
+              (_) => position.pointerScroll(delta),
+            );
+          }
+        },
+        child: child,
+      ),
+    ),
+  );
 }
 
 class _DockIcon extends StatefulWidget {

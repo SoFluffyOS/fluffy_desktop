@@ -1,7 +1,8 @@
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../find_scope.dart';
 
 part 'file_listing.dart';
 
@@ -135,31 +136,6 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       _search.clear();
       _searchFocus.unfocus();
     }
-  }
-
-  KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    if (event.logicalKey == LogicalKeyboardKey.escape && _searching) {
-      _toggleSearch();
-      return KeyEventResult.handled;
-    }
-    final keyboard = HardwareKeyboard.instance;
-    if (event.logicalKey == LogicalKeyboardKey.keyF &&
-        keyboard.isControlPressed &&
-        !keyboard.isAltPressed &&
-        !keyboard.isShiftPressed &&
-        !keyboard.isMetaPressed &&
-        _canBrowse &&
-        _isFolder) {
-      if (!_searching) _toggleSearch();
-      _searchFocus.requestFocus();
-      _search.selection = TextSelection(
-        baseOffset: 0,
-        extentOffset: _search.text.length,
-      );
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
   }
 
   Widget _toolbar(double width, bool grid) {
@@ -297,18 +273,44 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     );
   }
 
-  Widget _body(
-    BuildContext context,
-    AsyncSnapshot<Object> snapshot,
-    bool grid,
-  ) {
+  Widget _footer(BuildContext context, double width, String? count) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: DefaultTextStyle(
+        style: TextStyle(
+          color: colors.secondaryText,
+          fontSize: 12,
+          fontFamily: DesktopStyle.font,
+        ),
+        child: Row(
+          children: [
+            Icon(widget.sourceIcon, size: 15, color: colors.secondaryText),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                widget.sourceLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (count != null &&
+                width >= 24 * MediaQuery.textScalerOf(context).scale(12))
+              Text(count, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _body(Object? data, bool grid, String query) {
     if (!_canPreview && !_isFolder) {
       return const _Notice(
         icon: Icons.visibility_off_outlined,
         message: 'Preview unavailable',
       );
     }
-    if (snapshot.connectionState != ConnectionState.done) {
+    if (data == null) {
       return const Center(
         child: SizedBox.square(
           dimension: 24,
@@ -319,7 +321,6 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         ),
       );
     }
-    final data = snapshot.requireData;
     if (data is _Failure) {
       final (label, glyph) = switch (data) {
         _Failure.denied => ('Access denied', Icons.lock_outline),
@@ -340,35 +341,26 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       return _Preview(text: data, onCopy: widget.onCopyToEditor);
     }
     final entries = data as List<Entry>;
+    if (entries.isEmpty && query.isNotEmpty) {
+      return _Notice(
+        icon: Icons.search_off_rounded,
+        message: 'No matching files',
+        action: _search.clear,
+        label: 'Clear filter',
+      );
+    }
     if (entries.isEmpty) {
       return const _Notice(
         icon: Icons.folder_open_rounded,
         message: 'This folder is empty',
       );
     }
-    return ValueListenableBuilder(
-      valueListenable: _search,
-      builder: (context, value, _) {
-        final query = value.text.trim().toLowerCase();
-        final items = entries
-            .where((e) => e.name.toLowerCase().contains(query))
-            .toList();
-        if (items.isEmpty) {
-          return _Notice(
-            icon: Icons.search_off_rounded,
-            message: 'No matching files',
-            action: _search.clear,
-            label: 'Clear filter',
-          );
-        }
-        return _FileListing(
-          key: ValueKey(query),
-          entries: items,
-          grid: grid,
-          canPreview: _canPreview,
-          onOpen: (entry) => _visit([..._trail, entry]),
-        );
-      },
+    return _FileListing(
+      key: ValueKey(query),
+      entries: entries,
+      grid: grid,
+      canPreview: _canPreview,
+      onOpen: (entry) => _visit([..._trail, entry]),
     );
   }
 
@@ -381,9 +373,15 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       );
     }
     // FutureBuilder detaches its previous callback on refresh or navigation.
-    return Focus(
-      canRequestFocus: false,
-      onKeyEvent: _key,
+    return FindScope(
+      controller: _search,
+      search: _searchFocus,
+      onFind: !_isFolder
+          ? null
+          : () {
+              if (!_searching) _toggleSearch();
+            },
+      onDismiss: _searching ? _toggleSearch : null,
       child: LayoutBuilder(
         builder: (context, box) {
           final grid = _grid ?? box.maxWidth >= 460;
@@ -394,11 +392,6 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
             builder: (context, snapshot) {
               final data = snapshot.connectionState == ConnectionState.done
                   ? snapshot.data
-                  : null;
-              final count = data is List<Entry>
-                  ? '${data.length} ${data.length == 1 ? 'item' : 'items'}'
-                  : data is String
-                  ? 'Read only'
                   : null;
               final toolbar = _toolbar(compact ? 275 : box.maxWidth, grid);
               final bar = DecoratedBox(
@@ -413,54 +406,45 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                       )
                     : toolbar,
               );
-              final footer = Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: DefaultTextStyle(
-                  style: TextStyle(
-                    color: colors.secondaryText,
-                    fontSize: 12,
-                    fontFamily: DesktopStyle.font,
-                  ),
-                  child: Row(
+              return ValueListenableBuilder(
+                valueListenable: _search,
+                child: bar,
+                builder: (context, value, toolbar) {
+                  final query = value.text.trim().toLowerCase();
+                  Object? visible = data;
+                  String? count;
+                  if (data is List<Entry>) {
+                    final total = data.length;
+                    count = '$total ${total == 1 ? 'item' : 'items'}';
+                    if (query.isNotEmpty) {
+                      final matches = data
+                          .where(
+                            (entry) => entry.name.toLowerCase().contains(query),
+                          )
+                          .toList();
+                      visible = matches;
+                      count = '${matches.length} of $count';
+                    }
+                  } else if (data is String) {
+                    count = 'Read only';
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(
-                        widget.sourceIcon,
-                        size: 15,
-                        color: colors.secondaryText,
-                      ),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Text(
-                          widget.sourceLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: box.maxHeight * .55,
                         ),
+                        child: toolbar,
                       ),
-                      if (count != null &&
-                          box.maxWidth >=
-                              24 * MediaQuery.textScalerOf(context).scale(12))
-                        Text(
-                          count,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      Expanded(child: _body(visible, grid, query)),
+                      if (!compact) ...[
+                        const Divider(),
+                        _footer(context, box.maxWidth, count),
+                      ],
                     ],
-                  ),
-                ),
-              );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: box.maxHeight * .55),
-                    child: bar,
-                  ),
-                  Expanded(child: _body(context, snapshot, grid)),
-                  if (!compact) ...[const Divider(), footer],
-                ],
+                  );
+                },
               );
             },
           );

@@ -45,7 +45,14 @@ class DesktopWindow extends ChangeNotifier {
     if (_closed) return;
     _closed = true;
     _generation++;
-    focus.dispose();
+    // A popup can close and immediately replace a window while its child
+    // still owns keyboard focus. Let the frame detach the child focus nodes
+    // before disposing their scope. Surface ownership ends synchronously.
+    if (focus.context?.mounted ?? false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => focus.dispose());
+    } else {
+      focus.dispose();
+    }
     _surface?.dispose();
     _surface = null;
     super.dispose();

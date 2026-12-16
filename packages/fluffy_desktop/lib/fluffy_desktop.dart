@@ -285,12 +285,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (!widget.visible || !_interactive || !available) {
       return KeyEventResult.ignored;
     }
-    if (_switcher.open && event is KeyUpEvent) {
-      final pressed = HardwareKeyboard.instance;
-      if (!pressed.isControlPressed ||
-          (!pressed.isShiftPressed && !pressed.isAltPressed)) {
-        _endSwitch();
-      }
+    if (_switcher.open && event is KeyUpEvent && !_switcher.modifiersHeld) {
+      _endSwitch();
     }
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     if (event.logicalKey == LogicalKeyboardKey.escape) {

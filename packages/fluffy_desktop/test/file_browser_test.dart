@@ -177,11 +177,14 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Pictures'), findsNothing);
     expect(find.text('Letter.txt'), findsOneWidget);
+    expect(find.text('1 of 3 items'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'missing');
     await t.pumpAndSettle();
     expect(find.text('No matching files'), findsOneWidget);
+    expect(find.text('0 of 3 items'), findsOneWidget);
     await tap(t, find.text('Clear filter'));
     expect(find.text('Pictures'), findsOneWidget);
+    expect(find.text('3 items'), findsOneWidget);
     await t.tap(find.byType(TextField));
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();

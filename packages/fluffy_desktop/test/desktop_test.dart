@@ -1,6 +1,6 @@
-import 'dart:ui' show PointerDeviceKind;
-
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,6 +122,30 @@ void main() {
       }
     },
   );
+
+  testWidgets('a Ctrl-only cycle keeps its order until Ctrl is released', (
+    t,
+  ) async {
+    prefs.keymap.unbind(DesktopCommand.settings);
+    expect(prefs.keymap.assign(DesktopCommand.cycle, 'ctrl+,'), isTrue);
+    final first = controller.open(notes)!;
+    final second = controller.open(files)!;
+    controller.open(options);
+    await start(t);
+
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.comma);
+    await t.pumpAndSettle();
+    expect(controller.active?.id, second);
+    expect(find.textContaining('Release to switch'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.comma);
+    await t.pumpAndSettle();
+    expect(controller.active?.id, first);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Release to switch'), findsNothing);
+    expect(controller.active!.focus.hasFocus, isTrue);
+  });
 
   testWidgets('initial windows use the actual work area once per controller', (
     t,
@@ -342,6 +366,33 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Search apps'), findsNothing);
     expect(controller.windows, isEmpty);
+    final reopened = controller.open(notes)!;
+    await t.pumpAndSettle();
+    expect(apps.focus[reopened], isTrue);
+  });
+
+  testWidgets('a mouse wheel can reach every dock icon in a crowded desktop', (
+    t,
+  ) async {
+    for (var i = 0; i < 16; i++) {
+      controller.open(notes);
+    }
+    await start(t);
+    final first = find.byTooltip('Notes · 1').hitTestable();
+    final last = find.byTooltip('Notes · 16').hitTestable();
+    expect(first, findsNothing);
+    expect(last, findsOneWidget);
+    await t.sendEventToBinding(
+      PointerScrollEvent(
+        position: t.getCenter(last),
+        scrollDelta: const Offset(0, -900),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(first, findsOneWidget);
+    expect(last, findsNothing);
+    await tap(t, first);
+    expect(controller.active?.id.value, 1);
   });
 
   testWidgets('unpinning a running app keeps it available until close', (
