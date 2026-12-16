@@ -16,7 +16,13 @@ void main() {
     await tap(find.byTooltip('Minimize'));
     await tap(find.byTooltip('Notes · 1'));
     expect(find.text('Draft'), findsOneWidget);
+    await t.showKeyboard(find.byType(TextField));
+    await t.pumpAndSettle();
+    final editor = t.widget<EditableText>(find.byType(EditableText));
+    expect(editor.focusNode.hasFocus, isTrue);
     await tap(find.byTooltip('Open Files'));
+    expect(editor.focusNode.hasFocus, isFalse);
+    expect(t.testTextInput.isVisible, isFalse);
     await tap(find.text('Documents'));
     expect(find.text('Ideas.txt'), findsOneWidget);
     await tap(find.text('Ideas.txt'));
@@ -33,6 +39,9 @@ void main() {
     expect(find.text('Downloads'), findsOneWidget);
     await tap(find.text('Ferret ⇄'));
     expect(find.text('Draft'), findsOneWidget);
+    await tap(find.byTooltip('Notes · 1'));
+    await t.enterText(find.byType(TextField), 'Resumed');
+    expect(find.text('Resumed'), findsOneWidget);
   });
   testWidgets('compact settings filter and light mode', (t) async {
     await t.binding.setSurfaceSize(const Size(360, 600));

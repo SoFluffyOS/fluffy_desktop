@@ -57,6 +57,7 @@ class _Frame extends StatelessWidget {
               node: w.focus,
               autofocus: w.active,
               canRequestFocus: !w.minimized,
+              descendantsAreFocusable: !w.minimized,
               child: Listener(
                 onPointerDown: (_) {
                   if (!w.active) c.activate(id);

@@ -54,10 +54,24 @@ class _DesktopState extends State<FluffyDesktop> {
   @override
   void initState() {
     super.initState();
-    c.addListener(_accessChanged);
+    c.addListener(_onDesktopChange);
   }
 
-  void _accessChanged() {
+  void _onDesktopChange() {
+    // A newly opened scope cannot take focus until its frame is mounted.
+    // Without this handoff the previous editor keeps receiving IME input.
+    final next = c.active;
+    if (next != null && next.focus.context == null && desktopFocus.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            !launcher &&
+            c.active == next &&
+            next.focus.context != null &&
+            !next.focus.hasFocus) {
+          next.focus.requestFocus();
+        }
+      });
+    }
     if (launcher && c.access != Access.available) {
       setState(() => launcher = false);
     }
@@ -67,15 +81,15 @@ class _DesktopState extends State<FluffyDesktop> {
   void didUpdateWidget(FluffyDesktop oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != c) {
-      oldWidget.controller.removeListener(_accessChanged);
-      c.addListener(_accessChanged);
+      oldWidget.controller.removeListener(_onDesktopChange);
+      c.addListener(_onDesktopChange);
       launcher = false;
     }
   }
 
   @override
   void dispose() {
-    c.removeListener(_accessChanged);
+    c.removeListener(_onDesktopChange);
     desktopFocus.dispose();
     super.dispose();
   }

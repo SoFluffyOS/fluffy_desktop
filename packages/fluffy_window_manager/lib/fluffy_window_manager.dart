@@ -192,7 +192,7 @@ class DesktopController extends ChangeNotifier {
         w._change();
       }
     }
-    if (top != null && !top.focus.hasFocus) {
+    if (top != null && top.focus.context != null && !top.focus.hasFocus) {
       top.focus.requestFocus();
     }
     notifyListeners();
