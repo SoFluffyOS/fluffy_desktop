@@ -254,6 +254,7 @@ class _DockIconState extends State<_DockIcon> {
         onSecondaryTapUp: (details) => menu(details.globalPosition),
         onLongPressStart: (details) => menu(details.globalPosition),
         child: Semantics(
+          label: label,
           selected: selected,
           hint: window == null
               ? 'Launch'
@@ -268,21 +269,28 @@ class _DockIconState extends State<_DockIcon> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Tooltip(
-                  triggerMode: TooltipTriggerMode.manual,
-                  message: label,
-                  child: IconButton(
-                    style: IconButton.styleFrom(
-                      fixedSize: Size.square(chip),
-                      backgroundColor: selected ? colors.well : null,
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(13),
+                IconButton(
+                  style: IconButton.styleFrom(
+                    fixedSize: Size.square(chip),
+                    backgroundColor: selected ? colors.well : null,
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  onPressed: press,
+                  // Android can expose a tooltip separately from the button
+                  // name. Keep this copy purely visual on every platform.
+                  icon: ExcludeSemantics(
+                    child: Tooltip(
+                      triggerMode: TooltipTriggerMode.manual,
+                      message: label,
+                      child: SizedBox.square(
+                        dimension: chip,
+                        child: Center(child: shell.icon(app.id, iconSize)),
                       ),
                     ),
-                    onPressed: press,
-                    icon: ExcludeSemantics(child: shell.icon(app.id, iconSize)),
                   ),
                 ),
                 if (widget.multiple && window != null)

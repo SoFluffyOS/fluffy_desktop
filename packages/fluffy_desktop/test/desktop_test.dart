@@ -128,14 +128,10 @@ void main() {
   ) async {
     await start(t);
     void check(String name, String action, {bool selected = false}) {
-      final button = find.descendant(
-        of: find.byTooltip(name),
-        matching: find.byType(IconButton),
-      );
       expect(
-        t.getSemantics(button),
+        t.getSemantics(find.byTooltip(name)),
         isSemantics(
-          tooltip: name,
+          label: name,
           hint: action,
           isButton: true,
           hasTapAction: true,
