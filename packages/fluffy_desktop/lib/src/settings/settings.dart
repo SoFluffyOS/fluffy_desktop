@@ -489,18 +489,30 @@ class _LayoutPanel extends StatefulWidget {
 class _LayoutPanelState extends State<_LayoutPanel> {
   String? _status;
   void _save() {
-    widget.controller.saveLayout();
-    setState(() => _status = 'Layout saved');
+    final saved = widget.controller.saveLayout();
+    if (mounted) {
+      setState(
+        () => _status = saved ? 'Layout saved' : 'Could not save layout',
+      );
+    }
   }
 
   void _restore() {
-    widget.controller.restoreLayout();
-    if (mounted) setState(() => _status = 'Layout restored');
+    final restored = widget.controller.restoreLayout();
+    if (mounted) {
+      setState(
+        () =>
+            _status = restored ? 'Layout restored' : 'Could not restore layout',
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final stored = LayoutRecord.decode(widget.controller.store?.read());
+    final stored = widget.controller.readLayout();
+    final status = stored == null
+        ? 'Could not read layout. Select Restore layout to retry.'
+        : _status;
     return _Field(
       title: 'Window layout',
       child: Column(
@@ -517,18 +529,21 @@ class _LayoutPanelState extends State<_LayoutPanel> {
           Wrap(
             spacing: 4,
             children: [
-              TextButton(onPressed: _save, child: const Text('Save layout')),
               TextButton(
-                onPressed: stored.isEmpty ? null : _restore,
+                onPressed: stored == null ? null : _save,
+                child: const Text('Save layout'),
+              ),
+              TextButton(
+                onPressed: stored?.isEmpty == true ? null : _restore,
                 child: const Text('Restore layout'),
               ),
             ],
           ),
-          if (_status != null)
+          if (status != null)
             Semantics(
               liveRegion: true,
               child: Text(
-                _status!,
+                status,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
                   fontSize: 12,

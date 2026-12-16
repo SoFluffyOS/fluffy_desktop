@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:flutter/widgets.dart';
 
+import 'callbacks.dart';
+
 /// Supply a fresh surface for every accepted launch. The controller owns each
 /// result, even when a disconnect or close wins the race with the provider.
 abstract interface class ApplicationProvider {
@@ -57,7 +59,9 @@ class WindowSurface {
     _pending = null;
     if (_disposed || next == null || _last == next) return;
     _last = next;
-    onSize?.call(next.$1, next.$2);
+    if (onSize case final listener?) {
+      notifyHost('resizing a surface', () => listener(next.$1, next.$2));
+    }
   }
 
   /// Stop input before hiding a surface. Reveal it before restoring focus.
@@ -72,7 +76,7 @@ class WindowSurface {
         _timer?.cancel();
         _timer = null;
       }
-      onVisibility?.call(visible);
+      _visibilityChanged(visible);
       if (visible) flushSize();
     }
     if (active && !_disposed && _visible == true) _focus(true);
@@ -81,7 +85,15 @@ class WindowSurface {
   void _focus(bool focused) {
     if (focused == _focused) return;
     _focused = focused;
-    onFocus?.call(focused);
+    if (onFocus case final listener?) {
+      notifyHost('changing surface focus', () => listener(focused));
+    }
+  }
+
+  void _visibilityChanged(bool visible) {
+    if (onVisibility case final listener?) {
+      notifyHost('changing surface visibility', () => listener(visible));
+    }
   }
 
   /// Idempotent, including surfaces returned by stale launch futures.
@@ -90,14 +102,10 @@ class WindowSurface {
     _disposed = true;
     _timer?.cancel();
     _pending = null;
-    try {
-      if (_focused == true) onFocus?.call(false);
-    } finally {
-      try {
-        if (_visible == true) onVisibility?.call(false);
-      } finally {
-        onDispose?.call();
-      }
+    if (_focused == true) _focus(false);
+    if (_visible == true) _visibilityChanged(false);
+    if (onDispose case final release?) {
+      notifyHost('releasing a surface', release);
     }
   }
 }

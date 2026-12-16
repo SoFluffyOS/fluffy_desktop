@@ -34,6 +34,24 @@ void main() {
   });
   tearDown(() => desktop.dispose());
 
+  testWidgets('an unsupported layout cannot disturb the active app', (t) async {
+    final original = desktop.open(_editor)!;
+    store.write(
+      LayoutRecord.encode(const [
+        LayoutRecord(
+          AppId('old'),
+          Bounds(3, 6, 500, 300),
+          Placement.left,
+          false,
+        ),
+      ]),
+    );
+    expect(desktop.readLayout(), isEmpty);
+    expect(desktop.restoreLayout(), isFalse);
+    expect(desktop.active?.id, original);
+    expect(desktop.windows, hasLength(1));
+  });
+
   testWidgets('stack order changes never swap the geometry of living editors', (
     tester,
   ) async {
@@ -166,6 +184,26 @@ void main() {
     },
   );
 
+  testWidgets('moving a window with the IME open preserves its normal height', (
+    t,
+  ) async {
+    desktop.viewport(const Size(844, 620));
+    final id = desktop.open(_editor)!;
+    final original = desktop.active!.bounds;
+    desktop.viewport(const Size(844, 280), transient: true);
+    expect(desktop.active!.bounds.height, 280);
+    desktop.move(id, const Offset(40, 0));
+    desktop.resize(id, 1, 0, const Offset(12, 0));
+    desktop.saveLayout();
+    final saved = LayoutRecord.decode(store.read()).single.bounds;
+    expect(saved.height, original.height);
+    expect(saved.y, original.y);
+    desktop.viewport(const Size(844, 620));
+    expect(desktop.active!.bounds, saved);
+    expect(saved.x, original.x + 40);
+    expect(saved.width, original.width + 12);
+  });
+
   testWidgets('tearing off preserves the grab point and floating size', (
     tester,
   ) async {
@@ -180,6 +218,43 @@ void main() {
     desktop.viewport(const Size(1200, 720));
     expect(desktop.active!.bounds, const Bounds(360, 80, 600, 440));
   });
+
+  testWidgets(
+    'a failing host callback cannot strand a launch or leak another view',
+    (t) async {
+      desktop.dispose();
+      var observerReady = false;
+      desktop = DesktopController(
+        apps,
+        onEvent: (event) {
+          if (!observerReady) throw StateError('Observer failed');
+        },
+      );
+      final first = desktop.open(_files)!;
+      expect(t.takeException(), isA<StateError>());
+      observerReady = true;
+      final second = desktop.open(_editor)!;
+      final released = <WindowId>[];
+      for (final id in [first, second]) {
+        apps.pending[id]!.complete(
+          WindowSurface(
+            const SizedBox(),
+            onDispose: () {
+              released.add(id);
+              if (id == first) throw StateError('Release failed');
+            },
+          ),
+        );
+      }
+      await t.pump();
+      expect(desktop.getWindow(first)?.surface, isNotNull);
+      desktop.setAccess(Access.disconnected);
+      expect(t.takeException(), isA<StateError>());
+      expect(desktop.windows, isEmpty);
+      desktop.dispose();
+      expect(released, [first, second]);
+    },
+  );
 
   testWidgets('hidden views receive just the latest size when revealed', (
     t,

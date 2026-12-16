@@ -6,6 +6,23 @@ import 'package:material_ui/material_ui.dart';
 const docs = AppId('docs');
 const preferences = AppId('prefs');
 
+class UnreliableStore extends MemoryLayoutStore {
+  bool readable = true;
+  bool writable = true;
+
+  @override
+  String? read() {
+    if (!readable) throw StateError('private adapter message');
+    return super.read();
+  }
+
+  @override
+  void write(String layout) {
+    if (!writable) throw StateError('private adapter message');
+    super.write(layout);
+  }
+}
+
 class Catalog implements ApplicationProvider {
   @override
   Iterable<Application> get applications => const [
@@ -79,6 +96,34 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
   }
+
+  testWidgets('layout errors preserve live windows and allow a retry', (
+    t,
+  ) async {
+    desktop.dispose();
+    final adapter = UnreliableStore();
+    desktop = DesktopController(Catalog(), store: adapter);
+    final first = desktop.open(docs)!;
+    expect(desktop.saveLayout(), isTrue);
+    desktop.maximize(first);
+    adapter.readable = false;
+    expect(desktop.restoreLayout(), isFalse);
+    await mount(t);
+    await tap(t, find.text('Dock & windows'));
+    expect(find.textContaining('Could not read layout'), findsOneWidget);
+    expect(find.textContaining('private adapter message'), findsNothing);
+    expect(desktop.active?.placement, Placement.maximized);
+    adapter.readable = true;
+    await tap(t, find.text('Restore layout'));
+    expect(desktop.active?.id, first);
+    expect(desktop.active?.placement, Placement.floating);
+    adapter.writable = false;
+    await tap(t, find.text('Save layout'));
+    expect(find.text('Could not save layout'), findsOneWidget);
+    adapter.writable = true;
+    await tap(t, find.text('Save layout'));
+    expect(find.text('Layout saved'), findsOneWidget);
+  });
 
   testWidgets('appearance, dock, layout and pins update the same instance', (
     t,

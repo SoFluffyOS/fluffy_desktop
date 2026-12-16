@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:flutter/widgets.dart';
 
+import 'callbacks.dart';
 import 'surface.dart';
 
 /// One window's observable state. Geometry changes notify only this window.
@@ -91,7 +92,11 @@ class DesktopController extends ChangeNotifier {
   Access get access => _access;
 
   void _emit(DesktopWindow window, WindowEventType type) {
-    onEvent?.call((window: window.id, app: window.app.id, type: type));
+    if (onEvent case final listener?) {
+      notifyHost('reporting a window event', () {
+        listener((window: window.id, app: window.app.id, type: type));
+      });
+    }
   }
 
   /// Remove sensitive surfaces immediately. Reconnecting never resurrects
@@ -370,6 +375,21 @@ class DesktopController extends ChangeNotifier {
     final record = wasFloating
         ? window.record
         : window.record.place(Placement.floating);
+    // A horizontal drag while an IME covers the lower part of a window
+    // must not turn its constrained height into a permanent resize.
+    final normal = _launchArea ?? _area;
+    if (_area.height < normal.height) {
+      final constrained = record.bounds.fit(_area);
+      final preferred = record.bounds.fit(normal);
+      if (bounds.height == constrained.height) {
+        bounds = Bounds(
+          bounds.x,
+          bounds.y == constrained.y ? preferred.y : bounds.y,
+          bounds.width,
+          preferred.height,
+        );
+      }
+    }
     window._update(record.withBounds(bounds));
     if (!wasFloating) activate(window.id);
   }
@@ -405,19 +425,41 @@ class DesktopController extends ChangeNotifier {
     activate(id);
   }
 
-  /// A temporary [to] store lets a connection cycle keep a separate snapshot
-  /// without overwriting the user's manually saved layout.
-  void saveLayout({LayoutStore? to}) {
-    if (_disposed || access != Access.available) return;
-    (to ?? store)?.write(LayoutRecord.encode(_windows.map((w) => w.record)));
+  /// Returns whether the host accepted the snapshot. A temporary [to] store
+  /// lets a connection cycle keep a separate layout without overwriting the
+  /// user's saved layout. Durable writes and their status belong to the host.
+  bool saveLayout({LayoutStore? to}) {
+    final target = to ?? store;
+    if (_disposed || access != Access.available || target == null) return false;
+    try {
+      target.write(LayoutRecord.encode(_windows.map((w) => w.record)));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// A null result means the adapter failed and a retry may help. An empty
+  /// list means there are no supported windows to restore.
+  List<LayoutRecord>? readLayout({LayoutStore? from}) {
+    if (_disposed || access != Access.available) return const [];
+    final String? snapshot;
+    try {
+      snapshot = (from ?? store)?.read();
+    } catch (_) {
+      return null;
+    }
+    final supported = provider.applications.map((app) => app.id).toSet();
+    return LayoutRecord.decode(snapshot)
+        .where((record) => supported.contains(record.app))
+        .toList(growable: false);
   }
 
   /// Merge the saved layout with living instances. Existing drafts keep their
   /// own geometry even after z-order changes. Extra windows are never closed.
-  void restoreLayout({LayoutStore? from}) {
-    if (_disposed || access != Access.available) return;
-    final records = LayoutRecord.decode((from ?? store)?.read());
-    if (records.isEmpty) return;
+  bool restoreLayout({LayoutStore? from}) {
+    final records = readLayout(from: from);
+    if (records == null || records.isEmpty) return false;
     final remaining = [..._windows];
     final created = <DesktopWindow>[];
     final seenSingletons = <AppId>{};
@@ -457,6 +499,7 @@ class DesktopController extends ChangeNotifier {
     for (final window in created) {
       _start(window);
     }
+    return true;
   }
 
   void _clear() {
