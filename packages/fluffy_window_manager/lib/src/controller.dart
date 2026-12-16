@@ -1,0 +1,415 @@
+import 'dart:async';
+
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:flutter/widgets.dart';
+
+import 'surface.dart';
+
+/// One window's observable state. Geometry changes notify only this window.
+class DesktopWindow extends ChangeNotifier {
+  DesktopWindow._(this.id, this.app, this._record, this._area);
+
+  final WindowId id;
+  final Application app;
+  final focus = FocusScopeNode();
+  LayoutRecord _record;
+  WorkArea _area;
+  bool _active = false;
+  WindowSurface? _surface;
+  Object? _failure;
+  int _generation = 0;
+  bool _closed = false;
+
+  WindowSurface? get surface => _surface;
+  Object? get failure => _failure;
+  bool get minimized => _record.minimized;
+  bool get active => _active;
+  Placement get placement => _record.placement;
+  Bounds get bounds => _record.bounds.place(placement, _area);
+  LayoutRecord get record => _record;
+
+  void _update(LayoutRecord next) {
+    _record = next;
+    if (!minimized && !focus.canRequestFocus) {
+      focus.canRequestFocus = true;
+    }
+    _change();
+  }
+
+  void _change() {
+    if (!_closed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    if (_closed) return;
+    _closed = true;
+    _generation++;
+    focus.dispose();
+    _surface?.dispose();
+    _surface = null;
+    super.dispose();
+  }
+}
+
+/// The host creates and disposes one controller per independent desktop.
+/// Listen here for catalog, stack or active-window changes. Listen to each
+/// [DesktopWindow] for its own content, position and size.
+class DesktopController extends ChangeNotifier {
+  DesktopController(this.provider, {this.store, this.onEvent});
+
+  final ApplicationProvider provider;
+  final LayoutStore? store;
+  final ValueChanged<WindowEvent>? onEvent;
+  final _windows = <DesktopWindow>[];
+  final _nextSlot = <AppId, int>{};
+  final _recent = <AppId>[];
+
+  WorkArea _area = (width: 1024, height: 680);
+  int _sequence = 0;
+  Access _access = Access.available;
+  bool _visible = true;
+  bool _focused = true;
+  bool _disposed = false;
+
+  /// Ordered from back to front, including minimized windows.
+  List<DesktopWindow> get windows => List.unmodifiable(_windows);
+  List<AppId> get recentApps => List.unmodifiable(_recent);
+  DesktopWindow? get active =>
+      _windows.reversed.where((w) => !w.minimized).firstOrNull;
+  DesktopWindow? getWindow(WindowId id) =>
+      _windows.where((w) => w.id == id).firstOrNull;
+  WorkArea get workArea => _area;
+  Access get access => _access;
+
+  void _emit(DesktopWindow window, WindowEventType type) {
+    onEvent?.call((window: window.id, app: window.app.id, type: type));
+  }
+
+  /// Remove sensitive surfaces immediately. Reconnecting never resurrects
+  /// pending launches. A host may explicitly restore a saved layout afterwards.
+  void setAccess(Access value) {
+    if (_disposed || value == _access) return;
+    _access = value;
+    if (value != Access.available) {
+      _clear();
+      _recent.clear();
+    }
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Presentation is separate from stacking. A launcher, an inactive host or
+  /// another desktop taking keyboard focus can suspend a surface's input.
+  void setSurfaceActivity({required bool visible, required bool focused}) {
+    if (_disposed || (visible == _visible && focused == _focused)) return;
+    _visible = visible;
+    _focused = focused;
+    for (final window in windows) {
+      _updateActivity(window);
+    }
+  }
+
+  void _updateActivity(DesktopWindow window) {
+    window.surface?.setActivity(
+      visible: _visible && !window.minimized,
+      focused: _focused && window.active,
+    );
+  }
+
+  void viewport(Size size) {
+    if (_disposed || !size.isFinite || size.width < 0 || size.height < 0) {
+      return;
+    }
+    final next = (width: size.width, height: size.height);
+    if (_area == next) return;
+    _area = next;
+    for (final window in windows) {
+      window._area = next;
+      window._change();
+    }
+  }
+
+  Application? _resolve(AppId id) =>
+      provider.applications.where((app) => app.id == id).firstOrNull;
+
+  /// Returns null for unknown or unavailable apps. A window exists immediately
+  /// so its pending launch can be moved, minimized or closed.
+  WindowId? open(AppId id, {LayoutRecord? layout}) {
+    if (_disposed || access != Access.available) return null;
+    final app = _resolve(id);
+    if (app == null || (layout != null && layout.app != id)) return null;
+    final existing = _windows.where((w) => w.app.id == id).firstOrNull;
+    if (!app.multiple && existing != null) {
+      activate(existing.id);
+      return existing.id;
+    }
+    final window = _create(app, layout);
+    _sync();
+    _start(window);
+    return window.id;
+  }
+
+  DesktopWindow _create(Application app, LayoutRecord? layout) {
+    final offset = (_windows.length % 5) * 32.0;
+    int? slot;
+    if (app.multiple) {
+      final next = _nextSlot[app.id] ?? 0;
+      slot = layout?.slot ?? next;
+      if (_windows.any((w) => w.app.id == app.id && w.record.slot == slot)) {
+        slot = next;
+      }
+      if (slot >= next) _nextSlot[app.id] = slot + 1;
+    }
+    final record = LayoutRecord(
+      app.id,
+      layout?.bounds ?? Bounds(28 + offset, 24 + offset, 600, 440),
+      layout?.placement ?? Placement.floating,
+      layout?.minimized ?? false,
+      slot: slot,
+      beforeMaximize: layout?.beforeMaximize ?? Placement.floating,
+    );
+    final window = DesktopWindow._(WindowId(++_sequence), app, record, _area);
+    _windows.add(window);
+    return window;
+  }
+
+  void _start(DesktopWindow window) {
+    if (window._closed) return;
+    _emit(window, WindowEventType.opened);
+    if (!window._closed) unawaited(_launch(window));
+  }
+
+  Future<void> _launch(DesktopWindow window) async {
+    final generation = ++window._generation;
+    window._failure = null;
+    window._change();
+    late final WindowSurface surface;
+    try {
+      surface = await provider.launch(window.app.id, window.id);
+    } catch (error) {
+      if (generation != window._generation) return;
+      window._failure = error;
+      window._change();
+      if (!window._closed) _emit(window, WindowEventType.failed);
+      return;
+    }
+    if (generation != window._generation) {
+      surface.dispose();
+      return;
+    }
+    window._surface = surface;
+    _updateActivity(window);
+    window._change();
+    if (!window._closed) _emit(window, WindowEventType.ready);
+  }
+
+  void retry(WindowId id) {
+    final window = getWindow(id);
+    if (window != null && window.failure != null) unawaited(_launch(window));
+  }
+
+  void _sync() {
+    final top = active;
+    if (top != null) {
+      _recent.remove(top.app.id);
+      _recent.insert(0, top.app.id);
+      if (_recent.length > 8) _recent.removeLast();
+    }
+    for (final window in windows) {
+      if (window._closed) continue;
+      final selected = window == active;
+      if (window.active != selected) {
+        window._active = selected;
+        window._change();
+      }
+      _updateActivity(window);
+    }
+    if (_disposed) return;
+    final target = active;
+    if (_visible &&
+        _focused &&
+        target != null &&
+        target.focus.context != null &&
+        !target.focus.hasFocus) {
+      target.focus.requestFocus();
+    }
+    notifyListeners();
+  }
+
+  void activate(WindowId id) {
+    final window = getWindow(id);
+    if (window == null) return;
+    if (window.minimized) window._update(window.record.withVisibility(true));
+    if (_windows.last != window) {
+      _windows.remove(window);
+      _windows.add(window);
+    }
+    _sync();
+  }
+
+  /// Cycle through visible windows in stacking order.
+  void cycle() {
+    final next = _windows.where((w) => !w.minimized).firstOrNull;
+    if (next != null) activate(next.id);
+  }
+
+  void minimize(WindowId id) {
+    final window = getWindow(id);
+    if (window == null || window.minimized) return;
+    window._update(window.record.withVisibility(false));
+    _sync();
+  }
+
+  void close(WindowId id) {
+    final window = getWindow(id);
+    if (window == null) return;
+    _windows.remove(window);
+    window.dispose();
+    _sync();
+    _emit(window, WindowEventType.closed);
+  }
+
+  void move(WindowId id, Offset delta) {
+    final window = getWindow(id);
+    if (window == null ||
+        window.placement != Placement.floating ||
+        !delta.isFinite) {
+      return;
+    }
+    _float(window, window.bounds.drag(delta.dx, delta.dy, _area));
+  }
+
+  /// Dragging a snapped caption restores the previous size under the pointer.
+  void dragTo(
+    WindowId id,
+    Offset point, {
+    required double fraction,
+    required double captionY,
+  }) {
+    final window = getWindow(id);
+    if (window == null ||
+        !point.isFinite ||
+        !fraction.isFinite ||
+        !captionY.isFinite) {
+      return;
+    }
+    final bounds = window.record.bounds.anchor(
+      point.dx,
+      point.dy,
+      fraction,
+      captionY,
+      _area,
+    );
+    _float(window, bounds);
+  }
+
+  void _float(DesktopWindow window, Bounds bounds) {
+    final wasFloating = window.placement == Placement.floating;
+    if (wasFloating && window.bounds == bounds) return;
+    final record = wasFloating
+        ? window.record
+        : window.record.place(Placement.floating);
+    window._update(record.withBounds(bounds));
+    if (!wasFloating) activate(window.id);
+  }
+
+  void resize(WindowId id, int horizontal, int vertical, Offset delta) {
+    final window = getWindow(id);
+    if (window == null ||
+        window.placement != Placement.floating ||
+        !delta.isFinite) {
+      return;
+    }
+    _float(
+      window,
+      window.bounds.resize(horizontal, vertical, delta.dx, delta.dy, _area),
+    );
+  }
+
+  void maximize(WindowId id) => place(id, Placement.maximized);
+  void snap(WindowId id, {required bool left}) =>
+      place(id, left ? Placement.left : Placement.right);
+
+  void restore(WindowId id) {
+    final window = getWindow(id);
+    if (window == null) return;
+    window._update(window.record.restore());
+    activate(id);
+  }
+
+  void place(WindowId id, Placement mode) {
+    final window = getWindow(id);
+    if (window == null) return;
+    window._update(window.record.place(mode));
+    activate(id);
+  }
+
+  void saveLayout() {
+    if (_disposed || access != Access.available) return;
+    store?.write(LayoutRecord.encode(_windows.map((w) => w.record)));
+  }
+
+  /// Merge the saved layout with living instances. Existing drafts keep their
+  /// own geometry even after z-order changes. Extra windows are never closed.
+  void restoreLayout() {
+    if (_disposed || access != Access.available) return;
+    final records = LayoutRecord.decode(store?.read());
+    if (records.isEmpty) return;
+    final remaining = [..._windows];
+    final created = <DesktopWindow>[];
+    final seenSingletons = <AppId>{};
+    for (final record in records) {
+      final app = _resolve(record.app);
+      if (app == null || (!app.multiple && !seenSingletons.add(app.id))) {
+        continue;
+      }
+      final current = remaining
+          .where(
+            (w) =>
+                w.app.id == record.app &&
+                (!app.multiple ||
+                    record.slot == null ||
+                    w.record.slot == record.slot),
+          )
+          .firstOrNull;
+      if (current == null) {
+        created.add(_create(app, record));
+        continue;
+      }
+      remaining.remove(current);
+      _windows.remove(current);
+      _windows.add(current);
+      current._update(
+        LayoutRecord(
+          app.id,
+          record.bounds,
+          record.placement,
+          record.minimized,
+          slot: current.record.slot,
+          beforeMaximize: record.beforeMaximize,
+        ),
+      );
+    }
+    _sync();
+    for (final window in created) {
+      _start(window);
+    }
+  }
+
+  void _clear() {
+    final closing = windows;
+    _windows.clear();
+    for (final window in closing) {
+      window.dispose();
+      _emit(window, WindowEventType.closed);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _clear();
+    super.dispose();
+  }
+}

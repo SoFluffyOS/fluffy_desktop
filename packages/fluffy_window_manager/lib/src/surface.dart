@@ -1,0 +1,96 @@
+import 'dart:async';
+
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:flutter/widgets.dart';
+
+/// Supply a fresh surface for every accepted launch. The controller owns each
+/// result, even when a disconnect or close wins the race with the provider.
+abstract interface class ApplicationProvider {
+  Iterable<Application> get applications;
+  Future<WindowSurface> launch(AppId app, WindowId window);
+}
+
+/// A stable Flutter subtree and the lifecycle callbacks for its backing view.
+/// Closing a view never implies that a remote process should be terminated.
+class WindowSurface {
+  WindowSurface(
+    this.content, {
+    this.onSize,
+    this.onFocus,
+    this.onVisibility,
+    this.onDispose,
+  });
+
+  final Widget content;
+
+  /// Logical content area, excluding the title bar. Convert to physical pixels
+  /// by multiplying by the second argument when a backend needs pixel sizes.
+  final void Function(Size logicalSize, double pixelRatio)? onSize;
+  final ValueChanged<bool>? onFocus, onVisibility;
+  final VoidCallback? onDispose;
+
+  static const _interval = Duration(milliseconds: 80);
+  Timer? _timer;
+  bool _disposed = false;
+  bool? _focused, _visible;
+  (Size, double)? _last, _pending;
+
+  /// Throttle expensive updates during continuous resize. Do not restart the
+  /// timer on each change, which would starve a stream until the drag ends.
+  void resize(Size size, double ratio, {bool finalSize = false}) {
+    if (_disposed || onSize == null) return;
+    _pending = (size, ratio);
+    if (finalSize || _last == null || _pending == _last) {
+      flushSize();
+      return;
+    }
+    _timer ??= Timer(_interval, flushSize);
+  }
+
+  /// Send the latest distinct size immediately on pointer release.
+  void flushSize() {
+    _timer?.cancel();
+    _timer = null;
+    final next = _pending;
+    _pending = null;
+    if (_disposed || next == null || _last == next) return;
+    _last = next;
+    onSize?.call(next.$1, next.$2);
+  }
+
+  /// Stop input before hiding a surface. Reveal it before restoring focus.
+  void setActivity({required bool visible, required bool focused}) {
+    if (_disposed) return;
+    final active = visible && focused;
+    if (!active) _focus(false);
+    if (_disposed) return;
+    if (visible != _visible) {
+      _visible = visible;
+      onVisibility?.call(visible);
+    }
+    if (active && !_disposed && _visible == true) _focus(true);
+  }
+
+  void _focus(bool focused) {
+    if (focused == _focused) return;
+    _focused = focused;
+    onFocus?.call(focused);
+  }
+
+  /// Idempotent, including surfaces returned by stale launch futures.
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _timer?.cancel();
+    _pending = null;
+    try {
+      if (_focused == true) onFocus?.call(false);
+    } finally {
+      try {
+        if (_visible == true) onVisibility?.call(false);
+      } finally {
+        onDispose?.call();
+      }
+    }
+  }
+}
