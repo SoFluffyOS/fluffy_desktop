@@ -1,10 +1,31 @@
-# Desktop playground QA
+# Desktop playground
 
-Run from this folder with `flutter run -d windows` or `flutter run -d chrome` after workspace resolution.
+Run `flutter pub get` at the shared workspace root, then run `flutter run -d windows`, `flutter run -d linux` or `flutter run -d chrome` in this directory. Use the two arrows in the dock to switch hosts. Start at a width of at least 840 logical pixels for two initial windows. Compact layouts start with one main app.
 
-1. Type a draft in Notes. Minimize it, open Files, browse Documents and preview Ideas.txt. Check that Archive is empty. Restore Notes and verify the draft.
-2. Launch another note through the grid. Move and resize it by mouse or touch. Shrink the viewport and confirm that Close and the dock remain reachable.
-3. Snap left, maximize, restore to the snapped position and restore again to floating. Cycle with Ctrl + Shift + Y. Close the front window and check focus fallback.
-4. In Settings change the theme. Search for Next window and record Ctrl + Shift + F. Try a duplicate and a reserved shortcut. Reset bindings. Save the layout, move a window and restore. Live notes should retain their text.
-5. Switch to Ferret. Open Downloads in Paired files. The viewer is a simulated phone screen. Disconnect, check that content disappears and reconnect. Return to Otter to confirm independent content and appearance.
-6. Check the tests in the window manager and shell for delayed launch, denied access, retry, coalescing and unrelated content rebuilds.
+![Launcher with app search, open windows and the local catalog](../../docs/launcher.png)
+
+## Local desktop
+
+1. Type in Notes. Select text, then drag the caption and resize from an edge and a corner. The selection and draft should survive.
+2. Drag to the left edge and release when the preview appears. Maximize, then restore to the left half. Use **Window menu → Restore** again to return to the floating bounds.
+3. Minimize Notes. In Files, open **Documents → Ideas.txt** and select **Edit a copy**. Restore the first note with its dock icon. Verify that both drafts have their own text.
+4. Return to Files, go back to Documents and use Ctrl + F to filter the current folder. Clear the filter with Escape. Go home, open Archive and check the empty state. Switch between grid and list.
+5. Use Ctrl + Shift + L to find Settings. Try a different theme, accent and wallpaper. Unpin an open app. Its dock icon should remain until you close its last window.
+6. Save the layout in **Dock & windows**. Move a window, open another note and restore the layout. The saved windows should return to their positions. The extra note should stay open.
+
+## Keyboard and touch
+
+1. With three windows open, hold Ctrl + Shift and press Y twice. Use E to go back. Escape cancels and releasing the modifiers commits the highlighted window.
+2. In **Settings → Shortcuts**, search for **Next window**. Try Ctrl + Shift + L to see a conflict and Ctrl + C to see the reserved-key warning. Apply Ctrl + Shift + 4 with the keyboard or the touch picker. Verify that the new chord cycles windows.
+3. Change to the Navigation profile, then return to Standard. Verify that your edits survived the profile change. Restore a single default or reset the active profile.
+4. Shrink the window. Open the launcher, switch apps, long-press a dock icon and reach the window controls. Try a larger text size. With many windows open, swipe or scroll the icon row while the launcher and tray stay put.
+
+## Simulated paired desktop
+
+1. Switch to Ferret. The simulated Pixel 9 and its paired file tree are local fixtures. The local desktop's theme, shortcuts and drafts stay private to that session.
+2. Open **Downloads → Trip notes.txt** in Paired files. The simulated provider offers read-only previews. Use the viewer's home icon, then **Open paired files**. Closing the viewer should leave the file window and connection intact.
+3. Choose **Demo controls** in the tray. Exercise **Deny file access**, **Fail a folder request** and **Fail viewer launch** separately. Each should show a safe error and a working **Retry**. The other app should remain usable.
+4. Save the layout and move a window. Select **Disconnect**. Verify that content and app icons disappear. Reconnect and verify the positions at disconnection. Manually restoring the earlier layout should still work.
+5. Return to Otter. The first draft and its original settings should still be present.
+
+The [interaction tests](test/hosts_test.dart) and [compact layout tests](test/responsive_test.dart) exercise both hosts. The [window manager tests](../../packages/fluffy_window_manager/test) cover delayed launches, hidden content, focus, disposal, layout state and resize throttling. See [verification](../../VERIFICATION.md) for the latest results.

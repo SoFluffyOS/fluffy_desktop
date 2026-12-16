@@ -1,19 +1,40 @@
-# M1 verification
+# Fluffy Desktop M1 verification
 
-Local checks on December 16–17, 2026 used Flutter 3.50.3 stable, Dart 3.14.3 and PowerShell on Windows. Both host configurations use the same shell and operate independently of the original design files.
+Checked 17 December 2026 with Flutter 3.50.3 and Dart 3.14.3. This workspace runs independently and as a pinned dependency of Otter.
 
-| Check | Observed result |
+## What changed
+
+| Paths | Delivered behavior |
 | --- | --- |
-| `flutter pub get`, formatting check and `dart analyze --fatal-infos` | Resolved and clean |
-| Core | 3 tests covering geometry, small viewports and layout decoding |
-| Design | 1 theme test |
-| Window manager | 5 tests covering store round trip, late results, fallback, restore, DPR and size coalescing |
-| Shell | 4 widget tests covering drag, touch resize, launch retry, stable content, menus, input and isolation |
-| Playground | 2 end-to-end widget scenarios covering local and simulated remote workflows, theme, keyboard and recording |
-| Windows | Release playground built from the standalone checkout |
-| Web | Release playground built with local CanvasKit assets and rendered through Chrome in Ubuntu 26.04 on WSL2 |
-| Android consumer | Otter debug APK on a Pixel 7 running Android 17. Verified IME input, opening Files from Notes, sample folder navigation and text preview |
+| `packages/fluffy_desktop_core` | Pure Dart app and window identity, opaque resources, access states, reversible geometry and versioned layout records |
+| `packages/fluffy_design` | Light and dark color tokens, control states, local Inter, glass panels and three procedural wallpapers |
+| `packages/fluffy_window_manager` | Per-window updates, focus and stacking, async launch and retry, coalesced surface sizing and remappable shortcut profiles |
+| `packages/fluffy_desktop` | Public shell and exports, dock, launcher, switcher, snapping, context menus, settings, file browser and editor |
+| `examples/playground` | Two separately mountable hosts, local fixtures, simulated paired viewer and fault controls with web, Windows and Linux runners |
+| `scripts`, `pubspec.yaml`, `pubspec.lock` | Workspace resolution and repeatable checks |
 
-Use `./scripts/check.ps1 -BuildWeb` and the build commands in the README. Chrome verification used a loopback HTTP server for the web bundle and a headless screenshot at 1280 × 800. This exercises a web client in Linux. A native Linux desktop binary and an Android-hosted Linux environment remain untested.
+## Commands and results
 
-The paired provider is synthetic. A test double covers failures and delayed launches. Input checks use Flutter pointer events, keyboard events and ADB-driven taps and text on the phone. No display routing, native device pairing, hardware peripheral or real remote transport claim follows from these results.
+From the shared workspace root on Windows, `./scripts/check.ps1 -Offline -BuildWeb -BuildWindows` passed. On Linux the equivalent pinned workspace ran via `./scripts/check.sh --offline --build-linux`. Pub caches had already been populated. The scripts check formatting without changing files, enforce `dart analyze --fatal-infos` and run each member separately. The core uses the Dart test runner via `flutter pub run test --reporter expanded` so that Flutter SDK dependencies of other members can resolve. Flutter members use `flutter test --no-pub --reporter expanded`.
+
+| Member | Passing tests | Checks include |
+| --- | ---: | --- |
+| Core | 8 | Movement, resize bounds, edge targets, restore order, invalid and duplicate layout data |
+| Design | 3 | Theme and common controls |
+| Window manager | 20 | Instance identity, focus, delayed completion, callback isolation, disposal, keyboard-safe bounds, logical sizes, scale and final resize |
+| Desktop | 36 | Builder slots, independent hosts, shortcuts, stale results, editing, search, selection, pointer and touch gestures, lifecycle and layout errors |
+| Playground | 14 | Host switching, launch recovery, simulated connection, active menus, compact views and large text |
+| **Total** | **81** | **All passed** |
+
+## Runtime checks
+
+- The Windows and Linux x64 release bundles built successfully. The Linux build ran in Ubuntu 26.04.1 under WSL2 with a private X display and Mesa software rendering. Keyboard and pointer checks covered launcher search, cycling, paired file search, viewer screens and disconnection. A rendering artifact on large gradients was reproduced and fixed by painting in a smaller coordinate space.
+- The web release built with `flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run`. Chrome loaded the bundle over loopback with external requests blocked. Both desktops, the launcher, switcher, settings, context menu, snap preview and disconnected state were exercised. The screenshots in the READMEs show the running web app.
+- The host tests mount both desktops together and separately. They exercise matching window IDs without shared settings, editors or focus. Responsive tests go down to 190 × 150 logical pixels with double text scaling. Compact layouts prioritize access to the launcher and window controls.
+- A rebuild counter checks that moving or resizing a neighboring window leaves other application content intact. Timed tests cover the 80 ms resize interval, pointer release and deferred hidden-surface updates. GPU throughput has not been benchmarked.
+
+## Limits and next milestone
+
+All paired content is simulated. There are no credentials, transport sessions, native remote windows or live streams behind the viewer. The playground's preferences and layout store last for the current run. Browser and platform shortcuts may intercept some chords. Physical keyboard and mouse routing through a phone, separate displays and Android-hosted Linux remain unverified.
+
+M2 belongs in the consuming continuity app. Inspect the real transport and stream granularity, then add an opt-in route using its trusted file and viewer adapters. Keep the current route available during validation. Test disconnect, permissions, letterboxing, coordinate mapping and focus loss before enabling remote input. Virtual desktops, notifications and richer file operations are future work.

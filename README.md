@@ -1,66 +1,115 @@
 # Fluffy Desktop
 
-A reusable Flutter window manager and shell with two offline hosts. The playground demonstrates Otter's local workspace and a simulated Ferret session. No pairing, streaming, native display control or system input forwarding runs here.
+A Flutter desktop shell with two independent, offline hosts. **Otter** opens local sample files and editable notes. **Ferret** demonstrates a paired file tree and a simulated phone viewer. Both desktops can stay mounted in the same Flutter tree. Each has its own controller, keymap, preferences, layout store and providers.
 
-## Run
+![Local desktop with a file browser and an editable draft](docs/local.png)
 
-Use Flutter 3.50.3 and Dart 3.14.3. From this repository in PowerShell, run
+## Run the playground
+
+Tested with Flutter 3.50.3 and Dart 3.14.3. Install the Flutter toolchain for the target you want to run. From this repository root, resolve the workspace once.
+
+```sh
+flutter pub get
+cd examples/playground
+flutter run -d windows
+```
+
+Use `flutter run -d linux` on Linux or `flutter run -d chrome` for a browser preview. The launchers, documents, font, icons, shader and phone artwork are local. First-time dependency resolution and SDK setup may need a connection. A running desktop needs no phone, account, network or privileged service.
+
+Use the **Otter** button with the two arrows in the dock to switch to **Ferret**. Use the same control to return. On a narrow screen the paired host shows just the arrows. Use **Demo controls** in its tray to try permission errors and retries.
+
+![Simulated paired files and the phone viewer](docs/paired.png)
+
+## Workspace dependencies
+
+The package graph is acyclic. The table lists direct dependencies within the workspace. Design and the desktop facade use Material UI. The window manager uses the Flutter SDK directly.
+
+| Member | Workspace dependencies | Responsibility |
+| --- | --- | --- |
+| [fluffy_desktop_core](packages/fluffy_desktop_core/lib/fluffy_desktop_core.dart) | None | Pure Dart IDs, metadata, events, file contracts, geometry and layout records |
+| [fluffy_design](packages/fluffy_design/lib/fluffy_design.dart) | None | Theme tokens, typography, controls, glass panels and wallpaper |
+| [fluffy_window_manager](packages/fluffy_window_manager/lib/fluffy_window_manager.dart) | Core | Window identity and stacking, focus, lifecycle, resize delivery and keymaps |
+| [fluffy_desktop](packages/fluffy_desktop/lib/fluffy_desktop.dart) | Core, design, window manager | Public facade, shell, window controls, dock, launcher, settings and reusable tools |
+| [playground](examples/playground/lib/main.dart) | Desktop facade | Local and paired demo sessions, app factories, fixtures and recovery scenarios |
+
+Consumers import `package:fluffy_desktop/fluffy_desktop.dart`. The facade re-exports every public type needed to compose a desktop. Platform plugins, IO, authentication and durable storage belong to the host. See the [bundled Inter license](packages/fluffy_design/fonts/OFL.txt).
+
+## Two working consumers
+
+These are the two standalone widget trees exercised by [hosts_test.dart](examples/playground/test/hosts_test.dart). The entry points use the example application's own host adapters. Embed either in a bounded area with Material localizations.
+
+### Otter with local apps
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:playground/demo.dart';
+
+void main() => runApp(const MaterialApp(home: DemoHost.local()));
+```
+
+[LocalSession](examples/playground/lib/sessions.dart) supplies Files, multi-instance Notes, Settings, a mint accent and an in-memory layout store. **Edit a copy** starts a separate draft. Minimizing or switching hosts preserves the text. Closing a note clears it.
+
+### Ferret with a simulated device
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:playground/demo.dart';
+
+void main() => runApp(const MaterialApp(home: DemoHost.paired()));
+```
+
+[PairedSession](examples/playground/lib/sessions.dart) supplies a different tree, a violet accent, connection controls and an [illustrated phone](examples/playground/lib/viewer.dart). **Disconnect** saves a temporary layout, drops pending launches and closes the surfaces. **Reconnect** rebuilds them without overwriting a manually saved layout. Closing the viewer leaves the simulated connection active. No live pairing, remote input or streaming occurs.
+
+## Using the desktop
+
+- Drag the title bar to move a window. Double-click its title to maximize or restore. Resize floating windows from any edge or corner. Drag to an edge to preview a snap. Narrow displays use the available space and retain the floating bounds.
+- A long dock indicator marks the active window. A dot marks another running instance and a hollow ring marks a minimized one. Select the active icon to minimize it. Select a minimized icon to restore it. Use the mouse wheel or swipe a crowded dock.
+- Right-click or long-press the wallpaper, a caption, a dock icon or a launcher tile to see available actions. Use the caption's ellipsis for the window menu. A hidden dock can be recalled from the handle at the bottom.
+- Search the launcher and use the arrow keys and Enter to open an app. Escape cancels. In Files and Settings, Ctrl + F focuses search. Files supports folder history, a grid or list, text preview and an optional editor callback.
+- Open **Settings → Shortcuts** to select a profile. Search by command or chord, then record a shortcut or use **Choose shortcut** on touch screens. Apply, unassign or restore a default. Reset affects the selected profile. Duplicate and reserved combinations leave the original binding intact.
+
+| Command | Standard | Navigation |
+| --- | --- | --- |
+| Launcher | Ctrl + Shift + L | Ctrl + Shift + Space |
+| Next or previous window | Ctrl + Shift + Y or E | Ctrl + Alt + Page Down or Page Up |
+| Close | Ctrl + Shift + K | Ctrl + Shift + K |
+| Minimize | Ctrl + Shift + 2 | Ctrl + Alt + Down |
+| Toggle maximize | Ctrl + Shift + 8 | Ctrl + Alt + Up |
+| Restore | Ctrl + Shift + 5 | Ctrl + Shift + 5 |
+| Left or right half | Ctrl + Shift + H or M | Ctrl + Alt + Left or Right |
+| Top left, top right, bottom left, bottom right | Ctrl + Shift + 7, 9, 1, 3 | Same |
+| Settings | Ctrl + , | Ctrl + , |
+
+Hold the modifiers to keep cycling in a stable order. Release to switch or press Escape to cancel. OS or browser shortcuts can take precedence. Use the menus or assign a different chord if one is intercepted.
+
+![Keyboard configuration in Settings](docs/shortcuts.png)
+
+## Migration guide
+
+1. Add the facade as a dependency. In a local checkout point at `packages/fluffy_desktop` within this repository. Pin the repository to a reviewed immutable commit in each host. Keep the host's Pub workspace separate.
+2. Implement `ApplicationProvider` with stable `AppId` values and a fresh `WindowSurface` per launch. Mark multi-instance apps with `multiple: true`. Give each file source its own `FileProvider`. A `ResourceId` belongs to that provider and may have no filesystem representation. Advertise only supported capabilities.
+3. In the host State create one `DesktopController(provider, store: store)` and one `DesktopPreferences`. Pass both to `FluffyDesktop` and to the host's `DesktopSettings` window. In `onReady` restore a layout or call `openWorkspace` once a real viewport is available. [DemoHost](examples/playground/lib/demo.dart) shows the complete wiring.
+4. Supply the app icons, optional `settingsId`, `systemTrayBuilder`, `launcherBuilder`, `wallpaper` or `accessBuilder`. Keep feature flags consistent with Settings. Set `visible: false` when keeping an inactive host mounted. `minimizeOnBack` is opt-in.
+5. Translate host connection changes into `setAccess`. Bring up real adapters behind an opt-in route with the old route available for rollback. In Ferret, verify file permissions, actual stream granularity, scaling and focus loss before forwarding input. In Otter, keep display discovery and phone controls in Android-specific code.
+
+### Ownership and persistence
+
+The host disposes its controller, preferences and providers. Preferences own their keymap. A separate keymap passed directly to the shell remains host-owned. Window IDs are local to a controller. Listen to the controller for stack changes and to a `DesktopWindow` for individual bounds or loading changes.
+
+A controller takes ownership of every returned surface, including a late launch after close or disconnect. The shell keeps the same content widget offstage when minimized. Visibility and focus callbacks let a backend stop input and pause work. Size callbacks receive **logical content pixels** excluding the caption and a device pixel ratio. Multiply by the ratio for backing pixels. Live resize coalesces updates over 80 ms and flushes the final distinct size on release. Hidden surfaces receive the latest size on reveal. Use `onDispose` to release the view exactly once. Process termination is a separate host decision.
+
+The playground uses `MemoryLayoutStore`. `saveLayout` writes version 1 records in stacking order with app IDs, floating bounds, placement, minimized state and optional instance slots and prior placement. `restoreLayout` reuses matching live windows, preserves extra drafts, clamps to the current work area and skips invalid or unknown records. Restoring a closed app launches a new surface. The record has no document text, credentials, frame data, process IDs or handles. `DesktopPreferences.encode()` is separate and can be read by passing `snapshot` to the constructor.
+
+## Check the workspace
+
+Run either script from the repository root. Omitting build flags runs resolution, formatting checks, analysis and every member's tests. Add `-Offline` or `--offline` with a populated Pub cache.
 
 ```powershell
-flutter pub get
-Set-Location examples/playground
-flutter run -d windows
-# Or run in Chrome
-flutter run -d chrome
+./scripts/check.ps1 -BuildWeb -BuildWindows
 ```
 
-In the dock, choose **Otter ⇄** to switch to Ferret. Choose **Ferret ⇄** to return. On a large screen both hosts open a pair of floating windows. On smaller screens use the dock or launcher to open Files.
-
-From the repository root, run `./scripts/check.ps1 -BuildWeb` to resolve packages, check formatting, analyze, run every member's tests and build the playground with local renderer assets. Omit the flag for tests only. Run `flutter build windows --release` from the playground to build a Windows bundle. Keep its DLL and data directory with the executable.
-
-## Dependency boundaries
-
-| Workspace member | Depends on | Responsibility |
-| --- | --- | --- |
-| fluffy_desktop_core | Dart | IDs, events, file capabilities, logical geometry and versioned layouts |
-| fluffy_design | Flutter and Material UI | Colors, motion, theme, icons and wallpaper |
-| fluffy_window_manager | Core and Flutter | Window ownership, stacking, focus, size notifications and keymaps |
-| fluffy_desktop | All three | Public facade, desktop widget, frames, dock, launcher and menus |
-| examples/playground | Facade | App factories, files, settings, memory store and fake viewer |
-
-Use `package:fluffy_desktop/fluffy_desktop.dart` for the whole API. A host supplies MaterialApp, localizations and bounded space. The controller and keymap are owned by the host State. Create each once and dispose both there. See [the two configured hosts](examples/playground/lib/demo.dart) and [the interaction tests](examples/playground/test/widget_test.dart).
-
-### Local consumer
-
-```dart
-const DemoHost(remote: false)
+```sh
+./scripts/check.sh --build-web --build-linux
 ```
 
-The local host registers a multi-instance Notes editor, a singleton Files app and Settings. Launch another editor through the launcher. Closing a note discards its draft.
-
-### Simulated paired consumer
-
-```dart
-const DemoHost(remote: true)
-```
-
-The paired host supplies a different file provider, a static phone viewer and connection controls. Disconnect saves geometry and drops all surfaces. Reconnect recreates them. Closing a viewer releases the view only.
-
-## Interaction contract
-
-- Use the title bar to drag, its title to double-click maximize, and the eight edges and corners to resize. Right-click or long-press a caption or running dock icon for the window menu. The ellipsis offers the same commands on touch screens.
-- The short mark below a dock icon indicates a running instance. A longer mark identifies the active window. Select the active icon to minimize. Select it again to restore.
-- Search the launcher and press Enter to open the first match. Escape cancels. Search Settings for a command, select it, press Ctrl + Shift + a letter, then Enter to apply or Escape to cancel. Duplicate assignments and selected common browser shortcuts are blocked. Platforms can intercept additional combinations. Use the menus when a key is unavailable.
-- The default Ctrl + Shift letters are L for launcher, Y for cycle, K for close, H for left and M for right. Settings and drafts are session-only.
-- On a narrow screen each snap fills the available work area. Restore recovers the floating geometry. The dock stays reachable while maximized.
-
-## Ownership and migration
-
-1. Start with an app-local provider implementing ApplicationProvider. Advertise stable app IDs and return a new WindowSurface per launch. Give file adapters opaque ResourceIds. Gate listing and preview with the advertised capabilities. Keep permissions, sessions and networking in the host.
-2. Construct DesktopController with that provider and optional LayoutStore. Pass it and a DesktopKeymap to FluffyDesktop. Customize DesktopStyle, iconBuilder, launcherBuilder, systemTrayBuilder or wallpaper independently. Use allowSnap and showClock for optional controls.
-3. The controller assigns window IDs scoped to a desktop. Its window list runs back to front. The optional onEvent callback reports open, ready, failure and close. Observe each DesktopWindow separately for bounds. Use setAccess for denial, disconnect and recovery. Retry failed launches through the window.
-4. Return a stable widget in each surface. The shell keeps it mounted offstage while minimized. Surface callbacks receive visibility and desktop activation. Size excludes the caption and uses logical pixels. Multiply by the supplied device pixel ratio for backing pixels. The first size arrives immediately and subsequent changes settle for 80 ms. Release backend resources in onDispose. The controller releases closed, disconnected and late launch results once. Dispose the controller after unmounting a host. Providers must handle their own partial failures.
-5. Save only schema v1 placement, floating bounds, minimized state and app IDs in stacking order. Restore matches living instances once, keeps unsaved extras, skips unknown apps and clamps geometry. It cannot resume a process. The sample adapter stores one string in memory. Never persist frame data, credentials, process IDs or native handles here.
-6. For Ferret migration, wrap the existing trusted transport in host adapters behind an opt-in route. Keep the old route for rollback. Start with one file browser and one viewer. Validate permissions, actual stream granularity and coordinate conversion before forwarding input. For Otter, keep Android display and phone control code outside these packages.
-
-[Manual QA](examples/playground/README.md) · [Verification](VERIFICATION.md)
+See [manual exercises](examples/playground/README.md) and [verification results](VERIFICATION.md) for tested targets, limitations and the next milestone.
