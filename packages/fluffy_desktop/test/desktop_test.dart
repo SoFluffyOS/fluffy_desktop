@@ -325,6 +325,8 @@ void main() {
       await t.pumpAndSettle();
       expect(controller.active?.id, b);
       expect(find.textContaining('Release to switch'), findsOneWidget);
+      expect(find.text('Notes · ${a.value}'), findsOneWidget);
+      expect(find.text('Notes · ${b.value}'), findsOneWidget);
       expect(apps.focus.values.any((v) => v), isFalse);
       await t.sendKeyEvent(LogicalKeyboardKey.keyY);
       await t.pumpAndSettle();

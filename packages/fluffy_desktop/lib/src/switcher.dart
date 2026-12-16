@@ -45,10 +45,9 @@ class _Switcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final windows = shell._switcher.order
-        .map(shell.controller.getWindow)
-        .whereType<DesktopWindow>()
-        .toList();
+    final windows = {
+      for (final window in shell.controller.windows) window.id: window,
+    };
     final active = shell.controller.active;
     if (active == null) return const SizedBox.shrink();
     final palette = Theme.of(context).colorScheme;
@@ -76,73 +75,14 @@ class _Switcher extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (final window in windows)
-                            Builder(
-                              builder: (context) {
-                                final selected = window == active;
-                                if (selected) {
-                                  WidgetsBinding.instance.addPostFrameCallback((
-                                    _,
-                                  ) {
-                                    if (context.mounted) {
-                                      Scrollable.ensureVisible(
-                                        context,
-                                        alignment: .5,
-                                      );
-                                    }
-                                  });
-                                }
-                                return Semantics(
-                                  selected: selected,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    child: TextButton(
-                                      onPressed: () =>
-                                          shell.selectWindow(window.id),
-                                      style: TextButton.styleFrom(
-                                        backgroundColor: selected
-                                            ? palette.selected
-                                            : null,
-                                        foregroundColor: palette.onSurface,
-                                        side: selected
-                                            ? BorderSide(
-                                                color: palette.primary,
-                                                width: 2,
-                                              )
-                                            : BorderSide.none,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                        ),
-                                        fixedSize: const Size(112, 120),
-                                        padding: const EdgeInsets.all(6),
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          shell.icon(window.app.id, 60),
-                                          const SizedBox(height: 10),
-                                          Flexible(
-                                            child: Text(
-                                              window.app.title,
-                                              overflow: TextOverflow.ellipsis,
-                                              maxLines: 1,
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
+                          for (final id in shell._switcher.order)
+                            if (windows[id] case final window?)
+                              _SwitchTile(
+                                key: ObjectKey(window),
+                                window: window,
+                                selected: window == active,
+                                shell: shell,
+                              ),
                         ],
                       ),
                     ),
@@ -167,6 +107,70 @@ class _Switcher extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SwitchTile extends StatelessWidget {
+  const _SwitchTile({
+    super.key,
+    required this.window,
+    required this.selected,
+    required this.shell,
+  });
+
+  final DesktopWindow window;
+  final bool selected;
+  final _DesktopState shell;
+
+  @override
+  Widget build(BuildContext context) {
+    if (selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted && shell.controller.active == window) {
+          Scrollable.ensureVisible(context, alignment: .5);
+        }
+      });
+    }
+    final palette = Theme.of(context).colorScheme;
+    final label = window.app.multiple
+        ? '${window.app.title} · ${window.id.value}'
+        : window.app.title;
+    return Semantics(
+      selected: selected,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: TextButton(
+          onPressed: () => shell.selectWindow(window.id),
+          style: TextButton.styleFrom(
+            backgroundColor: selected ? palette.selected : null,
+            foregroundColor: palette.onSurface,
+            side: selected
+                ? BorderSide(color: palette.primary, width: 2)
+                : BorderSide.none,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            fixedSize: const Size(112, 120),
+            padding: const EdgeInsets.all(6),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              shell.icon(window.app.id, 60),
+              const SizedBox(height: 10),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
