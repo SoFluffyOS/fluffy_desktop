@@ -5,8 +5,10 @@ class _Dock extends StatelessWidget {
   final _DesktopState shell;
 
   @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 530;
+  Widget build(BuildContext context) => LayoutBuilder(builder: _build);
+
+  Widget _build(BuildContext context, BoxConstraints box) {
+    final compact = box.maxWidth < 530;
     final colors = Theme.of(context).colorScheme;
     final canHide = shell.hideDock && !shell._launcher;
     final showClock = shell.widget.showClock && shell.preferences.showClock;
@@ -45,100 +47,112 @@ class _Dock extends StatelessWidget {
     ];
     const divider = VerticalDivider(width: 14, indent: 16, endIndent: 16);
 
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = math.max(1.0, box.maxWidth - 16);
-        // The icon lane scrolls on its own. The launcher and tray never scroll
-        // offscreen, even with many independent instances of the same app.
-        final minimum = compact ? 290.0 : 420.0;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: math.max(width, minimum)),
-              child: TapRegion(
-                onTapOutside: canHide ? (_) => shell._hideDock() : null,
-                child: GlassPanel(
-                  dock: true,
-                  blur: shell.preferences.translucent,
-                  child: SizedBox(
-                    height: DesktopStyle.dockHeight,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (shell.available)
-                            IconButton(
-                              tooltip: 'Launcher',
-                              onPressed: shell.toggleLauncher,
-                              style: IconButton.styleFrom(
-                                fixedSize: const Size.square(44),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                backgroundColor: shell._launcher
-                                    ? colors.selected
-                                    : colors.well,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              icon: Icon(
-                                shell._launcher
-                                    ? Icons.close_rounded
-                                    : Icons.search_rounded,
-                                size: 24,
-                              ),
+    final width = math.max(1.0, box.maxWidth - 16);
+    final showTime = showClock && width >= (canHide ? 420 : 332);
+    final tray = shell.widget.systemTrayBuilder?.call(context);
+    final maxTrayWidth = compact
+        ? (width - 232).clamp(96.0, 144.0)
+        : width * .37;
+    final traySlot = tray == null
+        ? null
+        : ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxTrayWidth),
+            child: FittedBox(fit: BoxFit.scaleDown, child: tray),
+          );
+    final time = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 100),
+      child: _Clock(compact: compact),
+    );
+    // The icon lane scrolls on its own. The launcher and tray never scroll
+    // offscreen, even with many independent instances of the same app.
+    final minimum = compact ? 290.0 : 420.0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: math.max(width, minimum)),
+          child: TapRegion(
+            onTapOutside: canHide ? (_) => shell._hideDock() : null,
+            child: GlassPanel(
+              dock: true,
+              blur: shell.preferences.translucent,
+              child: SizedBox(
+                height: DesktopStyle.dockHeight,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (shell.available)
+                        IconButton(
+                          tooltip: 'Launcher',
+                          onPressed: shell.toggleLauncher,
+                          style: IconButton.styleFrom(
+                            fixedSize: const Size.square(44),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: shell._launcher
+                                ? colors.selected
+                                : colors.well,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                          if (pinned.isNotEmpty || running.isNotEmpty) ...[
-                            divider,
-                            Flexible(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    ...icons(pinned),
-                                    if (pinned.isNotEmpty && running.isNotEmpty)
-                                      divider,
-                                    ...icons(running),
-                                  ],
-                                ),
-                              ),
+                          ),
+                          icon: Icon(
+                            shell._launcher
+                                ? Icons.close_rounded
+                                : Icons.search_rounded,
+                            size: 24,
+                          ),
+                        ),
+                      if (pinned.isNotEmpty || running.isNotEmpty) ...[
+                        divider,
+                        Flexible(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ...icons(pinned),
+                                if (pinned.isNotEmpty && running.isNotEmpty)
+                                  divider,
+                                ...icons(running),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (shell.available && (traySlot != null || showTime))
+                        divider,
+                      if (traySlot != null && compact && showTime)
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(child: traySlot),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 16),
+                              child: time,
                             ),
                           ],
-                          if (shell.available &&
-                              (shell.widget.systemTrayBuilder != null ||
-                                  (showClock && width > 398)))
-                            divider,
-                          if (shell.widget.systemTrayBuilder != null)
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: math.max(100.0, width * .37),
-                              ),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: shell.widget.systemTrayBuilder!(context),
-                              ),
-                            ),
-                          if (showClock && width > 398)
-                            _Clock(compact: compact || width < 512),
-                          if (canHide)
-                            IconButton(
-                              tooltip: 'Hide dock',
-                              onPressed: shell._hideDock,
-                              icon: const Icon(Icons.expand_more),
-                            ),
-                        ],
-                      ),
-                    ),
+                        )
+                      else ...[
+                        ?traySlot,
+                        if (showTime) time,
+                      ],
+                      if (canHide)
+                        IconButton(
+                          tooltip: 'Hide dock',
+                          onPressed: shell._hideDock,
+                          icon: const Icon(Icons.expand_more),
+                        ),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

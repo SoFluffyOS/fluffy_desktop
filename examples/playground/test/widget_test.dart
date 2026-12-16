@@ -27,7 +27,7 @@ void main() {
     expect(find.text('Ideas.txt'), findsOneWidget);
     await tap(find.text('Ideas.txt'));
     expect(find.textContaining('split view'), findsOneWidget);
-    await tap(find.text('Otter ⇄'));
+    await tap(find.byTooltip('Switch to Ferret'));
     expect(find.textContaining('Simulated remote screen'), findsOneWidget);
     await tap(find.byTooltip('Open Paired files'));
     await tap(find.text('Downloads'));
@@ -37,7 +37,7 @@ void main() {
     expect(find.text('Trip notes.txt'), findsNothing);
     await tap(find.byTooltip('Reconnect'));
     expect(find.text('Downloads'), findsOneWidget);
-    await tap(find.text('Ferret ⇄'));
+    await tap(find.byTooltip('Switch to Otter'));
     expect(find.text('Draft'), findsOneWidget);
     await tap(find.byTooltip('Notes · 1'));
     await t.enterText(find.byType(TextField), 'Resumed');

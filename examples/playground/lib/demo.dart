@@ -1,294 +1,165 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
-part 'files.dart';
+import 'package:material_ui/material_ui.dart';
 
-const notes = AppId('notes'),
-    files = AppId('files'),
-    viewer = AppId('viewer'),
-    settings = AppId('settings');
+import 'sessions.dart';
 
-class MemoryLayout implements LayoutStore {
-  String? data;
-  @override
-  String? read() => data;
-  @override
-  void write(String layout) => data = layout;
-}
-
-class DemoApp extends StatefulWidget {
-  const DemoApp({super.key, this.switchable = false});
-  final bool switchable;
-  @override
-  State<DemoApp> createState() => _DemoAppState();
-}
-
-class _DemoAppState extends State<DemoApp> {
-  bool remote = false;
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: remote ? 'Ferret playground' : 'Otter',
-    theme: const DesktopStyle().theme,
-    home: Scaffold(
-      body: SafeArea(
-        child: IndexedStack(
-          index: remote ? 1 : 0,
-          children: [
-            ExcludeFocus(
-              excluding: remote,
-              child: DemoHost(
-                remote: false,
-                onSwitch: widget.switchable
-                    ? () => setState(() => remote = true)
-                    : null,
-              ),
-            ),
-            if (widget.switchable)
-              ExcludeFocus(
-                excluding: !remote,
-                child: DemoHost(
-                  remote: true,
-                  onSwitch: () => setState(() => remote = false),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class DemoProvider implements ApplicationProvider {
-  DemoProvider(this.remote, this.fileSystem, this.preferences);
-  final bool remote;
-  final FileProvider fileSystem;
-  final WidgetBuilder preferences;
-  @override
-  Iterable<Application> get applications => [
-    if (fileSystem.capabilities.contains(Capability.browse))
-      Application(files, remote ? 'Paired files' : 'Files'),
-    if (remote)
-      const Application(viewer, 'Phone viewer')
-    else
-      const Application(notes, 'Notes', multiple: true),
-    const Application(settings, 'Settings'),
-  ];
-  @override
-  Future<WindowSurface> launch(AppId app, WindowId window) async {
-    if (app == files) {
-      return WindowSurface(_Browser(provider: fileSystem, remote: remote));
-    }
-    if (app == notes && !remote) return WindowSurface(const _Notes());
-    if (app == viewer && remote) return WindowSurface(const _Viewer());
-    if (app == settings) return WindowSurface(Builder(builder: preferences));
-    throw UnsupportedError(app.value);
-  }
-}
-
+/// Either demo can also be mounted alone in a bounded MaterialApp.
 class DemoHost extends StatefulWidget {
-  const DemoHost({super.key, required this.remote, this.onSwitch});
-  final bool remote;
+  const DemoHost.local({super.key, this.visible = true, this.onSwitch})
+    : _paired = false;
+  const DemoHost.paired({super.key, this.visible = true, this.onSwitch})
+    : _paired = true;
+
+  final bool _paired;
+  final bool visible;
   final VoidCallback? onSwitch;
+
   @override
   State<DemoHost> createState() => _DemoHostState();
 }
 
 class _DemoHostState extends State<DemoHost> {
-  late final preferences = DesktopPreferences(
-    accent: widget.remote ? DesktopAccent.violet : DesktopAccent.mint,
-  );
-  final store = MemoryLayout();
-  late final DesktopController c;
-  bool started = false;
+  late DemoSession _session;
+
+  DemoSession _create() => widget._paired ? PairedSession() : LocalSession();
+
   @override
   void initState() {
     super.initState();
-    c = DesktopController(
-      DemoProvider(
-        widget.remote,
-        SampleFiles(widget.remote),
-        (_) => DesktopSettings(preferences: preferences, controller: c),
-      ),
-      store: store,
-    );
+    _session = _create();
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (started) return;
-    started = true;
-    final size = MediaQuery.sizeOf(context);
-    final primary = widget.remote ? viewer : notes;
-    if (size.width < 840) {
-      c.open(primary);
-      return;
+  void didUpdateWidget(DemoHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget._paired != oldWidget._paired) {
+      _session.dispose();
+      _session = _create();
     }
-    final width = size.width / 2 - 24;
-    final height = size.height - 108;
-    void start(AppId app, double x) {
-      c.open(
-        app,
-        layout: LayoutRecord(
-          app,
-          Bounds(x, 16, width, height),
-          Placement.floating,
-          false,
-        ),
-      );
-    }
-
-    start(files, 16);
-    start(primary, size.width / 2 + 8);
   }
 
   @override
   void dispose() {
-    c.dispose();
-    preferences.dispose();
+    _session.dispose();
     super.dispose();
   }
 
-  Widget icon(AppId id, double size) {
-    final (glyph, color) = switch (id.value) {
-      'files' => (Icons.folder_rounded, 0xffdf9022),
-      'notes' => (Icons.edit_note_rounded, 0xff118d83),
-      'viewer' => (Icons.phone_android, 0xff7955de),
-      _ => (Icons.settings_rounded, 0xff59657d),
-    };
-    return AppTile(glyph, Color(color), size: size);
+  Widget _tray(BuildContext context) {
+    final session = _session;
+    final connected = session.desktop.access == Access.available;
+    final compact = MediaQuery.sizeOf(context).width < 540;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (session is PairedSession) ...[
+          if (connected)
+            PopupMenuButton<DemoScenario>(
+              tooltip: 'Demo controls',
+              onSelected: session.simulate,
+              icon: const Icon(Icons.tune_rounded, size: 19),
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  enabled: false,
+                  child: Text('Simulate a problem'),
+                ),
+                PopupMenuItem(
+                  value: DemoScenario.denied,
+                  child: Text('Deny file access'),
+                ),
+                PopupMenuItem(
+                  value: DemoScenario.failedList,
+                  child: Text('Fail a folder request'),
+                ),
+                PopupMenuItem(
+                  value: DemoScenario.failedLaunch,
+                  child: Text('Fail viewer launch'),
+                ),
+              ],
+            ),
+          IconButton(
+            tooltip: connected ? 'Disconnect' : 'Reconnect',
+            onPressed: session.toggleConnection,
+            icon: Icon(
+              connected ? Icons.link_rounded : Icons.link_off_rounded,
+              size: 20,
+            ),
+          ),
+        ],
+        if (widget.onSwitch != null)
+          Tooltip(
+            message: widget._paired ? 'Switch to Otter' : 'Switch to Ferret',
+            child: compact && widget._paired
+                ? IconButton(
+                    onPressed: widget.onSwitch,
+                    icon: const Icon(Icons.swap_horiz_rounded),
+                  )
+                : TextButton.icon(
+                    onPressed: widget.onSwitch,
+                    icon: const Icon(Icons.swap_horiz_rounded, size: 19),
+                    label: Text(
+                      session.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(session.name),
+          ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) => FluffyDesktop(
-    controller: c,
-    preferences: preferences,
+    controller: _session.desktop,
+    onReady: (_) => _session.start(),
+    visible: widget.visible,
+    preferences: _session.preferences,
     settingsId: settings,
-    iconBuilder: icon,
-    systemTrayBuilder: (context) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (widget.remote)
-          IconButton(
-            tooltip: c.access == Access.available ? 'Disconnect' : 'Reconnect',
-            onPressed: () {
-              if (c.access == Access.available) {
-                c.saveLayout();
-                c.setAccess(Access.disconnected);
-              } else {
-                c.setAccess(Access.available);
-                c.restoreLayout();
-              }
-            },
-            icon: Icon(
-              c.access == Access.available ? Icons.link : Icons.link_off,
-            ),
-          ),
-        if (widget.onSwitch != null)
-          TextButton(
-            onPressed: widget.onSwitch,
-            child: Text(widget.remote ? 'Ferret ⇄' : 'Otter ⇄'),
-          )
-        else
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
-            child: Text('Otter', style: TextStyle(fontWeight: FontWeight.w700)),
-          ),
-      ],
-    ),
+    iconBuilder: _session.icon,
+    systemTrayBuilder: _tray,
+    accessBuilder: switch (_session) {
+      final PairedSession session => (context, _) => _ConnectionCard(
+        reconnect: session.toggleConnection,
+      ),
+      _ => null,
+    },
   );
 }
 
-class _Notes extends StatelessWidget {
-  const _Notes();
+class _ConnectionCard extends StatelessWidget {
+  const _ConnectionCard({required this.reconnect});
+  final VoidCallback reconnect;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => Column(
-      children: [
-        if (box.maxHeight > 180 && box.maxWidth >= 260)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(22, 20, 22, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Quick note',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                Text('In memory'),
-              ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: GlassPanel(
+      child: SingleChildScrollView(
+        primary: false,
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.link_off_rounded,
+              size: 34,
+              color: Theme.of(context).colorScheme.primary,
             ),
-          ),
-        const Expanded(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-            child: TextField(
-              expands: true,
-              maxLines: null,
-              minLines: null,
-              textAlignVertical: TextAlignVertical.top,
-              decoration: InputDecoration(hintText: 'Start writing…'),
+            const SizedBox(height: 12),
+            const Text(
+              'Disconnected',
+              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
             ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _Viewer extends StatelessWidget {
-  const _Viewer();
-  @override
-  Widget build(BuildContext context) => const ColoredBox(
-    color: Color(0xff10121f),
-    child: Center(
-      child: FittedBox(
-        child: Padding(
-          padding: EdgeInsets.all(18),
-          child: Column(
-            children: [
-              Text(
-                'Pixel 9  ·  Simulated remote screen',
-                style: TextStyle(color: Colors.white70),
-              ),
-              SizedBox(height: 14),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(28)),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xff8973ee),
-                      Color(0xff342970),
-                      Color(0xff268686),
-                    ],
-                  ),
-                ),
-                child: SizedBox(
-                  width: 176,
-                  height: 322,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Icon(Icons.lock_outline, color: Colors.white),
-                      Text(
-                        '09\n41',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w300,
-                          fontSize: 75,
-                          height: 1,
-                        ),
-                      ),
-                      Icon(Icons.fingerprint, color: Colors.white, size: 34),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+            const SizedBox(height: 6),
+            const Text(
+              'Pixel 9  ·  Simulated device',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 18),
+            FilledButton(onPressed: reconnect, child: const Text('Reconnect')),
+          ],
         ),
       ),
     ),

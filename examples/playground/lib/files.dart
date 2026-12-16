@@ -1,163 +1,91 @@
-part of 'demo.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart';
 
+/// Small fixture trees. The viewer sees opaque keys with no directory
+/// information. Nothing here reads storage or opens a network connection.
 class SampleFiles implements FileProvider {
-  SampleFiles(this.remote);
-  final bool remote;
+  SampleFiles.local() {
+    _index(null, const <String, Object>{
+      'Documents': <String, Object>{
+        'Ideas.txt': 'Try a split view with Files and Notes.\nCustomize shortcuts in Settings.',
+        'Project brief.txt': 'Make a workspace for planning short trips.\n\nKeep maps, notes and train times together.',
+        'Reading list.txt': 'Local railway history\nA field guide to shorebirds\nStreet photography after dark',
+      },
+      'Trips': <String, Object>{
+        'Seaside': <String, Object>{
+          'Itinerary.txt': 'Walk from the pier to the lighthouse.\nCatch the last ferry across the bay.',
+        },
+        'Tickets.txt': 'Saturday\nOutbound 08:40\nReturn 18:30',
+      },
+      'Recipes': <String, Object>{
+        'Lemon tea.txt': 'Brew two cups of black tea. Stir in honey and the juice of half a lemon. Serve over ice.',
+        'Groceries.txt': 'Lemons\nBread\nCheese\nApples',
+      },
+      'Archive': <String, Object>{},
+      'Welcome.txt': 'Welcome to Otter\n\nThese files are local examples. Open a folder or edit a copy of a text file. Your original stays unchanged.',
+      'Packing list.txt': 'Pack for the coast\n\nCamera and spare battery\nLight rain jacket\nNotebook\nWater bottle',
+      'Field notes.txt': 'Low tide\n\nLook for herons under the rail bridge. The rocks are easiest to reach in the early afternoon.',
+      'Shortcuts.txt': 'Arrange your windows\n\nDrag a window to the side of the screen or use its menu to snap it in place. Find keyboard shortcuts in Settings.',
+    });
+  }
+
+  SampleFiles.paired() {
+    _index(null, const <String, Object>{
+      'Downloads': <String, Object>{
+        'Trip notes.txt': 'Train at 08:40\nMeet by the station café.',
+        'Hours.txt': 'The visitor center opens at ten on Saturdays.',
+      },
+      'From phone': <String, Object>{
+        'Places.txt': 'North pier\nOld market\nLighthouse',
+        'To read.txt':
+            'A short history of the coast\nSand dunes of the estuary',
+      },
+      'Shared': <String, Object>{
+        'Directions.txt':
+            'Take the footpath past the boat house and turn left.',
+      },
+      'Archive': <String, Object>{},
+      'Device info.txt': 'Pixel 9\n\nThis is a simulated device. The playground uses an offline file tree.',
+      'Meetup.txt': 'Bring a camera. We plan to meet by the ticket office.',
+      'Rail schedule.txt':
+          'Departures\n08:40 Local\n09:15 Express\n10:30 Local',
+    });
+  }
+
+  final _folders = <ResourceId?, List<Entry>>{};
+  final _texts = <ResourceId, String>{};
+  int _serial = 0;
+  Object? failNext;
+
+  void _index(ResourceId? parent, Map<String, Object> tree) {
+    final entries = <Entry>[];
+    for (final MapEntry(key: name, value: contents) in tree.entries) {
+      final id = ResourceId('entry-${++_serial}');
+      final directory = contents is Map<String, Object>;
+      entries.add((id: id, name: name, folder: directory));
+      if (directory) {
+        _index(id, contents);
+      } else {
+        _texts[id] = contents as String;
+      }
+    }
+    _folders[parent] = List.unmodifiable(entries);
+  }
+
   @override
   Set<Capability> get capabilities => const {
     Capability.browse,
     Capability.preview,
   };
+
   @override
   Future<List<Entry>> list(ResourceId? parent) async {
-    if (parent == null) {
-      return [
-        (
-          id: const ResourceId('a8'),
-          name: remote ? 'Downloads' : 'Documents',
-          folder: true,
-        ),
-        (id: const ResourceId('b2'), name: 'Archive', folder: true),
-        (
-          id: const ResourceId('c3'),
-          name: remote ? 'Device info.txt' : 'Welcome.txt',
-          folder: false,
-        ),
-      ];
-    }
-    if (parent.value == 'b2') return [];
-    return [
-      (
-        id: const ResourceId('d1'),
-        name: remote ? 'Trip notes.txt' : 'Ideas.txt',
-        folder: false,
-      ),
-    ];
+    final error = failNext;
+    failNext = null;
+    if (error != null) throw error;
+    return _folders[parent] ?? (throw StateError('Unknown folder'));
   }
 
   @override
-  Future<String> open(ResourceId id) async => switch (id.value) {
-    'c3' =>
-      remote ? 'Pixel 9 • Simulated device\nNo network connection is used.' : 'Welcome to Otter.\nOpen Notes from the dock to write a draft. Use the window menu to arrange your workspace.',
-    'd1' => remote ? 'Train at 08:40\nMeet by the station café.' : 'Try a split view with Files and Notes.\nCustomize shortcuts in Settings.',
-    _ => throw StateError('Unknown resource'),
-  };
-}
-
-class _Browser extends StatefulWidget {
-  const _Browser({required this.provider, required this.remote});
-  final FileProvider provider;
-  final bool remote;
-  @override
-  State<_Browser> createState() => _BrowserState();
-}
-
-class _BrowserState extends State<_Browser> {
-  final path = <Entry>[];
-  late Future<Object> request = load();
-  Future<Object> load() async {
-    final item = path.lastOrNull;
-    if (item != null && !item.folder) return widget.provider.open(item.id);
-    return widget.provider.list(item?.id);
-  }
-
-  void refresh() => setState(() {
-    request = load();
-  });
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: path.isEmpty
-              ? Icon(
-                  widget.remote ? Icons.phone_android : Icons.storage,
-                  color: colors.primary,
-                )
-              : IconButton(
-                  tooltip: 'Back',
-                  onPressed: () {
-                    path.removeLast();
-                    refresh();
-                  },
-                  icon: const Icon(Icons.arrow_back),
-                ),
-          title: Text(
-            path.lastOrNull?.name ??
-                (widget.remote ? 'Pixel 9' : 'On this device'),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(
-            widget.remote ? 'Simulated paired files' : 'Local demo files',
-          ),
-          trailing: IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
-            onPressed: refresh,
-          ),
-        ),
-        const Divider(),
-        FutureBuilder(
-          future: request,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const LinearProgressIndicator();
-            }
-            if (snapshot.hasError) {
-              return Center(
-                child: TextButton(
-                  onPressed: refresh,
-                  child: const Text('Load failed · Retry'),
-                ),
-              );
-            }
-            final data = snapshot.data;
-            if (data is String) {
-              return Padding(
-                padding: const EdgeInsets.all(16),
-                child: SelectableText(data),
-              );
-            }
-            final entries = data as List<Entry>;
-            if (entries.isEmpty) {
-              return const ListTile(title: Text('This folder is empty'));
-            }
-            return Column(
-              children: [
-                for (final e in entries)
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    leading: Icon(
-                      e.folder
-                          ? Icons.folder_rounded
-                          : Icons.description_outlined,
-                      color: e.folder
-                          ? const Color(0xffeda644)
-                          : colors.primary,
-                    ),
-                    title: Text(e.name),
-                    trailing: e.folder ? const Icon(Icons.chevron_right) : null,
-                    onTap:
-                        e.folder ||
-                            widget.provider.capabilities.contains(
-                              Capability.preview,
-                            )
-                        ? () {
-                            path.add(e);
-                            refresh();
-                          }
-                        : null,
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
+  Future<String> open(ResourceId id) async =>
+      _texts[id] ?? (throw StateError('Unknown file'));
 }

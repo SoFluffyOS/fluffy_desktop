@@ -42,6 +42,7 @@ enum _Page {
 typedef _Setting = ({_Page page, String keywords, Widget control});
 
 class _DesktopSettingsState extends State<DesktopSettings> {
+  final _searchBar = GlobalKey(debugLabel: 'Settings search');
   final _search = TextEditingController();
   final _focus = FocusNode(debugLabel: 'Search settings');
   final _scroll = ScrollController();
@@ -217,6 +218,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
                   : null,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               textStyle: const TextStyle(
+                fontFamily: DesktopStyle.font,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -245,10 +247,75 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         ),
       );
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Row(spacing: 4, children: links),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final em = MediaQuery.textScalerOf(context).scale(13);
+          if (box.maxWidth < em * 23) {
+            return PopupMenuButton<_Page>(
+              tooltip: 'Choose section',
+              onSelected: _select,
+              initialValue: _page,
+              itemBuilder: (_) => [
+                for (final page in _Page.values)
+                  PopupMenuItem(value: page, child: Text(page.label)),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+                child: Row(
+                  children: [
+                    Icon(_page.icon, color: colors.primary, size: 19),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _page.label,
+                        style: TextStyle(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.expand_more_rounded),
+                  ],
+                ),
+              ),
+            );
+          }
+          return Row(
+            children: [
+              for (final page in _Page.values)
+                Expanded(
+                  flex: page == _Page.windows ? 4 : 3,
+                  child: Semantics(
+                    selected: _page == page,
+                    child: TextButton(
+                      onPressed: () => _select(page),
+                      style: TextButton.styleFrom(
+                        foregroundColor: _page == page
+                            ? colors.primary
+                            : colors.onSurface,
+                        backgroundColor: _page == page ? colors.selected : null,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 11,
+                          horizontal: 3,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        page.label,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -277,6 +344,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
           return terms.every(row.keywords.contains);
         }).toList();
         final search = Column(
+          key: _searchBar,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DesktopSearch(

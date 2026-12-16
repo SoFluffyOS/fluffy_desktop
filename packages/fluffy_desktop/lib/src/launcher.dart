@@ -74,6 +74,7 @@ class _LauncherState extends State<_Launcher> {
   }
 
   void _submit() {
+    if (!mounted || !shell._launcher) return;
     final matches = _matches;
     if (matches.isNotEmpty) {
       shell.launch(matches[_index.clamp(0, matches.length - 1)].id);
@@ -81,7 +82,20 @@ class _LauncherState extends State<_Launcher> {
   }
 
   KeyEventResult _navigate(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent || !_query.value.composing.isCollapsed) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      if (event is KeyDownEvent) _submit();
+      return KeyEventResult.handled;
+    }
     final step = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowDown => _columns,
       LogicalKeyboardKey.arrowUp => -_columns,

@@ -393,16 +393,18 @@ class DesktopController extends ChangeNotifier {
     activate(id);
   }
 
-  void saveLayout() {
+  /// A temporary [to] store lets a connection cycle keep a separate snapshot
+  /// without overwriting the user's manually saved layout.
+  void saveLayout({LayoutStore? to}) {
     if (_disposed || access != Access.available) return;
-    store?.write(LayoutRecord.encode(_windows.map((w) => w.record)));
+    (to ?? store)?.write(LayoutRecord.encode(_windows.map((w) => w.record)));
   }
 
   /// Merge the saved layout with living instances. Existing drafts keep their
   /// own geometry even after z-order changes. Extra windows are never closed.
-  void restoreLayout() {
+  void restoreLayout({LayoutStore? from}) {
     if (_disposed || access != Access.available) return;
-    final records = LayoutRecord.decode(store?.read());
+    final records = LayoutRecord.decode((from ?? store)?.read());
     if (records.isEmpty) return;
     final remaining = [..._windows];
     final created = <DesktopWindow>[];
