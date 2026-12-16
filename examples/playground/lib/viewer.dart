@@ -19,16 +19,8 @@ class _SimulatedPhoneState extends State<SimulatedPhone> {
     return LayoutBuilder(
       builder: (context, box) {
         final inset = box.maxHeight >= 420 ? 22.0 : 8.0;
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              radius: .95,
-              colors: [
-                colors.primary.withValues(alpha: .17),
-                colors.surfaceContainerLow,
-              ],
-            ),
-          ),
+        return ColoredBox(
+          color: Color.lerp(colors.surfaceContainerLow, colors.primary, .095)!,
           child: Column(
             children: [
               Flexible(
@@ -130,59 +122,7 @@ class _PhoneFrame extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xff724891),
-                        Color(0xff48387b),
-                        Color(0xff155574),
-                      ],
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  left: -86,
-                  top: 160,
-                  width: 340,
-                  height: 440,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: [
-                          Color(0xffc796f3),
-                          Color(0xff6f5ac9),
-                          Color(0xff23337d),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  right: -136,
-                  bottom: -116,
-                  width: 380,
-                  height: 380,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xff7dd2e5),
-                          Color(0xff347ba2),
-                          Color(0xff26477a),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                const CustomPaint(painter: _PhoneWallpaper()),
                 Positioned(
                   top: 12,
                   left: 18,
@@ -231,6 +171,44 @@ class _PhoneFrame extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _PhoneWallpaper extends CustomPainter {
+  const _PhoneWallpaper();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Small local coordinates keep the shader's squared distances within
+    // range on devices that interpolate gradients at half precision.
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 200);
+    final paint = Paint();
+    const sky = Rect.fromLTWH(0, 0, 100, 200);
+    final violet = Rect.fromCircle(center: const Offset(32, 141), radius: 64);
+    final blue = Rect.fromCircle(center: const Offset(80, 172), radius: 71);
+    paint.shader = const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xff724891), Color(0xff48387b), Color(0xff155574)],
+    ).createShader(sky);
+    canvas.drawRect(sky, paint);
+    paint.shader = const LinearGradient(
+      begin: Alignment.topRight,
+      end: Alignment.bottomLeft,
+      colors: [Color(0xffc796f3), Color(0xff6f5ac9), Color(0xff23337d)],
+    ).createShader(violet);
+    canvas.drawOval(violet, paint);
+    paint.shader = const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xff7dd2e5), Color(0xff347ba2), Color(0xff26477a)],
+    ).createShader(blue);
+    canvas.drawOval(blue, paint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PhoneWallpaper oldDelegate) => false;
 }
 
 class _LockScreen extends StatelessWidget {

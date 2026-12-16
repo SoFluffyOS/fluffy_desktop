@@ -75,8 +75,16 @@ class _AuroraState extends State<Aurora> {
     final interactive =
         widget.interactive && !MediaQuery.disableAnimationsOf(context);
     if (shader == null) {
-      return DecoratedBox(
-        decoration: BoxDecoration(gradient: widget.wallpaper.preview(dark)),
+      // Keep the fallback gradient in a small coordinate space. Some GL
+      // renderers use half precision for squared gradient distances.
+      return FittedBox(
+        fit: BoxFit.fill,
+        child: SizedBox.square(
+          dimension: 120,
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: widget.wallpaper.preview(dark)),
+          ),
+        ),
       );
     }
     return ExcludeSemantics(
