@@ -1,0 +1,475 @@
+import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../preferences.dart';
+
+part 'appearance.dart';
+part 'shortcuts.dart';
+
+/// A searchable settings window. Pass the same controller, preferences and
+/// feature flags as the surrounding desktop. The host owns both objects.
+class DesktopSettings extends StatefulWidget {
+  const DesktopSettings({
+    super.key,
+    required this.controller,
+    required this.preferences,
+    this.allowSnap = true,
+    this.showClock = true,
+    this.allowWallpaper = true,
+  });
+
+  final DesktopController controller;
+  final DesktopPreferences preferences;
+  final bool allowSnap, showClock, allowWallpaper;
+
+  @override
+  State<DesktopSettings> createState() => _DesktopSettingsState();
+}
+
+enum _Page {
+  appearance('Appearance', Icons.palette_outlined),
+  windows('Dock & windows', Icons.space_dashboard_outlined),
+  shortcuts('Shortcuts', Icons.keyboard_alt_outlined);
+
+  const _Page(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+typedef _Setting = ({_Page page, String keywords, Widget control});
+
+class _DesktopSettingsState extends State<DesktopSettings> {
+  final _search = TextEditingController();
+  final _focus = FocusNode(debugLabel: 'Search settings');
+  final _scroll = ScrollController();
+  _Page _page = _Page.appearance;
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(_updateQuery);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _focus.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _updateQuery() {
+    final next = _search.text.trim().toLowerCase();
+    if (next == _query) return;
+    setState(() => _query = next);
+    _toTop();
+  }
+
+  void _toTop() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _select(_Page page) {
+    setState(() => _page = page);
+    _search.clear();
+    _focus.unfocus();
+    _toTop();
+  }
+
+  Iterable<_Setting> _catalog() sync* {
+    final prefs = widget.preferences;
+    final keys = prefs.keymap;
+    _Setting row(_Page page, String label, Widget child) => (
+      page: page,
+      keywords: '${page.label} $label'.toLowerCase(),
+      control: child,
+    );
+    _Setting toggle(
+      _Page page,
+      String label,
+      String terms,
+      IconData icon,
+      bool enabled,
+      ValueChanged<bool> onChange,
+    ) => row(
+      page,
+      '$label $terms',
+      _Toggle(label: label, icon: icon, value: enabled, onChange: onChange),
+    );
+    yield toggle(
+      _Page.appearance,
+      'Dark theme',
+      'light mode color',
+      Icons.dark_mode_outlined,
+      prefs.dark,
+      (v) => prefs.dark = v,
+    );
+    yield row(
+      _Page.appearance,
+      'Accent color ${DesktopAccent.values.map((v) => v.label).join(' ')}',
+      _AccentPicker(prefs),
+    );
+    if (widget.allowWallpaper) {
+      yield row(
+        _Page.appearance,
+        'Wallpaper background ${DesktopWallpaper.values.map((v) => v.label).join(' ')}',
+        _WallpaperPicker(prefs),
+      );
+    }
+    yield toggle(
+      _Page.appearance,
+      'Transparency',
+      'blur frosted glass',
+      Icons.blur_on_rounded,
+      prefs.translucent,
+      (v) => prefs.translucent = v,
+    );
+    yield toggle(
+      _Page.appearance,
+      'Reduce motion',
+      'disable animations accessibility',
+      Icons.motion_photos_off_outlined,
+      prefs.reduceMotion,
+      (v) => prefs.reduceMotion = v,
+    );
+    if (widget.showClock) {
+      yield toggle(
+        _Page.windows,
+        'Show clock',
+        'date time',
+        Icons.schedule_rounded,
+        prefs.showClock,
+        (v) => prefs.showClock = v,
+      );
+    }
+    yield toggle(
+      _Page.windows,
+      'Hide dock when maximized',
+      'auto hide taskbar',
+      Icons.dock_outlined,
+      prefs.hideDock,
+      (v) => prefs.hideDock = v,
+    );
+    if (widget.allowSnap) {
+      yield toggle(
+        _Page.windows,
+        'Snap at screen edges',
+        'tile drag corners',
+        Icons.vertical_split_outlined,
+        prefs.edgeSnap,
+        (v) => prefs.edgeSnap = v,
+      );
+    }
+    if (widget.controller.store != null) {
+      yield row(
+        _Page.windows,
+        'Layout save restore window positions',
+        _LayoutPanel(controller: widget.controller),
+      );
+    }
+    final apps = widget.controller.provider.applications.toList();
+    if (apps.isNotEmpty) {
+      yield row(
+        _Page.windows,
+        'Pinned apps pin unpin taskbar ${apps.map((app) => app.title).join(' ')}',
+        _PinnedApps(apps: apps, prefs: prefs),
+      );
+    }
+    yield row(
+      _Page.shortcuts,
+      'Keyboard keymap profile standard navigation preset',
+      _ShortcutProfiles(keys),
+    );
+    for (final command in DesktopCommand.values) {
+      if (command.isSnap && !widget.allowSnap) continue;
+      yield row(
+        _Page.shortcuts,
+        'Keyboard keymap ${command.label} ${keys.label(command)} ${keys.isCustom(command) ? 'modified custom' : ''}',
+        _ShortcutRow(keys: keys, command: command),
+      );
+    }
+    yield row(
+      _Page.shortcuts,
+      'Keyboard keymap reset defaults',
+      _ResetShortcuts(keys),
+    );
+  }
+
+  Widget _navigation(bool rail) {
+    final colors = Theme.of(context).colorScheme;
+    final links = [
+      for (final page in _Page.values)
+        Semantics(
+          selected: _query.isEmpty && _page == page,
+          child: TextButton.icon(
+            onPressed: () => _select(page),
+            style: TextButton.styleFrom(
+              alignment: Alignment.centerLeft,
+              foregroundColor: _query.isEmpty && _page == page
+                  ? colors.primary
+                  : colors.onSurface,
+              backgroundColor: _query.isEmpty && _page == page
+                  ? colors.selected
+                  : null,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: Icon(page.icon, size: 18),
+            label: Text(page.label),
+          ),
+        ),
+    ];
+    if (rail) {
+      return Container(
+        width: 178,
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerLow,
+          border: Border(right: BorderSide(color: colors.hairline)),
+        ),
+        child: SingleChildScrollView(
+          primary: false,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 5,
+            children: links,
+          ),
+        ),
+      );
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(spacing: 4, children: links),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.preferences,
+    builder: (context, _) => LayoutBuilder(
+      builder: (context, box) {
+        final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
+        final rail = box.maxWidth >= 578 && !largeText;
+        final short = box.maxHeight < (largeText ? 310 : 222);
+        final inset = box.maxWidth < 340 ? 10.0 : 16.0;
+        final colors = Theme.of(context).colorScheme;
+        final terms = _query
+            .split(RegExp(r'[\s+]+'))
+            .where((v) => v.isNotEmpty)
+            .toList();
+        final items = _catalog().where((row) {
+          if (_query.isEmpty) return row.page == _page;
+          // Match complete chords without matching "L" inside "Ctrl".
+          if (_query.contains('+')) {
+            return row.keywords
+                .replaceAll(' ', '')
+                .contains(_query.replaceAll(' ', ''));
+          }
+          return terms.every(row.keywords.contains);
+        }).toList();
+        final search = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DesktopSearch(
+              controller: _search,
+              focusNode: _focus,
+              hint: 'Search settings',
+            ),
+            if (!rail && _query.isEmpty) _navigation(false),
+          ],
+        );
+        final content = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (short) search,
+            if (_query.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Text(
+                  items.isEmpty
+                      ? 'No matching settings'
+                      : '${items.length} ${items.length == 1 ? 'result' : 'results'}',
+                  style: TextStyle(fontSize: 13, color: colors.secondaryText),
+                ),
+              ),
+            for (final page in _Page.values)
+              if (items.any((e) => e.page == page)) ...[
+                if (rail || _query.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16, bottom: 4),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        page.label,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                _SettingsGroup(
+                  children: [
+                    for (final item in items.where((e) => e.page == page))
+                      item.control,
+                  ],
+                ),
+              ],
+          ],
+        );
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (rail) _navigation(true),
+            Expanded(
+              key: const ValueKey('settings-content'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!short)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(inset, inset, inset, 4),
+                      child: search,
+                    ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      padding: EdgeInsets.fromLTRB(
+                        inset,
+                        short ? inset : 0,
+                        inset,
+                        inset + 10,
+                      ),
+                      child: content,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.hairline),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            if (index > 0) const Divider(indent: 13, endIndent: 13),
+            child,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LayoutPanel extends StatefulWidget {
+  const _LayoutPanel({required this.controller});
+  final DesktopController controller;
+  @override
+  State<_LayoutPanel> createState() => _LayoutPanelState();
+}
+
+class _LayoutPanelState extends State<_LayoutPanel> {
+  String? _status;
+  void _save() {
+    widget.controller.saveLayout();
+    setState(() => _status = 'Layout saved');
+  }
+
+  void _restore() {
+    widget.controller.restoreLayout();
+    if (mounted) setState(() => _status = 'Layout restored');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stored = LayoutRecord.decode(widget.controller.store?.read());
+    return _Field(
+      title: 'Window layout',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Save open apps and window positions. Drafts stay in memory.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.secondaryText,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 4,
+            children: [
+              TextButton(onPressed: _save, child: const Text('Save layout')),
+              TextButton(
+                onPressed: stored.isEmpty ? null : _restore,
+                child: const Text('Restore layout'),
+              ),
+            ],
+          ),
+          if (_status != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                _status!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PinnedApps extends StatelessWidget {
+  const _PinnedApps({required this.apps, required this.prefs});
+  final List<Application> apps;
+  final DesktopPreferences prefs;
+  @override
+  Widget build(BuildContext context) => _Field(
+    title: 'Pinned apps',
+    child: Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        for (final app in apps)
+          FilterChip(
+            label: Text(app.title),
+            selected: prefs.isPinned(app.id),
+            onSelected: (v) => prefs.pin(app.id, pinned: v),
+          ),
+      ],
+    ),
+  );
+}

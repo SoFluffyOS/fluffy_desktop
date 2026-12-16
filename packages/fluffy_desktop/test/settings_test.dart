@@ -1,0 +1,204 @@
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const docs = AppId('docs');
+const preferences = AppId('prefs');
+
+class Catalog implements ApplicationProvider {
+  @override
+  Iterable<Application> get applications => const [
+    Application(docs, 'Docs'),
+    Application(preferences, 'Preferences'),
+  ];
+
+  @override
+  Future<WindowSurface> launch(AppId app, WindowId window) async =>
+      WindowSurface(const SizedBox());
+}
+
+void main() {
+  late DesktopPreferences prefs;
+  late DesktopController desktop;
+  late MemoryLayoutStore store;
+
+  setUp(() {
+    prefs = DesktopPreferences();
+    store = MemoryLayoutStore();
+    desktop = DesktopController(Catalog(), store: store);
+  });
+
+  tearDown(() {
+    prefs.dispose();
+    desktop.dispose();
+  });
+
+  Future<void> mount(
+    WidgetTester t, {
+    double scale = 1,
+    bool features = true,
+  }) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: prefs.style.theme,
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Scaffold(
+            body: DesktopSettings(
+              controller: desktop,
+              preferences: prefs,
+              allowSnap: features,
+              allowWallpaper: features,
+              showClock: features,
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester t, Finder item) async {
+    await t.ensureVisible(item);
+    await t.pumpAndSettle();
+    await t.tap(item);
+    await t.pumpAndSettle();
+  }
+
+  Future<void> search(WidgetTester t, String query) async {
+    await t.enterText(find.byType(TextField), query);
+    await t.pumpAndSettle();
+  }
+
+  Future<void> combo(WidgetTester t, LogicalKeyboardKey key) async {
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(key);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('appearance, dock, layout and pins update the same instance', (
+    t,
+  ) async {
+    desktop.open(docs);
+    await mount(t);
+    await tap(t, find.text('Dark theme'));
+    await tap(t, find.byTooltip('Violet'));
+    await tap(t, find.text('Shore'));
+    await tap(t, find.text('Reduce motion'));
+    await tap(t, find.text('Transparency'));
+    expect(prefs.dark, isFalse);
+    expect(prefs.accent, DesktopAccent.violet);
+    expect(prefs.wallpaper, DesktopWallpaper.shore);
+    expect(prefs.reduceMotion, isTrue);
+    expect(prefs.translucent, isFalse);
+    await tap(t, find.text('Dock & windows'));
+    await tap(t, find.text('Docs'));
+    expect(prefs.isPinned(docs), isFalse);
+    await tap(t, find.text('Show clock'));
+    await tap(t, find.text('Snap at screen edges'));
+    await tap(t, find.text('Hide dock when maximized'));
+    expect(prefs.showClock, isFalse);
+    expect(prefs.edgeSnap, isFalse);
+    expect(prefs.hideDock, isTrue);
+    await tap(t, find.text('Save layout'));
+    expect(find.text('Layout saved'), findsOneWidget);
+    expect(LayoutRecord.decode(store.read()).single.app, docs);
+    desktop.close(desktop.active!.id);
+    await tap(t, find.text('Restore layout'));
+    expect(find.text('Layout restored'), findsOneWidget);
+    expect(desktop.active!.app.id, docs);
+  });
+
+  testWidgets(
+    'search includes keys, matches across groups, and omits disabled features',
+    (t) async {
+      await mount(t, features: false);
+      await search(t, 'wallpaper');
+      expect(find.text('No matching settings'), findsOneWidget);
+      for (final query in ['snap', 'clock']) {
+        await search(t, query);
+        expect(find.text('No matching settings'), findsOneWidget);
+      }
+      await search(t, 'WINDOW KEYMAP Next');
+      expect(find.text('Next window'), findsOneWidget);
+      await search(t, 'ctrl+Shift+L');
+      expect(find.text('Show launcher'), findsOneWidget);
+      expect(find.text('Close window'), findsNothing);
+      await search(t, 'win');
+      expect(find.text('Save layout'), findsOneWidget);
+      expect(find.text('Next window'), findsOneWidget);
+      await tap(t, find.byTooltip('Clear search'));
+      expect(find.text('Dark theme'), findsOneWidget);
+    },
+  );
+
+  testWidgets('recording validates, cancels, applies and resets by profile', (
+    t,
+  ) async {
+    final keys = prefs.keymap;
+    const command = DesktopCommand.cycle;
+    await mount(t);
+    await tap(t, find.text('Shortcuts'));
+    await tap(t, find.text('Next window'));
+    await combo(t, LogicalKeyboardKey.keyK);
+    expect(find.textContaining('Already used by Close window'), findsOneWidget);
+    await combo(t, LogicalKeyboardKey.keyT);
+    expect(find.textContaining('Reserved shortcut'), findsOneWidget);
+    await combo(t, LogicalKeyboardKey.keyF);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(keys.letter(command), 'Y');
+    await tap(t, find.text('Next window'));
+    await combo(t, LogicalKeyboardKey.keyF);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(keys.letter(command), 'F');
+    await tap(t, find.text('Navigation'));
+    expect(keys.label(command), 'Ctrl + Alt + Page Down');
+    await tap(t, find.text('Next window'));
+    await tap(t, find.text('Unassign'));
+    await tap(t, find.text('Apply'));
+    expect(keys.binding(command), isNull);
+    await tap(t, find.text('Reset shortcuts'));
+    await tap(t, find.text('Reset'));
+    expect(keys.label(command), 'Ctrl + Alt + Page Down');
+    await tap(t, find.text('Standard'));
+    expect(keys.letter(command), 'F');
+    await tap(t, find.text('Next window'));
+    await tap(t, find.text('Use default'));
+    await tap(t, find.text('Apply'));
+    expect(keys.letter(command), 'Y');
+    expect(keys.customized, isFalse);
+  });
+
+  testWidgets('the shortcut picker also works without a keyboard', (t) async {
+    await mount(t);
+    await search(t, 'close window');
+    await tap(t, find.text('Close window'));
+    await tap(t, find.text('Choose shortcut'));
+    await tap(t, find.text('Ctrl + Shift + F').last);
+    await tap(t, find.text('Apply'));
+    expect(prefs.keymap.letter(DesktopCommand.close), 'F');
+  });
+
+  testWidgets('settings stay scrollable with large print and little space', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(264, 210));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await mount(t, scale: 1.85);
+    await tap(t, find.text('Reduce motion'));
+    expect(prefs.reduceMotion, isTrue);
+    await t.ensureVisible(find.byType(TextField));
+    await search(t, 'keymap');
+    await tap(t, find.text('Close window'));
+    await tap(t, find.text('Unassign'));
+    await tap(t, find.text('Apply'));
+    expect(prefs.keymap.binding(DesktopCommand.close), isNull);
+    expect(t.takeException(), isNull);
+  });
+}

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 part 'files.dart';
-part 'settings.dart';
 
 const notes = AppId('notes'),
     files = AppId('files'),
@@ -96,8 +94,9 @@ class DemoHost extends StatefulWidget {
 }
 
 class _DemoHostState extends State<DemoHost> {
-  final keys = DesktopKeymap();
-  final dark = ValueNotifier(true);
+  late final preferences = DesktopPreferences(
+    accent: widget.remote ? DesktopAccent.violet : DesktopAccent.mint,
+  );
   final store = MemoryLayout();
   late final DesktopController c;
   bool started = false;
@@ -108,7 +107,7 @@ class _DemoHostState extends State<DemoHost> {
       DemoProvider(
         widget.remote,
         SampleFiles(widget.remote),
-        (_) => _Settings(keys: keys, dark: dark, desktop: c, store: store),
+        (_) => DesktopSettings(preferences: preferences, controller: c),
       ),
       store: store,
     );
@@ -146,8 +145,7 @@ class _DemoHostState extends State<DemoHost> {
   @override
   void dispose() {
     c.dispose();
-    keys.dispose();
-    dark.dispose();
+    preferences.dispose();
     super.dispose();
   }
 
@@ -162,53 +160,41 @@ class _DemoHostState extends State<DemoHost> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: dark,
-    builder: (context, value, _) => FluffyDesktop(
-      controller: c,
-      keymap: keys,
-      settingsId: settings,
-      style: DesktopStyle(
-        dark: value,
-        accent: Color(widget.remote ? 0xffac8aff : 0xff50cdbb),
-      ),
-      iconBuilder: icon,
-      systemTrayBuilder: (context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.remote)
-            IconButton(
-              tooltip: c.access == Access.available
-                  ? 'Disconnect'
-                  : 'Reconnect',
-              onPressed: () {
-                if (c.access == Access.available) {
-                  c.saveLayout();
-                  c.setAccess(Access.disconnected);
-                } else {
-                  c.setAccess(Access.available);
-                  c.restoreLayout();
-                }
-              },
-              icon: Icon(
-                c.access == Access.available ? Icons.link : Icons.link_off,
-              ),
+  Widget build(BuildContext context) => FluffyDesktop(
+    controller: c,
+    preferences: preferences,
+    settingsId: settings,
+    iconBuilder: icon,
+    systemTrayBuilder: (context) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.remote)
+          IconButton(
+            tooltip: c.access == Access.available ? 'Disconnect' : 'Reconnect',
+            onPressed: () {
+              if (c.access == Access.available) {
+                c.saveLayout();
+                c.setAccess(Access.disconnected);
+              } else {
+                c.setAccess(Access.available);
+                c.restoreLayout();
+              }
+            },
+            icon: Icon(
+              c.access == Access.available ? Icons.link : Icons.link_off,
             ),
-          if (widget.onSwitch != null)
-            TextButton(
-              onPressed: widget.onSwitch,
-              child: Text(widget.remote ? 'Ferret ⇄' : 'Otter ⇄'),
-            )
-          else
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                'Otter',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-        ],
-      ),
+          ),
+        if (widget.onSwitch != null)
+          TextButton(
+            onPressed: widget.onSwitch,
+            child: Text(widget.remote ? 'Ferret ⇄' : 'Otter ⇄'),
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Text('Otter', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+      ],
     ),
   );
 }
