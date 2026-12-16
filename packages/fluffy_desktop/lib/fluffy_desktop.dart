@@ -28,6 +28,7 @@ class FluffyDesktop extends StatefulWidget {
     this.iconBuilder,
     this.systemTrayBuilder,
     this.launcherBuilder,
+    this.settingsId,
     this.wallpaper,
     this.showClock = true,
     this.allowSnap = true,
@@ -38,6 +39,7 @@ class FluffyDesktop extends StatefulWidget {
   final IconBuilder? iconBuilder;
   final WidgetBuilder? systemTrayBuilder;
   final LauncherBuilder? launcherBuilder;
+  final AppId? settingsId;
   final Widget? wallpaper;
   final bool showClock, allowSnap;
   @override
@@ -124,6 +126,34 @@ class _DesktopState extends State<FluffyDesktop> {
         toggle();
       case DesktopCommand.cycle:
         c.cycle();
+      case DesktopCommand.previous:
+        final others = c.windows.reversed.where(
+          (w) => !w.minimized && !w.active,
+        );
+        if (others.isNotEmpty) c.activate(others.first.id);
+      case DesktopCommand.settings:
+        final settings = widget.settingsId;
+        if (settings == null) return KeyEventResult.ignored;
+        launch(settings);
+      case DesktopCommand.maximize:
+        if (id != null) {
+          if (c.active?.placement == Placement.maximized) {
+            c.restore(id);
+          } else {
+            c.maximize(id);
+          }
+        }
+      case DesktopCommand.minimize:
+        if (id != null) c.minimize(id);
+      case DesktopCommand.restore:
+        if (id != null) c.restore(id);
+      case DesktopCommand.topLeft:
+      case DesktopCommand.topRight:
+      case DesktopCommand.bottomLeft:
+      case DesktopCommand.bottomRight:
+        if (id != null && widget.allowSnap) {
+          c.place(id, Placement.values.byName(action.name));
+        }
       case DesktopCommand.close:
         if (id != null) c.close(id);
       case DesktopCommand.left:

@@ -140,7 +140,7 @@ class _RecorderState extends State<_Recorder> {
         error ??
             (pending == null
                 ? 'Press Ctrl + Shift + a letter'
-                : 'Ctrl + Shift + $pending'),
+                : DesktopKeymap.describe(pending!)),
       ),
       actions: [
         TextButton(

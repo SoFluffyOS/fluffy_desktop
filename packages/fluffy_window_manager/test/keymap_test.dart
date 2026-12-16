@@ -1,0 +1,119 @@
+import 'dart:convert';
+
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late DesktopKeymap keys;
+  setUp(() => keys = DesktopKeymap());
+  tearDown(() => keys.dispose());
+
+  test('each preset has one valid distinct binding per command', () {
+    for (final profile in ShortcutProfile.values) {
+      keys.profile = profile;
+      final current = DesktopCommand.values.map(keys.binding).toSet();
+      expect(current.length, DesktopCommand.values.length);
+      for (final command in DesktopCommand.values) {
+        expect(keys.lookup(keys.label(command)), command);
+        expect(DesktopKeymap.reserved(keys.binding(command)!), isFalse);
+      }
+    }
+  });
+
+  test('rejected edits keep prior bindings and per-profile overrides', () {
+    expect(keys.assign(DesktopCommand.launcher, 'B'), isTrue);
+    expect(keys.assign(DesktopCommand.cycle, 'B'), isFalse);
+    expect(keys.lookup('B'), DesktopCommand.launcher);
+    for (final blocked in [
+      'ctrl+c',
+      'ctrl+shift+v',
+      'ctrl+shift+t',
+      'meta+q',
+      'alt+f4',
+      'alt+tab',
+      'ctrl+alt+h',
+      'ctrl+tab',
+      'ctrl+shift+left',
+      'ctrl+shift+z',
+    ]) {
+      expect(keys.assign(DesktopCommand.close, blocked), isFalse);
+    }
+    expect(keys.lookup('K'), DesktopCommand.close);
+    keys.profile = ShortcutProfile.navigation;
+    expect(keys.lookup('B'), isNull);
+    expect(keys.lookup('Ctrl + Alt + Left'), DesktopCommand.left);
+    keys.unbind(DesktopCommand.left);
+    expect(keys.lookup('ctrl+alt+left'), isNull);
+    keys.profile = ShortcutProfile.standard;
+    expect(keys.lookup('B'), DesktopCommand.launcher);
+    keys.reset();
+    expect(keys.lookup('L'), DesktopCommand.launcher);
+    keys.profile = ShortcutProfile.navigation;
+    expect(keys.binding(DesktopCommand.left), isNull);
+    expect(keys.resetCommand(DesktopCommand.left), isTrue);
+    expect(keys.customized, isFalse);
+  });
+
+  test('swaps and disabled actions round-trip through plain JSON', () {
+    keys.unbind(DesktopCommand.cycle);
+    keys.assign(DesktopCommand.launcher, 'Y');
+    keys.assign(DesktopCommand.cycle, 'L');
+    keys.unbind(DesktopCommand.close);
+    expect(keys.resetCommand(DesktopCommand.cycle), isFalse);
+    final restored = DesktopKeymap();
+    addTearDown(restored.dispose);
+    restored.restore(jsonDecode(jsonEncode(keys.toJson())));
+    expect(restored.lookup('L'), DesktopCommand.cycle);
+    expect(restored.lookup('Y'), DesktopCommand.launcher);
+    expect(restored.binding(DesktopCommand.close), isNull);
+    restored.reset();
+    expect(keys.binding(DesktopCommand.close), isNull);
+  });
+
+  test('malformed or conflicting saved chords never hijack input', () {
+    keys.restore({
+      'version': 1,
+      'profile': 'standard',
+      'overrides': {
+        'standard': {'launcher': 'ctrl+alt+h', 'cycle': 'K', 'close': 'K'},
+        'navigation': {'left': false, 'right': 42, 'unknown': 'L'},
+      },
+    });
+    expect(keys.customized, isFalse);
+    expect(keys.lookup('K'), DesktopCommand.close);
+    keys.restore({'version': 2, 'profile': 'navigation', 'overrides': {}});
+    expect(keys.profile, ShortcutProfile.standard);
+  });
+
+  testWidgets(
+    'translated events ignore modifier-only presses and printable AltGr input',
+    (tester) async {
+      final handled = <DesktopCommand>[];
+      keys.profile = ShortcutProfile.navigation;
+      await tester.pumpWidget(
+        Focus(
+          autofocus: true,
+          onKeyEvent: (_, event) {
+            final command = keys.lookup(DesktopKeymap.chord(event));
+            if (command == null) return KeyEventResult.ignored;
+            handled.add(command);
+            return KeyEventResult.handled;
+          },
+          child: const SizedBox(),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.comma);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(handled, [DesktopCommand.left, DesktopCommand.settings]);
+    },
+  );
+}

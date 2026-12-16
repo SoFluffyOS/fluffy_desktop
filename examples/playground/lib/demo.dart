@@ -167,6 +167,7 @@ class _DemoHostState extends State<DemoHost> {
     builder: (context, value, _) => FluffyDesktop(
       controller: c,
       keymap: keys,
+      settingsId: settings,
       style: DesktopStyle(
         dark: value,
         accent: Color(widget.remote ? 0xffac8aff : 0xff50cdbb),
