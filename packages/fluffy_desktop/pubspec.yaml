@@ -1,0 +1,21 @@
+name: fluffy_desktop
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  material_ui: ^1.1.0
+  flutter:
+    sdk: flutter
+  fluffy_desktop_core:
+    path: ../fluffy_desktop_core
+  fluffy_design:
+    path: ../fluffy_design
+  fluffy_window_manager:
+    path: ../fluffy_window_manager
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

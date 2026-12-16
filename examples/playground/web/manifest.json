@@ -1,0 +1,16 @@
+{
+  "name": "Fluffy Desktop",
+  "short_name": "Fluffy Desktop",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#11233C",
+  "theme_color": "#11233C",
+  "description": "Offline desktop playground",
+  "icons": [
+    {
+      "src": "brand.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+name: fluffy_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.0
+workspace:
+  - packages/fluffy_desktop_core
+  - packages/fluffy_design
+  - packages/fluffy_window_manager
+  - packages/fluffy_desktop
+  - examples/playground
+dev_dependencies:
+  flutter_lints: ^6.0.0

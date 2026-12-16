@@ -1,0 +1,114 @@
+import 'dart:async';
+
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class Provider implements ApplicationProvider {
+  final pending = Completer<WindowSurface>();
+  @override
+  Iterable<Application> get applications => const [
+    Application(AppId('a'), 'A'),
+    Application(AppId('b'), 'B', multiple: true),
+  ];
+  @override
+  Future<WindowSurface> launch(AppId app, WindowId window) => pending.future;
+}
+
+class Store implements LayoutStore {
+  String? content;
+  @override
+  String? read() => content;
+  @override
+  void write(String layout) => content = layout;
+}
+
+void main() {
+  testWidgets('round trip on a smaller display reuses live windows once', (
+    t,
+  ) async {
+    final store = Store();
+    final c = DesktopController(Provider(), store: store);
+    addTearDown(c.dispose);
+    final first = c.open(const AppId('b'))!;
+    final second = c.open(const AppId('b'))!;
+    c.move(first, const Offset(340, 0));
+    c.minimize(second);
+    c.saveLayout();
+    c.close(second);
+    c.move(first, const Offset(-340, 0));
+    c.viewport(const Size(320, 180));
+    c.restoreLayout();
+    c.restoreLayout();
+    expect(c.windows.length, 2);
+    expect(c.active!.id, first);
+    expect(c.active!.bounds.width, 320);
+    expect(c.active!.bounds.x, 0);
+    expect(c.windows.last.minimized, isTrue);
+  });
+  for (final disconnect in [true, false]) {
+    testWidgets(
+      'late launch released once after ${disconnect ? 'disconnect' : 'close'}',
+      (t) async {
+        final events = <WindowEvent>[];
+        final provider = Provider(),
+            c = DesktopController(provider, onEvent: events.add);
+        final id = c.open(const AppId('a'))!;
+        expect(c.open(const AppId('a')), id);
+        if (disconnect) {
+          c.setAccess(Access.disconnected);
+        } else {
+          c.close(id);
+        }
+        var count = 0;
+        provider.pending.complete(
+          WindowSurface(const SizedBox(), onDispose: () => count++),
+        );
+        await t.pump();
+        expect(c.windows, isEmpty);
+        c.dispose();
+        expect(count, 1);
+        expect(events.map((e) => e.type), [
+          WindowEventType.opened,
+          WindowEventType.closed,
+        ]);
+      },
+    );
+  }
+  testWidgets('focus fallback and restore preserve floating bounds', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    final a = c.open(const AppId('b'))!, b = c.open(const AppId('b'))!;
+    expect(a, isNot(b));
+    c.minimize(b);
+    expect(c.active?.id, a);
+    final x = c.active!.bounds.x;
+    c.snap(a, left: false);
+    c.maximize(a);
+    c.restore(a);
+    expect(c.active!.placement, Placement.right);
+    c.restore(a);
+    expect(c.active!.bounds.x, x);
+    c.restore(b);
+    c.close(b);
+    expect(c.active?.id, a);
+  });
+  testWidgets('physical scaling and coalescing', (t) async {
+    final sizes = <double>[];
+    final surface = WindowSurface(
+      const SizedBox(),
+      onSize: (size, dpr) => sizes.add(size.width * dpr),
+    );
+    for (var i = 1; i <= 20; i++) {
+      surface.resize(Size.square(i.toDouble()), 2);
+    }
+    expect(sizes, [2]);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(sizes, [2, 40]);
+    surface.resize(const Size.square(21), 2);
+    surface.dispose();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(sizes, [2, 40]);
+  });
+}
