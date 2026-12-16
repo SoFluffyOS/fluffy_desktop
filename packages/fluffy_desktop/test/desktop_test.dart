@@ -188,6 +188,41 @@ void main() {
   );
 
   testWidgets(
+    'opening an app while the IME is visible uses the full compact layout after dismissal',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(412, 840);
+      addTearDown(t.view.resetDevicePixelRatio);
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetViewInsets);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FluffyDesktop(
+              controller: controller,
+              onReady: (desktop) => desktop.openWorkspace(notes),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final normal = controller.active!.bounds;
+      await t.enterText(find.byType(TextField), 'Retained');
+      t.view.viewInsets = const FakeViewPadding(bottom: 344);
+      await t.pumpAndSettle();
+      expect(controller.active!.bounds.height, lessThan(normal.height));
+      await tap(t, find.byTooltip('Open Files'));
+      expect(controller.active!.app.id, files);
+      expect(controller.active!.bounds.height, lessThan(normal.height));
+      expect(controller.active!.record.bounds, normal);
+      t.view.resetViewInsets();
+      await t.pumpAndSettle();
+      expect(controller.active!.bounds, normal);
+      expect(find.text('Retained'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'drag previews a corner, snaps on release and lifts back at the grab point',
     (t) async {
       final id = controller.open(notes)!;

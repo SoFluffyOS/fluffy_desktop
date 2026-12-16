@@ -141,7 +141,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   }
 
   void _setViewport(Size size) {
-    controller.viewport(size);
+    // Scaffold may remove MediaQuery's inset after reducing its body height.
+    controller.viewport(
+      size,
+      transient: View.of(context).viewInsets.bottom > 0,
+    );
     if (!_ready && !size.isEmpty) {
       _ready = true;
       widget.onReady?.call(controller);

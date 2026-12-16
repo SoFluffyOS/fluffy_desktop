@@ -66,6 +66,7 @@ class DesktopController extends ChangeNotifier {
   final _recent = <AppId>[];
 
   WorkArea _area = (width: 1024, height: 680);
+  WorkArea? _launchArea;
   int _sequence = 0;
   Access _access = Access.available;
   bool _visible = true;
@@ -116,11 +117,14 @@ class DesktopController extends ChangeNotifier {
     );
   }
 
-  void viewport(Size size) {
+  /// [transient] insets (such as an on-screen keyboard) constrain the live
+  /// windows but should not become the normal size of newly opened windows.
+  void viewport(Size size, {bool transient = false}) {
     if (_disposed || !size.isFinite || size.width < 0 || size.height < 0) {
       return;
     }
     final next = (width: size.width, height: size.height);
+    if (!transient || _launchArea?.width != size.width) _launchArea = next;
     if (_area == next) return;
     _area = next;
     for (final window in windows) {
@@ -197,6 +201,7 @@ class DesktopController extends ChangeNotifier {
 
   DesktopWindow _create(Application app, LayoutRecord? layout) {
     final offset = (_windows.length % 5) * 32.0;
+    final normal = _launchArea ?? _area;
     int? slot;
     if (app.multiple) {
       final next = _nextSlot[app.id] ?? 0;
@@ -209,8 +214,8 @@ class DesktopController extends ChangeNotifier {
     final record = LayoutRecord(
       app.id,
       layout?.bounds ??
-          (_area.width < 600
-              ? Bounds(8, 8, _area.width - 16, _area.height - 16).fit(_area)
+          (normal.width < 600
+              ? Bounds(8, 8, normal.width - 16, normal.height - 16).fit(normal)
               : Bounds(28 + offset, 24 + offset, 600, 440)),
       layout?.placement ?? Placement.floating,
       layout?.minimized ?? false,
