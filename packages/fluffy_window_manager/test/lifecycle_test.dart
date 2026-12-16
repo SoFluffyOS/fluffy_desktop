@@ -181,6 +181,32 @@ void main() {
     expect(desktop.active!.bounds, const Bounds(360, 80, 600, 440));
   });
 
+  testWidgets('hidden views receive just the latest size when revealed', (
+    t,
+  ) async {
+    final sizes = <Size>[];
+    final view = WindowSurface(
+      const SizedBox(),
+      onSize: (size, _) => sizes.add(size),
+    );
+    addTearDown(view.dispose);
+    view.setActivity(visible: true, focused: true);
+    view.resize(const Size.square(200), 1);
+    view.resize(const Size.square(210), 1);
+    view.setActivity(visible: false, focused: false);
+    await t.pump(const Duration(milliseconds: 100));
+    view.resize(const Size.square(220), 1, finalSize: true);
+    view.resize(const Size.square(230), 1);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(sizes, [const Size.square(200)]);
+    view.setActivity(visible: true, focused: false);
+    expect(sizes, [const Size.square(200), const Size.square(230)]);
+    view.resize(const Size.square(240), 2);
+    view.dispose();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(sizes.length, 2);
+  });
+
   testWidgets('continuous resize is throttled, flushed and de-duplicated', (
     tester,
   ) async {

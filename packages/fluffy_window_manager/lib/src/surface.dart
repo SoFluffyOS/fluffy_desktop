@@ -40,6 +40,7 @@ class WindowSurface {
   void resize(Size size, double ratio, {bool finalSize = false}) {
     if (_disposed || onSize == null) return;
     _pending = (size, ratio);
+    if (_visible == false) return;
     if (finalSize || _last == null || _pending == _last) {
       flushSize();
       return;
@@ -51,6 +52,7 @@ class WindowSurface {
   void flushSize() {
     _timer?.cancel();
     _timer = null;
+    if (_visible == false) return;
     final next = _pending;
     _pending = null;
     if (_disposed || next == null || _last == next) return;
@@ -66,7 +68,12 @@ class WindowSurface {
     if (_disposed) return;
     if (visible != _visible) {
       _visible = visible;
+      if (!visible) {
+        _timer?.cancel();
+        _timer = null;
+      }
       onVisibility?.call(visible);
+      if (visible) flushSize();
     }
     if (active && !_disposed && _visible == true) _focus(true);
   }
