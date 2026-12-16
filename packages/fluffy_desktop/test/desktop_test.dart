@@ -1,0 +1,329 @@
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const notes = AppId('notes');
+const files = AppId('files');
+const options = AppId('options');
+
+class Apps implements ApplicationProvider {
+  @override
+  Iterable<Application> applications = const [
+    Application(notes, 'Notes', multiple: true),
+    Application(files, 'Files'),
+    Application(options, 'Preferences'),
+  ];
+  final focus = <WindowId, bool>{};
+  final visibility = <WindowId, bool>{};
+  final updates = <Size>[];
+  @override
+  Future<WindowSurface> launch(AppId app, WindowId window) async =>
+      WindowSurface(
+        app == notes ? const TextField() : Text('Content ${window.value}'),
+        onFocus: (v) => focus[window] = v,
+        onVisibility: (v) => visibility[window] = v,
+        onSize: (size, _) => updates.add(size),
+      );
+}
+
+void main() {
+  late DesktopPreferences prefs;
+  late DesktopController controller;
+  late Apps apps;
+  setUp(() {
+    apps = Apps();
+    controller = DesktopController(apps);
+    prefs = DesktopPreferences();
+  });
+  tearDown(() {
+    controller.dispose();
+    prefs.dispose();
+  });
+  Future<void> start(
+    WidgetTester t, {
+    bool snap = true,
+    bool visible = true,
+    double scale = 1,
+  }) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(
+            size: const Size(800, 600),
+            textScaler: TextScaler.linear(scale),
+          ),
+          child: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            settingsId: options,
+            allowSnap: snap,
+            visible: visible,
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester t, Finder finder) async {
+    await t.tap(finder);
+    await t.pumpAndSettle();
+  }
+
+  Future<void> hold(WidgetTester t) async {
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  }
+
+  Future<void> release(WidgetTester t) async {
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+  }
+
+  test(
+    'preferences keep a validated keymap, layout separate and hosts isolated',
+    () {
+      prefs.dark = false;
+      prefs.accent = DesktopAccent.honey;
+      prefs.wallpaper = DesktopWallpaper.dusk;
+      prefs.keymap.profile = ShortcutProfile.navigation;
+      prefs.keymap.unbind(DesktopCommand.close);
+      prefs.hideDock = true;
+      prefs.pin(notes, pinned: false);
+      final encoded = prefs.encode();
+      expect(encoded, isNot(contains('"bounds"')));
+      final loaded = DesktopPreferences(snapshot: encoded);
+      addTearDown(loaded.dispose);
+      expect(loaded.dark, isFalse);
+      expect(loaded.accent, DesktopAccent.honey);
+      expect(loaded.wallpaper, DesktopWallpaper.dusk);
+      expect(loaded.keymap.profile, ShortcutProfile.navigation);
+      expect(loaded.keymap.binding(DesktopCommand.close), isNull);
+      expect(loaded.hideDock, isTrue);
+      expect(loaded.isPinned(notes), isFalse);
+      loaded.pin(notes, pinned: true);
+      expect(prefs.isPinned(notes), isFalse);
+      for (final invalid in [
+        'bad',
+        '[]',
+        '{"version":2,"dark":false}',
+        '{"version":1,"dark":2,"unpinned":[11]}',
+      ]) {
+        final clean = DesktopPreferences(snapshot: invalid);
+        expect(clean.dark, isTrue);
+        expect(clean.isPinned(notes), isTrue);
+        clean.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'drag previews a corner, snaps on release and lifts back at the grab point',
+    (t) async {
+      final id = controller.open(notes)!;
+      await start(t);
+      final draft = controller.getWindow(id)!;
+      final normal = draft.bounds;
+      final mouse = await t.startGesture(
+        t.getCenter(find.text('Notes')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.moveTo(const Offset(315, 90));
+      await t.pump();
+      await mouse.moveTo(const Offset(797, 2));
+      await t.pump();
+      expect(find.text('Top right'), findsOneWidget);
+      expect(draft.placement, Placement.floating);
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(draft.placement, Placement.topRight);
+      expect(draft.bounds.x, 400);
+      expect(draft.bounds.right, 800);
+      expect(draft.bounds.bottom, controller.workArea.height / 2);
+      expect(find.text('Top right'), findsNothing);
+      await t.drag(find.text('Notes'), const Offset(-137, 63));
+      await t.pumpAndSettle();
+      expect(draft.placement, Placement.floating);
+      expect(draft.bounds.width, normal.width);
+      expect(draft.bounds.y, closeTo(63, 2));
+    },
+  );
+
+  testWidgets(
+    'resize delivers a final logical size and protects editor selection',
+    (t) async {
+      final id = controller.open(notes)!;
+      await start(t);
+      final window = controller.getWindow(id)!;
+      await t.enterText(find.byType(TextField), 'select this text');
+      final editable = t.widget<EditableText>(find.byType(EditableText));
+      const selection = TextSelection(baseOffset: 1, extentOffset: 7);
+      editable.controller.selection = selection;
+      await t.pumpAndSettle();
+      final rect = window.bounds;
+      final gesture = await t.startGesture(
+        Offset(rect.right - 2, rect.bottom - 2),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(-60, -30));
+      await t.pump();
+      await gesture.moveBy(const Offset(-22, -25));
+      await gesture.up();
+      await t.pump();
+      expect(window.bounds.width, lessThan(rect.width));
+      expect(window.bounds.height, lessThan(rect.height));
+      expect(
+        apps.updates.last,
+        Size(
+          window.bounds.width,
+          window.bounds.height - DesktopStyle.captionHeight,
+        ),
+      );
+      expect(editable.controller.selection, selection);
+      expect(editable.focusNode.hasFocus, isTrue);
+    },
+  );
+
+  testWidgets(
+    'held switcher traverses all windows, Escape restores and release commits',
+    (t) async {
+      final a = controller.open(notes)!;
+      final b = controller.open(notes)!;
+      final c = controller.open(files)!;
+      await start(t);
+      await hold(t);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyY);
+      await t.pumpAndSettle();
+      expect(controller.active?.id, b);
+      expect(find.textContaining('Release to switch'), findsOneWidget);
+      expect(apps.focus.values.any((v) => v), isFalse);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyY);
+      await t.pumpAndSettle();
+      expect(controller.active?.id, a);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await release(t);
+      expect(controller.active?.id, c);
+      expect(find.textContaining('Release to switch'), findsNothing);
+      await hold(t);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyE);
+      await release(t);
+      expect(controller.active?.id, isNot(c));
+      expect(apps.focus[controller.active?.id], isTrue);
+    },
+  );
+
+  testWidgets('launcher, visibility and access gate focus and stale overlays', (
+    t,
+  ) async {
+    final id = controller.open(notes)!;
+    await start(t);
+    await t.tap(find.byType(TextField));
+    await t.pumpAndSettle();
+    expect(apps.focus[id], isTrue);
+    await tap(t, find.byTooltip('Launcher'));
+    expect(apps.focus[id], isFalse);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(apps.focus[id], isTrue);
+    await start(t, visible: false);
+    expect(apps.visibility[id], isFalse);
+    expect(apps.focus[id], isFalse);
+    await start(t);
+    expect(apps.visibility[id], isTrue);
+    await tap(t, find.byTooltip('Launcher'));
+    controller.setAccess(Access.disconnected);
+    await t.pumpAndSettle();
+    controller.setAccess(Access.available);
+    await t.pumpAndSettle();
+    expect(find.text('Search apps'), findsNothing);
+    expect(controller.windows, isEmpty);
+  });
+
+  testWidgets('unpinning a running app keeps it available until close', (
+    t,
+  ) async {
+    final id = controller.open(notes)!;
+    await start(t);
+    await t.longPress(find.byTooltip('Notes · 1'));
+    await t.pumpAndSettle();
+    await tap(t, find.text('Unpin from dock'));
+    expect(prefs.isPinned(notes), isFalse);
+    expect(find.byTooltip('Notes · 1'), findsOneWidget);
+    controller.close(id);
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Open Notes'), findsNothing);
+    await tap(t, find.byTooltip('Launcher'));
+    await t.longPress(find.text('Notes').last);
+    await t.pumpAndSettle();
+    await tap(t, find.text('Pin to dock'));
+    expect(prefs.isPinned(notes), isTrue);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Open Notes'), findsOneWidget);
+  });
+
+  testWidgets(
+    'hiding the dock gives maximized content the full viewport and a way back',
+    (t) async {
+      prefs.hideDock = true;
+      final id = controller.open(files)!;
+      await start(t);
+      controller.maximize(id);
+      await t.pumpAndSettle();
+      expect(controller.active?.bounds.height, 600);
+      expect(find.byTooltip('Launcher'), findsNothing);
+      await tap(t, find.byTooltip('Show dock'));
+      expect(find.byTooltip('Launcher'), findsOneWidget);
+      await tap(t, find.byTooltip('Hide dock'));
+      await tap(t, find.byTooltip('Restore'));
+      expect(find.byTooltip('Launcher'), findsOneWidget);
+      expect(controller.workArea.height, lessThan(600));
+    },
+  );
+
+  testWidgets('shortcut profile and disabled snapping are respected', (
+    t,
+  ) async {
+    controller.open(files);
+    prefs.keymap.profile = ShortcutProfile.navigation;
+    await start(t, snap: false);
+    await tap(t, find.byTooltip('Window menu'));
+    expect(find.text('Snap left'), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    expect(controller.active?.placement, Placement.floating);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.comma);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+    expect(controller.active?.app.id, options);
+  });
+
+  testWidgets(
+    'empty catalogs and small high-contrast layouts have reachable controls',
+    (t) async {
+      apps.applications = const [];
+      await start(t, scale: 1.6);
+      await tap(t, find.byTooltip('Launcher'));
+      expect(find.text('No apps available'), findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      apps.applications = Apps().applications;
+      for (int i = 0; i < 10; i++) {
+        controller.open(notes);
+      }
+      await t.binding.setSurfaceSize(const Size(250, 245));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpAndSettle();
+      expect(find.byTooltip('Close').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Launcher').hitTestable(), findsOneWidget);
+    },
+  );
+}

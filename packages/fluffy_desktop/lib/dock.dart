@@ -3,132 +3,135 @@ part of 'fluffy_desktop.dart';
 class _Dock extends StatelessWidget {
   const _Dock({required this.shell});
   final _DesktopState shell;
+
   @override
   Widget build(BuildContext context) {
-    final c = shell.c;
-    final color = Theme.of(context).colorScheme;
-    final apps = c.provider.applications;
-    final available = c.access == Access.available;
+    final compact = MediaQuery.sizeOf(context).width < 530;
+    final colors = Theme.of(context).colorScheme;
+    final canHide = shell.hideDock && !shell._launcher;
+    final showClock = shell.widget.showClock && shell.preferences.showClock;
+    final applications = shell.available
+        ? shell.controller.provider.applications.toList()
+        : <Application>[];
+    final windows = <AppId, List<DesktopWindow>>{};
+    for (final window in shell.controller.windows) {
+      (windows[window.app.id] ??= []).add(window);
+    }
+    for (final group in windows.values) {
+      group.sort((a, b) => a.id.value.compareTo(b.id.value));
+    }
+    final pinned = applications
+        .where((a) => shell.preferences.isPinned(a.id))
+        .toList();
+    final running = applications
+        .where(
+          (a) => !shell.preferences.isPinned(a.id) && windows.containsKey(a.id),
+        )
+        .toList();
+    List<Widget> icons(Iterable<Application> apps) => [
+      for (final app in apps)
+        if (!windows.containsKey(app.id))
+          _DockIcon(shell: shell, app: app, compact: compact)
+        else
+          for (final window in windows[app.id]!)
+            _DockIcon(
+              key: ObjectKey(window),
+              shell: shell,
+              app: app,
+              window: window,
+              compact: compact,
+              multiple: windows[app.id]!.length > 1,
+            ),
+    ];
+    const divider = VerticalDivider(width: 14, indent: 16, endIndent: 16);
+
     return LayoutBuilder(
       builder: (context, box) {
-        final compact = box.maxWidth < 560;
+        final width = math.max(1.0, box.maxWidth - 16);
+        // The icon lane scrolls on its own. The launcher and tray never scroll
+        // offscreen, even with many independent instances of the same app.
+        final minimum = compact ? 290.0 : 420.0;
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Material(
-              elevation: 14,
-              color: color.surface.withValues(alpha: .94),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-                side: BorderSide(color: color.outlineVariant),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: SizedBox(
-                  height: 60,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'Launcher',
-                        onPressed: available ? shell.toggle : null,
-                        icon: Icon(
-                          shell.launcher ? Icons.close : Icons.apps_rounded,
-                        ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: math.max(width, minimum)),
+              child: TapRegion(
+                onTapOutside: canHide ? (_) => shell._hideDock() : null,
+                child: GlassPanel(
+                  dock: true,
+                  blur: shell.preferences.translucent,
+                  child: SizedBox(
+                    height: DesktopStyle.dockHeight,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (shell.available)
+                            IconButton(
+                              tooltip: 'Launcher',
+                              onPressed: shell.toggleLauncher,
+                              style: IconButton.styleFrom(
+                                fixedSize: const Size.square(44),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                backgroundColor: shell._launcher
+                                    ? colors.selected
+                                    : colors.well,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              icon: Icon(
+                                shell._launcher
+                                    ? Icons.close_rounded
+                                    : Icons.search_rounded,
+                                size: 24,
+                              ),
+                            ),
+                          if (pinned.isNotEmpty || running.isNotEmpty) ...[
+                            divider,
+                            Flexible(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ...icons(pinned),
+                                    if (pinned.isNotEmpty && running.isNotEmpty)
+                                      divider,
+                                    ...icons(running),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (shell.available &&
+                              (shell.widget.systemTrayBuilder != null ||
+                                  (showClock && width > 398)))
+                            divider,
+                          if (shell.widget.systemTrayBuilder != null)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: math.max(100.0, width * .37),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: shell.widget.systemTrayBuilder!(context),
+                              ),
+                            ),
+                          if (showClock && width > 398)
+                            _Clock(compact: compact || width < 512),
+                          if (canHide)
+                            IconButton(
+                              tooltip: 'Hide dock',
+                              onPressed: shell._hideDock,
+                              icon: const Icon(Icons.expand_more),
+                            ),
+                        ],
                       ),
-                      if (available)
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: math.max(
-                              100.0,
-                              box.maxWidth - (compact ? 155 : 340),
-                            ),
-                          ),
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                for (final app in apps) ...[
-                                  if (!c.windows.any((w) => w.app.id == app.id))
-                                    IconButton(
-                                      tooltip: 'Open ${app.title}',
-                                      icon: shell.icon(app.id, 34),
-                                      onPressed: () => shell.launch(app.id),
-                                    ),
-                                  for (final w in c.windows.where(
-                                    (w) => w.app.id == app.id,
-                                  ))
-                                    GestureDetector(
-                                      onSecondaryTapUp: (d) => _menu(
-                                        context,
-                                        d.globalPosition,
-                                        w,
-                                        c,
-                                        shell.widget.allowSnap,
-                                      ),
-                                      onLongPressStart: (d) => _menu(
-                                        context,
-                                        d.globalPosition,
-                                        w,
-                                        c,
-                                        shell.widget.allowSnap,
-                                      ),
-                                      child: Stack(
-                                        alignment: Alignment.bottomCenter,
-                                        children: [
-                                          IconButton(
-                                            tooltip:
-                                                '${app.title} · ${w.id.value}',
-                                            isSelected: w.active,
-                                            style: IconButton.styleFrom(
-                                              backgroundColor: w.active
-                                                  ? color.primaryContainer
-                                                  : null,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                              ),
-                                            ),
-                                            onPressed: () {
-                                              if (shell.launcher) {
-                                                shell.toggle();
-                                              }
-                                              if (w.active) {
-                                                c.minimize(w.id);
-                                              } else {
-                                                c.activate(w.id);
-                                              }
-                                            },
-                                            icon: shell.icon(app.id, 34),
-                                          ),
-                                          IgnorePointer(
-                                            child: AnimatedContainer(
-                                              duration: DesktopStyle.motion,
-                                              width: w.active ? 16 : 5,
-                                              height: 3,
-                                              decoration: BoxDecoration(
-                                                color: w.active
-                                                    ? color.primary
-                                                    : color.outline,
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      const VerticalDivider(indent: 14, endIndent: 14),
-                      if (shell.widget.systemTrayBuilder != null)
-                        shell.widget.systemTrayBuilder!(context),
-                      if (shell.widget.showClock && !compact) const _Clock(),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -140,85 +143,227 @@ class _Dock extends StatelessWidget {
   }
 }
 
+class _DockIcon extends StatefulWidget {
+  const _DockIcon({
+    super.key,
+    required this.shell,
+    required this.app,
+    required this.compact,
+    this.window,
+    this.multiple = false,
+  });
+  final _DesktopState shell;
+  final Application app;
+  final DesktopWindow? window;
+  final bool compact, multiple;
+  @override
+  State<_DockIcon> createState() => _DockIconState();
+}
+
+class _DockIconState extends State<_DockIcon> {
+  bool _selected = false;
+  @override
+  Widget build(BuildContext context) {
+    final shell = widget.shell;
+    final window = widget.window;
+    final app = widget.app;
+    final selected = window?.active ?? false;
+    final colors = Theme.of(context).colorScheme;
+    final chip = widget.compact ? 44.0 : 48.0;
+    final iconSize = widget.compact ? 34.0 : 40.0;
+    if (selected && !_selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Scrollable.ensureVisible(context, alignment: .5);
+      });
+    }
+    _selected = selected;
+
+    void menu(Offset point) {
+      if (window == null) {
+        _appMenu(context, shell, app, point);
+      } else {
+        _windowMenu(context, shell, window, point, dock: true);
+      }
+    }
+
+    void press() {
+      if (window == null) {
+        shell.launch(app.id);
+      } else if (window.active && !shell._launcher) {
+        shell.controller.minimize(window.id);
+      } else {
+        shell.selectWindow(window.id);
+      }
+    }
+
+    return GestureDetector(
+      onSecondaryTapUp: (details) => menu(details.globalPosition),
+      onLongPressStart: (details) => menu(details.globalPosition),
+      child: Semantics(
+        selected: selected,
+        hint: window == null
+            ? 'Launch'
+            : window.minimized
+            ? 'Restore'
+            : window.active
+            ? 'Minimize'
+            : 'Activate',
+        child: SizedBox(
+          width: chip + 4,
+          height: DesktopStyle.dockHeight,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Tooltip(
+                triggerMode: TooltipTriggerMode.manual,
+                message: window == null
+                    ? 'Open ${app.title}'
+                    : '${app.title} · ${window.id.value}',
+                child: IconButton(
+                  style: IconButton.styleFrom(
+                    fixedSize: Size.square(chip),
+                    backgroundColor: selected ? colors.well : null,
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  onPressed: press,
+                  icon: shell.icon(app.id, iconSize),
+                ),
+              ),
+              if (widget.multiple && window != null)
+                Positioned(
+                  top: 3,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: colors.hairline),
+                      ),
+                      child: Text(
+                        '${window.id.value}',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (window != null)
+                Positioned(
+                  bottom: 2,
+                  child: IgnorePointer(
+                    child: AnimatedContainer(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : DesktopStyle.motion,
+                      width: selected ? 14 : 4,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: window.minimized
+                            ? Colors.transparent
+                            : selected
+                            ? colors.primary
+                            : colors.onSurface,
+                        border: window.minimized
+                            ? Border.all(color: colors.secondaryText)
+                            : null,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Clock extends StatefulWidget {
-  const _Clock();
+  const _Clock({required this.compact});
+  final bool compact;
+
   @override
   State<_Clock> createState() => _ClockState();
 }
 
 class _ClockState extends State<_Clock> {
-  late final Timer timer;
+  Timer? _timer;
+
   @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 10), (_) => setState(() {}));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    if (TickerMode.valuesOf(context).enabled) _schedule();
+  }
+
+  void _schedule() {
+    final now = DateTime.now();
+    final next = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute + 1,
+    );
+    _timer = Timer(next.difference(now), () {
+      setState(() {});
+      _schedule();
+    });
   }
 
   @override
   void dispose() {
-    timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Text(
-        '${TimeOfDay.fromDateTime(now).format(context)}\n${MaterialLocalizations.of(context).formatShortDate(now)}',
-        textAlign: TextAlign.end,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
-class _Launcher extends StatefulWidget {
-  const _Launcher({
-    required this.apps,
-    required this.launch,
-    required this.icon,
-  });
-  final Iterable<Application> apps;
-  final ValueChanged<AppId> launch;
-  final IconBuilder icon;
-  @override
-  State<_Launcher> createState() => _LauncherState();
-}
-
-class _LauncherState extends State<_Launcher> {
-  String query = '';
-  @override
-  Widget build(BuildContext context) {
-    final results = widget.apps.where(
-      (a) => a.title.toLowerCase().contains(query.toLowerCase()),
-    );
-    return ListView(
-      shrinkWrap: true,
-      padding: const EdgeInsets.all(14),
-      children: [
-        TextField(
-          autofocus: true,
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.search),
-            hintText: 'Search apps',
+    final time = TimeOfDay.fromDateTime(now).format(context);
+    final formats = MaterialLocalizations.of(context);
+    return Tooltip(
+      message: formats.formatFullDate(now),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                time,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (!widget.compact)
+                Text(
+                  formats.formatShortDate(now),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.secondaryText,
+                  ),
+                ),
+            ],
           ),
-          onChanged: (v) => setState(() => query = v),
-          onSubmitted: (_) {
-            if (results.isNotEmpty) widget.launch(results.first.id);
-          },
         ),
-        const Divider(),
-        if (results.isEmpty) const ListTile(title: Text('No matching apps')),
-        for (final app in results)
-          ListTile(
-            leading: widget.icon(app.id, 38),
-            title: Text(app.title),
-            trailing: const Icon(Icons.arrow_outward, size: 16),
-            onTap: () => widget.launch(app.id),
-          ),
-      ],
+      ),
     );
   }
 }

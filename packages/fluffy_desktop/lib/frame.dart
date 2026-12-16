@@ -1,226 +1,192 @@
 part of 'fluffy_desktop.dart';
 
-class _Frame extends StatelessWidget {
-  const _Frame({
-    super.key,
-
-    required this.window,
-    required this.controller,
-    required this.icon,
-    required this.allowSnap,
-  });
+class _Frame extends StatefulWidget {
+  const _Frame({super.key, required this.window, required this.shell});
   final DesktopWindow window;
-  final DesktopController controller;
-  final Widget icon;
-  final bool allowSnap;
+  final _DesktopState shell;
+
+  @override
+  State<_Frame> createState() => _FrameState();
+}
+
+class _FrameState extends State<_Frame> {
+  _DesktopState get shell => widget.shell;
+  DesktopController get controller => shell.controller;
+  DesktopWindow get window => widget.window;
+  double _fraction = .5;
+  double _captionY = 0;
+
+  void _beginDrag(DragStartDetails details) {
+    final width = window.bounds.width;
+    if (width <= 0) return;
+    _fraction = details.localPosition.dx / width;
+    _captionY = details.localPosition.dy;
+  }
+
+  void _drag(DragUpdateDetails details) {
+    final box = shell._workspace.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final local = box.globalToLocal(details.globalPosition);
+    controller.dragTo(
+      window.id,
+      local,
+      fraction: _fraction,
+      captionY: _captionY,
+    );
+    if (!shell.widget.allowSnap || !shell.preferences.edgeSnap) return;
+    final target = Placement.target(local.dx, local.dy, controller.workArea);
+    shell._drop.value = target == null
+        ? null
+        : (window: window.id, target: target);
+  }
+
+  void _finishDrag({bool cancel = false}) {
+    if (!mounted) return;
+    final drop = shell._drop.value;
+    if (drop == null || drop.window != window.id) return;
+    shell._drop.value = null;
+    if (!cancel && shell.widget.allowSnap && shell.preferences.edgeSnap) {
+      controller.place(window.id, drop.target);
+    }
+  }
+
+  void _activate(PointerDownEvent event) {
+    if (!window.active) controller.activate(window.id);
+    if (!window.focus.hasFocus) window.focus.requestFocus();
+  }
+
+  bool _finalResize = false;
+
+  void _flushSize() {
+    if (!mounted || window.surface?.onSize == null) return;
+    // A pointer-up can arrive before the last move has been painted.
+    // Mark that layout for immediate delivery, including when no move is due.
+    setState(() => _finalResize = true);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: window,
     builder: (context, _) {
-      final w = window, c = controller, id = w.id, b = w.bounds;
-      final colors = Theme.of(context).colorScheme;
-      final floating = w.placement == Placement.floating;
-      final full = w.placement == Placement.maximized;
-      final caption = math.min(40.0, b.height);
-      final surface = w.surface;
+      final bounds = window.bounds;
+      final palette = Theme.of(context).colorScheme;
+      final full = window.placement == Placement.maximized;
+      final touch = MediaQuery.sizeOf(context).shortestSide < 540;
+      final caption = math.min(
+        touch ? 44.0 : DesktopStyle.captionHeight,
+        bounds.height,
+      );
+      final surface = window.surface;
       final ratio = MediaQuery.devicePixelRatioOf(context);
-      if (surface != null) {
+      if (surface?.onSize != null) {
+        final flush = _finalResize;
+        _finalResize = false;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted && w.surface == surface) {
-            surface.resize(Size(b.width, b.height - caption), ratio);
+          if (mounted && window.surface == surface) {
+            surface!.resize(
+              Size(bounds.width, bounds.height - caption),
+              ratio,
+              finalSize: flush,
+            );
           }
         });
       }
-      void menu(Offset point) => _menu(context, point, w, c, allowSnap);
-      void expand() => full ? c.restore(id) : c.maximize(id);
-      Widget button(String label, IconData glyph, VoidCallback action) =>
-          IconButton(
-            tooltip: label,
-            onPressed: action,
-            icon: Icon(glyph, size: 17),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 36, height: 34),
-            style: IconButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          );
+      final shape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(full ? 0 : DesktopStyle.radius),
+        side: BorderSide(
+          color: window.active
+              ? palette.primary.withValues(alpha: .42)
+              : palette.hairline,
+        ),
+      );
       return Positioned(
-        left: b.x,
-        top: b.y,
-        width: b.width,
-        height: b.height,
+        left: bounds.x,
+        top: bounds.y,
+        width: bounds.width,
+        height: bounds.height,
         child: Offstage(
-          offstage: w.minimized,
+          offstage: window.minimized,
           child: TickerMode(
-            enabled: !w.minimized,
+            enabled: !window.minimized,
             child: FocusScope(
-              node: w.focus,
-              autofocus: w.active,
-              canRequestFocus: !w.minimized,
-              descendantsAreFocusable: !w.minimized,
+              node: window.focus,
+              autofocus: window.active,
+              canRequestFocus: !window.minimized,
+              descendantsAreFocusable: !window.minimized,
+              descendantsAreTraversable: window.active,
               child: Listener(
-                onPointerDown: (_) {
-                  if (!w.active) c.activate(id);
-                },
-                child: Material(
-                  elevation: w.active ? 14 : 4,
-                  shadowColor: Colors.black87,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      full ? 0 : DesktopStyle.radius,
-                    ),
-                    side: BorderSide(
-                      color: w.active
-                          ? colors.primary.withValues(alpha: .65)
-                          : colors.outlineVariant,
-                    ),
-                  ),
+                onPointerDown: _activate,
+                child: RepaintBoundary(
                   child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Column(
-                        children: [
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-
-                            onSecondaryTapUp: (d) => menu(d.globalPosition),
-                            onLongPressStart: (d) => menu(d.globalPosition),
-                            onPanUpdate: (d) => c.move(id, d.delta),
-                            child: Container(
+                      Material(
+                        elevation: window.active ? 16 : 5,
+                        shadowColor: Colors.black87,
+                        surfaceTintColor: Colors.transparent,
+                        clipBehavior: Clip.antiAlias,
+                        shape: shape,
+                        child: Column(
+                          children: [
+                            SizedBox(
                               height: caption,
-                              color: w.active
-                                  ? colors.surfaceContainerHigh
-                                  : colors.surfaceContainer,
-                              child: Row(
-                                children: [
-                                  if (b.width >= 180) ...[
-                                    const SizedBox(width: 12),
-                                    icon,
-                                    const SizedBox(width: 8),
-                                  ],
-                                  Expanded(
-                                    child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onDoubleTap: expand,
-                                      child: Text(
-                                        w.app.title,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
+                              child: TextFieldTapRegion(
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  dragStartBehavior: DragStartBehavior.down,
+                                  onPanStart: _beginDrag,
+                                  onPanUpdate: _drag,
+                                  onPanEnd: (_) => _finishDrag(),
+                                  onPanCancel: () => _finishDrag(cancel: true),
+                                  onSecondaryTapUp: (details) => _windowMenu(
+                                    context,
+                                    shell,
+                                    window,
+                                    details.globalPosition,
                                   ),
-                                  _FlexibleControls(
-                                    width: math.min(
-                                      allowSnap ? 144.0 : 108.0,
-                                      b.width,
-                                    ),
-                                    children: [
-                                      if (allowSnap)
-                                        Builder(
-                                          builder: (context) => button(
-                                            'Window menu',
-                                            Icons.more_horiz,
-                                            () {
-                                              final box =
-                                                  context.findRenderObject()!
-                                                      as RenderBox;
-                                              menu(
-                                                box.localToGlobal(
-                                                  Offset(0, box.size.height),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      button(
-                                        'Minimize',
-                                        Icons.remove,
-                                        () => c.minimize(id),
-                                      ),
-                                      button(
-                                        full ? 'Restore' : 'Maximize',
-                                        full
-                                            ? Icons.filter_none
-                                            : Icons.crop_square,
-                                        expand,
-                                      ),
-                                      button(
-                                        'Close',
-                                        Icons.close,
-                                        () => c.close(id),
-                                      ),
-                                    ],
+                                  onLongPressStart: (details) => _windowMenu(
+                                    context,
+                                    shell,
+                                    window,
+                                    details.globalPosition,
                                   ),
-                                ],
+                                  child: _Caption(
+                                    shell: shell,
+                                    window: window,
+                                    touch: touch,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: RepaintBoundary(
-                              child:
-                                  surface?.content ??
-                                  Center(
-                                    child: w.failure == null
-                                        ? const CircularProgressIndicator()
-                                        : SingleChildScrollView(
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Text(
-                                                  'Could not launch app',
-                                                ),
-                                                TextButton.icon(
-                                                  onPressed: () => c.retry(id),
-                                                  icon: const Icon(
-                                                    Icons.refresh,
-                                                  ),
-                                                  label: const Text('Retry'),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                  ),
+                            Expanded(
+                              child: RepaintBoundary(
+                                child:
+                                    surface?.content ??
+                                    _Pending(
+                                      window: window,
+                                      onRetry: () =>
+                                          controller.retry(window.id),
+                                    ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                      if (floating)
+                      // Square resize targets include the transparent corners
+                      // outside the rounded window's visual clip.
+                      if (window.placement == Placement.floating &&
+                          bounds.width >= 48 &&
+                          bounds.height >= 48)
                         for (final x in [-1, 0, 1])
                           for (final y in [-1, 0, 1])
                             if (x != 0 || y != 0)
-                              Positioned(
-                                left: x > 0 ? null : 0,
-                                right: x < 0 ? null : 0,
-                                top: y > 0 ? null : 0,
-                                bottom: y < 0 ? null : 0,
-                                width: x == 0
-                                    ? null
-                                    : y == 0
-                                    ? 6
-                                    : 16,
-                                height: y == 0
-                                    ? null
-                                    : x == 0
-                                    ? 6
-                                    : 16,
-                                child: MouseRegion(
-                                  cursor: x == 0
-                                      ? SystemMouseCursors.resizeUpDown
-                                      : y == 0
-                                      ? SystemMouseCursors.resizeLeftRight
-                                      : x == y
-                                      ? SystemMouseCursors.resizeUpLeftDownRight
-                                      : SystemMouseCursors
-                                            .resizeUpRightDownLeft,
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onPanUpdate: (d) =>
-                                        c.resize(id, x, y, d.delta),
-                                  ),
-                                ),
+                              _Handle(
+                                x: x,
+                                y: y,
+                                touch: touch,
+                                onResize: (delta) =>
+                                    controller.resize(window.id, x, y, delta),
+                                onFinish: _flushSize,
                               ),
                     ],
                   ),
@@ -234,16 +200,249 @@ class _Frame extends StatelessWidget {
   );
 }
 
-class _FlexibleControls extends StatelessWidget {
-  const _FlexibleControls({required this.width, required this.children});
-  final double width;
-  final List<Widget> children;
+class _Caption extends StatelessWidget {
+  const _Caption({
+    required this.window,
+    required this.shell,
+    required this.touch,
+  });
+  final DesktopWindow window;
+  final _DesktopState shell;
+  final bool touch;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(mainAxisSize: MainAxisSize.min, children: children),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final palette = Theme.of(context).colorScheme;
+    final full = window.placement == Placement.maximized;
+    final width = window.bounds.width;
+    final buttonSize = touch ? 40.0 : 30.0;
+    final compact = width < (touch ? 242 : 210);
+    void expand() =>
+        _windowAction(shell.controller, window, DesktopCommand.maximize);
+    Widget control(
+      String label,
+      IconData glyph,
+      VoidCallback action, {
+      bool close = false,
+    }) {
+      return SizedBox.square(
+        dimension: buttonSize,
+        child: IconButton(
+          tooltip: label,
+          onPressed: action,
+          icon: Icon(glyph, size: touch ? 18 : 16),
+          padding: EdgeInsets.zero,
+          style: IconButton.styleFrom(
+            foregroundColor: palette.secondaryText,
+            hoverColor: close
+                ? palette.error.withValues(alpha: .25)
+                : palette.well,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: window.active ? palette.titleBar : palette.surfaceContainerLow,
+        border: Border(bottom: BorderSide(color: palette.hairline)),
+      ),
+      child: Row(
+        children: [
+          if (width >= 174) ...[
+            const SizedBox(width: 12),
+            shell.icon(window.app.id, 18),
+            const SizedBox(width: 8),
+          ],
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onDoubleTap: expand,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  window.app.title,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    color: window.active
+                        ? palette.onSurface
+                        : palette.secondaryText,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: math.min(width, buttonSize * (compact ? 2 : 4) + 8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Builder(
+                      builder: (anchor) =>
+                          control('Window menu', Icons.more_horiz_rounded, () {
+                            final box = anchor.findRenderObject();
+                            if (box is RenderBox) {
+                              _windowMenu(
+                                anchor,
+                                shell,
+                                window,
+                                box.localToGlobal(Offset(0, box.size.height)),
+                              );
+                            }
+                          }),
+                    ),
+                    if (!compact) ...[
+                      control(
+                        'Minimize',
+                        Icons.remove_rounded,
+                        () => shell.controller.minimize(window.id),
+                      ),
+                      control(
+                        full ? 'Restore' : 'Maximize',
+                        full
+                            ? Icons.filter_none_rounded
+                            : Icons.crop_square_rounded,
+                        expand,
+                      ),
+                    ],
+                    control(
+                      'Close',
+                      Icons.close_rounded,
+                      () => shell.controller.close(window.id),
+                      close: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Handle extends StatelessWidget {
+  const _Handle({
+    required this.x,
+    required this.y,
+    required this.touch,
+    required this.onResize,
+    required this.onFinish,
+  });
+  final int x, y;
+  final bool touch;
+  final ValueChanged<Offset> onResize;
+  final VoidCallback onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final corner = touch ? 20.0 : 14.0;
+    final edge = touch ? 8.0 : 5.0;
+    final cursor = switch ((x, y)) {
+      (0, _) => SystemMouseCursors.resizeUpDown,
+      (_, 0) => SystemMouseCursors.resizeLeftRight,
+      _ when x == y => SystemMouseCursors.resizeUpLeftDownRight,
+      _ => SystemMouseCursors.resizeUpRightDownLeft,
+    };
+    double? start(int axis) => switch (axis) {
+      -1 => 0,
+      0 => corner,
+      _ => null,
+    };
+    return Positioned(
+      left: start(x),
+      right: start(-x),
+      top: start(y),
+      bottom: start(-y),
+      width: x == 0
+          ? null
+          : y == 0
+          ? edge
+          : corner,
+      height: y == 0
+          ? null
+          : x == 0
+          ? edge
+          : corner,
+      child: MouseRegion(
+        cursor: cursor,
+        child: TextFieldTapRegion(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            dragStartBehavior: DragStartBehavior.down,
+            onPanUpdate: (details) => onResize(details.delta),
+            onPanEnd: (_) => onFinish(),
+            onPanCancel: onFinish,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Pending extends StatelessWidget {
+  const _Pending({required this.window, required this.onRetry});
+  final DesktopWindow window;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final error = window.failure;
+    if (error == null) {
+      return Center(
+        child: SizedBox.square(
+          dimension: 24,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            semanticsLabel: 'Opening ${window.app.title}',
+          ),
+        ),
+      );
+    }
+    final (label, icon) = switch (error) {
+      ResourceUnavailable(access: Access.denied) => (
+        'Access denied',
+        Icons.lock_outline,
+      ),
+      ResourceUnavailable(access: Access.disconnected) => (
+        'Disconnected',
+        Icons.link_off,
+      ),
+      _ => ('Could not launch app', Icons.error_outline),
+    };
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 24,
+              color: Theme.of(context).colorScheme.secondaryText,
+            ),
+            const SizedBox(height: 10),
+            Text(label, textAlign: TextAlign.center),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

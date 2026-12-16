@@ -1,17 +1,31 @@
+/// Import this facade to build a complete desktop. The host owns its
+/// controller, providers, preferences and optional persistence adapters.
+library;
+
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'src/preferences.dart';
 
 export 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 export 'package:fluffy_design/fluffy_design.dart';
 export 'package:fluffy_window_manager/fluffy_window_manager.dart';
-part 'frame.dart';
+
+export 'src/preferences.dart';
+
 part 'dock.dart';
+part 'frame.dart';
+part 'src/launcher.dart';
+part 'src/menus.dart';
+part 'src/switcher.dart';
+part 'src/workspace.dart';
 
 typedef IconBuilder = Widget Function(AppId app, double size);
 typedef LauncherBuilder = Widget Function(
@@ -19,12 +33,15 @@ typedef LauncherBuilder = Widget Function(
   ValueChanged<AppId> launch,
 );
 
+/// Embed in a bounded, localized Material tree. Provide [preferences] for
+/// live settings, or override just [style] or [keymap] for a custom host.
 class FluffyDesktop extends StatefulWidget {
   const FluffyDesktop({
     super.key,
     required this.controller,
-    required this.keymap,
-    this.style = const DesktopStyle(),
+    this.preferences,
+    this.keymap,
+    this.style,
     this.iconBuilder,
     this.systemTrayBuilder,
     this.launcherBuilder,
@@ -32,275 +49,299 @@ class FluffyDesktop extends StatefulWidget {
     this.wallpaper,
     this.showClock = true,
     this.allowSnap = true,
+    this.visible = true,
+    this.accessBuilder,
   });
+
   final DesktopController controller;
-  final DesktopKeymap keymap;
-  final DesktopStyle style;
+  final DesktopPreferences? preferences;
+  final DesktopKeymap? keymap;
+  final DesktopStyle? style;
   final IconBuilder? iconBuilder;
   final WidgetBuilder? systemTrayBuilder;
   final LauncherBuilder? launcherBuilder;
   final AppId? settingsId;
   final Widget? wallpaper;
+  final Widget Function(BuildContext context, Access access)? accessBuilder;
   final bool showClock, allowSnap;
+
+  /// Keep this desktop mounted offstage while another host is visible.
+  final bool visible;
+
   @override
   State<FluffyDesktop> createState() => _DesktopState();
 }
 
-class _DesktopState extends State<FluffyDesktop> {
-  DesktopController get c => widget.controller;
-  bool launcher = false;
-  final desktopFocus = FocusNode();
+class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
+  final _focus = FocusNode(debugLabel: 'Desktop');
+  final _workspace = GlobalKey(debugLabel: 'Window layer');
+  final _drop = ValueNotifier<_Drop?>(null);
+  final _switcher = _SwitchOrder();
+
+  DesktopPreferences? _owned;
+  bool _launcher = false;
+  bool _reveal = false;
+  bool _foreground = true;
+  bool _interactive = true;
+
+  DesktopController get controller => widget.controller;
+  DesktopPreferences get preferences =>
+      widget.preferences ?? (_owned ??= DesktopPreferences());
+  DesktopKeymap get shortcuts => widget.keymap ?? preferences.keymap;
+  DesktopStyle get style => widget.style ?? preferences.style;
+  bool get available => controller.access == Access.available;
+  bool get hideDock =>
+      preferences.hideDock &&
+      controller.active?.placement == Placement.maximized;
+
   Widget icon(AppId id, double size) =>
       widget.iconBuilder?.call(id, size) ??
-      AppTile(Icons.apps, widget.style.accent, size: size);
+      AppTile(Icons.apps, style.accent, size: size);
+
   @override
   void initState() {
     super.initState();
-    c.addListener(_onDesktopChange);
-  }
-
-  void _onDesktopChange() {
-    // A newly opened scope cannot take focus until its frame is mounted.
-    // Without this handoff the previous editor keeps receiving IME input.
-    final next = c.active;
-    if (next != null && next.focus.context == null && desktopFocus.hasFocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted &&
-            !launcher &&
-            c.active == next &&
-            next.focus.context != null &&
-            !next.focus.hasFocus) {
-          next.focus.requestFocus();
-        }
-      });
-    }
-    if (launcher && c.access != Access.available) {
-      setState(() => launcher = false);
-    }
+    WidgetsBinding.instance.addObserver(this);
+    controller.addListener(_onDesktopChange);
+    _lifecycle(WidgetsBinding.instance.lifecycleState);
+    // Stop a newly mounted background host accepting input before first paint.
+    _activity();
   }
 
   @override
   void didUpdateWidget(FluffyDesktop oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != c) {
+    if (oldWidget.controller != controller) {
       oldWidget.controller.removeListener(_onDesktopChange);
-      c.addListener(_onDesktopChange);
-      launcher = false;
+      oldWidget.controller.setSurfaceActivity(visible: false, focused: false);
+      controller.addListener(_onDesktopChange);
+      _clearOverlays();
     }
+    if (!widget.visible) _clearOverlays();
+    if (widget.visible != oldWidget.visible ||
+        oldWidget.controller != controller) {
+      _activity();
+      if (widget.visible) _focusActiveAfterBuild();
+    }
+  }
+
+  void _lifecycle(AppLifecycleState? state) {
+    _foreground =
+        state == null ||
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+    _interactive = state == null || state == AppLifecycleState.resumed;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _lifecycle(state);
+    if (!_interactive && _switcher.open) setState(_switcher.clear);
+    _activity();
+  }
+
+  void _activity() {
+    if (!mounted) return;
+    controller.setSurfaceActivity(
+      visible: widget.visible && _foreground,
+      focused: _interactive && _focus.hasFocus && !_launcher && !_switcher.open,
+    );
+  }
+
+  void _onFocusChange(bool focused) {
+    if (!mounted) return;
+    if (!focused && _switcher.open) setState(_switcher.clear);
+    _activity();
+  }
+
+  void _onDesktopChange() {
+    if (!available) {
+      setState(_clearOverlays);
+      return;
+    }
+    if (!hideDock) _reveal = false;
+    if (_drop.value case final drop?) {
+      if (controller.getWindow(drop.window) == null) _drop.value = null;
+    }
+    if (_switcher.open && !_switcher.validFor(controller)) {
+      setState(_switcher.clear);
+      _activity();
+    }
+    // FocusScope cannot receive focus until its window has mounted.
+    final next = controller.active;
+    if (next != null && next.focus.context == null && _focus.hasFocus) {
+      _focusActiveAfterBuild();
+    }
+  }
+
+  void _focusActiveAfterBuild() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !widget.visible ||
+          _launcher ||
+          _switcher.open ||
+          !_interactive) {
+        return;
+      }
+      final target = controller.active?.focus ?? _focus;
+      if (!target.hasFocus && target.context != null) target.requestFocus();
+    });
+  }
+
+  void _clearOverlays() {
+    _launcher = false;
+    _reveal = false;
+    _drop.value = null;
+    _switcher.clear();
+  }
+
+  void _showDock() {
+    if (!_reveal) setState(() => _reveal = true);
+  }
+
+  void _hideDock() {
+    if (_reveal) setState(() => _reveal = false);
   }
 
   @override
   void dispose() {
-    c.removeListener(_onDesktopChange);
-    desktopFocus.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    controller.removeListener(_onDesktopChange);
+    controller.setSurfaceActivity(visible: false, focused: false);
+    _focus.dispose();
+    _drop.dispose();
+    _owned?.dispose();
     super.dispose();
   }
 
-  void toggle() {
-    setState(() => launcher = !launcher);
-    if (!launcher) (c.active?.focus ?? desktopFocus).requestFocus();
+  void toggleLauncher() {
+    if (!available) return;
+    setState(() {
+      _launcher = !_launcher;
+      _switcher.clear();
+    });
+    _activity();
+    if (!_launcher) _focusActiveAfterBuild();
   }
 
   void launch(AppId id) {
-    if (launcher) toggle();
-    c.open(id);
+    if (_launcher) toggleLauncher();
+    controller.open(id);
+    _focusActiveAfterBuild();
   }
 
-  KeyEventResult key(FocusNode node, KeyEvent event) {
-    if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.escape &&
-        launcher) {
-      toggle();
+  void selectWindow(WindowId id) {
+    if (_launcher) toggleLauncher();
+    if (_switcher.open) _endSwitch();
+    controller.activate(id);
+    _focusActiveAfterBuild();
+  }
+
+  void _cycle(bool backwards) {
+    final next = _switcher.advance(controller, backwards);
+    if (next == null) return;
+    _activity();
+    controller.activate(next);
+    setState(() {});
+  }
+
+  void _endSwitch({bool cancel = false}) {
+    if (!_switcher.open) return;
+    final original = _switcher.order.first;
+    setState(_switcher.clear);
+    _activity();
+    if (cancel) controller.activate(original);
+    _focusActiveAfterBuild();
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (!widget.visible || !_interactive || !available) {
+      return KeyEventResult.ignored;
+    }
+    if (_switcher.open && event is KeyUpEvent) {
+      final pressed = HardwareKeyboard.instance;
+      if (!pressed.isControlPressed ||
+          (!pressed.isShiftPressed && !pressed.isAltPressed)) {
+        _endSwitch();
+      }
+    }
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      if (_launcher) {
+        toggleLauncher();
+        return KeyEventResult.handled;
+      }
+      if (_switcher.open) {
+        _endSwitch(cancel: true);
+        return KeyEventResult.handled;
+      }
+    }
+    final action = shortcuts.lookup(DesktopKeymap.chord(event));
+    if (action == null || (_launcher && action != DesktopCommand.launcher)) {
+      return KeyEventResult.ignored;
+    }
+    if (action == DesktopCommand.cycle || action == DesktopCommand.previous) {
+      _cycle(action == DesktopCommand.previous);
       return KeyEventResult.handled;
     }
-    final action = widget.keymap.lookup(DesktopKeymap.chord(event));
-    if (action == null || c.access != Access.available) {
+    if (_switcher.open) _endSwitch();
+    if (action == DesktopCommand.launcher) {
+      toggleLauncher();
+      return KeyEventResult.handled;
+    }
+    if (action == DesktopCommand.settings) {
+      final settings = widget.settingsId;
+      if (settings == null) return KeyEventResult.ignored;
+      launch(settings);
+      return KeyEventResult.handled;
+    }
+    final active = controller.active;
+    if (active == null || (action.isSnap && !widget.allowSnap)) {
       return KeyEventResult.ignored;
     }
-    if (launcher && action != DesktopCommand.launcher) {
-      return KeyEventResult.ignored;
-    }
-    final id = c.active?.id;
-    switch (action) {
-      case DesktopCommand.launcher:
-        toggle();
-      case DesktopCommand.cycle:
-        c.cycle();
-      case DesktopCommand.previous:
-        final others = c.windows.reversed.where(
-          (w) => !w.minimized && !w.active,
-        );
-        if (others.isNotEmpty) c.activate(others.first.id);
-      case DesktopCommand.settings:
-        final settings = widget.settingsId;
-        if (settings == null) return KeyEventResult.ignored;
-        launch(settings);
-      case DesktopCommand.maximize:
-        if (id != null) {
-          if (c.active?.placement == Placement.maximized) {
-            c.restore(id);
-          } else {
-            c.maximize(id);
-          }
-        }
-      case DesktopCommand.minimize:
-        if (id != null) c.minimize(id);
-      case DesktopCommand.restore:
-        if (id != null) c.restore(id);
-      case DesktopCommand.topLeft:
-      case DesktopCommand.topRight:
-      case DesktopCommand.bottomLeft:
-      case DesktopCommand.bottomRight:
-        if (id != null && widget.allowSnap) {
-          c.place(id, Placement.values.byName(action.name));
-        }
-      case DesktopCommand.close:
-        if (id != null) c.close(id);
-      case DesktopCommand.left:
-      case DesktopCommand.right:
-        if (id != null && widget.allowSnap) {
-          c.snap(id, left: action == DesktopCommand.left);
-        }
-    }
+    _windowAction(controller, active, action);
     return KeyEventResult.handled;
   }
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: widget.style.theme,
-    child: Material(
-      child: Focus(
-        focusNode: desktopFocus,
-        autofocus: true,
-        onKeyEvent: key,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final bar = math.min(76.0, box.maxHeight * .32);
-            final size = Size(box.maxWidth, box.maxHeight - bar);
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) c.viewport(size);
-            });
-            return ListenableBuilder(
-              listenable: c,
-              builder: (context, _) {
-                final available = c.access == Access.available;
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    widget.wallpaper ?? const Aurora(),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onSecondaryTapUp: available ? (_) => toggle() : null,
-                      onLongPress: available ? toggle : null,
-                      onTap: desktopFocus.requestFocus,
-                    ),
-                    if (!available)
-                      Center(
-                        child: Chip(
-                          avatar: const Icon(Icons.link_off),
-                          label: Text(
-                            c.access == Access.denied
-                                ? 'Access denied'
-                                : 'Disconnected',
-                          ),
-                        ),
-                      ),
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      width: size.width,
-                      height: size.height,
-                      child: ClipRect(
-                        child: Stack(
-                          children: [
-                            for (final w in c.windows)
-                              _Frame(
-                                key: ObjectKey(w),
-                                window: w,
-                                controller: c,
-                                icon: icon(w.app.id, 18),
-                                allowSnap: widget.allowSnap,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (launcher && available) ...[
-                      GestureDetector(
-                        onTap: toggle,
-                        child: const ColoredBox(color: Colors.black38),
-                      ),
-                      Positioned.fill(
-                        bottom: bar,
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: 520,
-                              maxHeight: 420,
-                            ),
-                            child: Material(
-                              color: Theme.of(context).colorScheme.surface,
-                              elevation: 20,
-                              borderRadius: BorderRadius.circular(22),
-                              clipBehavior: Clip.antiAlias,
-                              child:
-                                  widget.launcherBuilder?.call(
-                                    context,
-                                    launch,
-                                  ) ??
-                                  _Launcher(
-                                    apps: c.provider.applications,
-                                    launch: launch,
-                                    icon: icon,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: bar,
-                      child: Center(child: _Dock(shell: this)),
-                    ),
-                  ],
-                );
-              },
-            );
-          },
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: preferences,
+    builder: (context, _) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: media.copyWith(
+          disableAnimations:
+              media.disableAnimations || preferences.reduceMotion,
         ),
-      ),
-    ),
+        child: Theme(
+          data: style.theme,
+          child: Offstage(
+            offstage: !widget.visible,
+            child: TickerMode(
+              enabled: widget.visible,
+              child: Material(
+                child: Focus(
+                  focusNode: _focus,
+                  autofocus: widget.visible,
+                  canRequestFocus: widget.visible,
+                  descendantsAreFocusable: widget.visible,
+                  onFocusChange: _onFocusChange,
+                  onKeyEvent: _key,
+                  child: PopScope(
+                    canPop: !widget.visible || (!_launcher && !_switcher.open),
+                    onPopInvokedWithResult: (didPop, _) {
+                      if (didPop || !widget.visible) return;
+                      if (_launcher) toggleLauncher();
+                      if (_switcher.open) _endSwitch(cancel: true);
+                    },
+                    child: _Workspace(shell: this),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
   );
-}
-
-Future<void> _menu(
-  BuildContext context,
-  Offset point,
-  DesktopWindow w,
-  DesktopController c,
-  bool snap,
-) async {
-  final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
-  final p = overlay.globalToLocal(point);
-  final command = await showMenu<VoidCallback>(
-    context: context,
-    position: RelativeRect.fromRect(p & Size.zero, Offset.zero & overlay.size),
-    items: [
-      for (final entry in <String, VoidCallback>{
-        if (snap) 'Snap left': () => c.snap(w.id, left: true),
-        if (snap) 'Snap right': () => c.snap(w.id, left: false),
-        if (w.placement != Placement.floating || w.minimized)
-          'Restore': () => c.restore(w.id),
-        if (w.placement != Placement.maximized)
-          'Maximize': () => c.maximize(w.id),
-        if (!w.minimized) 'Minimize': () => c.minimize(w.id),
-        'Close': () => c.close(w.id),
-      }.entries)
-        PopupMenuItem(value: entry.value, child: Text(entry.key)),
-    ],
-  );
-  if (context.mounted) command?.call();
 }
