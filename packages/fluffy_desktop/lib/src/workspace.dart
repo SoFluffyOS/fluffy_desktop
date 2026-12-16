@@ -20,11 +20,12 @@ class _Workspace extends StatelessWidget {
           final height = box.maxHeight - (shell.hideDock ? 0 : bar);
           final viewport = Size(box.maxWidth, height);
           final showDock = !shell.hideDock || shell._reveal || shell._launcher;
-          if (controller.workArea !=
-              (width: viewport.width, height: viewport.height)) {
+          if (!shell._ready ||
+              controller.workArea !=
+                  (width: viewport.width, height: viewport.height)) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (context.mounted && controller == shell.controller) {
-                controller.viewport(viewport);
+                shell._setViewport(viewport);
               }
             });
           }

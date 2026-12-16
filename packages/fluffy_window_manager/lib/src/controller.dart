@@ -149,6 +149,52 @@ class DesktopController extends ChangeNotifier {
     return window.id;
   }
 
+  /// Start a new workspace once the first usable viewport is known. A wide
+  /// desktop has room for a companion on the left. Compact desktops start
+  /// with one large primary window, leaving the companion in the launcher.
+  void openWorkspace(AppId primary, {AppId? companion}) {
+    if (_disposed ||
+        _windows.isNotEmpty ||
+        _resolve(primary) == null ||
+        _area.width <= 0 ||
+        _area.height <= 0) {
+      return;
+    }
+    final width = _area.width;
+    final height = _area.height;
+    final split =
+        companion != null &&
+        companion != primary &&
+        _resolve(companion) != null &&
+        width >= 840 &&
+        height >= Bounds.minimumHeight + 24;
+    void placeInitial(AppId id, Bounds rectangle) {
+      open(
+        id,
+        layout: LayoutRecord(
+          id,
+          rectangle.fit(_area),
+          Placement.floating,
+          false,
+        ),
+      );
+    }
+
+    if (split) {
+      final pane = width / 2 - 24;
+      placeInitial(companion, Bounds(16, 16, pane, height - 24));
+      placeInitial(primary, Bounds(width / 2 + 8, 16, pane, height - 24));
+    } else if (width < 840) {
+      final inset = width < 600 ? 8.0 : 16.0;
+      placeInitial(
+        primary,
+        Bounds(inset, inset, width - 2 * inset, height - inset - 8),
+      );
+    } else {
+      open(primary);
+    }
+  }
+
   DesktopWindow _create(Application app, LayoutRecord? layout) {
     final offset = (_windows.length % 5) * 32.0;
     int? slot;
@@ -162,7 +208,10 @@ class DesktopController extends ChangeNotifier {
     }
     final record = LayoutRecord(
       app.id,
-      layout?.bounds ?? Bounds(28 + offset, 24 + offset, 600, 440),
+      layout?.bounds ??
+          (_area.width < 600
+              ? Bounds(8, 8, _area.width - 16, _area.height - 16).fit(_area)
+              : Bounds(28 + offset, 24 + offset, 600, 440)),
       layout?.placement ?? Placement.floating,
       layout?.minimized ?? false,
       slot: slot,

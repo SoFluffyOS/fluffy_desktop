@@ -39,6 +39,7 @@ class FluffyDesktop extends StatefulWidget {
   const FluffyDesktop({
     super.key,
     required this.controller,
+    this.onReady,
     this.preferences,
     this.keymap,
     this.style,
@@ -54,6 +55,10 @@ class FluffyDesktop extends StatefulWidget {
   });
 
   final DesktopController controller;
+
+  /// Called once per controller after the first non-empty viewport is laid out.
+  /// This is a good time to restore a layout or call [DesktopController.openWorkspace].
+  final ValueChanged<DesktopController>? onReady;
   final DesktopPreferences? preferences;
   final DesktopKeymap? keymap;
   final DesktopStyle? style;
@@ -79,6 +84,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   final _switcher = _SwitchOrder();
 
   DesktopPreferences? _owned;
+  bool _ready = false;
   bool _launcher = false;
   bool _reveal = false;
   bool _foreground = true;
@@ -115,6 +121,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       oldWidget.controller.removeListener(_onDesktopChange);
       oldWidget.controller.setSurfaceActivity(visible: false, focused: false);
       controller.addListener(_onDesktopChange);
+      _ready = false;
       _clearOverlays();
     }
     if (!widget.visible) _clearOverlays();
@@ -122,6 +129,14 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         oldWidget.controller != controller) {
       _activity();
       if (widget.visible) _focusActiveAfterBuild();
+    }
+  }
+
+  void _setViewport(Size size) {
+    controller.viewport(size);
+    if (!_ready && !size.isEmpty) {
+      _ready = true;
+      widget.onReady?.call(controller);
     }
   }
 

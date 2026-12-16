@@ -121,6 +121,42 @@ void main() {
     },
   );
 
+  testWidgets('initial windows use the actual work area once per controller', (
+    t,
+  ) async {
+    final calls = <DesktopController>[];
+    final other = DesktopController(apps);
+    addTearDown(other.dispose);
+    Future<void> build(DesktopController desktop) async {
+      await t.pumpWidget(
+        MaterialApp(
+          home: FluffyDesktop(
+            controller: desktop,
+            onReady: (value) {
+              calls.add(value);
+              value.openWorkspace(notes, companion: files);
+            },
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await t.binding.setSurfaceSize(const Size(1440, 900));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await build(controller);
+    expect(controller.windows.first.bounds, const Bounds(16, 16, 696, 792));
+    expect(controller.active!.bounds, const Bounds(728, 16, 696, 792));
+    await t.binding.setSurfaceSize(const Size(400, 800));
+    await build(controller);
+    expect(calls, [controller]);
+    await build(other);
+    expect(calls, [controller, other]);
+    expect(other.windows.single.bounds, const Bounds(8, 8, 384, 700));
+    other.open(files);
+    expect(other.active!.bounds, const Bounds(8, 8, 384, 700));
+  });
+
   testWidgets(
     'drag previews a corner, snaps on release and lifts back at the grab point',
     (t) async {
