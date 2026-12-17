@@ -58,6 +58,9 @@ class MemorySource extends FileSource {
   Object? failNext;
   final listed = <ResourceId>[];
 
+  /// Holds every listing until completed, like a slow disk.
+  Completer<void>? holdList;
+
   void _put(ResourceId id, List<int>? bytes) => _items[id] = bytes;
 
   void _add(ResourceId parent, Map<String, Object> tree) {
@@ -137,6 +140,7 @@ class MemorySource extends FileSource {
   @override
   Future<List<FileEntry>> list(ResourceId folder) async {
     listed.add(folder);
+    if (holdList case final hold?) await hold.future;
     final error = failNext;
     failNext = null;
     if (error != null) throw error;

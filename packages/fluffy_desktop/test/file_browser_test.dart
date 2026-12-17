@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -302,6 +304,22 @@ void main() {
     expect(item('Zebra.txt'), findsOneWidget);
     expect(item('Notes.txt'), findsNothing);
     await keys(t, [LogicalKeyboardKey.escape]);
+    expect(item('Notes.txt'), findsOneWidget);
+  });
+
+  testWidgets('reloads of a slow folder never pile up', (t) async {
+    await mount(t);
+    final before = phone.listed.length;
+    final hold = phone.holdList = Completer<void>();
+    for (var i = 0; i < 4; i++) {
+      await keys(t, [LogicalKeyboardKey.f5]);
+    }
+    expect(phone.listed.length, before + 1);
+    phone.holdList = null;
+    hold.complete();
+    await settle(t);
+    // The presses during the slow reload became one more reload.
+    expect(phone.listed.length, before + 2);
     expect(item('Notes.txt'), findsOneWidget);
   });
 

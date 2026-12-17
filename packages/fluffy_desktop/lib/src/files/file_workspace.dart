@@ -121,10 +121,15 @@ class FileViewSettings {
   /// Folders first, then by [sort]. Names compare without case and with
   /// numbers in numeric order, so "Photo 2" comes before "Photo 10".
   List<FileEntry> arrange(Iterable<FileEntry> entries) {
-    final visible = showHidden
-        ? entries.toList()
-        : entries.where((e) => !e.hidden).toList();
-    int compare(FileEntry a, FileEntry b) {
+    // Each name is lowercased once, not on every comparison, so folders with
+    // tens of thousands of items still sort within a frame or two.
+    final keyed = [
+      for (final entry in entries)
+        if (showHidden || !entry.hidden) (entry, entry.name.toLowerCase()),
+    ];
+    int compare((FileEntry, String) left, (FileEntry, String) right) {
+      final (a, lowerA) = left;
+      final (b, lowerB) = right;
       if (a.folder != b.folder) return a.folder ? -1 : 1;
       final order = switch (sort) {
         FileSort.name => 0,
@@ -137,37 +142,56 @@ class FileViewSettings {
               ? a.kind.index.compareTo(b.kind.index)
               : a.extension.compareTo(b.extension),
       };
-      final result = order != 0 ? order : naturalCompare(a.name, b.name);
+      final result = order != 0
+          ? order
+          : _naturalLower(lowerA, lowerB, a.name, b.name);
       return ascending ? result : -result;
     }
 
-    return visible..sort(compare);
+    keyed.sort(compare);
+    return [for (final (entry, _) in keyed) entry];
   }
 }
 
 /// Compares names without case, with runs of digits compared as numbers.
-int naturalCompare(String a, String b) {
-  final x = a.toLowerCase();
-  final y = b.toLowerCase();
+int naturalCompare(String a, String b) =>
+    _naturalLower(a.toLowerCase(), b.toLowerCase(), a, b);
+
+bool _digit(int c) => c >= 48 && c <= 57;
+
+int _naturalLower(String x, String y, String a, String b) {
   var i = 0;
   var j = 0;
-  bool digit(int c) => c >= 48 && c <= 57;
   while (i < x.length && j < y.length) {
     final cx = x.codeUnitAt(i);
     final cy = y.codeUnitAt(j);
-    if (digit(cx) && digit(cy)) {
+    if (_digit(cx) && _digit(cy)) {
+      // Numbers of any length compare by value: without leading zeros, a
+      // longer run is larger, and runs of one length compare digit by digit.
+      while (i < x.length - 1 &&
+          x.codeUnitAt(i) == 48 &&
+          _digit(x.codeUnitAt(i + 1))) {
+        i++;
+      }
+      while (j < y.length - 1 &&
+          y.codeUnitAt(j) == 48 &&
+          _digit(y.codeUnitAt(j + 1))) {
+        j++;
+      }
       var ei = i;
       var ej = j;
-      while (ei < x.length && digit(x.codeUnitAt(ei))) {
+      while (ei < x.length && _digit(x.codeUnitAt(ei))) {
         ei++;
       }
-      while (ej < y.length && digit(y.codeUnitAt(ej))) {
+      while (ej < y.length && _digit(y.codeUnitAt(ej))) {
         ej++;
       }
-      final nx = BigInt.parse(x.substring(i, ei));
-      final ny = BigInt.parse(y.substring(j, ej));
-      final order = nx.compareTo(ny);
-      if (order != 0) return order;
+      final length = (ei - i).compareTo(ej - j);
+      if (length != 0) return length;
+      for (var k = 0; k < ei - i; k++) {
+        final order = x.codeUnitAt(i + k).compareTo(y.codeUnitAt(j + k));
+        if (order != 0) return order;
+      }
       i = ei;
       j = ej;
       continue;

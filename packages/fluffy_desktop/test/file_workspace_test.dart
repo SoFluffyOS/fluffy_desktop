@@ -362,5 +362,38 @@ void main() {
       ).arrange(entries).map((e) => e.name),
       ['Zeta', 'Alpha', 'photo 2.jpg', 'Photo 10.jpg', '.hidden'],
     );
+
+    // Numbers compare by value at any length, leading zeros included.
+    final names = [
+      'track 100000000000000000000001',
+      'track 99999999999999999999999',
+      'track 007',
+      'track 7b',
+      'track 08',
+      'track 0',
+    ];
+    expect(
+      const FileViewSettings()
+          .arrange([for (final name in names) entry(name)])
+          .map((e) => e.name),
+      [
+        'track 0',
+        'track 007',
+        'track 7b',
+        'track 08',
+        'track 99999999999999999999999',
+        'track 100000000000000000000001',
+      ],
+    );
+
+    // A big camera folder sorts well within a frame budget.
+    final photos = [
+      for (var i = 0; i < 20000; i++) entry('IMG_${(i * 7919) % 20000}.jpg'),
+    ];
+    final clock = Stopwatch()..start();
+    final sorted = const FileViewSettings().arrange(photos);
+    expect(clock.elapsedMilliseconds, lessThan(150));
+    expect(sorted.first.name, 'IMG_0.jpg');
+    expect(sorted[2].name, 'IMG_2.jpg');
   });
 }

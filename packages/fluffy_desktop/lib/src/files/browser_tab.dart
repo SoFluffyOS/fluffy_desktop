@@ -35,7 +35,9 @@ class _FileTab extends ChangeNotifier {
   FileViewSettings settings;
 
   List<FileEntry>? _entries;
+  List<FileEntry> _arranged = const [];
   List<FileEntry> _visible = const [];
+  int _hidden = 0;
   List<TrashTicket> _trashed = const [];
   List<FileEntry> _trail = const [];
   FileProblem? _problem;
@@ -45,6 +47,9 @@ class _FileTab extends ChangeNotifier {
   StreamSubscription<void>? _watch;
   StreamSubscription<FolderChange>? _changes;
   Timer? _debounce;
+  DateTime? _changedSince;
+  Future<void>? _refreshing;
+  bool _refreshAgain = false;
   bool _disposed = false;
 
   final selection = <ResourceId>{};
@@ -71,9 +76,7 @@ class _FileTab extends ChangeNotifier {
   bool get loaded => _entries != null || place.trash;
 
   /// Items hidden by the hidden-files setting, for the status bar.
-  int get hiddenCount => settings.showHidden
-      ? 0
-      : (_entries ?? const []).where((e) => e.hidden).length;
+  int get hiddenCount => settings.showHidden ? 0 : _hidden;
 
   String get title {
     if (place.trash) return 'Trash';
@@ -137,12 +140,32 @@ class _FileTab extends ChangeNotifier {
     selecting = false;
     _filter = '';
     _entries = null;
-    _visible = const [];
+    _arranged = _visible = const [];
+    _hidden = 0;
     _trashed = const [];
     unawaited(_load());
   }
 
-  Future<void> refresh() => _load(keep: true);
+  /// Reloads the folder in place. A call while a reload runs makes exactly
+  /// one more reload after it, so a slow folder never piles up reloads.
+  Future<void> refresh() {
+    if (_refreshing case final running?) {
+      _refreshAgain = true;
+      return running;
+    }
+    return _refreshing = _refreshUntilCurrent();
+  }
+
+  Future<void> _refreshUntilCurrent() async {
+    try {
+      do {
+        _refreshAgain = false;
+        await _load(keep: true);
+      } while (_refreshAgain && !_disposed);
+    } finally {
+      _refreshing = null;
+    }
+  }
 
   Future<void> _load({bool keep = false}) async {
     final generation = ++_generation;
@@ -177,7 +200,8 @@ class _FileTab extends ChangeNotifier {
       _problem = FileProblem.from(error, target.folder);
       if (!keep) {
         _entries = null;
-        _visible = const [];
+        _arranged = _visible = const [];
+        _hidden = 0;
       }
     } finally {
       if (generation == _generation) {
@@ -187,9 +211,20 @@ class _FileTab extends ChangeNotifier {
     }
   }
 
+  static const _quiet = Duration(milliseconds: 250);
+  static const _longestWait = Duration(seconds: 1);
+
+  // Changes reload after a quiet moment, and at least every second while
+  // they keep coming, such as during a long copy into this folder.
   void _soon() {
+    final now = DateTime.now();
+    final since = _changedSince ??= now;
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 250), refresh);
+    final waited = now.difference(since);
+    _debounce = Timer(waited >= _longestWait ? Duration.zero : _quiet, () {
+      _changedSince = null;
+      unawaited(refresh());
+    });
   }
 
   void _onChange(FolderChange change) {
@@ -198,11 +233,18 @@ class _FileTab extends ChangeNotifier {
   }
 
   void _arrange() {
-    final all = settings.arrange(_entries ?? const []);
+    final entries = _entries ?? const <FileEntry>[];
+    _arranged = settings.arrange(entries);
+    _hidden = entries.where((e) => e.hidden).length;
+    _applyFilter();
+  }
+
+  // Typing in the filter only narrows the sorted list; it never sorts again.
+  void _applyFilter() {
     final query = _filter.toLowerCase();
     _visible = query.isEmpty
-        ? all
-        : all.where((e) => e.name.toLowerCase().contains(query)).toList();
+        ? _arranged
+        : _arranged.where((e) => e.name.toLowerCase().contains(query)).toList();
     final ids = {for (final e in _visible) e.id};
     selection.removeWhere((id) => !ids.contains(id));
     if (focus != null && !ids.contains(focus)) focus = null;
@@ -210,7 +252,7 @@ class _FileTab extends ChangeNotifier {
 
   set filter(String value) {
     _filter = value;
-    _arrange();
+    _applyFilter();
     _notify();
   }
 

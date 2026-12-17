@@ -25,9 +25,9 @@ From the shared workspace root on Windows, `./scripts/check.ps1 -Offline -BuildW
 | Design | 8 | Theme, focus and activation, menus, button and text semantics, search and selection |
 | Window manager | 21 | Instance identity, focus, delayed completion, callback isolation, disposal, keyboard-safe bounds, logical sizes, scale, final resize and new defaults yielding to saved shortcuts |
 | Local files | 13 | Listing and hidden files (dot names and the Windows hidden attribute), paths kept inside the root, rejected names, renames that never replace, no moves into a folder itself, copies with progress, cancelled writes leaving nothing, both trash layouts, read-only refusal, deletes, folder watching, known folders and drive names |
-| Desktop | 71 | Builder slots, independent hosts, shortcuts, stale results, accessible dock and editor actions, editing, search, selection, pointer and touch gestures, lifecycle and layout errors, notification panel, inline replies, switcher titles and snap hints, file workspace copies within and across sources, conflicts, cancel, undo, pins and settings, and the Files window: tabs, selection, inline rename, paste, trash, preview, filter, errors, read-only sources and the phone layout |
+| Desktop | 72 | Builder slots, independent hosts, shortcuts, stale results, accessible dock and editor actions, editing, search, selection, pointer and touch gestures, lifecycle and layout errors, notification panel, inline replies, switcher titles and snap hints, file workspace copies within and across sources, conflicts, cancel, undo, pins and settings, and the Files window: tabs, selection, inline rename, paste, trash, preview, filter, errors, read-only sources, reloads that never pile up, a 20,000-item sort within budget and the phone layout |
 | Playground | 14 | Host switching, launch recovery, simulated connection and setup, active menus, compact views and large text |
-| **Total** | **138** | **All passed** |
+| **Total** | **139** | **All passed** |
 
 ## Runtime checks
 
