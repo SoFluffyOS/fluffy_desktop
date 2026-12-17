@@ -41,6 +41,7 @@ void main() {
     FluffyDensity density = FluffyDensity.pointer,
     DesktopLook look = DesktopLook.plain,
     bool singleClick = false,
+    bool expandOnGo = false,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -51,6 +52,7 @@ void main() {
           look: look,
           child: FileOpenScope(
             singleClick: singleClick,
+            expandOnGo: expandOnGo,
             child: FluffyDensityScope(
               density: density,
               child: DesktopFileBrowser(
@@ -561,6 +563,64 @@ void main() {
         expect(t.getRect(row('Pictures')), below);
       },
     );
+
+    testWidgets('a listing folder breathes in place', (t) async {
+      await mount(t);
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      const documents = '$phoneRoot\u0000/Documents';
+      final below = t.getRect(row('Pictures'));
+      double fade() => t
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: chevron(documents),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      final hold = phone.holdList = Completer<void>();
+      await t.tap(chevron(documents));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 350));
+      expect(fade(), lessThan(1));
+      expect(t.getRect(row('Pictures')), below);
+      phone.holdList = null;
+      hold.complete();
+      await settle(t);
+      expect(fade(), 1);
+    });
+
+    testWidgets('can open a folder in the tree as it goes there', (t) async {
+      await mount(t, expandOnGo: true);
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      const documents = '$phoneRoot\u0000/Documents';
+      double turns() => t
+          .widget<AnimatedRotation>(
+            find.ancestor(
+              of: chevron(documents),
+              matching: find.byType(AnimatedRotation),
+            ),
+          )
+          .turns;
+      expect(turns(), 0);
+      await t.tap(row('Documents'));
+      await settle(t);
+      expect(item('Letter.txt'), findsOneWidget, reason: 'it went there');
+      expect(turns(), isNot(0), reason: 'and opened in the tree');
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey(documents)),
+          matching: find.text('Documents'),
+        ),
+      );
+      await settle(t);
+      expect(turns(), 0, reason: 'a second click closes it');
+      expect(item('Letter.txt'), findsOneWidget);
+    });
 
     testWidgets('stays open across tabs', (t) async {
       await mount(t);

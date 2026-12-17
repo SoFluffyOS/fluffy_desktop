@@ -10,7 +10,7 @@ class _LauncherPanel extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680, maxHeight: 620),
         child: GlassPanel(
-          radius: 22,
+          radius: DesktopLook.of(context).radius,
           blur: shell.preferences.translucent,
           child: FocusScope(
             autofocus: true,

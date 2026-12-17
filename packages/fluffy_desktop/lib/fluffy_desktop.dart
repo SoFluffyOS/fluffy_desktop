@@ -607,6 +607,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
             ),
             child: FileOpenScope(
               singleClick: preferences.singleClick,
+              expandOnGo: preferences.expandOnGo,
               child: FluffyDensityScope(
                 density: media.size.shortestSide < 540
                     ? FluffyDensity.compactTouch

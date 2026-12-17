@@ -270,6 +270,14 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       prefs.singleClick,
       (v) => prefs.singleClick = v,
     );
+    yield toggle(
+      _Page.windows,
+      'Open folders in the sidebar as you go',
+      'expand tree sidebar folders click navigate',
+      LucideIcons.listTree,
+      prefs.expandOnGo,
+      (v) => prefs.expandOnGo = v,
+    );
     if (widget.allowSnap) {
       yield toggle(
         _Page.windows,
@@ -329,7 +337,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     );
   }
 
-  Widget _navigation(bool rail) {
+  Widget _navigation(bool rail, {bool plain = false}) {
     final colors = context.palette;
     final links = [
       for (final page in _Page.values)
@@ -363,10 +371,12 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     if (rail) {
       return Container(
         width: 178,
-        decoration: BoxDecoration(
-          color: colors.sidebar,
-          border: Border(right: BorderSide(color: colors.hairline)),
-        ),
+        decoration: plain
+            ? null
+            : BoxDecoration(
+                color: colors.sidebar,
+                border: Border(right: BorderSide(color: colors.hairline)),
+              ),
         child: SingleChildScrollView(
           primary: false,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
@@ -528,36 +538,57 @@ class _DesktopSettingsState extends State<DesktopSettings> {
           ],
       ],
     );
-    return Row(
+    final main = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (rail) _navigation(true),
+        if (!short)
+          Padding(
+            padding: EdgeInsets.fromLTRB(inset, inset, inset, 4),
+            child: search,
+          ),
         Expanded(
-          key: const ValueKey('settings-content'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!short)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(inset, inset, inset, 4),
-                  child: search,
-                ),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _scroll,
-                  padding: EdgeInsets.fromLTRB(
-                    inset,
-                    short ? inset : 0,
-                    inset,
-                    inset + 10,
-                  ),
-                  child: content,
-                ),
-              ),
-            ],
+          child: SingleChildScrollView(
+            controller: _scroll,
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              short ? inset : 0,
+              inset,
+              inset + 10,
+            ),
+            child: content,
           ),
         ),
       ],
+    );
+    final look = DesktopLook.of(context);
+    // Islands of its own only where its window gives it the whole body.
+    final apart =
+        look.islands && (WindowSurface.maybeOf(context)?.islands ?? true);
+    if (!apart) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (rail) _navigation(true),
+          Expanded(key: const ValueKey('settings-content'), child: main),
+        ],
+      );
+    }
+    // The sidebar lets glass through, as on a Mac.
+    final shade = look.sidebarFill(colors.sidebar);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(look.spacing, 0, look.spacing, look.spacing),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: look.spacing,
+        children: [
+          if (rail)
+            DesktopIsland(color: shade, child: _navigation(true, plain: true)),
+          Expanded(
+            key: const ValueKey('settings-content'),
+            child: DesktopIsland(color: look.fill(colors.surface), child: main),
+          ),
+        ],
+      ),
     );
   }
 }

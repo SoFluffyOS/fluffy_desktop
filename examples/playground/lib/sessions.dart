@@ -62,6 +62,7 @@ sealed class DemoSession implements ApplicationProvider {
       preferences: preferences,
       allowNotifications: true,
     ),
+    islands: true,
   );
 }
 

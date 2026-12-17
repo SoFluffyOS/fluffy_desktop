@@ -80,6 +80,7 @@ class DesktopPreferences extends ChangeNotifier {
   double _spacing = DesktopLook.defaultSpacing;
   bool _glassWindows = true;
   bool _singleClick = false;
+  bool _expandOnGo = false;
 
   DesktopStyle get style =>
       DesktopStyle(dark: _dark, accent: _accent.color(_dark));
@@ -243,6 +244,15 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether going to a folder from the Files sidebar also opens it in the
+  /// sidebar's tree.
+  bool get expandOnGo => _expandOnGo;
+  set expandOnGo(bool value) {
+    if (value == _expandOnGo) return;
+    _expandOnGo = value;
+    notifyListeners();
+  }
+
   /// How windows are shaped, from the settings above.
   DesktopLook get look => DesktopLook(
     islands: _islands,
@@ -283,6 +293,7 @@ class DesktopPreferences extends ChangeNotifier {
       'glass': glassWindows,
     },
     'single_click': singleClick,
+    'expand_on_go': expandOnGo,
     'unpinned': _unpinned.map((id) => id.value).toList(),
     'keymap': keymap.toJson(),
   });
@@ -304,6 +315,7 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['translucent'] case bool glass) _translucent = glass;
       if (json['look'] case Map look) _restoreLook(look);
       if (json['single_click'] case bool single) _singleClick = single;
+      if (json['expand_on_go'] case bool expand) _expandOnGo = expand;
       _accent =
           DesktopAccent.values
               .where((v) => v.name == json['accent'])

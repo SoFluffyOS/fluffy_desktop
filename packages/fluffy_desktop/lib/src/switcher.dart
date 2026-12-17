@@ -65,7 +65,7 @@ class _Switcher extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: GlassPanel(
               blur: shell.preferences.translucent,
-              radius: 24,
+              radius: DesktopLook.of(context).radius,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(

@@ -845,7 +845,9 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         style: const TextStyle(fontWeight: FontWeight.w400),
         child: ColoredBox(
           // With islands, the window shows between them.
-          color: islands ? FluffyColors.transparent : palette.surface,
+          color: islands
+              ? FluffyColors.transparent
+              : look.fill(palette.surface),
           child: LayoutBuilder(
             builder: (context, box) {
               final compact = box.maxWidth < 640;
@@ -860,7 +862,10 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                 );
               }
               if (compact) {
-                main = ColoredBox(color: palette.surface, child: main);
+                main = ColoredBox(
+                  color: look.fill(palette.surface),
+                  child: main,
+                );
                 return Stack(
                   children: [
                     main,
@@ -883,12 +888,13 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                 );
               }
               final folder = apart
-                  ? DesktopIsland(color: palette.surface, child: main)
+                  ? DesktopIsland(
+                      color: look.fill(palette.surface),
+                      child: main,
+                    )
                   : main;
               // The sidebar lets glass through, as on a Mac.
-              final shade = look.glass
-                  ? palette.sidebar.withValues(alpha: palette.sidebar.a * .6)
-                  : palette.sidebar;
+              final shade = look.sidebarFill(palette.sidebar);
               final panes = _splits(
                 palette,
                 apart ? look.spacing : 0,
@@ -1126,10 +1132,20 @@ class FileOpenScope extends InheritedWidget {
   const FileOpenScope({
     super.key,
     required this.singleClick,
+    this.expandOnGo = false,
     required super.child,
   });
 
   final bool singleClick;
+
+  /// Whether going to a folder from the sidebar also opens it in the tree.
+  final bool expandOnGo;
+
+  /// Whether going to a folder from the sidebar opens it in the tree, for
+  /// the browser at [context].
+  static bool expandOnGoOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FileOpenScope>()?.expandOnGo ??
+      false;
 
   /// Whether one click opens, for the browser at [context].
   static bool singleClickOf(BuildContext context) =>
@@ -1140,5 +1156,6 @@ class FileOpenScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(FileOpenScope oldWidget) =>
-      singleClick != oldWidget.singleClick;
+      singleClick != oldWidget.singleClick ||
+      expandOnGo != oldWidget.expandOnGo;
 }

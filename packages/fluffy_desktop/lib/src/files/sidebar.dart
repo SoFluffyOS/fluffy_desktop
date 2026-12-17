@@ -500,6 +500,21 @@ class _PlaceRowState extends State<_PlaceRow> {
     setState(() => _target = target);
   }
 
+  /// Goes to the row's folder. When folders open as they are gone to, the
+  /// folder opens in the tree too, and a second click on the folder
+  /// already shown closes it again.
+  void _go() {
+    final expander = widget.expander;
+    if (expander != null && FileOpenScope.expandOnGoOf(context)) {
+      if (widget.place == widget.current) {
+        expander.onToggle();
+        return;
+      }
+      if (!expander.open) expander.onRest();
+    }
+    widget.onGo(widget.place);
+  }
+
   /// The chevron, in a slot every row keeps, so names line up whether or
   /// not they open. A folder keeps its chevron while it lists and when it
   /// has no folders inside, and the chevron turns as it opens, so nothing
@@ -521,10 +536,13 @@ class _PlaceRowState extends State<_PlaceRow> {
                 ? Duration.zero
                 : const Duration(milliseconds: 150),
             curve: Curves.easeOutCubic,
-            child: Icon(
-              rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-              size: 14,
-              color: palette.secondaryText,
+            child: _Listing(
+              active: expander.loading,
+              child: Icon(
+                rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                size: 14,
+                color: palette.secondaryText,
+              ),
             ),
           ),
         ),
@@ -551,7 +569,7 @@ class _PlaceRowState extends State<_PlaceRow> {
             skipTraversal: true,
             onKeyEvent: _onKey,
             child: DesktopButton(
-              onPressed: () => widget.onGo(widget.place),
+              onPressed: _go,
               semanticLabel: widget.label,
               background: _target || selected ? palette.selected : null,
               radius: 8,
@@ -622,4 +640,58 @@ class _PlaceRowState extends State<_PlaceRow> {
       ),
     );
   }
+}
+
+/// A folder's chevron while the folder lists: it breathes in place, so the
+/// row shows the wait without anything appearing or moving. With reduced
+/// motion it dims instead.
+class _Listing extends StatefulWidget {
+  const _Listing({required this.active, required this.child});
+  final bool active;
+  final Widget child;
+
+  @override
+  State<_Listing> createState() => _ListingState();
+}
+
+class _ListingState extends State<_Listing>
+    with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+    lowerBound: .3,
+  );
+
+  void _sync(bool still) {
+    if (widget.active && !still) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else {
+      _pulse.stop();
+      _pulse.value = widget.active ? .5 : 1;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync(MediaQuery.disableAnimationsOf(context));
+  }
+
+  @override
+  void didUpdateWidget(_Listing old) {
+    super.didUpdateWidget(old);
+    if (old.active != widget.active) {
+      _sync(MediaQuery.disableAnimationsOf(context));
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _pulse, child: widget.child);
 }

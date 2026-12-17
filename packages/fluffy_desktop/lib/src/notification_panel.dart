@@ -94,7 +94,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 12, 12, 0),
     child: GlassPanel(
-      radius: 22,
+      radius: DesktopLook.of(context).radius,
       blur: shell.preferences.translucent,
       child: FocusScope(
         node: _scope,

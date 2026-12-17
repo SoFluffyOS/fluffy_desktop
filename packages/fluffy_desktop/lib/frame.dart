@@ -301,7 +301,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = context.palette.surface;
+    final surface = look.fill(context.palette.surface);
     // The content takes the whole body, or the whole island.
     final content = SizedBox.expand(child: child);
     if (island) {

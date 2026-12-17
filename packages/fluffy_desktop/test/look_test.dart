@@ -7,24 +7,37 @@ import 'support.dart';
 
 const notes = AppId('notes');
 const files = AppId('files');
+const settings = AppId('settings');
 
 class Apps implements ApplicationProvider {
   @override
   Iterable<Application> applications = const [
     Application(notes, 'Notes'),
     Application(files, 'Files'),
+    Application(settings, 'Settings'),
   ];
+  late DesktopController controller;
+  late DesktopPreferences preferences;
   @override
   Future<WindowSurface> launch(AppId app, WindowId window) async =>
-      WindowSurface(Text('Content ${window.value}'), islands: app == files);
+      app == settings
+      ? WindowSurface(
+          DesktopSettings(controller: controller, preferences: preferences),
+          islands: true,
+        )
+      : WindowSurface(Text('Content ${window.value}'), islands: app == files);
 }
 
 void main() {
   late DesktopPreferences prefs;
   late DesktopController controller;
   setUp(() {
-    controller = DesktopController(Apps());
+    final apps = Apps();
+    controller = DesktopController(apps);
     prefs = DesktopPreferences();
+    apps
+      ..controller = controller
+      ..preferences = prefs;
   });
   tearDown(() {
     controller.dispose();
@@ -51,7 +64,8 @@ void main() {
       ..cornerRadius = 26
       ..spacing = 12
       ..glassWindows = false
-      ..singleClick = true;
+      ..singleClick = true
+      ..expandOnGo = true;
     final restored = DesktopPreferences(snapshot: prefs.encode());
     addTearDown(restored.dispose);
     expect(
@@ -59,6 +73,7 @@ void main() {
       const DesktopLook(islands: false, radius: 26, spacing: 12, glass: false),
     );
     expect(restored.singleClick, isTrue);
+    expect(restored.expandOnGo, isTrue);
 
     final odd = DesktopPreferences(
       snapshot:
@@ -108,6 +123,32 @@ void main() {
     prefs.glassWindows = false;
     await t.pumpAndSettle();
     expect(find.byType(LiquidGlass), findsNothing);
+  });
+
+  testWidgets('glass shows through window content', (t) async {
+    final id = controller.open(notes)!;
+    await start(t);
+    double alpha() => t.widget<DesktopIsland>(islandOf(id)).color.a;
+    expect(alpha(), lessThan(1));
+    prefs.glassWindows = false;
+    await t.pumpAndSettle();
+    expect(alpha(), 1);
+  });
+
+  testWidgets('settings sit as a sidebar island and a content island', (
+    t,
+  ) async {
+    controller.open(settings);
+    await start(t);
+    final islands = find.descendant(
+      of: find.byType(DesktopSettings),
+      matching: find.byType(DesktopIsland),
+    );
+    expect(islands, findsNWidgets(2));
+    expect(
+      t.getRect(islands.last).left - t.getRect(islands.first).right,
+      DesktopLook.defaultSpacing,
+    );
   });
 
   testWidgets('a phone fills the screen without islands', (t) async {

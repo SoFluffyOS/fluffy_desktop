@@ -84,7 +84,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
         height: 51,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: colors.sidebar,
+          color: DesktopLook.of(context).sidebarFill(colors.sidebar),
           border: Border(bottom: BorderSide(color: colors.hairline)),
         ),
         child: Row(

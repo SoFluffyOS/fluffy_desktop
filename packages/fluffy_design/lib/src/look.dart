@@ -58,6 +58,21 @@ class DesktopLook {
   /// The space between islands, or none without them.
   double get gap => islands ? spacing : 0;
 
+  /// How much of a window's content colour stays over glass.
+  static const contentOpacity = .72;
+
+  /// How much of a sidebar's colour stays over glass: less than the
+  /// content, so the sidebar reads as part of the window's frame.
+  static const sidebarOpacity = .5;
+
+  /// [color] for a window's content: see-through over glass, else as is.
+  Color fill(Color color) =>
+      glass ? color.withValues(alpha: color.a * contentOpacity) : color;
+
+  /// [color] for a sidebar: more see-through than [fill] over glass.
+  Color sidebarFill(Color color) =>
+      glass ? color.withValues(alpha: color.a * sidebarOpacity) : color;
+
   DesktopLook copyWith({
     bool? islands,
     double? radius,

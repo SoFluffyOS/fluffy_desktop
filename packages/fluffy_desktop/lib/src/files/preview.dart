@@ -116,8 +116,12 @@ class _PreviewPaneState extends State<_PreviewPane> {
     return Semantics(
       container: true,
       label: 'Preview of ${entry.name}',
+      // Over glass the island behind shows through; a second fill would
+      // make the preview more solid than the folder beside it.
       child: ColoredBox(
-        color: palette.surface,
+        color: DesktopLook.of(context).glass
+            ? FluffyColors.transparent
+            : palette.surface,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

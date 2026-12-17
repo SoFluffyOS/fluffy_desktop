@@ -153,9 +153,13 @@ class _DockHostState extends State<_DockHost>
     final full = widget.shell.preferences.dockedStyle == DockedStyle.full;
     double lerp(double a, double b) => a + (b - a) * t;
     final margin = lerp(_DockMetrics.margin, 0);
-    // Corners away from the edge round less; corners on it go square.
-    final away = Radius.circular(lerp(20, full ? 0 : 12));
-    final onEdge = Radius.circular(lerp(20, 0));
+    // Floating, the dock rounds like a window. Docked, corners away from
+    // the edge round like an island and corners on it go square.
+    final look = DesktopLook.of(context);
+    final away = Radius.circular(
+      lerp(look.radius, full ? 0 : look.islandRadius),
+    );
+    final onEdge = Radius.circular(lerp(look.radius, 0));
     final shape = switch (edge) {
       DockEdge.bottom => BorderRadius.vertical(top: away, bottom: onEdge),
       DockEdge.left => BorderRadius.horizontal(left: onEdge, right: away),
