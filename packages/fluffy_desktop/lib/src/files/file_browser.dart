@@ -59,6 +59,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   final _tabs = <_FileTab>[];
   final _recent = <_FileTab>[];
   final _closed = <_Place>[];
+  final _ready = <SourceId, bool>{};
   int _active = 0;
   final _focus = FocusNode(debugLabel: 'Files');
   final _filter = TextEditingController();
@@ -80,6 +81,9 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   void initState() {
     super.initState();
     workspace.addListener(_onWorkspace);
+    for (final source in workspace.sources) {
+      _ready[source.id] = workspace.status(source.id).ready;
+    }
     _filter.addListener(() {
       if (_filtering) tab?.filter = _filter.text;
     });
@@ -140,6 +144,17 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     if (_tabs.isEmpty) {
       final place = _initialPlace();
       if (place != null) _open(place, activate: true);
+    }
+    // A source that just became ready, such as after the user allowed
+    // access, reloads the tabs that showed why it was not.
+    for (final source in workspace.sources) {
+      final ready = workspace.status(source.id).ready;
+      if (ready && _ready[source.id] == false) {
+        for (final tab in _tabs.where((t) => t.source.id == source.id)) {
+          unawaited(tab.refresh());
+        }
+      }
+      _ready[source.id] = ready;
     }
     setState(() {});
   }

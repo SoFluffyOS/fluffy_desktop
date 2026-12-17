@@ -323,6 +323,13 @@ void main() {
     await t.tap(find.text('Allow access').first);
     await t.pumpAndSettle();
     expect(asked, 1);
+
+    // Once access is allowed, the folder loads again by itself.
+    final before = phone.listed.length;
+    workspace.setStatus(phone.id, const SourceStatus.ready());
+    await settle(t);
+    expect(phone.listed.length, greaterThan(before));
+    expect(item('Notes.txt'), findsOneWidget);
   });
 
   testWidgets('a phone width uses a tab button and touch selection', (t) async {
