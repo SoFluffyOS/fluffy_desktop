@@ -341,7 +341,9 @@ class _SidebarState extends State<_Sidebar> {
           key: ValueKey('$key\u0000${node.id}'),
           depth: node.depth + 1,
           label: node.name,
-          icon: node.isExpanded ? LucideIcons.folderOpen : LucideIcons.folder,
+          icon: node.isExpanded && node.children.isNotEmpty
+              ? LucideIcons.folderOpen
+              : LucideIcons.folder,
           place: folder,
           current: widget.current,
           onGo: widget.onGo,
