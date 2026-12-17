@@ -2,8 +2,6 @@
 
 A Flutter desktop shell with two independent, offline hosts. **Otter** opens local sample files and editable notes. **Ferret** demonstrates a paired file tree and a simulated phone viewer. Both desktops can stay mounted in the same Flutter tree. Each has its own controller, keymap, preferences, layout store and providers.
 
-![Local desktop with a file browser and an editable draft](docs/local.webp)
-
 ## Run the playground
 
 Tested with Flutter 3.50.3 and Dart 3.14.3. Install the Flutter toolchain for the target you want to run. From this repository root, fetch the design kit and resolve the workspace once.
@@ -18,8 +16,6 @@ flutter run -d windows
 Use `flutter run -d linux` on Linux or `flutter run -d chrome` for a browser preview. The launchers, documents, font, icons, shader and phone artwork are local. First-time dependency resolution and SDK setup may need a connection. A running desktop needs no phone, account, network or privileged service.
 
 Use the **Otter** button with the two arrows in the dock to switch to **Ferret**. Use the same control to return. On a narrow screen, or with the dock on a side edge, the button shows just the arrows. Use **Demo controls** in its tray to try permission errors and retries.
-
-![Simulated paired files and the phone viewer](docs/paired.webp)
 
 ## Workspace dependencies
 
@@ -76,10 +72,6 @@ void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 - Files shows every source of a `FileWorkspace` in one window, with pinned folders, each source's places and its trash in the sidebar. Open folders in tabs: Ctrl + T, Ctrl + W, Ctrl + Tab, Ctrl + 1 to 9, and Ctrl + Shift + T to reopen. Closing a tab returns to the one used last. Middle-click a tab to close it and drag tabs to reorder them.
 - In Files, double-click or press Enter to open. Select with Ctrl, Shift, a selection box, the arrow keys or by typing a name. Copy, cut and paste work within a source and across sources, with a choice to replace, keep both or skip on a clash. Rename with F2, make a folder with Ctrl + Shift + N, move to the trash with Delete and undo with Ctrl + Z. Shift + Delete deletes permanently after a confirmation. Ctrl + F filters the folder, Ctrl + H shows hidden files, Ctrl + L types a location and Space previews text and images. Drag items onto folders, path segments, tabs or the sidebar. Hold Ctrl to copy within a source.
 - On a phone, Files keeps one column. A tab button lists tabs, the sidebar opens as a drawer, a tap opens and a long press starts selecting, with actions at the bottom. Actions follow each source's capabilities, so a read-only source shows a read-only browser.
-
-![The floating dock under the Dock & windows settings](docs/dock.webp)
-
-![Files with two tabs, the details view and a text preview](docs/files.webp)
 - Select the bell in the dock or press Ctrl + Shift + O to open notifications. Select a card to open its app on the desktop, reply inline where the source allows it, use an action or dismiss it. **Clear all** empties the list. The quick tiles show Do Not Disturb and the battery when the host reports them. Escape or a click outside closes the panel.
 - Drag a window to an edge and the preview names the matching shortcut. While cycling windows, the switcher shows each window's title and the keys to continue.
 - Open **Settings → Shortcuts** to select a profile. Search by command or chord, then record a shortcut or use **Choose shortcut** on touch screens. Apply, unassign or restore a default. Reset affects the selected profile. Duplicate and reserved combinations leave the original binding intact.
@@ -98,10 +90,6 @@ void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 | Settings | Ctrl + , | Ctrl + , |
 
 Hold the modifiers to keep cycling in a stable order. Release to switch or press Escape to cancel. OS or browser shortcuts can take precedence. Use the menus or assign a different chord if one is intercepted.
-
-![Keyboard configuration in Settings](docs/shortcuts.webp)
-
-![Notifications from the simulated phone with an inline reply](docs/notifications.webp)
 
 ## Migration guide
 
