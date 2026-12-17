@@ -378,7 +378,6 @@ class _NotificationCard extends StatelessWidget {
               DesktopButton(
                 onPressed: onOpen,
                 semanticLabel: spoken,
-                scales: false,
                 radius: 14,
                 padding: const EdgeInsets.fromLTRB(12, 10, 40, 12),
                 child: ExcludeSemantics(

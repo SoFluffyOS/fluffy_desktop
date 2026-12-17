@@ -116,8 +116,10 @@ void main() {
         ),
       ),
     );
+    final before = tester.getSize(findTooltip('Refresh'));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
+    expect(tester.getSize(findTooltip('Refresh')), before);
     expect(
       tester.getSemantics(findTooltip('Refresh')),
       isSemantics(label: 'Refresh', tooltip: '', isButton: true),
@@ -125,7 +127,8 @@ void main() {
     final primary = DesktopPalette(const DesktopStyle().theme).primary;
     final ring = find.byWidgetPredicate((widget) {
       if (widget is! Container) return false;
-      final decoration = widget.decoration;
+      // Drawn over the face, so the ring adds no size.
+      final decoration = widget.foregroundDecoration;
       return decoration is BoxDecoration &&
           decoration.border == Border.all(color: primary, width: 2);
     });

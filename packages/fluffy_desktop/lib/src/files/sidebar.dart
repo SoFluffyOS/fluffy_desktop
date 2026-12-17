@@ -402,7 +402,6 @@ class _TreeProblem extends StatelessWidget {
         onPressed: onRetry,
         semanticLabel: "Couldn't open this folder. Try again",
         radius: 8,
-        scales: false,
         padding: EdgeInsets.fromLTRB(_PlaceRow.indent(depth) + 24, 7, 10, 7),
         child: Text(
           "Couldn't open this folder",
@@ -501,34 +500,32 @@ class _PlaceRowState extends State<_PlaceRow> {
     setState(() => _target = target);
   }
 
-  /// The chevron, or a spinner while the folder lists, in a slot every row
-  /// keeps, so names line up whether or not they open.
+  /// The chevron, in a slot every row keeps, so names line up whether or
+  /// not they open. A folder keeps its chevron while it lists and when it
+  /// has no folders inside, and the chevron turns as it opens, so nothing
+  /// appears, disappears or moves.
   Widget _slot(DesktopPalette palette, bool touch) {
     final size = touch ? 28.0 : 18.0;
     final expander = widget.expander;
-    if (expander == null || (expander.empty && !expander.loading)) {
-      return SizedBox(width: size);
-    }
-    if (expander.loading && !expander.open) {
-      return SizedBox(
-        width: size,
-        child: const Center(child: FluffySpinner(size: 10, strokeWidth: 1.5)),
-      );
-    }
+    if (expander == null) return SizedBox(width: size);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return ExcludeSemantics(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: expander.onToggle,
         child: SizedBox.square(
           dimension: size,
-          child: Icon(
-            switch ((expander.open, Directionality.of(context))) {
-              (true, _) => LucideIcons.chevronDown,
-              (false, TextDirection.rtl) => LucideIcons.chevronLeft,
-              (false, TextDirection.ltr) => LucideIcons.chevronRight,
-            },
-            size: 14,
-            color: palette.secondaryText,
+          child: AnimatedRotation(
+            turns: expander.open ? (rtl ? -.25 : .25) : 0,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 150),
+            curve: Curves.easeOutCubic,
+            child: Icon(
+              rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+              size: 14,
+              color: palette.secondaryText,
+            ),
           ),
         ),
       ),
@@ -558,7 +555,6 @@ class _PlaceRowState extends State<_PlaceRow> {
               semanticLabel: widget.label,
               background: _target || selected ? palette.selected : null,
               radius: 8,
-              scales: widget.depth == 0,
               padding: EdgeInsetsDirectional.fromSTEB(
                 _PlaceRow.indent(widget.depth),
                 7,
@@ -583,9 +579,7 @@ class _PlaceRowState extends State<_PlaceRow> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+                        fontWeight: FontWeight.w500,
                         color: palette.onSurface,
                       ),
                     ),

@@ -50,7 +50,6 @@ class _ShortcutRow extends StatelessWidget {
           context,
           builder: (_) => _Recorder(keys: keys, command: command),
         ),
-        scales: false,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [

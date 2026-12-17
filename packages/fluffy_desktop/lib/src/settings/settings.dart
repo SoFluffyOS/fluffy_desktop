@@ -291,7 +291,6 @@ class _DesktopSettingsState extends State<DesktopSettings> {
           selected: _query.isEmpty && _page == page,
           child: DesktopButton(
             onPressed: () => _select(page),
-            scales: false,
             color: _query.isEmpty && _page == page ? colors.primary : null,
             background: _query.isEmpty && _page == page
                 ? colors.selected
@@ -374,7 +373,6 @@ class _DesktopSettingsState extends State<DesktopSettings> {
                     selected: _page == page,
                     child: DesktopButton(
                       onPressed: () => _select(page),
-                      scales: false,
                       width: double.infinity,
                       color: _page == page ? colors.primary : null,
                       background: _page == page ? colors.selected : null,

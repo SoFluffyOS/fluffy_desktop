@@ -376,6 +376,14 @@ void main() {
     expect(find.text('Laptop'), findsWidgets);
   });
 
+  testWidgets('opening the filter moves nothing below it', (t) async {
+    await mount(t);
+    final at = t.getRect(item('Notes.txt'));
+    await press(t, 'Filter this folder (Ctrl+F)');
+    expect(find.bySemanticsLabel(RegExp('^Filter')), findsWidgets);
+    expect(t.getRect(item('Notes.txt')), at);
+  });
+
   testWidgets('in a narrow window, clicking to select moves nothing', (
     t,
   ) async {
@@ -494,6 +502,23 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets(
+      'a folder with nothing to open keeps its chevron and its place',
+      (t) async {
+        await mount(t);
+        await t.tap(chevron(phoneRoot));
+        await settle(t);
+        const documents = '$phoneRoot\u0000/Documents';
+        final name = t.getRect(find.text('Documents').first);
+        final below = t.getRect(row('Pictures'));
+        await t.tap(chevron(documents));
+        await settle(t);
+        expect(chevron(documents), findsOneWidget);
+        expect(t.getRect(find.text('Documents').first), name);
+        expect(t.getRect(row('Pictures')), below);
+      },
+    );
 
     testWidgets('stays open across tabs', (t) async {
       await mount(t);

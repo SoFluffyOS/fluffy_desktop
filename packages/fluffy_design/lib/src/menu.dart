@@ -206,7 +206,6 @@ class DesktopMenuButton extends StatelessWidget {
           color: color,
           radius: radius,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          scales: false,
           child: child!,
         )
       : DesktopIconButton(

@@ -24,16 +24,22 @@ class _NavigationBar extends StatelessWidget {
         );
     if (state._filtering) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        padding: const EdgeInsets.fromLTRB(8, 6, 6, 6),
         child: Row(
           children: [
             Expanded(
-              child: DesktopSearch(
-                controller: state._filter,
-                focusNode: state._filterFocus,
-                hint: 'Filter ${tab.title}',
+              // The path bar's height, so opening the filter moves nothing.
+              child: SizedBox(
+                height: _grown(context, 34),
+                child: DesktopSearch(
+                  controller: state._filter,
+                  focusNode: state._filterFocus,
+                  hint: 'Filter ${tab.title}',
+                  radius: 9,
+                ),
               ),
             ),
+            const SizedBox(width: 4),
             button('Close filter', LucideIcons.x, state._toggleFilter),
           ],
         ),
@@ -449,7 +455,6 @@ class _FolderPickerState extends State<_FolderPicker> {
                 background: index == _highlight ? palette.selected : null,
                 radius: _innerRadius,
                 height: _rowHeight,
-                scales: false,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   spacing: 8,

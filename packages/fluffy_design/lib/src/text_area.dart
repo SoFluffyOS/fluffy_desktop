@@ -185,7 +185,6 @@ class _TextMenu extends StatelessWidget {
       for (final item in items)
         DesktopButton(
           onPressed: item.onPressed,
-          scales: false,
           height: touch ? 44 : null,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: touch

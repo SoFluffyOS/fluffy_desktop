@@ -23,7 +23,7 @@ class DesktopButton extends StatelessWidget {
     this.width,
     this.height,
     this.padding = EdgeInsets.zero,
-    this.scales = true,
+    this.scales = false,
   });
 
   final VoidCallback? onPressed;
@@ -44,8 +44,8 @@ class DesktopButton extends StatelessWidget {
   final double? width, height;
   final EdgeInsets padding;
 
-  /// Whether it grows and shrinks a little under the pointer. Turn this off
-  /// for wide rows.
+  /// Whether it grows and shrinks a little under the pointer. Off by
+  /// default: desktop controls keep still, so nothing near them moves.
   final bool scales;
 
   @override
@@ -71,12 +71,20 @@ class DesktopButton extends StatelessWidget {
               ? Color.alphaBlend(hoverColor ?? palette.well, fill)
               : fill,
           borderRadius: BorderRadius.circular(radius),
-          border: state == TappableState.focus
-              ? Border.all(color: palette.primary, width: 2)
-              : side == BorderSide.none
-              ? null
-              : Border.fromBorderSide(side),
         ),
+        // Drawn over the face, so a border or the focus ring never moves
+        // what is inside or around the button.
+        foregroundDecoration: state == TappableState.focus
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(color: palette.primary, width: 2),
+              )
+            : side == BorderSide.none
+            ? null
+            : BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.fromBorderSide(side),
+              ),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: foreground),
           child: IconTheme.merge(

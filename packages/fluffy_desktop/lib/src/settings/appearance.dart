@@ -38,7 +38,6 @@ class _Toggle extends StatelessWidget {
     child: DesktopButton(
       onPressed: () => onChange(!value),
       isButton: false,
-      scales: false,
       child: LayoutBuilder(
         builder: (context, box) => Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
@@ -245,12 +244,7 @@ class _Choice<T> extends StatelessWidget {
                   ),
                   child: Text(
                     label(value),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: value == selected
-                          ? FontWeight.w600
-                          : FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
                   ),
                 ),
               ),
