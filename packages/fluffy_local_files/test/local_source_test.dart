@@ -271,4 +271,19 @@ void main() {
     await file('new.txt', 'x');
     await first.timeout(const Duration(seconds: 5));
   });
+
+  test('known folders and drives come from the machine', () {
+    Directory(p.join(home, 'Documents')).createSync();
+    final known = LocalPlaces.knownFolders(home);
+    expect(known.map((place) => place.label), ['Documents']);
+    expect(known.single.icon, PlaceIcon.documents);
+    if (Platform.isWindows) {
+      final system = Platform.environment['SystemDrive'] ?? 'C:';
+      final drive = LocalPlaces.volumes().firstWhere(
+        (volume) => volume.path == '$system\\',
+      );
+      expect(drive.kind, SourceKind.device);
+      expect(drive.label, endsWith('($system)'));
+    }
+  });
 }

@@ -1,6 +1,7 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:ffi/ffi.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
 
@@ -86,21 +87,85 @@ abstract final class LocalPlaces {
     final drives = kernel.lookupFunction<Uint32 Function(), int Function()>(
       'GetLogicalDrives',
     )();
-    final system = (Platform.environment['SystemDrive'] ?? 'C:').toUpperCase();
-    return [
-      for (var i = 0; i < 26; i++)
-        if (drives & (1 << i) != 0)
-          if (String.fromCharCode(65 + i) case final letter)
-            (
-              path: '$letter:\\',
-              label: '$letter:' == system
-                  ? 'Local disk ($letter:)'
-                  : 'Drive ($letter:)',
-              kind: '$letter:' == system
-                  ? SourceKind.device
-                  : SourceKind.removable,
-            ),
-    ];
+    final driveType = kernel
+        .lookupFunction<
+          Uint32 Function(Pointer<Utf16>),
+          int Function(Pointer<Utf16>)
+        >('GetDriveTypeW');
+    final result = <LocalVolume>[];
+    for (var i = 0; i < 26; i++) {
+      if (drives & (1 << i) == 0) continue;
+      final letter = String.fromCharCode(65 + i);
+      final root = '$letter:\\';
+      final native = root.toNativeUtf16();
+      try {
+        final type = driveType(native);
+        final name = _volumeName(kernel, native);
+        // An empty card reader or disc drive has no volume to browse.
+        if (name == null && (type == _removable || type == _disc)) continue;
+        final (fallback, kind) = switch (type) {
+          _fixed || _ramDisk => ('Local disk', SourceKind.device),
+          _removable => ('USB drive', SourceKind.removable),
+          _network => ('Network drive', SourceKind.remote),
+          _disc => ('Disc drive', SourceKind.removable),
+          _ => (null, SourceKind.device),
+        };
+        if (fallback == null) continue;
+        final label = name == null || name.isEmpty ? fallback : name;
+        result.add((path: root, label: '$label ($letter:)', kind: kind));
+      } finally {
+        malloc.free(native);
+      }
+    }
+    return result;
+  }
+
+  static const _removable = 2, _fixed = 3, _network = 4, _disc = 5;
+  static const _ramDisk = 6;
+
+  /// The volume label Explorer shows, empty when it has none, or null when
+  /// the drive has no readable volume.
+  static String? _volumeName(DynamicLibrary kernel, Pointer<Utf16> root) {
+    final info = kernel
+        .lookupFunction<
+          Int32 Function(
+            Pointer<Utf16>,
+            Pointer<Utf16>,
+            Uint32,
+            Pointer<Uint32>,
+            Pointer<Uint32>,
+            Pointer<Uint32>,
+            Pointer<Utf16>,
+            Uint32,
+          ),
+          int Function(
+            Pointer<Utf16>,
+            Pointer<Utf16>,
+            int,
+            Pointer<Uint32>,
+            Pointer<Uint32>,
+            Pointer<Uint32>,
+            Pointer<Utf16>,
+            int,
+          )
+        >('GetVolumeInformationW');
+    const length = 261;
+    final name = malloc<Uint16>(length).cast<Utf16>();
+    try {
+      final ok = info(
+        root,
+        name,
+        length,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr,
+        0,
+      );
+      return ok == 0 ? null : name.toDartString();
+    } finally {
+      malloc.free(name);
+    }
   }
 
   static List<LocalVolume> _linuxMounts() {
