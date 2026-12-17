@@ -4,6 +4,7 @@ import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:flutter/widgets.dart';
 
 import 'callbacks.dart';
+import 'keymap.dart';
 import 'surface.dart';
 
 /// One window's observable state. Geometry changes notify only this window.
@@ -72,6 +73,7 @@ class DesktopController extends ChangeNotifier {
   final _windows = <DesktopWindow>[];
   final _nextSlot = <AppId, int>{};
   final _recent = <AppId>[];
+  final _commands = StreamController<DesktopCommand>.broadcast(sync: true);
 
   WorkArea _area = (width: 1024, height: 680);
   WorkArea? _launchArea;
@@ -511,11 +513,23 @@ class DesktopController extends ChangeNotifier {
     }
   }
 
+  /// Commands the host asks the shell to run, as if their shortcuts were
+  /// pressed: from a remote keyboard, a menu or a voice command.
+  Stream<DesktopCommand> get commandRequests => _commands.stream;
+
+  /// Asks the shell showing this desktop to run [command]. Nothing happens
+  /// when no shell shows it, or the command does not apply now.
+  void runCommand(DesktopCommand command) {
+    if (_disposed) return;
+    _commands.add(command);
+  }
+
   @override
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     _clear();
+    unawaited(_commands.close());
     super.dispose();
   }
 }

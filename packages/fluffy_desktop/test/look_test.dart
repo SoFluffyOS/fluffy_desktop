@@ -74,6 +74,9 @@ void main() {
     );
     expect(restored.singleClick, isTrue);
     expect(restored.expandOnGo, isTrue);
+    final other = DesktopPreferences()..apply(prefs.encode());
+    addTearDown(other.dispose);
+    expect(other.encode(), prefs.encode(), reason: 'applied in place');
 
     final odd = DesktopPreferences(
       snapshot:

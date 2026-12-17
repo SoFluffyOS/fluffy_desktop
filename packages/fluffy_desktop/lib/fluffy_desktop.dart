@@ -132,6 +132,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   bool _interactive = true;
 
   DesktopController get controller => widget.controller;
+
+  /// Commands the host asks for through the controller.
+  StreamSubscription<DesktopCommand>? _commands;
   DesktopPreferences get preferences =>
       widget.preferences ?? (_owned ??= DesktopPreferences());
   DesktopKeymap get shortcuts => widget.keymap ?? preferences.keymap;
@@ -175,6 +178,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     controller.addListener(_onDesktopChange);
     _listenPreferences();
+    _commands = controller.commandRequests.listen(_request);
     _watchWindows();
     _lifecycle(WidgetsBinding.instance.lifecycleState);
     // Stop a newly mounted background host accepting input before first paint.
@@ -188,6 +192,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (oldWidget.controller != controller) {
       oldWidget.controller.removeListener(_onDesktopChange);
       oldWidget.controller.setSurfaceActivity(visible: false, focused: false);
+      unawaited(_commands?.cancel());
+      _commands = controller.commandRequests.listen(_request);
       controller.addListener(_onDesktopChange);
       for (final window in _watched) {
         window.removeListener(_scheduleCover);
@@ -406,6 +412,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_commands?.cancel());
     controller.removeListener(_onDesktopChange);
     controller.setSurfaceActivity(visible: false, focused: false);
     for (final window in _watched) {
@@ -523,41 +530,56 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       }
     }
     final action = shortcuts.lookup(DesktopKeymap.chord(event));
-    if (action == null ||
-        (_launcher &&
+    if (action == null) return KeyEventResult.ignored;
+    return _run(action) ? KeyEventResult.handled : KeyEventResult.ignored;
+  }
+
+  /// Runs [action] for the host. With no keys held to let go of, a switch
+  /// between windows ends at once.
+  void _request(DesktopCommand action) {
+    if (!_interactive || !available) return;
+    _run(action);
+    if (_switcher.open) _endSwitch();
+  }
+
+  /// Runs [action] as its shortcut does. False when it does not apply now,
+  /// such as a window command with no window.
+  bool _run(DesktopCommand action) {
+    if (!widget.visible) return false;
+    if ((_launcher &&
             action != DesktopCommand.launcher &&
             action != DesktopCommand.notifications) ||
         (_notifications &&
             action != DesktopCommand.notifications &&
             action != DesktopCommand.launcher)) {
-      return KeyEventResult.ignored;
+      return false;
     }
     if (action == DesktopCommand.cycle || action == DesktopCommand.previous) {
       _cycle(action == DesktopCommand.previous);
-      return KeyEventResult.handled;
+      return true;
     }
     if (_switcher.open) _endSwitch();
     if (action == DesktopCommand.launcher) {
       toggleLauncher();
-      return KeyEventResult.handled;
+      return true;
     }
     if (action == DesktopCommand.notifications) {
-      if (!canNotify) return KeyEventResult.ignored;
+      if (!canNotify) return false;
       toggleNotifications();
-      return KeyEventResult.handled;
+      return true;
     }
     if (action == DesktopCommand.settings) {
       final settings = widget.settingsId;
-      if (settings == null) return KeyEventResult.ignored;
+      if (settings == null) return false;
       launch(settings);
-      return KeyEventResult.handled;
+      return true;
     }
     final active = controller.active;
     if (active == null || (action.isSnap && !widget.allowSnap)) {
-      return KeyEventResult.ignored;
+      return false;
     }
     _windowAction(controller, active, action);
-    return KeyEventResult.handled;
+    return true;
   }
 
   Widget _backScope(BuildContext context, Widget? child) {

@@ -433,6 +433,25 @@ void main() {
     },
   );
 
+  testWidgets('the host can run commands as their shortcuts do', (t) async {
+    final first = controller.open(notes)!;
+    final second = controller.open(notes)!;
+    await start(t);
+    expect(controller.active?.id, second);
+    controller.runCommand(DesktopCommand.cycle);
+    await t.pumpAndSettle();
+    expect(controller.active?.id, first);
+    expect(find.text('Search apps'), findsNothing);
+    controller.runCommand(DesktopCommand.launcher);
+    await t.pumpAndSettle();
+    expect(find.text('Search apps'), findsOneWidget);
+    controller.runCommand(DesktopCommand.launcher);
+    await t.pumpAndSettle();
+    controller.runCommand(DesktopCommand.close);
+    await t.pumpAndSettle();
+    expect(controller.windows, hasLength(1));
+  });
+
   testWidgets('launcher, visibility and access gate focus and stale overlays', (
     t,
   ) async {

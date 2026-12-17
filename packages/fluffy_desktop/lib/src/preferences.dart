@@ -298,6 +298,19 @@ class DesktopPreferences extends ChangeNotifier {
     'keymap': keymap.toJson(),
   });
 
+  /// Takes the settings in [snapshot], as [encode] wrote them, in place:
+  /// for preferences another part of the host saved meanwhile. Settings
+  /// [snapshot] lacks keep their values.
+  void apply(String snapshot) {
+    final unpinned = Set.of(_unpinned);
+    _unpinned.clear();
+    _restore(snapshot);
+    if (_unpinned.isEmpty && !snapshot.contains('"unpinned"')) {
+      _unpinned.addAll(unpinned);
+    }
+    notifyListeners();
+  }
+
   void _restore(String? snapshot) {
     if (snapshot == null || snapshot.length > 65536) return;
     try {
