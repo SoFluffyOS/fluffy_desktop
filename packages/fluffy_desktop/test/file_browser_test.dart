@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'memory_source.dart';
@@ -389,5 +390,97 @@ void main() {
     );
     addTearDown(restored.dispose);
     expect(restored.pins.single.label, 'Documents');
+  });
+  group('sidebar folder tree', () {
+    /// The sidebar row named [label]. Folder view items carry more in their
+    /// labels, so an exact match finds only sidebar rows.
+    Finder row(String label) => find.bySemanticsLabel(label);
+
+    /// The chevron of the sidebar row with [key].
+    Finder chevron(String key) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Icon &&
+            (w.icon == LucideIcons.chevronRight ||
+                w.icon == LucideIcons.chevronDown),
+      ),
+    );
+
+    const phoneRoot = 'phone\u0000phone\u0000/';
+
+    testWidgets('opens folders in place, goes to them and follows changes', (
+      t,
+    ) async {
+      await phone.createFolder(const ResourceId('/'), '.git');
+      await mount(t);
+      expect(row('Documents'), findsNothing);
+
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      expect(row('Documents'), findsOneWidget);
+      expect(row('Pictures'), findsOneWidget);
+      expect(row('Notes.txt'), findsNothing, reason: 'folders only');
+      expect(row('.git'), findsNothing, reason: 'hidden folders stay hidden');
+      // Opening a row does not go there.
+      expect(item('Notes.txt'), findsOneWidget);
+
+      await t.tap(row('Documents'));
+      await settle(t);
+      expect(item('Letter.txt'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('$phoneRoot\u0000/Documents')),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && (w.properties.selected ?? false),
+          ),
+        ),
+        findsOneWidget,
+        reason: 'the current folder is highlighted',
+      );
+
+      await keys(t, [ctrl, LogicalKeyboardKey.keyH]);
+      expect(row('.git'), findsOneWidget);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyH]);
+      expect(row('.git'), findsNothing);
+
+      await phone.createFolder(const ResourceId('/'), 'Music');
+      await t.pump(const Duration(milliseconds: 300));
+      await settle(t);
+      expect(row('Music'), findsOneWidget);
+
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      expect(
+        find.byKey(const ValueKey('$phoneRoot\u0000/Pictures')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('stays open across tabs', (t) async {
+      await mount(t);
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+      expect(row('Pictures'), findsOneWidget);
+    });
+
+    testWidgets('says when a folder cannot be listed and tries again', (
+      t,
+    ) async {
+      await mount(t);
+      phone.failNext = const FileProblem(
+        FileProblemKind.denied,
+        ResourceId('/'),
+      );
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      expect(find.text("Couldn't open this folder"), findsOneWidget);
+
+      await t.tap(find.text("Couldn't open this folder"));
+      await settle(t);
+      expect(find.text("Couldn't open this folder"), findsNothing);
+      expect(row('Documents'), findsOneWidget);
+    });
   });
 }

@@ -23,7 +23,7 @@ Use the **Otter** button with the two arrows in the dock to switch to **Ferret**
 
 ## Workspace dependencies
 
-The package graph is acyclic. The table lists direct dependencies within the workspace. The UI is built on [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui), pinned at `packages/sofluffy_ui` from its `develop` branch. The [fluffy_file_tree](https://github.com/SoFluffyOS/fluffy_file_tree) package is pinned at `packages/fluffy_file_tree` from its `main` branch. Icons come from Lucide. The window manager uses the Flutter SDK directly.
+The package graph is acyclic. The table lists direct dependencies within the workspace. The UI is built on [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui), pinned at `packages/sofluffy_ui` from its `develop` branch. The [fluffy_file_tree](https://github.com/SoFluffyOS/fluffy_file_tree) package, which draws the folder tree in the Files sidebar, is pinned at `packages/fluffy_file_tree` from its `main` branch. Icons come from Lucide. The window manager uses the Flutter SDK directly.
 
 | Member | Workspace dependencies | Responsibility |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The package graph is acyclic. The table lists direct dependencies within the wor
 | [fluffy_local_files](packages/fluffy_local_files/lib/fluffy_local_files.dart) | Core | Optional local disk `FileSource`: IDs confined to a root, safe writes, streamed copies, known folders, drives and trash |
 | [fluffy_design](packages/fluffy_design/lib/fluffy_design.dart) | None | Desktop theme for sofluffy_ui, app root, menus, document text, glass panels and wallpaper |
 | [fluffy_window_manager](packages/fluffy_window_manager/lib/fluffy_window_manager.dart) | Core | Window identity and stacking, focus, lifecycle, resize delivery and keymaps |
-| [fluffy_desktop](packages/fluffy_desktop/lib/fluffy_desktop.dart) | Core, design, window manager | Public facade, shell, window controls, dock, launcher, notification panel, settings, the file manager and reusable tools |
+| [fluffy_desktop](packages/fluffy_desktop/lib/fluffy_desktop.dart) | Core, design, window manager, fluffy_file_tree | Public facade, shell, window controls, dock, launcher, notification panel, settings, the file manager and reusable tools |
 | [playground](examples/playground/lib/main.dart) | Desktop facade | Local and paired demo sessions, app factories, fixtures and recovery scenarios |
 
 Consumers import `package:fluffy_desktop/fluffy_desktop.dart`. The facade re-exports every public type needed to compose a desktop. Platform plugins, IO, authentication and durable storage belong to the host. A host that browses its own disk can add `fluffy_local_files`, the only member that uses `dart:io`. See the [bundled Inter license](packages/fluffy_design/fonts/OFL.txt).

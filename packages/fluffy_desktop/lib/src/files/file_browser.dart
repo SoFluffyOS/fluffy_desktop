@@ -4,6 +4,13 @@ import 'dart:typed_data';
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_file_tree/fluffy_file_tree.dart'
+    show
+        FileTreeChange,
+        FileTreeChangeKind,
+        FileTreeController,
+        FileTreeEntry,
+        FileTreeSource;
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +26,7 @@ part 'dialogs.dart';
 part 'path_bar.dart';
 part 'preview.dart';
 part 'sidebar.dart';
+part 'sidebar_tree.dart';
 part 'status.dart';
 part 'tab_strip.dart';
 part 'views.dart';
@@ -70,6 +78,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   bool _drawer = false;
   double _sidebarWidth = 220;
   bool _preview = false;
+  late final _trees = _SidebarTrees(workspace);
 
   FileWorkspace get workspace => widget.workspace;
   _FileTab? get tab => _tabs.isEmpty ? null : _tabs[_active];
@@ -125,6 +134,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   @override
   void dispose() {
     workspace.removeListener(_onWorkspace);
+    _trees.dispose();
     for (final tab in _tabs) {
       tab.dispose();
     }
@@ -845,16 +855,25 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     );
   }
 
-  Widget _sidebarFor(_FileTab tab, Color background) => _Sidebar(
-    workspace: workspace,
-    current: tab.place,
-    background: background,
-    onGo: _go,
-    onOpenInTab: (place) => _open(place, activate: false),
-    onDrop: (items, source, folder, label, copy) =>
-        _drop(items, source, folder, label, copy: copy),
-    onClose: _drawer ? () => setState(() => _drawer = false) : null,
-  );
+  Widget _sidebarFor(_FileTab tab, Color background) {
+    if (_trees.showHidden != tab.settings.showHidden) {
+      // Applied after this frame: the trees tell their listeners at once.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _trees.showHidden = this.tab?.settings.showHidden ?? false;
+      });
+    }
+    return _Sidebar(
+      workspace: workspace,
+      trees: _trees,
+      current: tab.place,
+      background: background,
+      onGo: _go,
+      onOpenInTab: (place) => _open(place, activate: false),
+      onDrop: (items, source, folder, label, copy) =>
+          _drop(items, source, folder, label, copy: copy),
+      onClose: _drawer ? () => setState(() => _drawer = false) : null,
+    );
+  }
 
   Widget _main(_FileTab tab, bool compact, double width) {
     final palette = context.palette;

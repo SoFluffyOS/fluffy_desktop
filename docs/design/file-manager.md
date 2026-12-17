@@ -115,6 +115,7 @@ abstract interface class FileSource {
 ```
 
 - **Sidebar** sections: Pinned, then one section per source with All files, its places and, when it can restore, its Trash. Sections collapse. The selected location is highlighted. A source that is not ready shows why and the fix ("Allow access", "Reconnect"). Folders and files can be dropped onto a sidebar entry. The sidebar is resizable and can be hidden.
+- **Folder tree in the sidebar**: All files, each place and each pin open in place with a chevron, as in Free File, and their subfolders open the same way, as deep as you go. Clicking a row goes there. Its chevron, or Right and Left on the focused row, opens and closes it, so going somewhere never pushes the other places down. The row of the current folder is highlighted wherever it shows. Only folders show, hidden ones follow the current tab's hidden-files setting, and open folders follow changes on disk and from operations here. Items can be dropped on any folder row, and a closed folder opens when a drag rests on it. A folder that can't be listed says so in place and tries again when clicked. What is open stays open while the window is, across tabs and when the phone drawer closes. The tree is `fluffy_file_tree`'s headless `FileTreeController`, one for each place opened, over the place's source; the rows are the sidebar's own.
 - **Path bar**: clickable path segments that scroll sideways and end at the current folder when they do not fit. Selecting empty space, the last segment or Ctrl+L turns it into a text field with the full path when the source supports paths. Enter goes there, Escape restores the segments. A wrong path says what was not found.
 - **Toolbar**: the actions that apply to the current selection, in a stable order, labels hidden when narrow. With nothing selected it shows New folder, Paste and Undo. Sort and View stay at its right end, so the row never jumps.
 - **Status bar**: item count, selection count and size, hidden-item count and the operations chip. The chip opens a list with progress and Cancel.
@@ -177,5 +178,5 @@ Items drag between tabs (hover over a tab to switch to it), onto folders, onto s
 
 - `LocalFileSource` runs against temporary folders: listing, metadata, every operation, clashes, cancel cleanup, cross-volume fallback, trash and restore.
 - Workspace tests use real temporary folders and two sources for transfers, conflicts, partial failure, cancel and undo.
-- Widget tests cover tabs, selection by mouse, keyboard and touch, menus, inline rename, the path bar, drag and drop, the compact layout and every empty and error state.
+- Widget tests cover tabs, selection by mouse, keyboard and touch, menus, inline rename, the path bar, drag and drop, the sidebar's folder tree, the compact layout and every empty and error state.
 - No test touches the user's own files. On-device checks use a folder inside Otter's own storage.

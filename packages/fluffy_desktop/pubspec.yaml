@@ -14,6 +14,8 @@ dependencies:
     path: ../fluffy_desktop_core
   fluffy_design:
     path: ../fluffy_design
+  fluffy_file_tree:
+    path: ../fluffy_file_tree
   fluffy_window_manager:
     path: ../fluffy_window_manager
 dev_dependencies:
