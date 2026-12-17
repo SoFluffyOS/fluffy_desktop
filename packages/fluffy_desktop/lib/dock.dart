@@ -327,7 +327,7 @@ class _Dock extends StatelessWidget {
           iconSize: math.max(14, icon / 2),
         ),
       if (system != null && !compact)
-        _Battery(status: system, iconOnly: vertical || docked),
+        _Battery(status: system, iconOnly: vertical),
     ];
     // The icon lane scrolls on its own. The launcher and tray never scroll
     // offscreen, even with many independent instances of the same app.
