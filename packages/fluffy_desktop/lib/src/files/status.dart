@@ -1,0 +1,419 @@
+part of 'file_browser.dart';
+
+/// Counts and selection on the left, running operations on the right.
+class _StatusBar extends StatelessWidget {
+  const _StatusBar({
+    required this.state,
+    required this.tab,
+    required this.compact,
+  });
+
+  final _DesktopFileBrowserState state;
+  final _FileTab tab;
+  final bool compact;
+
+  String _summary() {
+    if (tab.place.trash) {
+      final selected = tab.selectedTrash;
+      if (selected.isNotEmpty) {
+        return '${selected.length} of ${_count(tab.trashed.length)} selected';
+      }
+      return _count(tab.trashed.length);
+    }
+    final selected = tab.selected;
+    if (selected.isNotEmpty) {
+      final bytes = selected
+          .where((i) => !i.entry.folder)
+          .fold<int>(0, (sum, i) => sum + (i.entry.size ?? 0));
+      final hasFiles = selected.any((i) => !i.entry.folder);
+      return [
+        '${selected.length} of ${_count(tab.entries.length)} selected',
+        if (hasFiles) _size(bytes),
+      ].join(' · ');
+    }
+    final hidden = tab.hiddenCount;
+    return [
+      _count(tab.entries.length),
+      if (hidden > 0) '$hidden hidden',
+      if (tab.filter.isNotEmpty) 'filtered',
+    ].join(' · ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final operations = state.workspace.operations;
+    final readOnly =
+        !tab.place.trash &&
+        !tab.source.can(FileCapability.write) &&
+        !tab.source.can(FileCapability.createFolder);
+    return Container(
+      height: _grown(context, compact ? 36 : 28),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: palette.hairline)),
+      ),
+      child: Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                tab.loaded ? _summary() : '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: palette.secondaryText),
+              ),
+            ),
+          ),
+          if (readOnly)
+            Flexible(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    Icon(
+                      LucideIcons.lock,
+                      size: 12,
+                      color: palette.secondaryText,
+                    ),
+                    Flexible(
+                      child: Text(
+                        'Read only',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: palette.secondaryText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (operations.isNotEmpty)
+            Flexible(
+              child: _OperationsChip(state: state, operations: operations),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OperationsChip extends StatefulWidget {
+  const _OperationsChip({required this.state, required this.operations});
+
+  final _DesktopFileBrowserState state;
+  final List<FileOperation> operations;
+
+  @override
+  State<_OperationsChip> createState() => _OperationsChipState();
+}
+
+class _OperationsChipState extends State<_OperationsChip> {
+  final _portal = OverlayPortalController();
+  final _link = LayerLink();
+  List<FileOperation> _watched = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _watch();
+  }
+
+  @override
+  void didUpdateWidget(_OperationsChip old) {
+    super.didUpdateWidget(old);
+    _watch();
+  }
+
+  void _watch() {
+    for (final operation in _watched) {
+      operation.removeListener(_changed);
+    }
+    _watched = widget.operations;
+    for (final operation in _watched) {
+      operation.addListener(_changed);
+    }
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    for (final operation in _watched) {
+      operation.removeListener(_changed);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final running = widget.operations.where((o) => o.running).toList();
+    final failed = widget.operations.any(
+      (o) => o.state == OperationState.failed,
+    );
+    final label = running.isEmpty
+        ? (failed ? 'Some items failed' : 'Done')
+        : running.length == 1
+        ? _title(running.single)
+        : '${running.length} operations';
+    final progress = running.isEmpty
+        ? null
+        : running.map(_fraction).fold<double>(0, (a, b) => a + b) /
+              running.length;
+    return CompositedTransformTarget(
+      link: _link,
+      child: OverlayPortal(
+        controller: _portal,
+        overlayChildBuilder: (context) => Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _portal.hide,
+              ),
+            ),
+            CompositedTransformFollower(
+              link: _link,
+              targetAnchor: Alignment.topRight,
+              followerAnchor: Alignment.bottomRight,
+              offset: const Offset(0, -6),
+              child: _OperationsPanel(
+                operations: widget.operations,
+                onClear: () {
+                  widget.state.workspace.clearFinished();
+                  if (widget.state.workspace.operations.isEmpty) _portal.hide();
+                },
+                onFailures: (operation) =>
+                    unawaited(_showFailures(context, operation)),
+              ),
+            ),
+          ],
+        ),
+        child: DesktopButton(
+          onPressed: _portal.toggle,
+          semanticLabel: 'File operations: $label',
+          radius: 6,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              if (running.isNotEmpty)
+                const FluffySpinner(size: 12)
+              else
+                Icon(
+                  failed ? LucideIcons.circleAlert : LucideIcons.check,
+                  size: 13,
+                  color: failed ? palette.error : palette.secondaryText,
+                ),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 220),
+                  child: Text(
+                    label,
+                    semanticsLabel: '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: palette.onSurface),
+                  ),
+                ),
+              ),
+              if (progress != null)
+                SizedBox(
+                  width: 48,
+                  child: FluffyProgressBar(value: progress, minHeight: 3),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+double _fraction(FileOperation operation) {
+  final total = operation.totalBytes;
+  if (total != null && total > 0) return (operation.bytes / total).clamp(0, 1);
+  return operation.total == 0 ? 0 : operation.done / operation.total;
+}
+
+String _title(FileOperation operation) {
+  final what = operation.total == 1
+      ? '"${operation.names.single}"'
+      : _count(operation.total);
+  final to = operation.targetLabel == null
+      ? ''
+      : ' to ${operation.targetLabel}';
+  return switch ((operation.kind, operation.running)) {
+    (OperationKind.copy, true) => 'Copying $what$to',
+    (OperationKind.copy, false) => 'Copied $what$to',
+    (OperationKind.move, true) => 'Moving $what$to',
+    (OperationKind.move, false) => 'Moved $what$to',
+    (OperationKind.trash, true) => 'Moving $what to the trash',
+    (OperationKind.trash, false) => 'Moved $what to the trash',
+    (OperationKind.delete || OperationKind.purge, true) => 'Deleting $what',
+    (OperationKind.delete || OperationKind.purge, false) => 'Deleted $what',
+    (OperationKind.restore, true) => 'Restoring $what',
+    (OperationKind.restore, false) => 'Restored $what',
+  };
+}
+
+class _OperationsPanel extends StatelessWidget {
+  const _OperationsPanel({
+    required this.operations,
+    required this.onClear,
+    required this.onFailures,
+  });
+
+  final List<FileOperation> operations;
+  final VoidCallback onClear;
+  final ValueChanged<FileOperation> onFailures;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final secondary = TextStyle(fontSize: 12, color: palette.secondaryText);
+    return Semantics(
+      container: true,
+      label: 'File operations',
+      child: Container(
+        width: 340,
+        constraints: const BoxConstraints(maxHeight: 360),
+        decoration: BoxDecoration(
+          color: palette.raised,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: palette.hairline),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 24,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 8, 4),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Operations',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (operations.any((o) => !o.running))
+                    Button(
+                      variant: ButtonVariant.ghost,
+                      label: 'Clear finished',
+                      mainAxisSize: MainAxisSize.min,
+                      onPressed: onClear,
+                    ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(14, 0, 8, 12),
+                children: [
+                  for (final operation in operations.reversed)
+                    ListenableBuilder(
+                      listenable: operation,
+                      builder: (context, _) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 4,
+                                children: [
+                                  Text(
+                                    _title(operation),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                  if (operation.running) ...[
+                                    FluffyProgressBar(
+                                      value: _fraction(operation),
+                                      minHeight: 4,
+                                    ),
+                                    Text(
+                                      [
+                                        '${operation.done} of ${operation.total}',
+                                        if (operation.totalBytes != null &&
+                                            operation.totalBytes! > 0)
+                                          '${_size(operation.bytes)} of ${_size(operation.totalBytes!)}',
+                                        if (operation.current != null)
+                                          operation.current!,
+                                      ].join(' · '),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: secondary,
+                                    ),
+                                  ] else
+                                    Text(
+                                      switch (operation.state) {
+                                        OperationState.cancelled =>
+                                          'Stopped after ${_count(operation.done)}',
+                                        OperationState.failed =>
+                                          "${_count(operation.failures.length)} couldn't be ${_past(operation.kind)}",
+                                        _ => 'Finished',
+                                      },
+                                      style:
+                                          operation.state ==
+                                              OperationState.failed
+                                          ? secondary.copyWith(
+                                              color: palette.error,
+                                            )
+                                          : secondary,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (operation.running)
+                              DesktopIconButton(
+                                label: 'Stop',
+                                icon: LucideIcons.x,
+                                color: palette.secondaryText,
+                                size: 28,
+                                onPressed: operation.cancel,
+                              )
+                            else if (operation.failures.isNotEmpty)
+                              Button(
+                                variant: ButtonVariant.ghost,
+                                label: 'Details',
+                                mainAxisSize: MainAxisSize.min,
+                                onPressed: () => onFailures(operation),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,212 +1,363 @@
-import 'dart:async';
-
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:sofluffy_ui/sofluffy_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'memory_source.dart';
 import 'support.dart';
 
-const folder = (
-  id: ResourceId('opaque://route?no-parent'),
-  name: 'Pictures',
-  folder: true,
-);
-const letter = (
-  id: ResourceId('Q29udGVudA=='),
-  name: 'Letter.txt',
-  folder: false,
-);
-const hugeName = (
-  id: ResourceId('abc'),
-  name: 'A longer file name than fits comfortably in a typical tile.txt',
-  folder: false,
-);
-
-class Files implements FileProvider {
-  @override
-  Set<Capability> capabilities = {Capability.browse, Capability.preview};
-  final listCalls = <ResourceId?>[];
-  final previews = <ResourceId>[];
-  final requests = <Completer<List<Entry>>>[];
-  Object? error;
-  String text = 'A short message';
-  bool defer = false;
-  @override
-  Future<List<Entry>> list(ResourceId? parent) async {
-    listCalls.add(parent);
-    if (error != null) throw error!;
-    if (defer) {
-      final task = Completer<List<Entry>>();
-      requests.add(task);
-      return task.future;
-    }
-    return parent == null ? [folder, letter, hugeName] : [];
-  }
-
-  @override
-  Future<String> open(ResourceId id) async {
-    previews.add(id);
-    if (error != null) throw error!;
-    return text;
-  }
-}
-
 void main() {
-  late Files files;
-  setUp(() => files = Files());
+  late MemorySource phone;
+  late MemorySource laptop;
+  late FileWorkspace workspace;
+
+  setUp(() {
+    phone = MemorySource(
+      'Phone',
+      tree: {
+        'Documents': {'Letter.txt': 'A short message', 'Plan.txt': 'Step one'},
+        'Pictures': <String, Object>{},
+        'Notes.txt': 'Remember the tide table',
+        'Zebra.txt': 'z',
+        '.hidden': 'secret',
+      },
+    );
+    laptop = MemorySource('Laptop', tree: {'Inbox': <String, Object>{}});
+    workspace = FileWorkspace(sources: [phone, laptop]);
+  });
+
+  tearDown(() => workspace.dispose());
 
   Future<void> mount(
     WidgetTester t, {
-    ValueChanged<String>? onCopy,
-    double scale = 1,
+    Size size = const Size(1200, 800),
+    ValueChanged<String>? onEditCopy,
+    FileOpener? onOpenFile,
+    FluffyDensity density = FluffyDensity.pointer,
   }) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     await t.pumpWidget(
       DesktopApp(
-        home: KeyedSubtree(
-          child: MediaQuery(
-            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-            child: DesktopFileBrowser(
-              provider: files,
-              rootLabel: 'Home folder',
-              sourceLabel: 'Test data',
-              onCopyToEditor: onCopy,
-            ),
+        home: FluffyDensityScope(
+          density: density,
+          child: DesktopFileBrowser(
+            workspace: workspace,
+            onEditCopy: onEditCopy,
+            onOpenFile: onOpenFile,
           ),
         ),
       ),
     );
-    await t.pump();
-  }
-
-  Future<void> tap(WidgetTester t, Finder finder) async {
-    await t.ensureVisible(finder);
-    await t.pumpAndSettle();
-    await t.tap(finder);
     await t.pumpAndSettle();
   }
 
-  testWidgets('home, back, forward, empty folder and preview use opaque IDs', (
+  Future<void> settle(WidgetTester t) async {
+    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+  }
+
+  /// A tile or row in the folder view.
+  Finder item(String name) =>
+      find.bySemanticsLabel(RegExp('^${RegExp.escape(name)},'));
+
+  Future<void> click(
+    WidgetTester t,
+    Finder finder, {
+    bool twice = false,
+  }) async {
+    await t.tap(finder, kind: PointerDeviceKind.mouse);
+    if (twice) {
+      await t.pump(const Duration(milliseconds: 50));
+      await t.tap(finder, kind: PointerDeviceKind.mouse);
+    }
+    await settle(t);
+  }
+
+  Future<void> press(WidgetTester t, String tooltip) async {
+    await t.tap(findTooltip(tooltip));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 1));
+  }
+
+  Future<void> keys(WidgetTester t, List<LogicalKeyboardKey> chord) async {
+    for (final key in chord) {
+      await t.sendKeyDownEvent(key);
+    }
+    for (final key in chord.reversed) {
+      await t.sendKeyUpEvent(key);
+    }
+    await settle(t);
+  }
+
+  const ctrl = LogicalKeyboardKey.controlLeft;
+  const shift = LogicalKeyboardKey.shiftLeft;
+
+  testWidgets('lists folders first, opens folders and walks history', (
     t,
   ) async {
-    String? copied;
-    await mount(t, onCopy: (text) => copied = text);
-    expect(find.text('3 items'), findsOneWidget);
-    await tap(t, find.text('Pictures'));
-    expect(files.listCalls, [null, folder.id]);
+    await mount(t);
+    expect(find.text('Documents'), findsWidgets);
+    expect(find.text('.hidden'), findsNothing);
+    expect(find.text('4 items · 1 hidden'), findsOneWidget);
+    final documents = t.getTopLeft(item('Documents'));
+    final notes = t.getTopLeft(item('Notes.txt'));
+    expect(documents.dy < notes.dy || documents.dx < notes.dx, isTrue);
+
+    await click(t, item('Documents'), twice: true);
+    expect(item('Letter.txt'), findsOneWidget);
+    expect(find.text('2 items'), findsOneWidget);
+
+    await press(t, 'Back (Alt+Left)');
+    expect(item('Notes.txt'), findsOneWidget);
+    await press(t, 'Forward (Alt+Right)');
+    expect(item('Letter.txt'), findsOneWidget);
+    await press(t, 'Up one level (Alt+Up)');
+    expect(item('Notes.txt'), findsOneWidget);
+    // Coming back up selects the folder you were in.
+    expect(find.text('1 of 4 items selected'), findsOneWidget);
+
+    await keys(t, [ctrl, LogicalKeyboardKey.keyH]);
+    expect(find.text('.hidden'), findsOneWidget);
+  });
+
+  testWidgets('selects with clicks, modifiers, keys and typing', (t) async {
+    await mount(t);
+    await click(t, item('Notes.txt'));
+    expect(find.textContaining('1 of 4 items selected'), findsOneWidget);
+    await t.sendKeyDownEvent(ctrl);
+    await click(t, item('Zebra.txt'));
+    await t.sendKeyUpEvent(ctrl);
+    expect(find.textContaining('2 of 4 items selected'), findsOneWidget);
+    // The range runs from the last clicked item, Zebra.txt.
+    await t.sendKeyDownEvent(shift);
+    await click(t, item('Pictures'));
+    await t.sendKeyUpEvent(shift);
+    expect(find.textContaining('3 of 4 items selected'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyA]);
+    expect(find.textContaining('4 of 4 items selected'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.escape]);
+    expect(find.text('4 items · 1 hidden'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.keyZ]);
+    expect(find.textContaining('1 of 4 items selected'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.enter]);
+    // Zebra.txt has no host opener, so it previews.
+    expect(find.text('z'), findsOneWidget);
+  });
+
+  testWidgets('tabs open, close to the last used one and reopen', (t) async {
+    await mount(t);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+    await click(t, item('Documents'), twice: true);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+    await press(t, 'Up one level (Alt+Up)');
+    await click(t, item('Pictures'), twice: true);
+    expect(find.bySemanticsLabel(RegExp(r'tab \d of 3$')), findsNWidgets(3));
+    // Go to the first tab, then close it: the last used tab comes back.
+    await keys(t, [ctrl, LogicalKeyboardKey.digit1]);
+    expect(item('Notes.txt'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyW]);
     expect(find.text('This folder is empty'), findsOneWidget);
-    await tap(t, findTooltip('Back'));
-    await tap(t, findTooltip('Forward'));
-    expect(files.listCalls, [null, folder.id, null, folder.id]);
-    await tap(t, findTooltip('Up one level'));
-    await tap(t, find.text('Letter.txt'));
-    expect(files.previews, [letter.id]);
-    expect(find.text('A short message'), findsOneWidget);
-    await tap(t, find.text('Edit a copy'));
-    expect(copied, files.text);
-    expect(findTooltip('Search files'), findsNothing);
-    await tap(t, findTooltip('Home'));
-    expect(find.text('3 items'), findsOneWidget);
+    await keys(t, [ctrl, shift, LogicalKeyboardKey.keyT]);
+    expect(item('Notes.txt'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.tab]);
+    expect(find.bySemanticsLabel(RegExp(r'tab \d of 3$')), findsNWidgets(3));
   });
 
-  testWidgets('loading, overlapping refresh and detach discard stale results', (
-    t,
-  ) async {
-    files.defer = true;
+  testWidgets('new folder and rename edit names in place', (t) async {
     await mount(t);
-    expect(find.byType(FluffySpinner), findsOneWidget);
-    await t.tap(findTooltip('Refresh'));
-    await t.pump();
-    expect(files.requests, hasLength(2));
-    files.requests.last.complete([letter]);
+    await keys(t, [ctrl, shift, LogicalKeyboardKey.keyN]);
+    expect(phone.has('/New folder'), isTrue);
+    await t.enterText(find.byType(EditableText).last, 'Trips');
+    await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
-    expect(find.text('Letter.txt'), findsOneWidget);
-    files.requests.first.complete([folder]);
+    expect(phone.has('/Trips'), isTrue);
+    expect(phone.has('/New folder'), isFalse);
+
+    await click(t, item('Notes.txt'));
+    await keys(t, [LogicalKeyboardKey.f2]);
+    final field = find.byType(EditableText).last;
+    final editable = t.widget<EditableText>(field);
+    // The extension stays out of the first selection.
+    expect(
+      editable.controller.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 5),
+    );
+    await t.enterText(field, 'Zebra.txt');
+    await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
-    expect(find.text('Pictures'), findsNothing);
-    await t.tap(findTooltip('Refresh'));
-    await t.pump();
-    await t.pumpWidget(const SizedBox());
-    files.requests.last.completeError(StateError('late reply'));
-    await t.pump();
-    expect(t.takeException(), isNull);
+    expect(find.textContaining('is already there'), findsOneWidget);
+    expect(phone.has('/Notes.txt'), isTrue);
   });
 
-  testWidgets('retry reveals a recovered provider and hides internal errors', (
-    t,
-  ) async {
-    files.error = const ResourceUnavailable.denied();
+  testWidgets('copy and paste across sources asks about conflicts', (t) async {
     await mount(t);
-    expect(find.text('Access denied'), findsOneWidget);
-    files.error = const ResourceUnavailable.disconnected();
-    await tap(t, find.text('Retry'));
-    expect(find.text('Disconnected'), findsOneWidget);
-    files.error = StateError('sensitive');
-    await tap(t, find.text('Retry'));
-    expect(find.text('Could not load folder'), findsOneWidget);
-    expect(find.textContaining('sensitive'), findsNothing);
-    files.error = null;
-    await tap(t, find.text('Retry'));
-    files.error = StateError('expired');
-    await tap(t, find.text('Letter.txt'));
-    expect(find.text('Could not load file'), findsOneWidget);
-    files.error = null;
-    await tap(t, find.text('Retry'));
-    expect(find.text('A short message'), findsOneWidget);
-    expect(find.text('Edit a copy'), findsNothing);
+    await click(t, item('Notes.txt'));
+    await keys(t, [ctrl, LogicalKeyboardKey.keyC]);
+    await t.tap(find.bySemanticsLabel('All files').last);
+    await settle(t);
+    expect(item('Inbox'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyV]);
+    expect(laptop.text('/Notes.txt'), 'Remember the tide table');
+    expect(item('Notes.txt'), findsOneWidget);
+
+    await keys(t, [ctrl, LogicalKeyboardKey.keyV]);
+    expect(
+      find.text('An item named "Notes.txt" is already here'),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Keep both'));
+    await settle(t);
+    expect(laptop.has('/Notes (2).txt'), isTrue);
   });
 
-  testWidgets('missing capabilities never trigger provider calls', (t) async {
-    files.capabilities = {Capability.browse};
+  testWidgets('trash, undo, trash view and restore', (t) async {
     await mount(t);
-    await tap(t, find.text('Letter.txt'));
-    expect(files.previews, isEmpty);
-    files = Files()..capabilities = {};
-    await mount(t);
-    expect(find.text('Browsing unavailable'), findsOneWidget);
-    expect(findTooltip('Refresh'), findsNothing);
-    expect(files.listCalls, isEmpty);
+    await click(t, item('Zebra.txt'));
+    await keys(t, [LogicalKeyboardKey.delete]);
+    expect(phone.has('/Zebra.txt'), isFalse);
+    expect(item('Zebra.txt'), findsNothing);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyZ]);
+    expect(phone.has('/Zebra.txt'), isTrue);
+
+    await click(t, item('Zebra.txt'));
+    await keys(t, [LogicalKeyboardKey.delete]);
+    await t.tap(find.bySemanticsLabel('Trash').first);
+    await settle(t);
+    expect(item('Zebra.txt'), findsOneWidget);
+    await click(t, item('Zebra.txt'));
+    await t.tap(find.text('Restore'));
+    await settle(t);
+    expect(phone.has('/Zebra.txt'), isTrue);
+    expect(find.text('The trash is empty'), findsOneWidget);
   });
 
-  testWidgets('search, clear, escape and switching views stay local', (
-    t,
-  ) async {
+  testWidgets('delete permanently asks first', (t) async {
     await mount(t);
-    await tap(t, findTooltip('List view'));
-    await tap(t, findTooltip('Grid view'));
-    await tap(t, findTooltip('Search files'));
-    await t.enterText(find.byType(EditableText), 'letter');
+    await click(t, item('Zebra.txt'));
+    await keys(t, [shift, LogicalKeyboardKey.delete]);
+    expect(find.text('Delete "Zebra.txt" for good?'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
     await t.pumpAndSettle();
-    expect(find.text('Pictures'), findsNothing);
-    expect(find.text('Letter.txt'), findsOneWidget);
-    expect(find.text('1 of 3 items'), findsOneWidget);
-    await t.enterText(find.byType(EditableText), 'missing');
+    expect(phone.has('/Zebra.txt'), isTrue);
+    await keys(t, [shift, LogicalKeyboardKey.delete]);
+    await t.tap(find.text('Delete'));
     await t.pumpAndSettle();
-    expect(find.text('No matching files'), findsOneWidget);
-    expect(find.text('0 of 3 items'), findsOneWidget);
-    await tap(t, find.text('Clear filter'));
-    expect(find.text('Pictures'), findsOneWidget);
-    expect(find.text('3 items'), findsOneWidget);
-    await t.tap(find.byType(EditableText));
-    await t.sendKeyEvent(LogicalKeyboardKey.escape);
-    await t.pumpAndSettle();
-    expect(find.byType(EditableText), findsNothing);
-    expect(files.listCalls, [null]);
+    expect(phone.has('/Zebra.txt'), isFalse);
   });
 
-  testWidgets('narrow listings with larger text and a small work area', (
-    t,
-  ) async {
-    await t.binding.setSurfaceSize(const Size(284, 154));
-    addTearDown(() => t.binding.setSurfaceSize(null));
-    await mount(t, scale: 1.9);
-    await tap(t, findTooltip('Grid view'));
-    await tap(t, findTooltip('List view'));
-    await tap(t, findTooltip('Search files'));
-    await t.binding.setSurfaceSize(const Size(180, 90));
+  testWidgets('a read-only source offers no changes', (t) async {
+    workspace.removeSource(phone.id);
+    workspace.removeSource(laptop.id);
+    workspace.addSource(
+      MemorySource('Archive', writable: false, tree: {'Old.txt': 'x'}),
+    );
+    await mount(t);
+    expect(find.text('Read only'), findsOneWidget);
+    expect(find.text('New folder'), findsNothing);
+    await click(t, item('Old.txt'));
+    expect(find.text('Copy'), findsOneWidget);
+    expect(find.text('Cut'), findsNothing);
+    expect(find.text('Move to trash'), findsNothing);
+    await keys(t, [LogicalKeyboardKey.delete]);
+    expect(find.textContaining('for good'), findsNothing);
+  });
+
+  testWidgets('preview shows text and offers an edited copy', (t) async {
+    String? copied;
+    await mount(t, onEditCopy: (text) => copied = text);
+    await click(t, item('Notes.txt'));
+    await keys(t, [LogicalKeyboardKey.space]);
+    expect(find.text('Remember the tide table'), findsOneWidget);
+    await t.tap(find.text('Edit a copy'));
     await t.pumpAndSettle();
-    await tap(t, findTooltip('Close search'));
-    expect(t.takeException(), isNull);
+    expect(copied, 'Remember the tide table');
+    await keys(t, [LogicalKeyboardKey.escape]);
+    expect(find.text('Remember the tide table'), findsNothing);
+  });
+
+  testWidgets('the host opens files first', (t) async {
+    final opened = <String>[];
+    await mount(
+      t,
+      onOpenFile: (file) async {
+        opened.add(file.entry.name);
+        return true;
+      },
+    );
+    await click(t, item('Notes.txt'), twice: true);
+    expect(opened, ['Notes.txt']);
+    expect(find.text('Remember the tide table'), findsNothing);
+  });
+
+  testWidgets('filter narrows the folder', (t) async {
+    await mount(t);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyF]);
+    await t.enterText(find.byType(EditableText).last, 'zeb');
+    await t.pumpAndSettle();
+    expect(item('Zebra.txt'), findsOneWidget);
+    expect(item('Notes.txt'), findsNothing);
+    await keys(t, [LogicalKeyboardKey.escape]);
+    expect(item('Notes.txt'), findsOneWidget);
+  });
+
+  testWidgets('errors and missing access explain what to do', (t) async {
+    phone.failNext = const FileProblem(FileProblemKind.denied);
+    await mount(t);
+    expect(
+      find.text("You don't have permission to open this folder"),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Try again'));
+    await t.pumpAndSettle();
+    expect(item('Notes.txt'), findsOneWidget);
+
+    var asked = 0;
+    workspace.setStatus(phone.id, SourceStatus.needsAccess(fix: () => asked++));
+    await t.pumpAndSettle();
+    expect(find.text('Phone needs your permission'), findsOneWidget);
+    await t.tap(find.text('Allow access').first);
+    await t.pumpAndSettle();
+    expect(asked, 1);
+  });
+
+  testWidgets('a phone width uses a tab button and touch selection', (t) async {
+    await mount(t, size: const Size(390, 760), density: FluffyDensity.touch);
+    expect(find.bySemanticsLabel('1 tabs'), findsOneWidget);
+    expect(find.text('Phone'), findsWidgets);
+    await t.longPress(item('Notes.txt'));
+    await t.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    await t.tap(item('Zebra.txt'));
+    await t.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+    await press(t, 'Clear selection');
+    expect(find.text('2 selected'), findsNothing);
+
+    await press(t, 'Places');
+    expect(find.text('Laptop'), findsWidgets);
+  });
+
+  testWidgets('pins persist with the workspace', (t) async {
+    await mount(t);
+    await t.tapAt(
+      t.getCenter(item('Documents')),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Pin to sidebar'));
+    await t.pumpAndSettle();
+    expect(find.text('Pinned'), findsOneWidget);
+    final restored = FileWorkspace(
+      sources: [phone, laptop],
+      snapshot: workspace.encode(),
+    );
+    addTearDown(restored.dispose);
+    expect(restored.pins.single.label, 'Documents');
   });
 }

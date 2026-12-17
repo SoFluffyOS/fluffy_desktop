@@ -25,7 +25,7 @@ export 'src/files/file_workspace.dart';
 export 'src/notifications.dart';
 export 'src/preferences.dart';
 export 'src/settings/settings.dart';
-export 'src/tools/file_browser.dart';
+export 'src/files/file_browser.dart';
 export 'src/tools/text_editor.dart';
 
 part 'dock.dart';

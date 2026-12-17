@@ -23,10 +23,6 @@ typedef WindowEvent = ({WindowId window, AppId app, WindowEventType type});
 
 enum Access { available, denied, disconnected }
 
-enum Capability { browse, preview }
-
-typedef Entry = ({ResourceId id, String name, bool folder});
-
 /// An adapter can signal loss of access without disclosing transport errors.
 /// Other exceptions are presented as retryable loading errors.
 class ResourceUnavailable implements Exception {
@@ -34,16 +30,6 @@ class ResourceUnavailable implements Exception {
   const ResourceUnavailable.disconnected() : access = Access.disconnected;
 
   final Access access;
-}
-
-abstract interface class FileProvider {
-  Set<Capability> get capabilities;
-
-  /// A null parent denotes the provider's root.
-  Future<List<Entry>> list(ResourceId? parent);
-
-  /// Returns a textual preview, only available for [Capability.preview].
-  Future<String> open(ResourceId id);
 }
 
 /// The host owns persistence. An in-memory store is sufficient for a session.

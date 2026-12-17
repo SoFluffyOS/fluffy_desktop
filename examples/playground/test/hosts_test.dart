@@ -68,7 +68,7 @@ void main() {
       expect(paired.preferences!.dark, isTrue);
       expect(paired.preferences!.keymap.letter(DesktopCommand.close), 'K');
       expect(find.text('Private draft'), findsNothing);
-      expect(find.text('Downloads'), findsOneWidget);
+      expect(fileItem('Downloads'), findsOneWidget);
       expect(find.text('Documents'), findsNothing);
       await tap(t, findTooltip('Show demo home screen'));
       await tap(t, find.text('Open paired files'));
@@ -100,16 +100,16 @@ void main() {
 
       await t.enterText(find.byType(EditableText), 'Find my draft');
       await search();
-      expect(find.text('Search this folder'), findsNothing);
+      expect(find.byType(DesktopSearch), findsNothing);
       desktop.activate(browser.id);
       await t.pumpAndSettle();
       await search();
-      expect(find.text('Search this folder'), findsOneWidget);
+      expect(find.byType(DesktopSearch), findsOneWidget);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
-      expect(find.text('Search this folder'), findsNothing);
+      expect(find.byType(DesktopSearch), findsNothing);
       await search();
-      expect(find.text('Search this folder'), findsOneWidget);
+      expect(find.byType(DesktopSearch), findsOneWidget);
       desktop.activate(editor.id);
       await t.pumpAndSettle();
       expect(editor.focus.hasFocus, isTrue);
@@ -150,8 +150,8 @@ void main() {
       final desktop = host(t).controller;
       final original = desktop.active!;
       await t.enterText(find.byType(EditableText), 'Original note');
-      await tap(t, find.text('Documents'));
-      await tap(t, find.text('Ideas.txt'));
+      await tap(t, fileItem('Documents'));
+      await tap(t, fileItem('Ideas.txt'));
       await tap(t, find.text('Edit a copy'));
       final copy = desktop.active!;
       expect(copy.app.id, notes);
@@ -195,29 +195,29 @@ void main() {
       await tap(t, find.text('Fail viewer launch'));
       expect(find.text('Could not launch app'), findsOneWidget);
       final failed = desktop.active!;
-      await tap(t, find.text('Downloads'));
+      await tap(t, fileItem('Downloads'));
       expect(desktop.active, same(other));
-      expect(find.text('Trip notes.txt'), findsOneWidget);
+      expect(fileItem('Trip notes.txt'), findsOneWidget);
       await tap(t, find.text('Retry'));
       expect(failed.failure, isNull);
       expect(find.textContaining('Simulated remote screen'), findsOneWidget);
       expect(desktop.windows.length, 2);
       for (final (label, error) in const [
-        ('Deny file access', 'Access denied'),
-        ('Fail a folder request', 'Could not load folder'),
+        ('Deny file access', "You don't have permission to open this folder"),
+        ('Fail a folder request', "Couldn't open this folder"),
       ]) {
         await tap(t, findTooltip('Demo controls'));
         await tap(t, find.text(label));
         expect(find.text(error), findsOneWidget);
-        await tap(t, find.text('Retry'));
-        expect(find.text('Downloads'), findsOneWidget);
+        await tap(t, find.text('Try again'));
+        expect(fileItem('Downloads'), findsOneWidget);
         expect(desktop.windows.length, 2);
       }
       desktop.close(failed.id);
       await t.pumpAndSettle();
       expect(desktop.access, Access.available);
       expect(findTooltip('Disconnect'), findsOneWidget);
-      expect(find.text('Downloads'), findsOneWidget);
+      expect(fileItem('Downloads'), findsOneWidget);
     },
   );
 

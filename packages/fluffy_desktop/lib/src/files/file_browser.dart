@@ -1,0 +1,1001 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+import 'file_workspace.dart';
+
+part 'actions.dart';
+part 'browser_tab.dart';
+part 'dialogs.dart';
+part 'path_bar.dart';
+part 'preview.dart';
+part 'sidebar.dart';
+part 'status.dart';
+part 'tab_strip.dart';
+part 'views.dart';
+
+/// Opens a file outside the browser, such as in another app. Return false
+/// to show the built-in preview instead.
+typedef FileOpener = Future<bool> Function(FileRef file);
+
+/// A tabbed file manager over every source of a [FileWorkspace]. Actions
+/// follow each source's capabilities, so a read-only source shows a
+/// read-only browser.
+class DesktopFileBrowser extends StatefulWidget {
+  const DesktopFileBrowser({
+    super.key,
+    required this.workspace,
+    this.source,
+    this.folder,
+    this.onOpenFile,
+    this.onEditCopy,
+  });
+
+  final FileWorkspace workspace;
+
+  /// Where the first tab opens. Defaults to the first source's root.
+  final SourceId? source;
+  final ResourceId? folder;
+
+  final FileOpener? onOpenFile;
+
+  /// Adds **Edit a copy** to text previews. Receives only the text.
+  final ValueChanged<String>? onEditCopy;
+
+  @override
+  State<DesktopFileBrowser> createState() => _DesktopFileBrowserState();
+}
+
+class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
+  final _tabs = <_FileTab>[];
+  final _recent = <_FileTab>[];
+  final _closed = <_Place>[];
+  int _active = 0;
+  final _focus = FocusNode(debugLabel: 'Files');
+  final _filter = TextEditingController();
+  final _filterFocus = FocusNode(debugLabel: 'Filter folder');
+  bool _filtering = false;
+  bool _editingPath = false;
+  bool _sidebar = true;
+  bool _drawer = false;
+  double _sidebarWidth = 220;
+  bool _preview = false;
+
+  FileWorkspace get workspace => widget.workspace;
+  _FileTab? get tab => _tabs.isEmpty ? null : _tabs[_active];
+
+  /// For the parts of this library outside the state class.
+  void update(VoidCallback change) => setState(change);
+
+  @override
+  void initState() {
+    super.initState();
+    workspace.addListener(_onWorkspace);
+    _filter.addListener(() {
+      if (_filtering) tab?.filter = _filter.text;
+    });
+    final place = _initialPlace();
+    if (place != null) _open(place, activate: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Take the keys when nothing has them, or only the scope around us.
+      final primary = FocusManager.instance.primaryFocus;
+      if (primary == null ||
+          primary == FocusManager.instance.rootScope ||
+          (primary is FocusScopeNode && _focus.ancestors.contains(primary))) {
+        _focus.requestFocus();
+      }
+    });
+  }
+
+  _Place? _initialPlace() {
+    final sources = workspace.sources;
+    if (sources.isEmpty) return null;
+    final source =
+        sources.where((s) => s.id == widget.source).firstOrNull ??
+        sources.first;
+    return _Place(source, widget.folder ?? source.root);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // When the window itself gets focus, hand it to the browser so its
+    // shortcuts work before anything inside is clicked. A newer route,
+    // such as a menu, keeps the keys until it is dismissed.
+    if (FocusScope.of(context).hasPrimaryFocus &&
+        ModalRoute.isCurrentOf(context) != false) {
+      _focus.requestFocus();
+    }
+  }
+
+  @override
+  void dispose() {
+    workspace.removeListener(_onWorkspace);
+    for (final tab in _tabs) {
+      tab.dispose();
+    }
+    _focus.dispose();
+    _filter.dispose();
+    _filterFocus.dispose();
+    super.dispose();
+  }
+
+  void _onWorkspace() {
+    if (!mounted) return;
+    // A source that went away closes its tabs.
+    final live = {for (final s in workspace.sources) s.id};
+    for (final tab in [..._tabs]) {
+      if (!live.contains(tab.source.id)) _close(tab, remember: false);
+    }
+    if (_tabs.isEmpty) {
+      final place = _initialPlace();
+      if (place != null) _open(place, activate: true);
+    }
+    setState(() {});
+  }
+
+  void _onTab() {
+    if (!mounted) return;
+    setState(() {});
+    _publishTitle();
+  }
+
+  void _publishTitle() {
+    final title = tab?.title ?? '';
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      WindowSurface.maybeOf(context)?.title.value = title;
+    });
+  }
+
+  // Tabs.
+
+  void _open(_Place place, {bool activate = true}) {
+    final tab = _FileTab(
+      workspace,
+      place,
+      this.tab?.settings ?? workspace.settings,
+    )..addListener(_onTab);
+    setState(() {
+      final at = _tabs.isEmpty ? 0 : _active + 1;
+      _tabs.insert(at, tab);
+      if (activate) _activate(at);
+    });
+    _publishTitle();
+  }
+
+  void _activate(int index) {
+    if (index < 0 || index >= _tabs.length) return;
+    _active = index;
+    final tab = _tabs[index];
+    _recent
+      ..remove(tab)
+      ..add(tab);
+    _filtering = false;
+    _editingPath = false;
+    _filter.text = tab.filter;
+    _publishTitle();
+  }
+
+  void _select(int index) {
+    setState(() => _activate(index));
+    _focus.requestFocus();
+  }
+
+  void _close(_FileTab tab, {bool remember = true}) {
+    final index = _tabs.indexOf(tab);
+    if (index < 0) return;
+    if (remember) {
+      _closed.add(tab.place);
+      if (_closed.length > 20) _closed.removeAt(0);
+    }
+    setState(() {
+      _tabs.removeAt(index);
+      _recent.remove(tab);
+      tab
+        ..removeListener(_onTab)
+        ..dispose();
+      if (_tabs.isEmpty) {
+        _active = 0;
+        final place = _initialPlace();
+        if (place != null) _open(place);
+        return;
+      }
+      // The most recently used tab takes over, not the neighbor.
+      final next =
+          _recent.lastOrNull ?? _tabs[math.min(index, _tabs.length - 1)];
+      _activate(_tabs.indexOf(next));
+    });
+  }
+
+  void _closeOthers(_FileTab keep) {
+    for (final tab in [..._tabs]) {
+      if (tab != keep) _close(tab);
+    }
+  }
+
+  void _closeRight(_FileTab from) {
+    final index = _tabs.indexOf(from);
+    for (final tab in _tabs.sublist(index + 1)) {
+      _close(tab);
+    }
+  }
+
+  void _closeAll() {
+    for (final tab in [..._tabs]) {
+      _close(tab);
+    }
+  }
+
+  void _reopen() {
+    final place = _closed.isEmpty ? null : _closed.removeLast();
+    if (place == null) return;
+    if (workspace.source(place.source.id) == null) return;
+    _open(place);
+  }
+
+  void _moveTab(int from, int to) {
+    if (from == to || from < 0 || from >= _tabs.length) return;
+    setState(() {
+      final current = _tabs[_active];
+      final moved = _tabs.removeAt(from);
+      _tabs.insert(to.clamp(0, _tabs.length), moved);
+      _active = _tabs.indexOf(current);
+    });
+  }
+
+  void _cycle(int delta) {
+    if (_tabs.length < 2) return;
+    _select((_active + delta) % _tabs.length);
+  }
+
+  // Navigation.
+
+  void _go(_Place place) {
+    final tab = this.tab;
+    if (tab == null) return;
+    tab.go(place);
+    setState(() {
+      _filtering = false;
+      _editingPath = false;
+      _filter.clear();
+      _drawer = false;
+    });
+    _focus.requestFocus();
+  }
+
+  void _goFolder(FileSource source, ResourceId folder) =>
+      _go(_Place(source, folder));
+
+  Future<void> _openItem(FileRef item) async {
+    final tab = this.tab;
+    if (tab == null) return;
+    if (item.entry.folder) {
+      _go(_Place(item.source, item.id));
+      return;
+    }
+    if (await widget.onOpenFile?.call(item) ?? false) return;
+    if (!mounted) return;
+    tab.reveal(item.id);
+    setState(() => _preview = true);
+  }
+
+  void _openInTab(FileRef folder) =>
+      _open(_Place(folder.source, folder.id), activate: false);
+
+  // Actions.
+
+  ConflictResolver get _resolve =>
+      (conflict) => _askConflict(context, conflict);
+
+  void _track(FileOperation operation) {
+    setState(() {});
+    unawaited(
+      operation.finished.then((_) {
+        if (!mounted) return;
+        setState(() {});
+        if (operation.failures.isNotEmpty &&
+            operation.state != OperationState.cancelled) {
+          unawaited(_showFailures(context, operation));
+        }
+      }),
+    );
+  }
+
+  void _copy({bool cut = false}) {
+    final tab = this.tab;
+    if (tab == null || tab.place.trash) return;
+    final items = tab.selected;
+    if (items.isEmpty) return;
+    if (cut && !items.every((i) => _canRemove(i.source))) return;
+    workspace.setClipboard(items, cut: cut, from: tab.place.folder);
+  }
+
+  static bool _canRemove(FileSource source) =>
+      source.can(FileCapability.move) || source.can(FileCapability.delete);
+
+  bool _canPasteInto(FileSource target) {
+    final clip = workspace.clipboard;
+    if (clip == null || clip.items.isEmpty) return false;
+    final same = clip.items.every((i) => i.source.id == target.id);
+    if (same) {
+      return target.can(clip.cut ? FileCapability.move : FileCapability.copy);
+    }
+    return target.can(FileCapability.write) &&
+        target.can(FileCapability.createFolder) &&
+        clip.items.every((i) => i.source.can(FileCapability.read));
+  }
+
+  void _paste([FileRef? into]) {
+    final tab = this.tab;
+    if (tab == null || tab.place.trash) return;
+    final target = into?.source ?? tab.source;
+    final folder = into?.id ?? tab.place.folder;
+    if (!_canPasteInto(target)) return;
+    final operation = workspace.paste(
+      target,
+      folder,
+      resolve: _resolve,
+      targetLabel: into?.entry.name ?? tab.title,
+    );
+    if (operation != null) _track(operation);
+  }
+
+  void _drop(
+    List<FileRef> items,
+    FileSource target,
+    ResourceId folder,
+    String label, {
+    bool copy = false,
+  }) {
+    if (items.isEmpty) return;
+    final same = items.every((i) => i.source.id == target.id);
+    final move = same && !copy;
+    if (items.any((i) => i.id == folder && i.source.id == target.id)) return;
+    final operation = (move ? workspace.move : workspace.copy)(
+      items,
+      target,
+      folder,
+      resolve: _resolve,
+      targetLabel: label,
+      from: tab?.source.id == items.first.source.id ? tab?.place.folder : null,
+    );
+    _track(operation);
+  }
+
+  Future<void> _trash() async {
+    final tab = this.tab;
+    if (tab == null || tab.place.trash) return;
+    final items = tab.selected;
+    if (items.isEmpty) return;
+    if (!tab.source.can(FileCapability.trash)) {
+      await _deleteForever();
+      return;
+    }
+    if (!tab.source.can(FileCapability.restore)) {
+      // The system trash keeps the items, but undo cannot bring them back.
+      final ok = await _confirm(
+        context,
+        title: items.length == 1
+            ? 'Move "${items.single.entry.name}" to the Recycle Bin?'
+            : 'Move ${items.length} items to the Recycle Bin?',
+        body: 'You can restore them from the Recycle Bin, but not with Undo.',
+        action: 'Move to Recycle Bin',
+      );
+      if (!ok) return;
+    }
+    _track(workspace.trash(items, from: tab.place.folder));
+  }
+
+  Future<void> _deleteForever() async {
+    final tab = this.tab;
+    if (tab == null) return;
+    if (tab.place.trash) {
+      final tickets = tab.selectedTrash;
+      if (tickets.isEmpty) return;
+      final ok = await _confirm(
+        context,
+        title: tickets.length == 1
+            ? 'Delete "${tickets.single.name}" for good?'
+            : 'Delete ${tickets.length} items for good?',
+        body: "This can't be undone.",
+        action: 'Delete',
+        destructive: true,
+      );
+      if (ok) _track(workspace.purge(tab.source, tickets));
+      return;
+    }
+    final items = tab.selected;
+    if (items.isEmpty || !tab.source.can(FileCapability.delete)) return;
+    final ok = await _confirm(
+      context,
+      title: items.length == 1
+          ? 'Delete "${items.single.entry.name}" for good?'
+          : 'Delete ${items.length} items for good?',
+      body: "They won't go to the trash, and this can't be undone.",
+      action: 'Delete',
+      destructive: true,
+    );
+    if (ok) _track(workspace.delete(items, from: tab.place.folder));
+  }
+
+  Future<void> _emptyTrash() async {
+    final tab = this.tab;
+    if (tab == null || !tab.place.trash || tab.trashed.isEmpty) return;
+    final ok = await _confirm(
+      context,
+      title: 'Empty the trash of ${tab.source.label}?',
+      body:
+          "${_count(tab.trashed.length)} will be deleted for good. This can't be undone.",
+      action: 'Empty trash',
+      destructive: true,
+    );
+    if (ok) _track(workspace.purge(tab.source, tab.trashed));
+  }
+
+  void _restore() {
+    final tab = this.tab;
+    if (tab == null || !tab.place.trash) return;
+    final tickets = tab.selectedTrash;
+    if (tickets.isNotEmpty) _track(workspace.restore(tab.source, tickets));
+  }
+
+  Future<void> _newFolder() async {
+    final tab = this.tab;
+    if (tab == null ||
+        tab.place.trash ||
+        !tab.source.can(FileCapability.createFolder)) {
+      return;
+    }
+    final taken = {for (final e in tab.entries) e.name.toLowerCase()};
+    var name = 'New folder';
+    for (var n = 2; taken.contains(name.toLowerCase()); n++) {
+      name = 'New folder ($n)';
+    }
+    try {
+      final folder = await workspace.createFolder(
+        tab.source,
+        tab.place.folder,
+        name,
+      );
+      await tab.refresh();
+      tab.startRename(folder.id);
+    } on Object catch (error) {
+      if (mounted) {
+        _notice(context, _problemText(FileProblem.from(error), name: name));
+      }
+    }
+  }
+
+  void _rename() {
+    final tab = this.tab;
+    final items = tab?.selected ?? const [];
+    if (tab == null ||
+        items.length != 1 ||
+        !tab.source.can(FileCapability.rename)) {
+      return;
+    }
+    tab.startRename(items.single.id);
+  }
+
+  Future<void> _commitRename(FileRef item, String name) async {
+    final tab = this.tab;
+    tab?.stopRename();
+    final trimmed = name.trim();
+    if (tab == null || trimmed.isEmpty || trimmed == item.entry.name) {
+      _focus.requestFocus();
+      return;
+    }
+    try {
+      final renamed = await workspace.rename(
+        item,
+        trimmed,
+        from: tab.place.folder,
+      );
+      await tab.refresh();
+      tab.reveal(renamed.id);
+    } on Object catch (error) {
+      if (mounted) {
+        _notice(context, _problemText(FileProblem.from(error), name: trimmed));
+      }
+    }
+    _focus.requestFocus();
+  }
+
+  Future<void> _undo() async {
+    if (!workspace.canUndo) return;
+    final problem = await workspace.undo();
+    if (problem != null && mounted) {
+      _notice(
+        context,
+        "That change can't be undone anymore. ${_problemText(problem)}",
+      );
+    }
+  }
+
+  void _togglePin(FileRef folder) {
+    if (workspace.isPinned(folder.source.id, folder.id)) {
+      workspace.unpin(folder.source.id, folder.id);
+    } else {
+      workspace.pin(folder);
+    }
+  }
+
+  void _copyPath(FileRef item) {
+    final path = item.source.pathOf(item.id);
+    if (path != null) unawaited(Clipboard.setData(ClipboardData(text: path)));
+  }
+
+  void _applySettings(FileViewSettings settings) {
+    tab?.apply(settings);
+    workspace.settings = settings;
+  }
+
+  void _openFilter() {
+    setState(() => _filtering = true);
+    _filterFocus.requestFocus();
+    _filter.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _filter.text.length,
+    );
+  }
+
+  void _closeFilter() {
+    setState(() {
+      _filtering = false;
+      _filter.clear();
+      tab?.filter = '';
+    });
+    _focus.requestFocus();
+  }
+
+  void _toggleFilter() => _filtering ? _closeFilter() : _openFilter();
+
+  // Keyboard.
+
+  /// Whether a text field has the keys. Its focus node sits inside the
+  /// EditableText, so look up from it.
+  bool get _typing {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null) return false;
+    return focused.widget is EditableText ||
+        focused.findAncestorWidgetOfExactType<EditableText>() != null;
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final tab = this.tab;
+    if (tab == null) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    final ctrl = keys.isControlPressed || keys.isMetaPressed;
+    final shift = keys.isShiftPressed;
+    final alt = keys.isAltPressed;
+    final key = event.logicalKey;
+
+    bool handled(VoidCallback action) {
+      action();
+      return true;
+    }
+
+    if (_typing) {
+      if (key == LogicalKeyboardKey.escape && _filtering) {
+        _toggleFilter();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+
+    final done = switch (key) {
+      LogicalKeyboardKey.keyT when ctrl && shift => handled(_reopen),
+      LogicalKeyboardKey.keyT when (ctrl || alt) => handled(
+        () => _open(tab.place),
+      ),
+      LogicalKeyboardKey.keyW when (ctrl || alt) && !shift => handled(
+        () => _close(tab),
+      ),
+      LogicalKeyboardKey.tab when ctrl => handled(() => _cycle(shift ? -1 : 1)),
+      LogicalKeyboardKey.pageDown when ctrl => handled(() => _cycle(1)),
+      LogicalKeyboardKey.pageUp when ctrl => handled(() => _cycle(-1)),
+      LogicalKeyboardKey.digit9 when ctrl => handled(
+        () => _select(_tabs.length - 1),
+      ),
+      final digit when ctrl && _digit(digit) != null => handled(
+        () => _select(_digit(digit)! - 1),
+      ),
+      LogicalKeyboardKey.keyN when ctrl && shift => handled(
+        () => unawaited(_newFolder()),
+      ),
+      LogicalKeyboardKey.keyA when ctrl => handled(tab.selectAll),
+      LogicalKeyboardKey.keyC when ctrl => handled(_copy),
+      LogicalKeyboardKey.keyX when ctrl => handled(() => _copy(cut: true)),
+      LogicalKeyboardKey.keyV when ctrl => handled(_paste),
+      LogicalKeyboardKey.keyZ when ctrl => handled(() => unawaited(_undo())),
+      LogicalKeyboardKey.keyH when ctrl => handled(
+        () => _applySettings(
+          tab.settings.copyWith(showHidden: !tab.settings.showHidden),
+        ),
+      ),
+      LogicalKeyboardKey.keyF when ctrl && !tab.place.trash => handled(
+        _openFilter,
+      ),
+      LogicalKeyboardKey.keyL when ctrl => handled(_editPath),
+      LogicalKeyboardKey.f5 => handled(() => unawaited(tab.refresh())),
+      LogicalKeyboardKey.f2 => handled(_rename),
+      LogicalKeyboardKey.delete when shift => handled(
+        () => unawaited(_deleteForever()),
+      ),
+      LogicalKeyboardKey.delete => handled(
+        () => unawaited(tab.place.trash ? _deleteForever() : _trash()),
+      ),
+      LogicalKeyboardKey.arrowLeft when alt => handled(tab.back),
+      LogicalKeyboardKey.arrowRight when alt => handled(tab.forward),
+      LogicalKeyboardKey.arrowUp when alt => handled(tab.up),
+      LogicalKeyboardKey.backspace => handled(tab.up),
+      LogicalKeyboardKey.enter when ctrl => handled(() {
+        for (final item in tab.selected.where((i) => i.entry.folder)) {
+          _openInTab(item);
+        }
+      }),
+      LogicalKeyboardKey.enter => handled(() {
+        final items = tab.selected;
+        if (items.length == 1) unawaited(_openItem(items.single));
+      }),
+      LogicalKeyboardKey.escape => handled(() {
+        if (_preview) {
+          setState(() => _preview = false);
+        } else {
+          tab.clearSelection();
+        }
+      }),
+      LogicalKeyboardKey.space when ctrl => handled(tab.toggleFocused),
+      LogicalKeyboardKey.space => handled(
+        () => setState(() => _preview = !_preview),
+      ),
+      LogicalKeyboardKey.arrowDown => handled(
+        () => tab.moveFocus(_columns, extend: shift, focusOnly: ctrl),
+      ),
+      LogicalKeyboardKey.arrowUp => handled(
+        () => tab.moveFocus(-_columns, extend: shift, focusOnly: ctrl),
+      ),
+      LogicalKeyboardKey.arrowRight when _columns > 1 => handled(
+        () => tab.moveFocus(1, extend: shift, focusOnly: ctrl),
+      ),
+      LogicalKeyboardKey.arrowLeft when _columns > 1 => handled(
+        () => tab.moveFocus(-1, extend: shift, focusOnly: ctrl),
+      ),
+      LogicalKeyboardKey.home => handled(
+        () => tab.focusEdge(end: false, extend: shift),
+      ),
+      LogicalKeyboardKey.end => handled(
+        () => tab.focusEdge(end: true, extend: shift),
+      ),
+      _ => false,
+    };
+    if (done) return KeyEventResult.handled;
+
+    final character = event.character;
+    if (!ctrl && !alt && character != null && character.trim().isNotEmpty) {
+      tab.type(character);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  static int? _digit(LogicalKeyboardKey key) {
+    const digits = [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.digit4,
+      LogicalKeyboardKey.digit5,
+      LogicalKeyboardKey.digit6,
+      LogicalKeyboardKey.digit7,
+      LogicalKeyboardKey.digit8,
+    ];
+    final index = digits.indexOf(key);
+    return index < 0 ? null : index + 1;
+  }
+
+  /// Items per row in the current view, for arrow-key movement.
+  int _columns = 1;
+
+  void _editPath() {
+    final tab = this.tab;
+    if (tab == null ||
+        tab.place.trash ||
+        !tab.source.can(FileCapability.paths)) {
+      return;
+    }
+    setState(() => _editingPath = true);
+  }
+
+  Future<void> _submitPath(String text) async {
+    final tab = this.tab;
+    if (tab == null) return;
+    final id = await tab.source.resolve(text);
+    if (!mounted) return;
+    if (id == null) {
+      _notice(context, "Couldn't find $text");
+      return;
+    }
+    try {
+      final entry = await tab.source.stat(id);
+      if (!mounted) return;
+      setState(() => _editingPath = false);
+      if (entry.folder) {
+        _goFolder(tab.source, id);
+      } else {
+        final parent = (await tab.source.ancestors(id)).reversed
+            .skip(1)
+            .firstOrNull;
+        if (parent != null) _goFolder(tab.source, parent.id);
+        tab.reveal(id);
+      }
+    } on Object catch (error) {
+      if (mounted) _notice(context, _problemText(FileProblem.from(error)));
+    }
+  }
+
+  // Layout.
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = this.tab;
+    final palette = context.palette;
+    if (tab == null) {
+      return const _Message(
+        icon: LucideIcons.hardDrive,
+        title: 'No files to show',
+        body: 'This desktop has no file sources.',
+      );
+    }
+    return Focus(
+      focusNode: _focus,
+      onKeyEvent: _key,
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(fontWeight: FontWeight.w400),
+        child: ColoredBox(
+          color: palette.surface,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final compact = box.maxWidth < 640;
+              var main = _main(tab, compact, box.maxWidth);
+              // A very short window scrolls the whole browser rather than
+              // squeezing its bars.
+              final least = _grown(context, compact ? 300 : 260);
+              if (box.maxHeight < least) {
+                main = SingleChildScrollView(
+                  child: SizedBox(height: least, child: main),
+                );
+              }
+              if (compact) {
+                return Stack(
+                  children: [
+                    main,
+                    if (_drawer) ...[
+                      Positioned.fill(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _drawer = false),
+                          child: ColoredBox(color: const Color(0x66000000)),
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        bottom: 0,
+                        left: 0,
+                        width: math.min(300, box.maxWidth - 48),
+                        child: _sidebarFor(tab, palette.solidPanel),
+                      ),
+                    ],
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_sidebar) ...[
+                    SizedBox(
+                      width: _sidebarWidth,
+                      child: _sidebarFor(tab, palette.sidebar),
+                    ),
+                    _Splitter(
+                      onDrag: (dx) => setState(
+                        () => _sidebarWidth = (_sidebarWidth + dx).clamp(
+                          160,
+                          360,
+                        ),
+                      ),
+                    ),
+                  ],
+                  Expanded(child: main),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sidebarFor(_FileTab tab, Color background) => _Sidebar(
+    workspace: workspace,
+    current: tab.place,
+    background: background,
+    onGo: _go,
+    onOpenInTab: (place) => _open(place, activate: false),
+    onDrop: (items, source, folder, label, copy) =>
+        _drop(items, source, folder, label, copy: copy),
+    onClose: _drawer ? () => setState(() => _drawer = false) : null,
+  );
+
+  Widget _main(_FileTab tab, bool compact, double width) {
+    final palette = context.palette;
+    final showPreview =
+        _preview && !tab.place.trash && tab.selected.length == 1;
+    final content = _FolderContent(
+      // Keeps scrolling and the selection box when the preview opens.
+      key: GlobalObjectKey(tab),
+      tab: tab,
+      state: this,
+      compact: compact,
+      onColumns: (columns) => _columns = columns,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (compact)
+          _CompactBar(state: this, tab: tab)
+        else
+          _TabStrip(state: this),
+        _NavigationBar(state: this, tab: tab, compact: compact),
+        if (!compact || tab.selection.isEmpty)
+          _Toolbar(state: this, tab: tab, compact: compact)
+        else
+          const SizedBox.shrink(),
+        Container(height: 1, color: palette.hairline),
+        Expanded(
+          child: showPreview && width >= 860
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: content),
+                    Container(width: 1, color: palette.hairline),
+                    SizedBox(
+                      width: math.min(360, width * .36),
+                      child: _PreviewPane(
+                        item: tab.selected.single,
+                        onClose: () => setState(() => _preview = false),
+                        onOpen: _openItem,
+                        onEditCopy: widget.onEditCopy,
+                      ),
+                    ),
+                  ],
+                )
+              : showPreview
+              ? _PreviewPane(
+                  item: tab.selected.single,
+                  onClose: () => setState(() => _preview = false),
+                  onOpen: _openItem,
+                  onEditCopy: widget.onEditCopy,
+                )
+              : content,
+        ),
+        if (compact && tab.selection.isNotEmpty)
+          _SelectionBar(state: this, tab: tab)
+        else
+          _StatusBar(state: this, tab: tab, compact: compact),
+      ],
+    );
+  }
+}
+
+class _Splitter extends StatelessWidget {
+  const _Splitter({required this.onDrag});
+
+  final ValueChanged<double> onDrag;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.resizeColumn,
+    child: GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
+      child: SizedBox(
+        width: 5,
+        child: Center(
+          child: Container(width: 1, color: context.palette.hairline),
+        ),
+      ),
+    ),
+  );
+}
+
+String _count(int n, [String noun = 'item']) =>
+    n == 1 ? '1 $noun' : '$n ${noun}s';
+
+String _size(int bytes) {
+  if (bytes < 1000) return '$bytes B';
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  var value = bytes / 1000;
+  var unit = 0;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
+    unit++;
+  }
+  return '${value >= 100 ? value.round() : value.toStringAsFixed(1)} ${units[unit]}';
+}
+
+String _date(DateTime? time, {DateTime? now}) {
+  if (time == null) return '';
+  final today = now ?? DateTime.now();
+  String two(int v) => v.toString().padLeft(2, '0');
+  final clock = '${two(time.hour)}:${two(time.minute)}';
+  final day = DateTime(time.year, time.month, time.day);
+  final diff = DateTime(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(day).inDays;
+  if (diff == 0) return 'Today $clock';
+  if (diff == 1) return 'Yesterday $clock';
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final month = months[time.month - 1];
+  return time.year == today.year
+      ? '${time.day} $month $clock'
+      : '${time.day} $month ${time.year}';
+}
+
+/// The sentence for a problem. [name] is the item and [source] the place.
+String _problemText(FileProblem problem, {String? name, String? source}) {
+  final item = name == null ? 'This item' : '"$name"';
+  return switch (problem.kind) {
+    FileProblemKind.notFound => "$item doesn't exist anymore.",
+    FileProblemKind.exists =>
+      'An item named ${name == null ? 'like this' : '"$name"'} is already there.',
+    FileProblemKind.denied => "You don't have permission to do that here.",
+    FileProblemKind.noSpace =>
+      "There isn't enough space${source == null ? '' : ' on $source'}.",
+    FileProblemKind.invalidName =>
+      name == null
+          ? "That name can't be used."
+          : '"$name" can\'t be used as a name. Avoid \\ / : * ? " < > | and a dot or space at the end.',
+    FileProblemKind.busy => '$item is in use. Close it and try again.',
+    FileProblemKind.unsupported => "This place doesn't support that.",
+    FileProblemKind.disconnected =>
+      "${source ?? 'The device'} isn't connected.",
+    FileProblemKind.cancelled => 'Stopped.',
+    FileProblemKind.failed => 'Something went wrong. Try again.',
+  };
+}
+
+/// [base] plus what larger text adds to one line of 13-point type, so bars
+/// and rows keep room for their labels.
+double _grown(BuildContext context, double base) {
+  final scaled = MediaQuery.textScalerOf(context).scale(13);
+  return base + math.max(0, scaled - 13);
+}

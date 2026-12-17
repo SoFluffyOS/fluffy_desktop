@@ -1,6 +1,6 @@
 # File manager design
 
-Status: accepted 17 December 2026. Replaces the M1 `FileProvider` and `DesktopFileBrowser`.
+Status: implemented 17 December 2026. Replaces the M1 `FileProvider` and `DesktopFileBrowser`, which are removed.
 
 ## Goals
 
@@ -101,22 +101,22 @@ abstract interface class FileSource {
 
 ```
 ┌ Tabs ─────────────────────────────────────────────── + ┐
-│ ← → ↑  [ This phone › Download › Trips      ] [⌕] [≡▦]│
-├ Sidebar ───┬ Toolbar: actions for the selection ───────┤
+│ ← → ↑  [ This phone › Download › Trips           ] [⌕] │
+├ Sidebar ───┬ Toolbar: selection actions    Sort▾ View▾ ┤
 │ Pinned     │                                           │
 │ This phone │   Folder contents                         │
 │  Download  │   (list, grid or details)                 │
 │  Pictures  │                                           │
-│ Devices    │                                           │
-│  Pixel 9   │                                           │
-│ Trash      ├───────────────────────────────────────────┤
+│  Trash     │                                           │
+│ Pixel 9    │                                           │
+│  All files ├───────────────────────────────────────────┤
 │            │ 3 of 41 selected · 12.4 MB  ⟳ Copying 2/5 │
 └────────────┴───────────────────────────────────────────┘
 ```
 
-- **Sidebar** sections: Pinned, then one section per source with its places, then Trash for sources that support it. Sections collapse. The selected location is highlighted. A source that is not ready shows why and the fix ("Allow access", "Reconnect"). Folders and files can be dropped onto a sidebar entry. The sidebar is resizable and can be hidden.
-- **Path bar**: clickable path segments with an overflow menu when they do not fit. Selecting empty space, the last segment or Ctrl+L turns it into a text field with the full path when the source supports paths. Enter goes there, Escape restores the segments. A wrong path shows an inline error.
-- **Toolbar**: the actions that apply to the current selection, in a stable order, labels hidden when narrow. With nothing selected it shows New folder, Paste and view options.
+- **Sidebar** sections: Pinned, then one section per source with All files, its places and, when it can restore, its Trash. Sections collapse. The selected location is highlighted. A source that is not ready shows why and the fix ("Allow access", "Reconnect"). Folders and files can be dropped onto a sidebar entry. The sidebar is resizable and can be hidden.
+- **Path bar**: clickable path segments that scroll sideways and end at the current folder when they do not fit. Selecting empty space, the last segment or Ctrl+L turns it into a text field with the full path when the source supports paths. Enter goes there, Escape restores the segments. A wrong path says what was not found.
+- **Toolbar**: the actions that apply to the current selection, in a stable order, labels hidden when narrow. With nothing selected it shows New folder, Paste and Undo. Sort and View stay at its right end, so the row never jumps.
 - **Status bar**: item count, selection count and size, hidden-item count and the operations chip. The chip opens a list with progress and Cancel.
 - **Views**: list (icon and name), grid (large icons, image thumbnails) and details (name, modified, size, kind; sortable and resizable columns). Folders sort first in every order.
 - **Preview pane** (Space or the toolbar): text and images inline, with Open and Edit a copy for text. It docks on the right when wide and covers the content when narrow.

@@ -24,6 +24,7 @@ sealed class DemoSession implements ApplicationProvider {
 
   final DesktopPreferences preferences;
   final SampleFiles fileSystem;
+  late final fileWorkspace = FileWorkspace(sources: [fileSystem]);
   late final desktop = DesktopController(this, store: MemoryLayoutStore());
 
   String get name;
@@ -39,6 +40,7 @@ sealed class DemoSession implements ApplicationProvider {
     desktop.dispose();
     preferences.dispose();
     notifications.dispose();
+    fileWorkspace.dispose();
   }
 
   Widget icon(AppId id, double size) {
@@ -116,12 +118,7 @@ final class LocalSession extends DemoSession {
     switch (app) {
       case files:
         return WindowSurface(
-          DesktopFileBrowser(
-            provider: fileSystem,
-            rootLabel: 'On this device',
-            sourceLabel: 'Local demo files',
-            onCopyToEditor: _editCopy,
-          ),
+          DesktopFileBrowser(workspace: fileWorkspace, onEditCopy: _editCopy),
         );
       case notes:
         final initial = _nextText;
@@ -284,7 +281,7 @@ final class PairedSession extends DemoSession {
     if (existing != null) desktop.close(existing.id);
     switch (scenario) {
       case DemoScenario.denied:
-        fileSystem.failNext = const ResourceUnavailable.denied();
+        fileSystem.failNext = const FileProblem(FileProblemKind.denied);
       case DemoScenario.failedList:
         fileSystem.failNext = StateError('Simulated list failure');
       case DemoScenario.failedLaunch:
@@ -297,14 +294,7 @@ final class PairedSession extends DemoSession {
   Future<WindowSurface> launch(AppId app, WindowId window) async {
     switch (app) {
       case files:
-        return WindowSurface(
-          DesktopFileBrowser(
-            provider: fileSystem,
-            rootLabel: 'Pixel 9',
-            sourceLabel: 'Simulated paired files',
-            sourceIcon: LucideIcons.smartphone,
-          ),
-        );
+        return WindowSurface(DesktopFileBrowser(workspace: fileWorkspace));
       case viewer:
         if (_failViewer) {
           _failViewer = false;
