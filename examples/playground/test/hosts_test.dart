@@ -319,7 +319,8 @@ void main() {
       expect(
         t.getSemantics(findTooltip('Switch to Otter')),
         isSemantics(
-          tooltip: 'Switch to Otter',
+          label: 'Switch to Otter',
+          tooltip: '',
           isButton: true,
           hasTapAction: true,
         ),

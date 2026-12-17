@@ -196,6 +196,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                     child: DesktopButton(
                       onPressed: _trail.isEmpty ? null : () => _visit(const []),
                       tooltip: _trail.isEmpty ? title : 'Home',
+                      semanticLabel: _trail.isEmpty ? title : '$title, go home',
                       scales: false,
                       radius: 9,
                       background: colors.well,

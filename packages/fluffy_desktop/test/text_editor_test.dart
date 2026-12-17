@@ -33,6 +33,8 @@ void main() {
           label: 'Quick note',
           value: 'A draft',
           isTextField: true,
+          isEnabled: true,
+          hasEnabledState: true,
           isMultiline: true,
           hasSetTextAction: true,
         ),

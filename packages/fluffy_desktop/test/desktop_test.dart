@@ -126,6 +126,20 @@ void main() {
     },
   );
 
+  testWidgets('assistive technology can open the desktop menu', (t) async {
+    await start(t);
+    final menu = find.semantics.byLabel('Desktop menu');
+    expect(menu, findsOneWidget);
+    t.semantics.tap(menu);
+    await t.pumpAndSettle();
+    expect(find.text('Show launcher'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    controller.setAccess(Access.disconnected);
+    await t.pumpAndSettle();
+    expect(menu, findsNothing);
+  });
+
   testWidgets('dock actions announce their window, selection and next action', (
     t,
   ) async {

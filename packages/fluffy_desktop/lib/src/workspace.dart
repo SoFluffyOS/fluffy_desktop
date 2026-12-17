@@ -32,23 +32,40 @@ class _Workspace extends StatelessWidget {
           return Stack(
             fit: StackFit.expand,
             children: [
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: shell._focus.requestFocus,
-                onSecondaryTapUp: shell.available
-                    ? (details) =>
-                          _desktopMenu(context, shell, details.globalPosition)
+              Semantics(
+                container: true,
+                label: shell.available ? 'Desktop menu' : null,
+                button: shell.available ? true : null,
+                onTap: shell.available
+                    ? () {
+                        final box = context.findRenderObject();
+                        if (box is! RenderBox) return;
+                        _desktopMenu(
+                          context,
+                          shell,
+                          box.localToGlobal(viewport.center(Offset.zero)),
+                        );
+                      }
                     : null,
-                onLongPressStart: shell.available
-                    ? (details) =>
-                          _desktopMenu(context, shell, details.globalPosition)
-                    : null,
-                child:
-                    shell.widget.wallpaper ??
-                    Aurora(
-                      wallpaper: prefs.wallpaper,
-                      interactive: !prefs.reduceMotion,
-                    ),
+                child: GestureDetector(
+                  excludeFromSemantics: true,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: shell._focus.requestFocus,
+                  onSecondaryTapUp: shell.available
+                      ? (details) =>
+                            _desktopMenu(context, shell, details.globalPosition)
+                      : null,
+                  onLongPressStart: shell.available
+                      ? (details) =>
+                            _desktopMenu(context, shell, details.globalPosition)
+                      : null,
+                  child:
+                      shell.widget.wallpaper ??
+                      Aurora(
+                        wallpaper: prefs.wallpaper,
+                        interactive: !prefs.reduceMotion,
+                      ),
+                ),
               ),
               if (!shell.available)
                 Positioned.fill(

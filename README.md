@@ -2,15 +2,15 @@
 
 A Flutter desktop shell with two independent, offline hosts. **Otter** opens local sample files and editable notes. **Ferret** demonstrates a paired file tree and a simulated phone viewer. Both desktops can stay mounted in the same Flutter tree. Each has its own controller, keymap, preferences, layout store and providers.
 
-![Local desktop with a file browser and an editable draft](docs/local.png)
+![Local desktop with a file browser and an editable draft](docs/local.webp)
 
 ## Run the playground
 
 Tested with Flutter 3.50.3 and Dart 3.14.3. Install the Flutter toolchain for the target you want to run. From this repository root, fetch the design kit and resolve the workspace once.
 
 ```sh
-git submodule update --init
-flutter pub get
+git submodule update --init --recursive
+flutter pub get --enforce-lockfile
 cd examples/playground
 flutter run -d windows
 ```
@@ -19,11 +19,11 @@ Use `flutter run -d linux` on Linux or `flutter run -d chrome` for a browser pre
 
 Use the **Otter** button with the two arrows in the dock to switch to **Ferret**. Use the same control to return. On a narrow screen the paired host shows just the arrows. Use **Demo controls** in its tray to try permission errors and retries.
 
-![Simulated paired files and the phone viewer](docs/paired.png)
+![Simulated paired files and the phone viewer](docs/paired.webp)
 
 ## Workspace dependencies
 
-The package graph is acyclic. The table lists direct dependencies within the workspace. The UI is built on [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui), a submodule at `packages/sofluffy_ui` that follows its `develop` branch, with Lucide icons. Do not add `material_ui`, `cupertino_ui` or Flutter's Material and Cupertino libraries. The check scripts reject them. The window manager uses the Flutter SDK directly.
+The package graph is acyclic. The table lists direct dependencies within the workspace. The UI is built on [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui), pinned at `packages/sofluffy_ui` from its `develop` branch. Icons come from Lucide. The window manager uses the Flutter SDK directly.
 
 | Member | Workspace dependencies | Responsibility |
 | --- | --- | --- |
@@ -34,6 +34,8 @@ The package graph is acyclic. The table lists direct dependencies within the wor
 | [playground](examples/playground/lib/main.dart) | Desktop facade | Local and paired demo sessions, app factories, fixtures and recovery scenarios |
 
 Consumers import `package:fluffy_desktop/fluffy_desktop.dart`. The facade re-exports every public type needed to compose a desktop. Platform plugins, IO, authentication and durable storage belong to the host. See the [bundled Inter license](packages/fluffy_design/fonts/OFL.txt).
+
+Use the kit's controls first. `DesktopApp` hosts `WidgetsApp` under `FluffyTheme`. Search uses `InputText`, actions use `Button` or `Tappable`, and dialogs and menus use `DialogCard` and `MenuOverlay`. Add missing desktop controls to `fluffy_design` using the kit and Flutter widgets. For example, `DesktopTextArea` adds a full-window editor with independent undo and scroll controllers.
 
 ## Two working consumers
 
@@ -85,11 +87,11 @@ void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 
 Hold the modifiers to keep cycling in a stable order. Release to switch or press Escape to cancel. OS or browser shortcuts can take precedence. Use the menus or assign a different chord if one is intercepted.
 
-![Keyboard configuration in Settings](docs/shortcuts.png)
+![Keyboard configuration in Settings](docs/shortcuts.webp)
 
 ## Migration guide
 
-1. Add the facade as a dependency. In a local checkout point at `packages/fluffy_desktop` within this repository. Pin the repository to a reviewed immutable commit in each host. Keep the host's Pub workspace separate.
+1. Add the facade as a dependency. In a local checkout point at `packages/fluffy_desktop` within this repository. Pin the repository to a reviewed immutable commit in each host and initialize its submodules recursively. Keep the host's Pub workspace separate.
 2. Implement `ApplicationProvider` with stable `AppId` values and a fresh `WindowSurface` per launch. Mark multi-instance apps with `multiple: true`. Give each file source its own `FileProvider`. A `ResourceId` belongs to that provider and may have no filesystem representation. Advertise only supported capabilities.
 3. In the host State create one `DesktopController(provider, store: store)` and one `DesktopPreferences`. Pass both to `FluffyDesktop` and to the host's `DesktopSettings` window. In `onReady` restore a layout or call `openWorkspace` once a real viewport is available. [DemoHost](examples/playground/lib/demo.dart) shows the complete wiring.
 4. Supply the app icons, optional `settingsId`, `systemTrayBuilder`, `launcherBuilder`, `wallpaper` or `accessBuilder`. Keep feature flags consistent with Settings. Set `visible: false` when keeping an inactive host mounted. `minimizeOnBack` is opt-in.
@@ -105,7 +107,7 @@ The playground uses `MemoryLayoutStore`. `saveLayout` writes version 1 records i
 
 ## Check the workspace
 
-Run either script from the repository root. Omitting build flags runs resolution, formatting checks, analysis and every member's tests. Add `-Offline` or `--offline` with a populated Pub cache.
+Run either script from the repository root. Omitting build flags runs resolution, formatting checks, analysis and every member's tests. Add `-Offline` or `--offline` with a populated Pub cache. Checks enforce the committed dependency versions, reject Material and Cupertino UI dependencies and require WebP screenshots in `docs/`.
 
 ```powershell
 ./scripts/check.ps1 -BuildWeb -BuildWindows

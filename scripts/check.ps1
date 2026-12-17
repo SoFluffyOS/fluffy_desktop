@@ -15,15 +15,19 @@ function Invoke-DesktopCheck([string]$Tool, [string[]]$Arguments) {
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     if (-not (Test-Path -LiteralPath 'packages/sofluffy_ui/pubspec.yaml')) {
-        throw 'Initialize the sofluffy_ui submodule first: git submodule update --init'
+        throw 'Initialize the sofluffy_ui submodule first. Run git submodule update --init --recursive.'
     }
-    # The UI is built on sofluffy_ui alone.
-    $material = Get-ChildItem packages/fluffy_*, examples/playground -Recurse -Include *.dart, pubspec.yaml |
-        Where-Object FullName -NotMatch '[\\/](build|\.dart_tool|ephemeral)[\\/]' |
-        Select-String -Pattern 'material_ui|cupertino_ui|package:flutter/(material|cupertino)'
-    if ($material) { throw "Use sofluffy_ui instead of Material or Cupertino.`n$($material -join "`n")" }
+    # Check owned sources only. Build folders can contain links to the SDK cache.
+    $sources = @('packages/fluffy_*/lib', 'packages/fluffy_*/test', 'examples/playground/lib', 'examples/playground/test')
+    $files = @(Get-Item -Path 'pubspec.yaml', 'packages/fluffy_*/pubspec.yaml', 'examples/playground/pubspec.yaml')
+    $folders = Get-Item -Path $sources
+    $files += Get-ChildItem -LiteralPath $folders.FullName -Recurse -File -Filter '*.dart'
+    $forbidden = $files | Select-String -Pattern 'material_ui|cupertino_ui|package:flutter/(material|cupertino)|uses-material-design\s*:\s*true'
+    if ($forbidden) { throw "Use sofluffy_ui for desktop controls.`n$($forbidden -join "`n")" }
+    $screenshots = Get-ChildItem -LiteralPath docs -Recurse -File | Where-Object Extension -Match '^\.(png|jpe?g)$'
+    if ($screenshots) { throw "Save documentation screenshots as WebP.`n$($screenshots -join "`n")" }
 
-    $resolve = @('pub', 'get')
+    $resolve = @('pub', 'get', '--enforce-lockfile')
     if ($Offline) { $resolve += '--offline' }
     Invoke-DesktopCheck flutter $resolve
     Invoke-DesktopCheck dart @('format', '--output=none', '--set-exit-if-changed', 'packages/fluffy_desktop_core', 'packages/fluffy_design', 'packages/fluffy_window_manager', 'packages/fluffy_desktop', 'examples/playground/lib', 'examples/playground/test')

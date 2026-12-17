@@ -52,6 +52,7 @@ class DesktopButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final enabled = onPressed != null;
+    final density = context.fluffyDensity;
     final base = color ?? palette.onSurface;
     final foreground = enabled ? base : base.withValues(alpha: base.a * .38);
 
@@ -60,7 +61,7 @@ class DesktopButton extends StatelessWidget {
       final active =
           enabled &&
           (state == TappableState.hover || state == TappableState.pressed);
-      return Container(
+      final face = Container(
         width: width,
         height: height,
         padding: padding,
@@ -84,9 +85,19 @@ class DesktopButton extends StatelessWidget {
           ),
         ),
       );
+      final message = tooltip;
+      if (message == null) return face;
+      // Tappable already names this control. Keep the visual tooltip from
+      // repeating that name and preserve long-press help on touch screens.
+      return ExcludeSemantics(
+        child: FluffyDensityScope(
+          density: density,
+          child: FluffyTooltip(message: message, child: face),
+        ),
+      );
     }
 
-    final button = FluffyDensityScope(
+    return FluffyDensityScope(
       density: FluffyDensity.pointer,
       child: Semantics(
         enabled: isButton ? enabled : null,
@@ -101,10 +112,6 @@ class DesktopButton extends StatelessWidget {
         ),
       ),
     );
-    // Outside the density scope, so a held finger still shows it.
-    return tooltip == null
-        ? button
-        : FluffyTooltip(message: tooltip!, child: button);
   }
 }
 

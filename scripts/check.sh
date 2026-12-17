@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-resolve=(pub get)
+resolve=(pub get --enforce-lockfile)
 web=false
 linux=false
 for argument in "$@"; do
@@ -15,13 +15,18 @@ for argument in "$@"; do
 done
 
 if [[ ! -f packages/sofluffy_ui/pubspec.yaml ]]; then
-  echo "Initialize the sofluffy_ui submodule first: git submodule update --init" >&2
+  echo "Initialize the sofluffy_ui submodule first. Run git submodule update --init --recursive." >&2
   exit 1
 fi
-# The UI is built on sofluffy_ui alone.
-if grep -rnE "material_ui|cupertino_ui|package:flutter/(material|cupertino)" \
-  --include='*.dart' --include=pubspec.yaml packages/fluffy_* examples/playground/{lib,test,pubspec.yaml}; then
-  echo "Use sofluffy_ui instead of Material or Cupertino." >&2
+# Check owned sources only. Build folders can contain links to the SDK cache.
+if grep -rinE 'material_ui|cupertino_ui|package:flutter/(material|cupertino)|uses-material-design[[:space:]]*:[[:space:]]*true' \
+  --include='*.dart' --include=pubspec.yaml pubspec.yaml packages/fluffy_*/{lib,test,pubspec.yaml} examples/playground/{lib,test,pubspec.yaml}; then
+  echo "Use sofluffy_ui for desktop controls." >&2
+  exit 1
+fi
+screenshots=$(find docs -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \))
+if [[ -n "$screenshots" ]]; then
+  printf 'Save documentation screenshots as WebP.\n%s\n' "$screenshots" >&2
   exit 1
 fi
 

@@ -176,30 +176,42 @@ class DesktopSearch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: controller,
-    builder: (context, value, _) => InputText(
-      controller: controller,
-      focusNode: focusNode,
-      hintText: hint,
-      kind: InputKind.search,
-      textStyle: context.fluffyTheme.typography.base2,
-      onSubmitted: onSubmitted,
-      prefix: Icon(
-        LucideIcons.search,
-        size: 18,
-        color: context.palette.secondaryText,
+    // Web accessibility uses the enabled flag to decide whether the
+    // platform text field can take focus. Keep its name after typing.
+    builder: (context, value, _) => Semantics(
+      container: true,
+      enabled: true,
+      label: value.text.isEmpty ? null : hint,
+      child: InputText(
+        controller: controller,
+        focusNode: focusNode,
+        hintText: hint,
+        kind: InputKind.search,
+        textStyle: context.fluffyTheme.typography.base2,
+        onSubmitted: onSubmitted,
+        prefix: Icon(
+          LucideIcons.search,
+          size: 18,
+          color: context.palette.secondaryText,
+        ),
+        suffix: value.text.isNotEmpty
+            // Keep the clear action separate so it can't take the field's
+            // semantics node when the query becomes nonempty.
+            ? Semantics(
+                container: true,
+                child: DesktopIconButton(
+                  label: 'Clear search',
+                  icon: LucideIcons.circleX,
+                  size: 28,
+                  iconSize: 16,
+                  onPressed: () {
+                    controller.clear();
+                    focusNode?.requestFocus();
+                  },
+                ),
+              )
+            : trailing,
       ),
-      suffix: value.text.isNotEmpty
-          ? DesktopIconButton(
-              label: 'Clear search',
-              icon: LucideIcons.circleX,
-              size: 28,
-              iconSize: 16,
-              onPressed: () {
-                controller.clear();
-                focusNode?.requestFocus();
-              },
-            )
-          : trailing,
     ),
   );
 }

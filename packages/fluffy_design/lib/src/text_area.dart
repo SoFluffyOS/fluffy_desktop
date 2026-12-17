@@ -101,31 +101,34 @@ class _DesktopTextAreaState extends State<DesktopTextArea>
       maxLines: null,
       expands: widget.expands,
     );
-    return MouseRegion(
-      cursor: SystemMouseCursors.text,
-      child: _gestures.buildGestureDetector(
-        behavior: HitTestBehavior.translucent,
-        child: widget.hint == null
-            ? text
-            : Stack(
-                fit: widget.expands ? StackFit.expand : StackFit.loose,
-                children: [
-                  ValueListenableBuilder(
-                    valueListenable: widget.controller,
-                    builder: (_, value, _) => value.text.isEmpty
-                        ? IgnorePointer(
-                            child: Text(
-                              widget.hint!,
-                              style: style.copyWith(
-                                color: palette.secondaryText,
+    return Semantics(
+      enabled: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.text,
+        child: _gestures.buildGestureDetector(
+          behavior: HitTestBehavior.translucent,
+          child: widget.hint == null
+              ? text
+              : Stack(
+                  fit: widget.expands ? StackFit.expand : StackFit.loose,
+                  children: [
+                    ValueListenableBuilder(
+                      valueListenable: widget.controller,
+                      builder: (_, value, _) => value.text.isEmpty
+                          ? IgnorePointer(
+                              child: Text(
+                                widget.hint!,
+                                style: style.copyWith(
+                                  color: palette.secondaryText,
+                                ),
                               ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                  text,
-                ],
-              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    text,
+                  ],
+                ),
+        ),
       ),
     );
   }

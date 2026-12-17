@@ -386,33 +386,36 @@ class _ClockState extends State<_Clock> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    return FluffyTooltip(
-      message: _fullDate(now),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                _time(now, MediaQuery.alwaysUse24HourFormatOf(context)),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                ),
-              ),
-              if (!widget.compact)
+    return Semantics(
+      container: true,
+      child: FluffyTooltip(
+        message: _fullDate(now),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
                 Text(
-                  _shortDate(now),
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: context.palette.secondaryText,
+                  _time(now, MediaQuery.alwaysUse24HourFormatOf(context)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
-            ],
+                if (!widget.compact)
+                  Text(
+                    _shortDate(now),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: context.palette.secondaryText,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

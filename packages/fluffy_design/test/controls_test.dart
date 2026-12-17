@@ -31,6 +31,44 @@ void main() {
   });
 
   testWidgets(
+    'a search stays enabled and named with a query and a clear action',
+    (tester) async {
+      final text = TextEditingController();
+      addTearDown(text.dispose);
+      await tester.pumpWidget(
+        DesktopApp(
+          home: Center(
+            child: DesktopSearch(controller: text, hint: 'Find a file'),
+          ),
+        ),
+      );
+      final field = find.byType(EditableText);
+      void checkField() {
+        expect(
+          tester.getSemantics(field),
+          isSemantics(
+            label: 'Find a file',
+            isTextField: true,
+            isEnabled: true,
+            hasEnabledState: true,
+          ),
+        );
+      }
+
+      checkField();
+      await tester.enterText(field, 'draft');
+      await tester.pumpAndSettle();
+      checkField();
+      final clear = find.semantics.byLabel('Clear search');
+      expect(clear, findsOneWidget);
+      tester.semantics.tap(clear);
+      await tester.pumpAndSettle();
+      expect(text.text, isEmpty);
+      checkField();
+    },
+  );
+
+  testWidgets(
     'the search control clears and returns focus without submitting',
     (tester) async {
       final text = TextEditingController();
@@ -76,6 +114,10 @@ void main() {
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(findTooltip('Refresh')),
+      isSemantics(label: 'Refresh', tooltip: '', isButton: true),
+    );
     final primary = DesktopPalette(const DesktopStyle().theme).primary;
     final ring = find.byWidgetPredicate((widget) {
       if (widget is! Container) return false;

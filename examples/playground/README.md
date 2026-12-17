@@ -1,8 +1,8 @@
 # Desktop playground
 
-Run `flutter pub get` at the shared workspace root, then run `flutter run -d windows`, `flutter run -d linux` or `flutter run -d chrome` in this directory. Use the two arrows in the dock to switch hosts. Start at a width of at least 840 logical pixels for two initial windows. Compact layouts start with one main app.
+Run `git submodule update --init --recursive` and `flutter pub get --enforce-lockfile` at the shared workspace root, then run `flutter run -d windows`, `flutter run -d linux` or `flutter run -d chrome` in this directory. Use the two arrows in the dock to switch hosts. Start at a width of at least 840 logical pixels for two initial windows. Compact layouts start with one main app.
 
-![Launcher with app search, open windows and the local catalog](../../docs/launcher.png)
+![Launcher with app search, open windows and the local catalog](../../docs/launcher.webp)
 
 ## Local desktop
 
