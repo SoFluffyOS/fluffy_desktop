@@ -77,7 +77,7 @@ void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 - Select the bell in the dock or press Ctrl + Shift + O to open notifications. Select a card to open its app on the desktop, reply inline where the source allows it, use an action or dismiss it. **Clear all** empties the list. The quick tiles show Do Not Disturb and the battery when the host reports them. Escape or a click outside closes the panel.
 - Drag a window to an edge and the preview names the matching shortcut. While cycling windows, the switcher shows each window's title and the keys to continue.
 - Open **Settings → Shortcuts** to select a profile. Search by command or chord, then record a shortcut or use **Choose shortcut** on touch screens. Apply, unassign or restore a default. A changed shortcut carries a mark that puts it back. Reset affects the selected profile and app shortcuts. Duplicate and reserved combinations leave the original binding intact.
-- Files' own commands, such as New tab, Rename and Back, are listed under **Files** on the same page. They take any chord except typing, editing and system keys, and menus and tooltips show the current one.
+- Files' own commands, such as New tab, Rename and Back, are listed under **Files** on the same page. They take any chord except typing, editing and system keys, and a command can have more than one: **Add** keeps the others. When a chord is taken, **Move it here** frees it from the other command. Menus and tooltips show the current one.
 
 | Command | Standard | Navigation |
 | --- | --- | --- |

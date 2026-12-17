@@ -152,6 +152,50 @@ void main() {
       expect(restored.appBindings(filter), ['f3']);
     });
 
+    test('a command can have more than one shortcut', () {
+      expect(keys.addApp(files, rename, 'f6'), isTrue);
+      expect(keys.appBindings(rename), ['f2', 'f6']);
+      expect(keys.appCommand(files, 'f6'), rename);
+      expect(keys.addApp(files, rename, 'ctrl+f'), isFalse);
+      expect(keys.addApp(files, rename, 'f6'), isTrue, reason: 'already there');
+      expect(keys.appBindings(rename), ['f2', 'f6']);
+
+      keys.removeApp(rename, 'f2');
+      expect(keys.appBindings(rename), ['f6']);
+      keys.removeApp(newTab, 'alt+t');
+      expect(keys.appBindings(newTab), ['ctrl+t']);
+
+      final restored = DesktopKeymap()
+        ..register(files)
+        ..restore(keys.toJson());
+      addTearDown(restored.dispose);
+      expect(restored.appBindings(rename), ['f6']);
+      expect(restored.appBindings(newTab), ['ctrl+t']);
+
+      // Removing what was added brings back the command's own shortcuts.
+      keys
+        ..removeApp(rename, 'f6')
+        ..addApp(files, rename, 'f2');
+      expect(keys.isAppCustom(rename), isFalse);
+    });
+
+    test('reads one saved chord as well as a list', () {
+      final restored = DesktopKeymap()
+        ..register(files)
+        ..restore({
+          ...keys.toJson(),
+          'apps': {
+            'files.rename': 'f3',
+            'files.filter': ['f4', 'ctrl+c', 'F4'],
+            'files.newTab': null,
+          },
+        });
+      addTearDown(restored.dispose);
+      expect(restored.appBindings(rename), ['f3']);
+      expect(restored.appBindings(filter), ['f4']);
+      expect(restored.appBindings(newTab), isEmpty);
+    });
+
     testWidgets('reach apps through the scope', (t) async {
       DesktopKeymap? found;
       await t.pumpWidget(

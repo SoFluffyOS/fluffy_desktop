@@ -206,7 +206,9 @@ class DesktopKeymap extends ChangeNotifier {
   }
 
   final _apps = <AppShortcuts>[];
-  final _appOverrides = <String, String?>{};
+
+  /// A person's own chords for app commands; an empty list unassigns one.
+  final _appOverrides = <String, List<String>>{};
 
   /// The apps whose commands follow this keymap, in Settings' order.
   List<AppShortcuts> get apps => List.unmodifiable(_apps);
@@ -221,10 +223,24 @@ class DesktopKeymap extends ChangeNotifier {
 
   /// The chords that run [command], first the one to show.
   List<String> appBindings(AppShortcut command) {
-    if (_appOverrides.containsKey(command.id)) {
-      return [?_appOverrides[command.id]];
+    if (_appOverrides[command.id] case final chords?) return [...chords];
+    return _defaultsOf(command);
+  }
+
+  static List<String> _defaultsOf(AppShortcut command) => [
+    for (final chord in command.defaults) KeyChords.normalize(chord),
+  ];
+
+  /// Makes [chords] what runs [command], forgetting the override when they
+  /// are its own.
+  void _setApp(AppShortcut command, List<String> chords) {
+    if (listEquals(chords, appBindings(command))) return;
+    if (listEquals(chords, _defaultsOf(command))) {
+      _appOverrides.remove(command.id);
+    } else {
+      _appOverrides[command.id] = chords;
     }
-    return [for (final chord in command.defaults) KeyChords.normalize(chord)];
+    notifyListeners();
   }
 
   bool isAppCustom(AppShortcut command) =>
@@ -272,20 +288,27 @@ class DesktopKeymap extends ChangeNotifier {
     final defaults = command.defaults.map(KeyChords.normalize);
     // A command's first own chord brings back all of them.
     if (defaults.firstOrNull == key) return resetApp(app, command);
-    if (_appOverrides.containsKey(command.id) &&
-        _appOverrides[command.id] == key) {
-      return true;
-    }
-    _appOverrides[command.id] = key;
-    notifyListeners();
+    _setApp(command, [key]);
     return true;
   }
 
-  void unbindApp(AppShortcut command) {
-    if (appBindings(command).isEmpty) return;
-    _appOverrides[command.id] = null;
-    notifyListeners();
+  /// Lets [chord] run [command] of [app] too, beside its other shortcuts.
+  /// False, and nothing changes, when [appProblem] has a reason against it.
+  bool addApp(AppShortcuts app, AppShortcut command, String chord) {
+    if (appProblem(app, command, chord) != null) return false;
+    final key = KeyChords.normalize(chord);
+    final chords = appBindings(command);
+    if (!chords.contains(key)) _setApp(command, [...chords, key]);
+    return true;
   }
+
+  /// Stops [chord] from running [command], keeping its other shortcuts.
+  void removeApp(AppShortcut command, String chord) {
+    final key = KeyChords.normalize(chord);
+    _setApp(command, [...appBindings(command).where((c) => c != key)]);
+  }
+
+  void unbindApp(AppShortcut command) => _setApp(command, const []);
 
   /// Puts back [command]'s own shortcuts. False when another command took
   /// one of them meanwhile.
@@ -299,6 +322,18 @@ class DesktopKeymap extends ChangeNotifier {
     _appOverrides.remove(command.id);
     notifyListeners();
     return true;
+  }
+
+  /// Takes [chord] from whichever desktop or app command has it, so another
+  /// command can have it.
+  void release(String chord) {
+    final desktop = lookup(chord);
+    if (desktop != null) unbind(desktop);
+    final key = KeyChords.normalize(chord);
+    for (final app in _apps) {
+      final command = appCommand(app, key);
+      if (command != null) removeApp(command, key);
+    }
   }
 
   /// Puts back the shortcuts of every command of [app].
@@ -320,7 +355,11 @@ class DesktopKeymap extends ChangeNotifier {
             for (final item in entry.value.entries) item.key.name: item.value,
           },
     },
-    if (_appOverrides.isNotEmpty) 'apps': {..._appOverrides},
+    if (_appOverrides.isNotEmpty)
+      'apps': {
+        for (final MapEntry(:key, :value) in _appOverrides.entries)
+          key: [...value],
+      },
   };
 
   /// Merge validated overrides with versioned defaults. Never import duplicate
@@ -371,11 +410,23 @@ class DesktopKeymap extends ChangeNotifier {
       if (raw['apps'] case Map apps) {
         for (final MapEntry(:key, :value) in apps.entries) {
           if (key is! String || key.isEmpty) continue;
-          if (value == null) {
-            _appOverrides[key] = null;
-          } else if (value is String && !KeyChords.reserved(value)) {
-            _appOverrides[key] = KeyChords.normalize(value);
+          // One chord, a list of them, or null for none.
+          final saved = switch (value) {
+            null => const <Object?>[],
+            String chord => [chord],
+            List chords => chords,
+            _ => null,
+          };
+          if (saved == null) continue;
+          final chords = <String>[];
+          for (final chord in saved) {
+            if (chord is! String || KeyChords.reserved(chord)) continue;
+            final normal = KeyChords.normalize(chord);
+            if (!chords.contains(normal)) chords.add(normal);
           }
+          // A list of chords that are all refused keeps the defaults.
+          if (chords.isEmpty && saved.isNotEmpty) continue;
+          _appOverrides[key] = chords;
         }
       }
       _profile = next;

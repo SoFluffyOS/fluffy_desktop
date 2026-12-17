@@ -307,6 +307,63 @@ void main() {
       expect(find.text('Islands'), findsOneWidget);
     });
 
+    testWidgets(
+      'a command keeps several shortcuts, and takes one from another',
+      (t) async {
+        final keys = prefs.keymap;
+        await mount(t);
+        await tap(t, find.text('Shortcuts'));
+
+        await tap(t, find.text('Rename'));
+        expect(findTooltip('Remove F2'), findsOneWidget);
+        await t.sendKeyEvent(LogicalKeyboardKey.f6);
+        await t.pumpAndSettle();
+        await tap(t, find.text('Add'));
+        expect(keys.appBindings(FileShortcuts.rename), ['f2', 'f6']);
+        expect(find.text('F2, F6'), findsOneWidget);
+
+        await tap(t, find.text('Rename'));
+        await tap(t, findTooltip('Remove F2'));
+        expect(keys.appBindings(FileShortcuts.rename), ['f6']);
+        expect(findTooltip('Remove F2'), findsNothing);
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle();
+
+        // A chord another command has moves over when asked.
+        await tap(t, find.text('Rename'));
+        await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await t.sendKeyEvent(LogicalKeyboardKey.keyF);
+        await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await t.pumpAndSettle();
+        expect(find.textContaining('Already used by Filter'), findsOneWidget);
+        await tap(t, find.text('Move it here'));
+        expect(keys.appBindings(FileShortcuts.rename), ['ctrl+f']);
+        expect(keys.appBindings(FileShortcuts.filter), isEmpty);
+
+        // Reserved keys never move.
+        await tap(t, find.text('Rename'));
+        await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await t.sendKeyEvent(LogicalKeyboardKey.keyC);
+        await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await t.pumpAndSettle();
+        expect(find.textContaining('Reserved'), findsOneWidget);
+        expect(find.text('Move it here'), findsNothing);
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle();
+
+        // Between desktop commands too.
+        await tap(t, find.text('Close window'));
+        await combo(t, LogicalKeyboardKey.keyY);
+        expect(
+          find.textContaining('Already used by Next window'),
+          findsOneWidget,
+        );
+        await tap(t, find.text('Move it here'));
+        expect(keys.letter(DesktopCommand.close), 'Y');
+        expect(keys.binding(DesktopCommand.cycle), isNull);
+      },
+    );
+
     testWidgets('a changed shortcut is marked, and the mark puts it back', (
       t,
     ) async {

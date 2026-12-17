@@ -47,6 +47,11 @@ class _Binding {
     required this.apply,
     required this.choices,
     required this.ownerOf,
+    required this.reserved,
+    required this.release,
+    this.bindings,
+    this.add,
+    this.remove,
   });
 
   factory _Binding.desktop(DesktopKeymap keys, DesktopCommand command) =>
@@ -75,6 +80,8 @@ class _Binding {
         },
         choices: DesktopKeymap.choices,
         ownerOf: (chord) => keys.owner(chord),
+        reserved: DesktopKeymap.reserved,
+        release: keys.release,
       );
 
   factory _Binding.app(
@@ -89,6 +96,9 @@ class _Binding {
         : KeyChords.normalize(command.defaults.first),
     prompt: 'Press a shortcut or choose one below.',
     chordOf: KeyChords.of,
+    bindings: () => keys.appBindings(command),
+    add: (chord) => keys.addApp(app, command, chord),
+    remove: (chord) => keys.removeApp(command, chord),
     describe: KeyChords.describe,
     problem: (chord) => keys.appProblem(app, command, chord),
     apply: (chord) {
@@ -101,6 +111,8 @@ class _Binding {
     choices: KeyChords.choices,
     ownerOf: (chord) =>
         keys.lookup(chord)?.label ?? keys.appCommand(app, chord)?.label,
+    reserved: KeyChords.reserved,
+    release: keys.release,
   );
 
   final String title;
@@ -116,6 +128,18 @@ class _Binding {
   final bool Function(String? chord) apply;
   final List<String> choices;
   final String? Function(String chord) ownerOf;
+
+  /// Whether a chord is kept from this kind of command altogether.
+  final bool Function(String chord) reserved;
+
+  /// Takes a chord from whatever command has it.
+  final void Function(String chord) release;
+
+  /// For a command that can have several shortcuts: all of them now, and
+  /// how to add or take away one.
+  final List<String> Function()? bindings;
+  final bool Function(String chord)? add;
+  final void Function(String chord)? remove;
 }
 
 class _ShortcutRow extends StatelessWidget {
@@ -291,6 +315,41 @@ class _RecorderState extends State<_Recorder> {
     });
   }
 
+  /// The command's shortcuts beside the one being recorded, when it can
+  /// have several.
+  List<String> get _all => binding.bindings?.call() ?? const [];
+
+  bool get _canAdd =>
+      binding.add != null &&
+      _pending != null &&
+      _error == null &&
+      _all.isNotEmpty &&
+      !_all.contains(_pending);
+
+  void _add() {
+    if (!_canAdd) return;
+    if (!binding.add!(_pending!)) {
+      _capture(_pending);
+      return;
+    }
+    Navigator.pop(context);
+  }
+
+  /// Another command has the chord just pressed, and could give it up.
+  bool get _taken =>
+      _pending != null && _error != null && !binding.reserved(_pending!);
+
+  void _moveHere() {
+    final chord = _pending;
+    if (chord == null || !_taken) return;
+    binding.release(chord);
+    if (!binding.apply(chord)) {
+      _capture(chord);
+      return;
+    }
+    Navigator.pop(context);
+  }
+
   void _apply() {
     if (!_changed) return;
     if (!binding.apply(_pending)) {
@@ -342,6 +401,12 @@ class _RecorderState extends State<_Recorder> {
             label: 'Cancel',
             onPressed: () => Navigator.pop(context),
           ),
+          secondary: binding.add == null || _all.isEmpty
+              ? null
+              : DialogActions.button(
+                  label: 'Add',
+                  onPressed: _canAdd ? _add : null,
+                ),
           primary: DialogActions.button(
             label: 'Apply',
             isPrimary: true,
@@ -353,9 +418,23 @@ class _RecorderState extends State<_Recorder> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              binding.prompt,
+              _all.isEmpty ? binding.prompt : 'Press a shortcut. Apply makes it the only one, Add keeps the others.',
               style: TextStyle(color: colors.secondaryText, fontSize: 13),
             ),
+            if (binding.remove != null && _all.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final chord in _all)
+                    _HeldShortcut(
+                      label: binding.describe(chord),
+                      onRemove: () => setState(() => binding.remove!(chord)),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
@@ -374,12 +453,24 @@ class _RecorderState extends State<_Recorder> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    _error!,
-                    style: TextStyle(fontSize: 13, color: colors.error),
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _error!,
+                          style: TextStyle(fontSize: 13, color: colors.error),
+                        ),
+                      ),
+                    ),
+                    if (_taken)
+                      Button(
+                        variant: ButtonVariant.ghost,
+                        onPressed: _moveHere,
+                        label: 'Move it here',
+                      ),
+                  ],
                 ),
               ),
             const SizedBox(height: 8),
@@ -423,6 +514,39 @@ class _RecorderState extends State<_Recorder> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One of a command's shortcuts in the recorder, with a button that takes
+/// it away at once.
+class _HeldShortcut extends StatelessWidget {
+  const _HeldShortcut({required this.label, required this.onRemove});
+  final String label;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.palette;
+    return Container(
+      padding: const EdgeInsets.only(left: 8),
+      decoration: BoxDecoration(
+        color: colors.well,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ShortcutCaps(label),
+          DesktopIconButton(
+            label: 'Remove $label',
+            icon: LucideIcons.x,
+            size: 28,
+            color: colors.secondaryText,
+            onPressed: onRemove,
+          ),
+        ],
       ),
     );
   }
