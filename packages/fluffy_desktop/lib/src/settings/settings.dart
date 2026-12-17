@@ -15,6 +15,54 @@ import '../preferences.dart';
 part 'appearance.dart';
 part 'shortcuts.dart';
 
+/// A page of settings a host adds to [DesktopSettings], after the
+/// desktop's own. Its items are read each time Settings builds, so they show
+/// the host's current values.
+class SettingsSection {
+  const SettingsSection({
+    required this.label,
+    required this.icon,
+    required this.items,
+    this.listenable,
+  });
+
+  final String label;
+  final IconData icon;
+
+  /// The section's settings, in order.
+  final List<SettingsItem> Function() items;
+
+  /// Builds the section again when it notifies, such as the object that
+  /// holds the host's settings.
+  final Listenable? listenable;
+}
+
+/// One setting in a [SettingsSection]. Build it with [SettingsToggle],
+/// [SettingsChoice] or [SettingsField] to match the desktop's own settings.
+class SettingsItem {
+  const SettingsItem({
+    required this.title,
+    required this.builder,
+    this.keywords = '',
+    this.modified = false,
+    this.reset,
+  });
+
+  /// Names the setting, for search and for its reset button.
+  final String title;
+
+  /// More words that find the setting, such as its choices.
+  final String keywords;
+
+  final WidgetBuilder builder;
+
+  /// Whether the setting differs from its default. Settings marks it, and
+  /// the mark puts back the default through [reset].
+  final bool modified;
+
+  final VoidCallback? reset;
+}
+
 /// A searchable settings window. Pass the same controller, preferences and
 /// feature flags as the surrounding desktop. The host owns both objects.
 class DesktopSettings extends StatefulWidget {
@@ -27,6 +75,7 @@ class DesktopSettings extends StatefulWidget {
     this.allowWallpaper = true,
     this.allowStartupRestore = false,
     this.allowNotifications = false,
+    this.sections = const [],
   });
 
   final DesktopController controller;
@@ -40,29 +89,68 @@ class DesktopSettings extends StatefulWidget {
   /// shortcut.
   final bool allowNotifications;
 
+  /// The host's own pages, after the desktop's.
+  final List<SettingsSection> sections;
+
   @override
   State<DesktopSettings> createState() => _DesktopSettingsState();
 }
 
-enum _Page {
-  appearance('Appearance', LucideIcons.palette),
-  windows('Dock & windows', LucideIcons.panelsTopLeft),
-  shortcuts('Shortcuts', LucideIcons.keyboard);
+/// A page in the Settings sidebar. Pages are the same when their labels are.
+@immutable
+class _Page {
+  const _Page(this.label, this.icon, {this.section});
 
-  const _Page(this.label, this.icon);
   final String label;
   final IconData icon;
+  final SettingsSection? section;
+
+  static const appearance = _Page('Appearance', LucideIcons.palette);
+  static const windows = _Page('Dock & windows', LucideIcons.panelsTopLeft);
+  static const shortcuts = _Page('Shortcuts', LucideIcons.keyboard);
+
+  @override
+  bool operator ==(Object other) => other is _Page && other.label == label;
+
+  @override
+  int get hashCode => label.hashCode;
 }
 
-typedef _Setting = ({_Page page, String keywords, Widget control});
+class _Setting {
+  const _Setting({
+    required this.page,
+    required this.title,
+    required this.keywords,
+    required this.control,
+    this.modified = false,
+    this.reset,
+  });
+
+  final _Page page;
+  final String title, keywords;
+  final Widget control;
+  final bool modified;
+  final VoidCallback? reset;
+}
 
 class _DesktopSettingsState extends State<DesktopSettings> {
   final _searchBar = GlobalKey(debugLabel: 'Settings search');
   final _search = TextEditingController();
   final _focus = FocusNode(debugLabel: 'Search settings');
   final _scroll = ScrollController();
+
+  /// The values a fresh desktop starts with, to tell what was changed.
+  late DesktopPreferences _defaults = widget.preferences.fresh();
   _Page _page = _Page.appearance;
   String _query = '';
+
+  List<_Page> get _pages => [
+    _Page.appearance,
+    _Page.windows,
+    _Page.shortcuts,
+    for (final section in widget.sections)
+      _Page(section.label, section.icon, section: section),
+  ];
 
   @override
   void initState() {
@@ -71,10 +159,20 @@ class _DesktopSettingsState extends State<DesktopSettings> {
   }
 
   @override
+  void didUpdateWidget(DesktopSettings old) {
+    super.didUpdateWidget(old);
+    if (old.preferences != widget.preferences) {
+      _defaults.dispose();
+      _defaults = widget.preferences.fresh();
+    }
+  }
+
+  @override
   void dispose() {
     _search.dispose();
     _focus.dispose();
     _scroll.dispose();
+    _defaults.dispose();
     super.dispose();
   }
 
@@ -98,11 +196,23 @@ class _DesktopSettingsState extends State<DesktopSettings> {
 
   Iterable<_Setting> _catalog() sync* {
     final prefs = widget.preferences;
+    final initial = _defaults;
     final keys = prefs.keymap;
-    _Setting row(_Page page, String label, Widget child) => (
+    _Setting row(
+      _Page page,
+      String title,
+      String terms,
+      Widget child, {
+      bool modified = false,
+      VoidCallback? reset,
+    }) => _Setting(
       page: page,
-      keywords: '${page.label} $label'.toLowerCase(),
+      title: title,
+      keywords: '${page.label} $title $terms ${modified ? 'modified' : ''}'
+          .toLowerCase(),
       control: child,
+      modified: modified,
+      reset: reset,
     );
     _Setting toggle(
       _Page page,
@@ -110,215 +220,273 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       String terms,
       IconData icon,
       bool enabled,
+      bool initially,
       ValueChanged<bool> onChange,
     ) => row(
       page,
-      '$label $terms',
-      _Toggle(label: label, icon: icon, value: enabled, onChange: onChange),
+      label,
+      terms,
+      SettingsToggle(
+        label: label,
+        icon: icon,
+        value: enabled,
+        onChange: onChange,
+      ),
+      modified: enabled != initially,
+      reset: () => onChange(initially),
     );
+    _Setting choice<T>(
+      _Page page,
+      String title,
+      String terms,
+      List<T> values,
+      String Function(T value) label,
+      T selected,
+      T initially,
+      ValueChanged<T> onSelect,
+    ) => row(
+      page,
+      title,
+      '$terms ${values.map(label).join(' ')}',
+      SettingsChoice<T>(
+        title: title,
+        values: values,
+        label: label,
+        selected: selected,
+        onSelect: onSelect,
+      ),
+      modified: selected != initially,
+      reset: () => onSelect(initially),
+    );
+    const appearance = _Page.appearance, windows = _Page.windows;
     yield toggle(
-      _Page.appearance,
+      appearance,
       'Dark theme',
       'light mode color',
       LucideIcons.moon,
       prefs.dark,
+      initial.dark,
       (v) => prefs.dark = v,
     );
     yield row(
-      _Page.appearance,
-      'Accent color ${DesktopAccent.values.map((v) => v.label).join(' ')}',
+      appearance,
+      'Accent color',
+      DesktopAccent.values.map((v) => v.label).join(' '),
       _AccentPicker(prefs),
+      modified: prefs.accent != initial.accent,
+      reset: () => prefs.accent = initial.accent,
     );
     if (widget.allowWallpaper) {
       yield row(
-        _Page.appearance,
-        'Wallpaper background picture photo image custom fill fit ${DesktopWallpaper.values.map((v) => v.label).join(' ')}',
+        appearance,
+        'Wallpaper',
+        'background picture photo image custom fill fit ${DesktopWallpaper.values.map((v) => v.label).join(' ')}',
         _WallpaperPicker(prefs),
+        modified: prefs.showPicture || prefs.wallpaper != initial.wallpaper,
+        reset: () => prefs.wallpaper = initial.wallpaper,
       );
     }
     yield toggle(
-      _Page.appearance,
+      appearance,
       'Transparency',
       'blur frosted glass',
       LucideIcons.droplets,
       prefs.translucent,
+      initial.translucent,
       (v) => prefs.translucent = v,
     );
     yield toggle(
-      _Page.appearance,
+      appearance,
       'Glass windows',
       'liquid glass transparent title bar blur',
       LucideIcons.sparkles,
       prefs.glassWindows,
+      initial.glassWindows,
       (v) => prefs.glassWindows = v,
     );
     yield toggle(
-      _Page.appearance,
+      appearance,
       'Islands',
       'rounded panels cards gaps layout',
       LucideIcons.layoutDashboard,
       prefs.islands,
+      initial.islands,
       (v) => prefs.islands = v,
     );
-    yield row(
-      _Page.appearance,
-      'Corner radius rounded corners windows',
-      _Choice(
-        title: 'Corner radius',
-        values: DesktopLook.radii,
-        label: (v) => '${v.round()} px',
-        selected: prefs.cornerRadius,
-        onSelect: (v) => prefs.cornerRadius = v,
-      ),
+    yield choice(
+      appearance,
+      'Corner radius',
+      'rounded corners windows',
+      DesktopLook.radii,
+      (v) => '${v.round()} px',
+      prefs.cornerRadius,
+      initial.cornerRadius,
+      (v) => prefs.cornerRadius = v,
     );
-    yield row(
-      _Page.appearance,
-      'Spacing gap between islands padding',
-      _Choice(
-        title: 'Spacing',
-        values: DesktopLook.spacings,
-        label: (v) => '${v.round()} px',
-        selected: prefs.spacing,
-        onSelect: (v) => prefs.spacing = v,
-      ),
+    yield choice(
+      appearance,
+      'Spacing',
+      'gap between islands padding',
+      DesktopLook.spacings,
+      (v) => '${v.round()} px',
+      prefs.spacing,
+      initial.spacing,
+      (v) => prefs.spacing = v,
     );
     yield toggle(
-      _Page.appearance,
+      appearance,
       'Reduce motion',
       'disable animations accessibility',
       LucideIcons.zapOff,
       prefs.reduceMotion,
+      initial.reduceMotion,
       (v) => prefs.reduceMotion = v,
     );
     if (widget.showClock) {
       yield toggle(
-        _Page.windows,
+        windows,
         'Show clock',
         'date time',
         LucideIcons.clock,
         prefs.showClock,
+        initial.showClock,
         (v) => prefs.showClock = v,
       );
     }
-    yield row(
-      _Page.windows,
-      'When windows cover the dock ${DockBehavior.values.map((v) => v.label).join(' ')} auto hide taskbar',
-      _Choice(
-        title: 'When windows cover the dock',
-        values: DockBehavior.values,
-        label: (v) => v.label,
-        selected: prefs.dockBehavior,
-        onSelect: (v) => prefs.dockBehavior = v,
-      ),
+    yield choice(
+      windows,
+      'When windows cover the dock',
+      'auto hide taskbar',
+      DockBehavior.values,
+      (v) => v.label,
+      prefs.dockBehavior,
+      initial.dockBehavior,
+      (v) => prefs.dockBehavior = v,
     );
     yield toggle(
-      _Page.windows,
+      windows,
       'Only for the active window',
       'dock cover focused',
       LucideIcons.appWindow,
       prefs.dockActiveOnly,
+      initial.dockActiveOnly,
       (v) => prefs.dockActiveOnly = v,
     );
-    yield row(
-      _Page.windows,
-      'Dock edge position ${DockEdge.values.map((v) => v.label).join(' ')}',
-      _Choice(
-        title: 'Dock edge',
-        values: DockEdge.values,
-        label: (v) => v.label,
-        selected: prefs.dockEdge,
-        onSelect: (v) => prefs.dockEdge = v,
-      ),
+    yield choice(
+      windows,
+      'Dock edge',
+      'position',
+      DockEdge.values,
+      (v) => v.label,
+      prefs.dockEdge,
+      initial.dockEdge,
+      (v) => prefs.dockEdge = v,
     );
     yield row(
-      _Page.windows,
-      'Dock size icons bigger smaller',
+      windows,
+      'Dock size',
+      'icons bigger smaller',
       _DockSize(prefs),
+      modified: prefs.dockSize != initial.dockSize,
+      reset: () => prefs.dockSize = initial.dockSize,
     );
-    yield row(
-      _Page.windows,
-      'Docked icon size strip small',
-      _Choice(
-        title: 'Docked icon size',
-        values: DesktopPreferences.dockedSizes,
-        label: (v) => '${v.round()} px',
-        selected: prefs.dockedSize,
-        onSelect: (v) => prefs.dockedSize = v,
-      ),
+    yield choice(
+      windows,
+      'Docked icon size',
+      'strip small',
+      DesktopPreferences.dockedSizes,
+      (v) => '${v.round()} px',
+      prefs.dockedSize,
+      initial.dockedSize,
+      (v) => prefs.dockedSize = v,
     );
-    yield row(
-      _Page.windows,
-      'Docked style strip length ${DockedStyle.values.map((v) => v.label).join(' ')}',
-      _Choice(
-        title: 'Docked style',
-        values: DockedStyle.values,
-        label: (v) => v.label,
-        selected: prefs.dockedStyle,
-        onSelect: (v) => prefs.dockedStyle = v,
-      ),
+    yield choice(
+      windows,
+      'Docked style',
+      'strip length',
+      DockedStyle.values,
+      (v) => v.label,
+      prefs.dockedStyle,
+      initial.dockedStyle,
+      (v) => prefs.dockedStyle = v,
     );
     yield toggle(
-      _Page.windows,
+      windows,
       'Magnify on hover',
       'dock zoom enlarge icons',
       LucideIcons.zoomIn,
       prefs.dockMagnify,
+      initial.dockMagnify,
       (v) => prefs.dockMagnify = v,
     );
     yield toggle(
-      _Page.windows,
+      windows,
       'Open files with one click',
       'single click double click explorer folders tap',
       LucideIcons.mousePointerClick,
       prefs.singleClick,
+      initial.singleClick,
       (v) => prefs.singleClick = v,
     );
     yield toggle(
-      _Page.windows,
+      windows,
       'Open folders in the sidebar as you go',
       'expand tree sidebar folders click navigate',
       LucideIcons.listTree,
       prefs.expandOnGo,
+      initial.expandOnGo,
       (v) => prefs.expandOnGo = v,
     );
     if (widget.allowSnap) {
       yield toggle(
-        _Page.windows,
+        windows,
         'Snap at screen edges',
         'tile drag corners',
         LucideIcons.columns2,
         prefs.edgeSnap,
+        initial.edgeSnap,
         (v) => prefs.edgeSnap = v,
       );
     }
     if (widget.controller.store != null) {
       yield row(
-        _Page.windows,
-        'Layout save restore window positions',
+        windows,
+        'Layout',
+        'save restore window positions',
         _LayoutPanel(controller: widget.controller),
       );
     }
     if (widget.controller.store != null && widget.allowStartupRestore) {
       yield toggle(
-        _Page.windows,
+        windows,
         'Open saved layout at startup',
         'restore on start resume',
         LucideIcons.history,
         prefs.restoreOnStart,
+        initial.restoreOnStart,
         (v) => prefs.restoreOnStart = v,
       );
     }
     final apps = widget.controller.provider.applications.toList();
     if (apps.isNotEmpty) {
+      final unpinned = apps.where((app) => !prefs.isPinned(app.id)).toList();
       yield row(
-        _Page.windows,
-        'Pinned apps pin unpin taskbar ${apps.map((app) => app.title).join(' ')}',
+        windows,
+        'Pinned apps',
+        'pin unpin taskbar ${apps.map((app) => app.title).join(' ')}',
         _PinnedApps(apps: apps, prefs: prefs),
+        modified: unpinned.isNotEmpty,
+        reset: () {
+          for (final app in unpinned) {
+            prefs.pin(app.id, pinned: true);
+          }
+        },
       );
     }
     yield row(
       _Page.shortcuts,
-      'Keyboard keymap profile standard navigation preset',
+      'Keyboard',
+      'keymap profile standard navigation preset',
       _ShortcutProfiles(keys),
     );
     for (final command in DesktopCommand.values) {
@@ -329,21 +497,37 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       }
       yield row(
         _Page.shortcuts,
-        'Keyboard keymap ${command.label} ${keys.label(command)} ${keys.isCustom(command) ? 'modified custom' : ''}',
+        command.label,
+        'keyboard keymap ${keys.label(command)} ${keys.isCustom(command) ? 'modified custom' : ''}',
         _ShortcutRow(keys: keys, command: command),
       );
     }
     yield row(
       _Page.shortcuts,
-      'Keyboard keymap reset defaults',
+      'Reset shortcuts',
+      'keyboard keymap defaults',
       _ResetShortcuts(keys),
     );
+    for (final page in _pages) {
+      final section = page.section;
+      if (section == null) continue;
+      for (final item in section.items()) {
+        yield row(
+          page,
+          item.title,
+          item.keywords,
+          Builder(builder: item.builder),
+          modified: item.modified && item.reset != null,
+          reset: item.reset,
+        );
+      }
+    }
   }
 
   Widget _navigation(bool rail, {bool plain = false}) {
     final colors = context.palette;
     final links = [
-      for (final page in _Page.values)
+      for (final page in _pages)
         Semantics(
           selected: _query.isEmpty && _page == page,
           child: DesktopButton(
@@ -396,12 +580,12 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       child: LayoutBuilder(
         builder: (context, box) {
           final em = MediaQuery.textScalerOf(context).scale(13);
-          if (box.maxWidth < em * 23) {
+          if (box.maxWidth < em * 23 || _pages.length > 3) {
             return DesktopMenuButton(
               label: 'Choose section',
               color: colors.primary,
               entries: () => [
-                for (final page in _Page.values)
+                for (final page in _pages)
                   MenuEntry(
                     label: page.label,
                     icon: page.icon,
@@ -425,7 +609,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
           }
           return Row(
             children: [
-              for (final page in _Page.values)
+              for (final page in _pages)
                 Expanded(
                   flex: page == _Page.windows ? 4 : 3,
                   child: Semantics(
@@ -464,7 +648,10 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     onFind: _toTop,
     onDismiss: _query.isEmpty ? null : _search.clear,
     child: ListenableBuilder(
-      listenable: widget.preferences,
+      listenable: Listenable.merge([
+        widget.preferences,
+        for (final section in widget.sections) section.listenable,
+      ]),
       builder: (context, _) => LayoutBuilder(builder: _body),
     ),
   );
@@ -479,8 +666,10 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         .split(RegExp(r'[\s+]+'))
         .where((v) => v.isNotEmpty)
         .toList();
+    // A host section that went away leaves the first page showing.
+    final current = _pages.contains(_page) ? _page : _Page.appearance;
     final items = _catalog().where((row) {
-      if (_query.isEmpty) return row.page == _page;
+      if (_query.isEmpty) return row.page == current;
       // Match complete chords without matching "L" inside "Ctrl".
       if (_query.contains('+')) {
         return row.keywords
@@ -515,7 +704,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
               style: TextStyle(fontSize: 13, color: colors.secondaryText),
             ),
           ),
-        for (final page in _Page.values)
+        for (final page in _pages)
           if (items.any((e) => e.page == page)) ...[
             if (rail || _query.isNotEmpty)
               Padding(
@@ -535,7 +724,14 @@ class _DesktopSettingsState extends State<DesktopSettings> {
             _SettingsGroup(
               children: [
                 for (final item in items.where((e) => e.page == page))
-                  item.control,
+                  _Marked(setting: item),
+                if (_query.isEmpty &&
+                    page != _Page.shortcuts &&
+                    items.any((e) => e.page == page && e.reset != null))
+                  _ResetPage(
+                    page: page,
+                    settings: [...items.where((e) => e.page == page)],
+                  ),
               ],
             ),
           ],
@@ -594,6 +790,125 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       ),
     );
   }
+}
+
+/// A setting, with a bar beside it while it differs from its default. The
+/// bar puts the default back. It sits in the margin, so nothing moves when
+/// it shows.
+class _Marked extends StatefulWidget {
+  const _Marked({required this.setting});
+  final _Setting setting;
+
+  @override
+  State<_Marked> createState() => _MarkedState();
+}
+
+class _MarkedState extends State<_Marked> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final setting = widget.setting;
+    final reset = setting.reset;
+    if (!setting.modified || reset == null) return setting.control;
+    final colors = context.palette;
+    return Stack(
+      children: [
+        setting.control,
+        Positioned(
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 13,
+          child: FluffyTooltip(
+            message: 'Modified · Select to reset',
+            child: Semantics(
+              button: true,
+              label: 'Reset ${setting.title} to default',
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                onEnter: (_) => setState(() => _hovered = true),
+                onExit: (_) => setState(() => _hovered = false),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: reset,
+                  excludeFromSemantics: true,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      _hovered ? 4 : 5,
+                      12,
+                      _hovered ? 4 : 5,
+                      12,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.primary,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Puts back the defaults of every setting on a page, after asking.
+class _ResetPage extends StatelessWidget {
+  const _ResetPage({required this.page, required this.settings});
+  final _Page page;
+  final List<_Setting> settings;
+
+  Iterable<_Setting> get _changed =>
+      settings.where((s) => s.modified && s.reset != null);
+
+  Future<void> _confirm(BuildContext context) async {
+    final changed = _changed.toList();
+    final reset = await DialogCard.show<bool>(
+      context,
+      builder: (context) => DesktopDialog(
+        title: 'Reset ${page.label}?',
+        actions: DialogActions(
+          cancel: DialogActions.button(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          primary: DialogActions.button(
+            label: 'Reset',
+            isPrimary: true,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ),
+        child: Text(
+          changed.length == 1
+              ? 'Put back the default for ${changed.single.title}.'
+              : 'Put back the defaults for the ${changed.length} settings you changed on this page.',
+        ),
+      ),
+    );
+    if (reset != true) return;
+    for (final setting in changed) {
+      setting.reset!();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Button(
+        variant: ButtonVariant.ghost,
+        onPressed: _changed.isEmpty ? null : () => _confirm(context),
+        icon: const Icon(LucideIcons.rotateCcw, size: 16),
+        label: 'Reset ${page.label}',
+      ),
+    ),
+  );
 }
 
 class _SettingsGroup extends StatelessWidget {
@@ -663,7 +978,7 @@ class _LayoutPanelState extends State<_LayoutPanel> {
     final status = stored == null
         ? 'Could not read layout. Select Restore layout to retry.'
         : _status;
-    return _Field(
+    return SettingsField(
       title: 'Window layout',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -713,7 +1028,7 @@ class _PinnedApps extends StatelessWidget {
   final List<Application> apps;
   final DesktopPreferences prefs;
   @override
-  Widget build(BuildContext context) => _Field(
+  Widget build(BuildContext context) => SettingsField(
     title: 'Pinned apps',
     child: Wrap(
       spacing: 6,

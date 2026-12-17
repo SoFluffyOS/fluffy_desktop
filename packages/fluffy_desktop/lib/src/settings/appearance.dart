@@ -1,7 +1,9 @@
 part of 'settings.dart';
 
-class _Field extends StatelessWidget {
-  const _Field({required this.title, required this.child});
+/// A titled setting in [DesktopSettings], with its control below the title.
+/// Hosts use it in their own [SettingsSection]s to match the desktop's.
+class SettingsField extends StatelessWidget {
+  const SettingsField({super.key, required this.title, required this.child});
   final String title;
   final Widget child;
   @override
@@ -21,8 +23,10 @@ class _Field extends StatelessWidget {
   );
 }
 
-class _Toggle extends StatelessWidget {
-  const _Toggle({
+/// A setting that is on or off, as a row with a switch.
+class SettingsToggle extends StatelessWidget {
+  const SettingsToggle({
+    super.key,
     required this.label,
     required this.icon,
     required this.value,
@@ -72,7 +76,7 @@ class _AccentPicker extends StatelessWidget {
   const _AccentPicker(this.preferences);
   final DesktopPreferences preferences;
   @override
-  Widget build(BuildContext context) => _Field(
+  Widget build(BuildContext context) => SettingsField(
     title: 'Accent color',
     child: Wrap(
       spacing: 5,
@@ -154,7 +158,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
     final palette = context.palette;
     final picked = pictures != null && prefs.showPicture;
     final count = DesktopWallpaper.values.length + (pictures == null ? 0 : 1);
-    return _Field(
+    return SettingsField(
       title: 'Wallpaper',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -494,8 +498,9 @@ class _WallpaperButton extends StatelessWidget {
 }
 
 /// One choice of a few, as a row of buttons that wraps when narrow.
-class _Choice<T> extends StatelessWidget {
-  const _Choice({
+class SettingsChoice<T> extends StatelessWidget {
+  const SettingsChoice({
+    super.key,
     required this.title,
     required this.values,
     required this.label,
@@ -511,7 +516,7 @@ class _Choice<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return _Field(
+    return SettingsField(
       title: title,
       child: Semantics(
         container: true,
@@ -560,7 +565,7 @@ class _DockSize extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const range = DesktopPreferences.dockSizes;
-    return _Field(
+    return SettingsField(
       title: 'Dock size',
       child: Row(
         children: [

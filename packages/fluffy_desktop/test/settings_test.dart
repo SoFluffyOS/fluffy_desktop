@@ -252,4 +252,122 @@ void main() {
     expect(prefs.keymap.binding(DesktopCommand.close), isNull);
     expect(t.takeException(), isNull);
   });
+
+  group('changes', () {
+    Finder mark(String title) =>
+        find.bySemanticsLabel('Reset $title to default');
+
+    testWidgets('a changed setting is marked, and the mark puts it back', (
+      t,
+    ) async {
+      await mount(t);
+      final row = find.ancestor(
+        of: find.text('Reduce motion'),
+        matching: find.byType(SettingsToggle),
+      );
+      // Where the label sits within its row, which scrolling doesn't change.
+      (Size, Offset) layout() => (
+        t.getSize(row),
+        t.getTopLeft(find.text('Reduce motion')) - t.getTopLeft(row),
+      );
+      await t.ensureVisible(row);
+      await t.pumpAndSettle();
+      final before = layout();
+      expect(mark('Reduce motion'), findsNothing);
+      await tap(t, find.text('Reduce motion'));
+      expect(prefs.reduceMotion, isTrue);
+      expect(mark('Reduce motion'), findsOneWidget);
+      expect(layout(), before, reason: 'the mark moves nothing');
+      await tap(t, mark('Reduce motion'));
+      expect(prefs.reduceMotion, isFalse);
+      expect(mark('Reduce motion'), findsNothing);
+    });
+
+    testWidgets('a page puts back its defaults after asking', (t) async {
+      await mount(t);
+      await tap(t, find.text('Dark theme'));
+      await tap(t, find.text('16 px'));
+      expect(prefs.cornerRadius, 16);
+      await tap(t, find.text('Reset Appearance'));
+      expect(find.text('Reset Appearance?'), findsOneWidget);
+      await tap(t, find.text('Cancel'));
+      expect(prefs.dark, isFalse);
+      await tap(t, find.text('Reset Appearance'));
+      await tap(t, find.text('Reset'));
+      expect(prefs.dark, isTrue);
+      expect(prefs.cornerRadius, DesktopLook.defaultRadius);
+      expect(find.text('Reset Shortcuts'), findsNothing);
+    });
+
+    testWidgets('search finds what was changed', (t) async {
+      await mount(t);
+      await tap(t, find.text('Islands'));
+      await search(t, 'modified');
+      expect(find.text('1 result'), findsOneWidget);
+      expect(find.text('Islands'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a host adds a page of its own', (t) async {
+    final open = ValueNotifier(true);
+    addTearDown(open.dispose);
+    final section = SettingsSection(
+      label: 'Monitor',
+      icon: const IconData(0x41),
+      listenable: open,
+      items: () => [
+        SettingsItem(
+          title: 'Open on the monitor',
+          keywords: 'display hdmi',
+          modified: !open.value,
+          reset: () => open.value = true,
+          builder: (_) => SettingsToggle(
+            label: 'Open on the monitor',
+            icon: const IconData(0x42),
+            value: open.value,
+            onChange: (v) => open.value = v,
+          ),
+        ),
+      ],
+    );
+    await t.pumpWidget(
+      DesktopApp(
+        home: DesktopSettings(
+          controller: desktop,
+          preferences: prefs,
+          sections: [section],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Open on the monitor'), findsNothing);
+    await tap(t, find.text('Monitor'));
+    await tap(t, find.text('Open on the monitor'));
+    expect(open.value, isFalse);
+    expect(
+      find.bySemanticsLabel('Reset Open on the monitor to default'),
+      findsOneWidget,
+    );
+    await tap(t, find.text('Reset Monitor'));
+    await tap(t, find.text('Reset'));
+    expect(open.value, isTrue);
+
+    await search(t, 'hdmi');
+    expect(find.text('1 result'), findsOneWidget);
+    expect(find.text('Monitor'), findsWidgets);
+  });
+
+  testWidgets('the host\'s own starting values count as defaults', (t) async {
+    prefs.dispose();
+    prefs = DesktopPreferences(accent: DesktopAccent.mint, dark: false);
+    await mount(t);
+    expect(
+      find.bySemanticsLabel('Reset Accent color to default'),
+      findsNothing,
+    );
+    expect(find.bySemanticsLabel('Reset Dark theme to default'), findsNothing);
+    await tap(t, findTooltip('Violet'));
+    await tap(t, find.bySemanticsLabel('Reset Accent color to default'));
+    expect(prefs.accent, DesktopAccent.mint);
+  });
 }

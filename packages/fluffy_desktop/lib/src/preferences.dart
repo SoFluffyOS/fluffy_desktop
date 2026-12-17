@@ -63,14 +63,28 @@ enum WallpaperFit {
 /// snapshot through [encode]. No window content or layout data is included.
 class DesktopPreferences extends ChangeNotifier {
   DesktopPreferences({
-    this._dark = true,
-    this._accent = DesktopAccent.blue,
-    this._wallpaper = DesktopWallpaper.aurora,
+    bool dark = true,
+    DesktopAccent accent = DesktopAccent.blue,
+    DesktopWallpaper wallpaper = DesktopWallpaper.aurora,
     String? snapshot,
-  }) {
+  }) : _dark = dark,
+       _accent = accent,
+       _wallpaper = wallpaper,
+       _start = (dark: dark, accent: accent, wallpaper: wallpaper) {
     _restore(snapshot);
     keymap.addListener(notifyListeners);
   }
+
+  /// The values the host started these preferences with.
+  final ({bool dark, DesktopAccent accent, DesktopWallpaper wallpaper}) _start;
+
+  /// New preferences with the values these started with and none of the
+  /// changes since: the defaults Settings puts back.
+  DesktopPreferences fresh() => DesktopPreferences(
+    dark: _start.dark,
+    accent: _start.accent,
+    wallpaper: _start.wallpaper,
+  );
 
   final keymap = DesktopKeymap();
   final _unpinned = <AppId>{};

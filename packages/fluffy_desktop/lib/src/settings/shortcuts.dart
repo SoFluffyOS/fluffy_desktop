@@ -5,7 +5,7 @@ class _ShortcutProfiles extends StatelessWidget {
   final DesktopKeymap keys;
 
   @override
-  Widget build(BuildContext context) => _Field(
+  Widget build(BuildContext context) => SettingsField(
     title: 'Keymap profile',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
