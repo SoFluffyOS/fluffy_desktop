@@ -49,8 +49,11 @@ class _DemoHostState extends State<DemoHost> {
   Widget _tray(BuildContext context) {
     final session = _session;
     final connected = session.desktop.access == Access.available;
-    final compact = MediaQuery.sizeOf(context).width < 540;
-    return Row(
+    // Down the side of the screen the controls stack, with no labels.
+    final side = DockTray.of(context)?.axis == Axis.vertical;
+    final compact = side || MediaQuery.sizeOf(context).width < 540;
+    return Flex(
+      direction: side ? Axis.vertical : Axis.horizontal,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (session is PairedSession) ...[
@@ -81,9 +84,9 @@ class _DemoHostState extends State<DemoHost> {
           ),
         ],
         if (widget.onSwitch != null)
-          if (compact && widget._paired)
+          if (compact && (widget._paired || side))
             DesktopIconButton(
-              label: 'Switch to Otter',
+              label: widget._paired ? 'Switch to Otter' : 'Switch to Ferret',
               icon: LucideIcons.arrowLeftRight,
               onPressed: widget.onSwitch,
             )
@@ -106,7 +109,7 @@ class _DemoHostState extends State<DemoHost> {
                 ],
               ),
             )
-        else
+        else if (!side)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(session.name),

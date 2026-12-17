@@ -271,6 +271,29 @@ void main() {
     await mouse.removePointer();
   });
 
+  testWidgets('the tray learns where the dock is', (t) async {
+    prefs.dockEdge = DockEdge.left;
+    DockTray? seen;
+    await t.pumpWidget(
+      DesktopApp(
+        home: FluffyDesktop(
+          controller: controller,
+          preferences: prefs,
+          systemTrayBuilder: (context) {
+            seen = DockTray.of(context);
+            return const SizedBox.square(dimension: 20);
+          },
+        ),
+      ),
+    );
+    await settleDock(t);
+    expect(seen?.axis, Axis.vertical);
+    expect(seen?.docked, isFalse);
+    prefs.dockBehavior = DockBehavior.docked;
+    await settleDock(t);
+    expect(seen?.docked, isTrue);
+  });
+
   test('the old hide switch becomes the hide behavior', () {
     final old = DesktopPreferences(snapshot: '{"version":1,"hide_dock":true}');
     addTearDown(old.dispose);

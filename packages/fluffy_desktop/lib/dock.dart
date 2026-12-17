@@ -288,14 +288,21 @@ class _Dock extends StatelessWidget {
 
     final length = math.max(1.0, space - 2 * inset);
     final showTime = showClock && length >= (canHide ? 420 : 332);
-    final tray = shell.widget.systemTrayBuilder?.call(context);
+    final trayBuilder = shell.widget.systemTrayBuilder;
+    final tray = trayBuilder == null
+        ? null
+        : DockTray(
+            axis: axis,
+            docked: docked,
+            child: Builder(builder: trayBuilder),
+          );
     final traySlot = tray == null
         ? null
         : ConstrainedBox(
             constraints: vertical
                 ? BoxConstraints(
-                    maxWidth: thickness - 8,
-                    maxHeight: thickness * 1.5,
+                    maxWidth: thickness - 4,
+                    maxHeight: thickness * 4,
                   )
                 : BoxConstraints(
                     maxWidth: compact
@@ -926,4 +933,30 @@ class _Magnify extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where a system tray built by [FluffyDesktop.systemTrayBuilder] sits:
+/// down the side of the screen, or in the slim docked strip. A tray can
+/// stack its controls or leave out labels to fit.
+class DockTray extends InheritedWidget {
+  const DockTray({
+    super.key,
+    required this.axis,
+    required this.docked,
+    required super.child,
+  });
+
+  /// The direction the dock runs: vertical down the side of the screen.
+  final Axis axis;
+
+  /// Whether the dock is the slim strip attached to its edge.
+  final bool docked;
+
+  /// The tray's place in the dock, or null outside one.
+  static DockTray? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DockTray>();
+
+  @override
+  bool updateShouldNotify(DockTray oldWidget) =>
+      axis != oldWidget.axis || docked != oldWidget.docked;
 }
