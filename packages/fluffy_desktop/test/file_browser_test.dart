@@ -510,24 +510,32 @@ void main() {
       t,
     ) async {
       await mount(t);
-      await click(t, item('Documents'), twice: true);
-      await t.tap(find.bySemanticsLabel(RegExp('^Folders in ')).first);
-      await settle(t);
+      await click(t, item('Pictures'), twice: true);
+      Future<void> openPicker() async {
+        await t.tap(find.bySemanticsLabel(RegExp('^Folders in ')).first);
+        await settle(t);
+      }
+
+      await openPicker();
       expect(find.text('Filter folders'), findsOneWidget);
       expect(find.byIcon(LucideIcons.check), findsOneWidget);
+      // The keyboard starts on the folder you are in, the second here.
+      phone.listed.clear();
+      await keys(t, [LogicalKeyboardKey.enter]);
+      expect(find.text('Filter folders'), findsNothing);
+      expect(phone.listed, everyElement(const ResourceId('/Pictures')));
 
+      await openPicker();
       await keys(t, [LogicalKeyboardKey.escape]);
       expect(find.text('Filter folders'), findsNothing);
 
-      await t.tap(find.bySemanticsLabel(RegExp('^Folders in ')).first);
-      await settle(t);
-      await t.enterText(find.byType(EditableText).last, 'pic');
+      await openPicker();
+      await t.enterText(find.byType(EditableText).last, 'doc');
       await t.pump();
       expect(find.byIcon(LucideIcons.check), findsNothing);
       await keys(t, [LogicalKeyboardKey.enter]);
       expect(find.text('Filter folders'), findsNothing);
-      expect(phone.listed.last, const ResourceId('/Pictures'));
-      expect(item('Letter.txt'), findsNothing);
+      expect(item('Letter.txt'), findsOneWidget);
     });
   });
 }

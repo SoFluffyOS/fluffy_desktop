@@ -266,9 +266,9 @@ class _SeparatorState extends State<_Separator> {
             onPressed: () => setState(_portal.toggle),
             semanticLabel: 'Folders in ${widget.folder.name}',
             background: open ? palette.selected : null,
-            radius: 5,
-            width: 18,
-            height: 24,
+            radius: _crumbRadius,
+            width: _crumbHeight,
+            height: _crumbHeight,
             child: Icon(
               open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
               size: 12,
@@ -303,7 +303,12 @@ class _FolderPicker extends StatefulWidget {
 }
 
 class _FolderPickerState extends State<_FolderPicker> {
+  /// Rows, the filter and the gap around them, nested in the popup's
+  /// corners: outer radius = inner radius + gap.
   static const _rowHeight = 30.0;
+  static const _gap = 6.0;
+  static const _innerRadius = 8.0;
+  static const _outerRadius = _innerRadius + _gap;
 
   final _filter = TextEditingController();
   final _focus = FocusNode(debugLabel: 'Folder picker filter');
@@ -315,7 +320,15 @@ class _FolderPickerState extends State<_FolderPicker> {
   @override
   void initState() {
     super.initState();
-    _filter.addListener(() => setState(() => _highlight = 0));
+    // Focus and caret moves notify too: only a new query starts over.
+    var query = '';
+    _filter.addListener(() {
+      if (_filter.text == query) {
+        return;
+      }
+      query = _filter.text;
+      setState(() => _highlight = 0);
+    });
     unawaited(_load());
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
   }
@@ -417,7 +430,7 @@ class _FolderPickerState extends State<_FolderPicker> {
         child: ListView.builder(
           controller: _scroll,
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+          padding: const EdgeInsets.fromLTRB(_gap, 0, _gap, _gap),
           itemExtent: _rowHeight,
           itemCount: shown.length,
           itemBuilder: (context, index) {
@@ -429,7 +442,8 @@ class _FolderPickerState extends State<_FolderPicker> {
                 onPressed: () => widget.onGo(entry.id),
                 semanticLabel: entry.name,
                 background: index == _highlight ? palette.selected : null,
-                radius: 6,
+                radius: _innerRadius,
+                height: _rowHeight,
                 scales: false,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
@@ -473,11 +487,13 @@ class _FolderPickerState extends State<_FolderPicker> {
         child: Container(
           width: 260,
           constraints: const BoxConstraints(maxHeight: 340),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: palette.raised,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: palette.hairline),
-            boxShadow: const [
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(_outerRadius),
+              side: BorderSide(color: palette.hairline),
+            ),
+            shadows: const [
               BoxShadow(
                 color: Color(0x33000000),
                 blurRadius: 24,
@@ -490,11 +506,12 @@ class _FolderPickerState extends State<_FolderPicker> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(_gap),
                 child: DesktopSearch(
                   controller: _filter,
                   focusNode: _focus,
                   hint: 'Filter folders',
+                  radius: _innerRadius,
                 ),
               ),
               body,
@@ -512,6 +529,11 @@ IconData _sourceIcon(FileSource source) => switch (source.kind) {
   SourceKind.remote => LucideIcons.smartphone,
   SourceKind.app => LucideIcons.folder,
 };
+
+/// Breadcrumb parts and chevrons: square chevrons, and corners nested in
+/// the 34 point bar (radius 9) with an even 5 point gap.
+const _crumbHeight = 24.0;
+const _crumbRadius = 4.0;
 
 class _Segment extends StatefulWidget {
   const _Segment({
@@ -548,8 +570,9 @@ class _SegmentState extends State<_Segment> {
       tooltip: widget.label.length > 28 ? widget.label : null,
       semanticLabel: widget.label,
       background: _target ? palette.selected : null,
-      radius: 7,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      radius: _crumbRadius,
+      height: _crumbHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 5,

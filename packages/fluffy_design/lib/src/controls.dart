@@ -166,9 +166,15 @@ class DesktopSearch extends StatelessWidget {
     this.onSubmitted,
     this.trailing,
     this.focusNode,
+    this.radius,
   });
   final TextEditingController controller;
   final String hint;
+
+  /// The corner radius, for a field nested in a rounded surface: the
+  /// surface's radius minus the gap around the field. Null keeps the
+  /// kit's.
+  final double? radius;
   final Widget? trailing;
   final FocusNode? focusNode;
   final ValueChanged<String>? onSubmitted;
@@ -187,6 +193,7 @@ class DesktopSearch extends StatelessWidget {
         focusNode: focusNode,
         hintText: hint,
         kind: InputKind.search,
+        borderRadius: radius,
         textStyle: context.fluffyTheme.typography.base2,
         onSubmitted: onSubmitted,
         prefix: Icon(
