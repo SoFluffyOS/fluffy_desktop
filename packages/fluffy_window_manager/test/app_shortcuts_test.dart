@@ -71,6 +71,26 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.f2);
       expect(chords.whereType<String>(), ['ctrl+shift+t', 'f2']);
     });
+
+    testWidgets('desktop chords take function keys without Ctrl', (t) async {
+      final chords = <String?>[];
+      await t.pumpWidget(
+        Focus(
+          autofocus: true,
+          onKeyEvent: (_, event) {
+            chords.add(DesktopKeymap.chord(event));
+            return KeyEventResult.handled;
+          },
+          child: const SizedBox(),
+        ),
+      );
+      await t.sendKeyEvent(LogicalKeyboardKey.f9);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.f3);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(chords.whereType<String>(), ['f9', 'shift+f3']);
+    });
   });
 
   group('app shortcuts', () {
@@ -194,6 +214,39 @@ void main() {
       expect(restored.appBindings(rename), ['f3']);
       expect(restored.appBindings(filter), ['f4']);
       expect(restored.appBindings(newTab), isEmpty);
+    });
+
+    test('a profile switch can leave two commands on one chord', () {
+      expect(keys.conflicts(), isEmpty);
+      // Fine in Standard, where the arrows are free.
+      keys.profile = ShortcutProfile.standard;
+      expect(keys.assignApp(files, filter, 'ctrl+alt+left'), isTrue);
+      keys.profile = ShortcutProfile.navigation;
+      final conflict = keys.conflicts().single;
+      expect(conflict.chord, 'ctrl+alt+left');
+      expect(conflict.owners, ['Snap left', 'Files: Filter']);
+      expect(keys.conflicts(include: (c) => !c.isSnap), isEmpty);
+
+      // Another app may use the same chord.
+      keys.register(
+        const AppShortcuts('Notes', [
+          AppShortcut('notes.rename', 'Rename note', ['f2']),
+        ]),
+      );
+      expect(keys.conflicts().map((c) => c.chord), ['ctrl+alt+left']);
+    });
+
+    test('function keys can run desktop commands', () {
+      expect(DesktopKeymap.reserved('f9'), isFalse);
+      expect(DesktopKeymap.reserved('ctrl+shift+f9'), isFalse);
+      expect(DesktopKeymap.reserved('alt+f4'), isTrue);
+      expect(keys.assign(DesktopCommand.launcher, 'f9'), isTrue);
+      expect(keys.lookup('f9'), DesktopCommand.launcher);
+      expect(
+        keys.assign(DesktopCommand.close, 'f2'),
+        isFalse,
+        reason: 'Files renames with F2',
+      );
     });
 
     testWidgets('reach apps through the scope', (t) async {

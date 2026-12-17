@@ -75,6 +75,14 @@ class DesktopKeymap extends ChangeNotifier {
     ])
       'ctrl+alt+$key',
     'ctrl+,',
+    // Function keys type nothing, so they work alone too.
+    for (var n = 1; n <= 12; n++) ...[
+      'f$n',
+      'shift+f$n',
+      'ctrl+f$n',
+      'ctrl+shift+f$n',
+      if (n != 4) 'alt+f$n',
+    ],
   ]);
 
   static String normalize(String text) {
@@ -92,13 +100,18 @@ class DesktopKeymap extends ChangeNotifier {
           .map((part) => _keyLabels[part] ?? part.toUpperCase())
           .join(' + ');
 
-  /// Captures an attempted Ctrl chord including blocked keys, so recorders can
-  /// explain rejection. Routing still requires a successful [lookup].
+  static final _function = RegExp(r'^f([1-9]|1[0-9]|2[0-4])$');
+
+  /// Captures an attempted Ctrl chord, or a function key with any
+  /// modifiers, including blocked keys, so recorders can explain rejection.
+  /// Routing still requires a successful [lookup].
   static String? chord(KeyEvent event) {
     if (event is! KeyDownEvent) return null;
     final keyboard = HardwareKeyboard.instance;
-    if (!keyboard.isControlPressed || keyboard.isMetaPressed) return null;
+    if (keyboard.isMetaPressed) return null;
     final key = event.logicalKey;
+    final ctrl = keyboard.isControlPressed;
+    if (!ctrl && !_function.hasMatch(key.keyLabel.toLowerCase())) return null;
     final name = switch (key) {
       LogicalKeyboardKey.controlLeft ||
       LogicalKeyboardKey.controlRight ||
@@ -120,7 +133,7 @@ class DesktopKeymap extends ChangeNotifier {
     };
     if (name == null || name.isEmpty) return null;
     return [
-      'ctrl',
+      if (ctrl) 'ctrl',
       if (keyboard.isAltPressed) 'alt',
       if (keyboard.isShiftPressed) 'shift',
       name,
@@ -324,6 +337,44 @@ class DesktopKeymap extends ChangeNotifier {
     return true;
   }
 
+  /// Chords that more than one command has, as can happen after a profile
+  /// switch or when an app's new default meets a saved shortcut. Desktop
+  /// commands [include] leaves out don't count.
+  List<KeyConflict> conflicts({bool Function(DesktopCommand)? include}) {
+    final desktop = <String, List<DesktopCommand>>{};
+    for (final command in DesktopCommand.values) {
+      if (include != null && !include(command)) continue;
+      final chord = binding(command);
+      if (chord != null) desktop.putIfAbsent(chord, () => []).add(command);
+    }
+    final apps = <String, List<(AppShortcuts, AppShortcut)>>{};
+    for (final app in _apps) {
+      for (final command in app.commands) {
+        for (final chord in appBindings(command)) {
+          apps.putIfAbsent(chord, () => []).add((app, command));
+        }
+      }
+    }
+    // Two apps may share a chord: each hears keys only while it's in front.
+    bool clash(String chord) {
+      final mine = desktop[chord] ?? const [];
+      final theirs = apps[chord] ?? const [];
+      if (mine.length + (theirs.isEmpty ? 0 : 1) > 1) return true;
+      final titles = theirs.map((pair) => pair.$1.title);
+      return titles.toSet().length < titles.length;
+    }
+
+    return [
+      for (final chord in {...desktop.keys, ...apps.keys})
+        if (clash(chord))
+          KeyConflict(
+            chord,
+            desktop[chord] ?? const [],
+            apps[chord] ?? const [],
+          ),
+    ];
+  }
+
   /// Takes [chord] from whichever desktop or app command has it, so another
   /// command can have it.
   void release(String chord) {
@@ -433,4 +484,20 @@ class DesktopKeymap extends ChangeNotifier {
       notifyListeners();
     }
   }
+}
+
+/// A chord that more than one command has.
+@immutable
+class KeyConflict {
+  const KeyConflict(this.chord, this.desktop, this.apps);
+
+  final String chord;
+  final List<DesktopCommand> desktop;
+  final List<(AppShortcuts, AppShortcut)> apps;
+
+  /// Who has it, as a person reads them, such as `Files: Rename`.
+  List<String> get owners => [
+    for (final command in desktop) command.label,
+    for (final (app, command) in apps) '${app.title}: ${command.label}',
+  ];
 }

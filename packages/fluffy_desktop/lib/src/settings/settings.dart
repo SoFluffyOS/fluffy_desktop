@@ -483,6 +483,20 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         },
       );
     }
+    final clashes = keys.conflicts(
+      include: (command) =>
+          (!command.isSnap || widget.allowSnap) &&
+          (command != DesktopCommand.notifications ||
+              widget.allowNotifications),
+    );
+    if (clashes.isNotEmpty) {
+      yield _Setting(
+        page: _Page.shortcuts,
+        title: 'Conflicts',
+        keywords: 'shortcuts keyboard keymap conflict conflicts',
+        control: _ShortcutConflicts(keys: keys, conflicts: clashes),
+      );
+    }
     yield row(
       _Page.shortcuts,
       'Keyboard',

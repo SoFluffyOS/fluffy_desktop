@@ -59,7 +59,7 @@ class _Binding {
         title: command.label,
         current: keys.binding(command),
         fallback: command.defaultBinding(keys.profile),
-        prompt: 'Press a Ctrl shortcut or choose one below.',
+        prompt: 'Press a Ctrl shortcut or a function key, or choose one below.',
         chordOf: DesktopKeymap.chord,
         describe: DesktopKeymap.describe,
         problem: (chord) {
@@ -547,6 +547,90 @@ class _HeldShortcut extends StatelessWidget {
             onPressed: onRemove,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Says which shortcuts run more than one command, with a way to change
+/// each.
+class _ShortcutConflicts extends StatelessWidget {
+  const _ShortcutConflicts({required this.keys, required this.conflicts});
+  final DesktopKeymap keys;
+  final List<KeyConflict> conflicts;
+
+  /// The recorder for the command a person most likely set last: an app's
+  /// over the desktop's.
+  _Binding _change(KeyConflict conflict) {
+    if (conflict.apps.isNotEmpty) {
+      final (app, command) = conflict.apps.last;
+      return _Binding.app(keys, app, command);
+    }
+    return _Binding.desktop(keys, conflict.desktop.last);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.palette;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+        decoration: BoxDecoration(
+          color: colors.well,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: colors.error),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.triangleAlert, size: 16, color: colors.error),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    conflicts.length == 1
+                        ? 'A shortcut runs two commands'
+                        : '${conflicts.length} shortcuts run more than one command',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            for (final conflict in conflicts)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${KeyChords.describe(conflict.chord)}: '
+                        '${conflict.owners.join(' and ')}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colors.secondaryText,
+                        ),
+                      ),
+                    ),
+                    Button(
+                      variant: ButtonVariant.ghost,
+                      label: 'Change',
+                      onPressed: () => DialogCard.show<void>(
+                        context,
+                        builder: (_) => _Recorder(binding: _change(conflict)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

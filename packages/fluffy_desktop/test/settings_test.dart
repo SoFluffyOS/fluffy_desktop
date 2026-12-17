@@ -364,6 +364,47 @@ void main() {
       },
     );
 
+    testWidgets('a banner names shortcuts two commands share', (t) async {
+      final keys = prefs.keymap;
+      expect(
+        keys.assignApp(
+          FileShortcuts.all,
+          FileShortcuts.filter,
+          'ctrl+alt+left',
+        ),
+        isTrue,
+      );
+      await mount(t);
+      await tap(t, find.text('Shortcuts'));
+      expect(find.text('A shortcut runs two commands'), findsNothing);
+      await tap(t, find.text('Navigation'));
+      expect(find.text('A shortcut runs two commands'), findsOneWidget);
+      expect(
+        find.text('Ctrl + Alt + Left: Snap left and Files: Filter this folder'),
+        findsOneWidget,
+      );
+      await tap(t, find.text('Change'));
+      expect(find.text('Filter this folder'), findsWidgets);
+      await t.sendKeyEvent(LogicalKeyboardKey.f4);
+      await t.pumpAndSettle();
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(keys.appBindings(FileShortcuts.filter), ['f4']);
+      expect(find.text('A shortcut runs two commands'), findsNothing);
+    });
+
+    testWidgets('a desktop command takes a function key', (t) async {
+      await mount(t);
+      await tap(t, find.text('Shortcuts'));
+      await tap(t, find.text('Show launcher'));
+      await t.sendKeyEvent(LogicalKeyboardKey.f9);
+      await t.pumpAndSettle();
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(prefs.keymap.binding(DesktopCommand.launcher), 'f9');
+      expect(find.text('F9'), findsOneWidget);
+    });
+
     testWidgets('a changed shortcut is marked, and the mark puts it back', (
       t,
     ) async {

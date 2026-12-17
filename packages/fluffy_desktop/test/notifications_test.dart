@@ -283,6 +283,17 @@ void main() {
     expect(find.text('Accounts payable'), findsNothing);
   });
 
+  testWidgets('a function key a person chose opens the launcher', (t) async {
+    expect(prefs.keymap.assign(DesktopCommand.launcher, 'f9'), isTrue);
+    await start(t);
+    await t.sendKeyEvent(LogicalKeyboardKey.f9);
+    await t.pumpAndSettle();
+    expect(find.text('Search apps'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.f9);
+    await t.pumpAndSettle();
+    expect(find.text('Search apps'), findsNothing);
+  });
+
   testWidgets('a narrow desktop keeps the panel and its actions reachable', (
     t,
   ) async {
