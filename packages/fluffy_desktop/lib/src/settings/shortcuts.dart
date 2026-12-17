@@ -59,7 +59,7 @@ class _Binding {
         title: command.label,
         current: keys.binding(command),
         fallback: command.defaultBinding(keys.profile),
-        prompt: 'Press a Ctrl shortcut or a function key, or choose one below.',
+        prompt: 'Press a shortcut with Ctrl or Alt, or a function key, or choose one below.',
         chordOf: DesktopKeymap.chord,
         describe: DesktopKeymap.describe,
         problem: (chord) {

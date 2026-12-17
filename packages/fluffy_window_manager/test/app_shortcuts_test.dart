@@ -93,6 +93,93 @@ void main() {
     });
   });
 
+  group('desktop chords', () {
+    test('take any safe chord, not only a list', () {
+      for (final chord in [
+        'alt+j',
+        'alt+shift+k',
+        'ctrl+alt+home',
+        'ctrl+shift+f3',
+        'f7',
+        'ctrl+.',
+        'ctrl+alt+shift+pageup',
+      ]) {
+        expect(DesktopKeymap.reserved(chord), isFalse, reason: chord);
+      }
+      // One letter alone is shorthand for Ctrl + Shift and it.
+      expect(DesktopKeymap.reserved('k'), isFalse);
+      for (final chord in [
+        'shift+k',
+        'space',
+        'ctrl+f',
+        'ctrl+1',
+        'ctrl+shift+t',
+        'ctrl+left',
+        'ctrl+shift+right',
+        'shift+home',
+        'ctrl+backspace',
+        'ctrl+space',
+        'ctrl+alt+k',
+        'alt+tab',
+        'alt+f4',
+      ]) {
+        expect(DesktopKeymap.reserved(chord), isTrue, reason: chord);
+      }
+    });
+
+    test('every chord the old list offered still loads', () {
+      const old = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      final before = [
+        for (final key in old.split(''))
+          if (!'ntwqrijpuzxcv'.contains(key)) 'ctrl+shift+$key',
+        'ctrl+shift+space',
+        for (final key in ['left', 'right', 'up', 'down', 'pageup', 'pagedown'])
+          'ctrl+alt+$key',
+        'ctrl+,',
+      ];
+      expect(before.where(DesktopKeymap.reserved), isEmpty);
+      // A version 1 save from before app shortcuts existed.
+      final keys = DesktopKeymap()
+        ..restore({
+          'version': 1,
+          'profile': 'navigation',
+          'overrides': {
+            'standard': {'close': 'ctrl+shift+g', 'launcher': null},
+            'navigation': {'cycle': 'ctrl+alt+pagedown'},
+          },
+        });
+      addTearDown(keys.dispose);
+      expect(keys.profile, ShortcutProfile.navigation);
+      keys.profile = ShortcutProfile.standard;
+      expect(keys.binding(DesktopCommand.close), 'ctrl+shift+g');
+      expect(keys.binding(DesktopCommand.launcher), isNull);
+      expect(keys.apps, isEmpty);
+    });
+
+    testWidgets('a key press reaches the desktop only with Ctrl, Alt or as '
+        'a function key', (t) async {
+      final chords = <String?>[];
+      await t.pumpWidget(
+        Focus(
+          autofocus: true,
+          onKeyEvent: (_, event) {
+            chords.add(DesktopKeymap.chord(event));
+            return KeyEventResult.handled;
+          },
+          child: const SizedBox(),
+        ),
+      );
+      await t.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyJ);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.comma);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(chords.whereType<String>(), ['alt+j', 'ctrl+,']);
+    });
+  });
+
   group('app shortcuts', () {
     late DesktopKeymap keys;
     setUp(() => keys = DesktopKeymap()..register(files));

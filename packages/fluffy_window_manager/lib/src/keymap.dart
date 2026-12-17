@@ -46,18 +46,6 @@ enum DesktopCommand {
 /// A per-desktop keymap. Bindings use stable names such as ctrl+alt+left.
 /// The compact one-letter API remains shorthand for Ctrl + Shift + a letter.
 class DesktopKeymap extends ChangeNotifier {
-  static const _keyLabels = <String, String>{
-    'ctrl': 'Ctrl',
-    'alt': 'Alt',
-    'shift': 'Shift',
-    'space': 'Space',
-    'left': 'Left',
-    'right': 'Right',
-    'up': 'Up',
-    'down': 'Down',
-    'pageup': 'Page Up',
-    'pagedown': 'Page Down',
-  };
   static const _letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
   static const _reservedLetters = 'ntwqrijpuzxcv';
   static final _simple = RegExp(r'^[a-z0-9]$');
@@ -85,59 +73,73 @@ class DesktopKeymap extends ChangeNotifier {
     ],
   ]);
 
+  /// [text] with its modifiers in one order. One letter or digit alone is
+  /// shorthand for Ctrl + Shift and it.
   static String normalize(String text) {
     final key = text.toLowerCase().replaceAll(' ', '');
-    return _simple.hasMatch(key) ? 'ctrl+shift+$key' : key;
+    return _simple.hasMatch(key) ? 'ctrl+shift+$key' : KeyChords.normalize(key);
   }
 
-  /// Don't let ordinary typing, common editing commands, OS switching keys,
-  /// Meta chords or Ctrl+Alt printable input (AltGr) become shell actions.
-  static bool reserved(String input) => !choices.contains(normalize(input));
+  /// Keys text fields use to move and select with Ctrl and Shift.
+  static const _editing = {
+    'left',
+    'right',
+    'up',
+    'down',
+    'home',
+    'end',
+    'backspace',
+    'delete',
+    'insert',
+    'enter',
+    'tab',
+  };
 
-  static String describe(String input) =>
-      normalize(input)
-          .split('+')
-          .map((part) => _keyLabels[part] ?? part.toUpperCase())
-          .join(' + ');
+  /// Whether [input] is kept from desktop commands. On top of what
+  /// [KeyChords.reserved] keeps for typing, editing and the system:
+  /// Ctrl with a letter or digit belongs to apps and browsers, as do the
+  /// Ctrl + Shift letters browsers claim; Ctrl and Shift with the keys that
+  /// move through text select it; and a key alone runs a desktop command
+  /// only when it is a function key.
+  static bool reserved(String input) {
+    final chord = normalize(input);
+    if (KeyChords.reserved(chord)) return true;
+    final parts = chord.split('+');
+    final key = parts.removeLast();
+    final ctrl = parts.contains('ctrl');
+    final alt = parts.contains('alt');
+    final shift = parts.contains('shift');
+    if (_function.hasMatch(key)) return false;
+    if (!ctrl && !alt) return true;
+    if (ctrl && !alt && _simple.hasMatch(key)) {
+      return !shift || _reservedLetters.contains(key);
+    }
+    if (!alt && _editing.contains(key)) return true;
+    if (ctrl && !alt && !shift && key == 'space') return true;
+    return false;
+  }
+
+  static String describe(String input) => KeyChords.describe(normalize(input));
 
   static final _function = RegExp(r'^f([1-9]|1[0-9]|2[0-4])$');
 
-  /// Captures an attempted Ctrl chord, or a function key with any
-  /// modifiers, including blocked keys, so recorders can explain rejection.
+  /// Captures an attempted chord, including blocked ones, so recorders can
+  /// explain rejection: anything with Ctrl or Alt, and function keys.
   /// Routing still requires a successful [lookup].
   static String? chord(KeyEvent event) {
     if (event is! KeyDownEvent) return null;
-    final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isMetaPressed) return null;
-    final key = event.logicalKey;
-    final ctrl = keyboard.isControlPressed;
-    if (!ctrl && !_function.hasMatch(key.keyLabel.toLowerCase())) return null;
-    final name = switch (key) {
-      LogicalKeyboardKey.controlLeft ||
-      LogicalKeyboardKey.controlRight ||
-      LogicalKeyboardKey.metaLeft ||
-      LogicalKeyboardKey.metaRight ||
-      LogicalKeyboardKey.altLeft ||
-      LogicalKeyboardKey.altRight ||
-      LogicalKeyboardKey.shiftLeft ||
-      LogicalKeyboardKey.shiftRight => null,
-      LogicalKeyboardKey.arrowLeft => 'left',
-      LogicalKeyboardKey.arrowRight => 'right',
-      LogicalKeyboardKey.arrowUp => 'up',
-      LogicalKeyboardKey.arrowDown => 'down',
-      LogicalKeyboardKey.pageUp => 'pageup',
-      LogicalKeyboardKey.pageDown => 'pagedown',
-      LogicalKeyboardKey.space => 'space',
-      LogicalKeyboardKey.comma => ',',
-      _ => key.keyLabel.toLowerCase(),
-    };
-    if (name == null || name.isEmpty) return null;
-    return [
-      if (ctrl) 'ctrl',
-      if (keyboard.isAltPressed) 'alt',
-      if (keyboard.isShiftPressed) 'shift',
-      name,
-    ].join('+');
+    if (HardwareKeyboard.instance.isMetaPressed) return null;
+    final chord = KeyChords.of(event);
+    if (chord == null) return null;
+    final parts = chord.split('+');
+    final key = parts.last;
+    // Typing never reaches the desktop.
+    if (!parts.contains('ctrl') &&
+        !parts.contains('alt') &&
+        !_function.hasMatch(key)) {
+      return null;
+    }
+    return chord;
   }
 
   final _overrides = <ShortcutProfile, Map<DesktopCommand, String?>>{
