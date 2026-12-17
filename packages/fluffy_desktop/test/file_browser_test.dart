@@ -621,5 +621,45 @@ void main() {
       expect(sidebar(), findsNothing);
       expect(findTooltip('Show sidebar'), findsOneWidget);
     });
+
+    testWidgets('the widths carry to the next window and the snapshot', (
+      t,
+    ) async {
+      await mount(t);
+      final gesture = await t.startGesture(
+        const Offset(220.5, 400),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 6; i++) {
+        await gesture.moveBy(const Offset(10, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(workspace.panes.sidebar, 220, reason: 'kept once released');
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(workspace.panes.sidebar, 280);
+      await press(t, 'Hide sidebar');
+      expect(workspace.panes.sidebarShown, isFalse);
+
+      final restored = FileWorkspace(
+        sources: [phone, laptop],
+        snapshot: workspace.encode(),
+      );
+      expect(restored.panes, workspace.panes);
+      await t.pumpWidget(const SizedBox());
+      workspace.dispose();
+      // The next window opens with the sidebar shown and as wide as left.
+      workspace = restored..panes = restored.panes.copyWith(sidebarShown: true);
+      await mount(t);
+      expect(sidebar(), findsWidgets);
+      expect(t.getTopLeft(findTooltip('Hide sidebar')).dx, greaterThan(280));
+    });
+
+    test('odd widths in a snapshot are kept within bounds', () {
+      expect(
+        FilePanes.fromJson({'sidebar': 9000, 'preview': 'wide'}),
+        const FilePanes(sidebar: 360),
+      );
+    });
   });
 }

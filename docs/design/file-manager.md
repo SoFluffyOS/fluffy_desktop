@@ -95,7 +95,7 @@ abstract interface class FileSource {
 - **Operations queue**: copy, move, trash, delete, restore and transfer run one at a time per target source, two at most overall. Each operation reports items done, bytes done and bytes total when known, and can be cancelled. A failed item does not stop the rest. A summary lists what failed and why.
 - **Conflicts**: one prompt per clash with Replace, Keep both (adds " (2)") and Skip, plus "Do this for every clash". Replacing a folder merges, as desktop file managers do, and the prompt says so.
 - **Undo** (Ctrl+Z) for the last completed rename, move, copy (deletes the copies), new folder and trash (restores). Undo is offered only when the inverse is safe: the target still exists and nothing replaced it.
-- **Preferences**: view mode, sort column and direction, hidden files and sidebar width. Each new tab copies the current tab's settings.
+- **Preferences**: view mode, sort column and direction, hidden files. Each new tab copies the current tab's settings. The sidebar width, whether it shows, and the preview width carry to new windows and are kept in the workspace snapshot.
 
 ## Window layout
 

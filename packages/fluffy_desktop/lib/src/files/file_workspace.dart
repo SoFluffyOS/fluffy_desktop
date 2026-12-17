@@ -72,6 +72,66 @@ enum FileView { list, grid, details }
 
 enum FileSort { name, modified, size, kind }
 
+/// The widths of the Files sidebar and preview, and whether the sidebar
+/// shows. New windows open with the last ones, and the snapshot keeps them.
+@immutable
+class FilePanes {
+  const FilePanes({
+    this.sidebar = 220,
+    this.sidebarShown = true,
+    this.preview = 340,
+  });
+
+  static const sidebarWidths = (min: 160.0, max: 360.0);
+  static const previewWidths = (min: 240.0, max: 560.0);
+
+  final double sidebar;
+  final bool sidebarShown;
+  final double preview;
+
+  FilePanes copyWith({double? sidebar, bool? sidebarShown, double? preview}) =>
+      FilePanes(
+        sidebar: (sidebar ?? this.sidebar).clamp(
+          sidebarWidths.min,
+          sidebarWidths.max,
+        ),
+        sidebarShown: sidebarShown ?? this.sidebarShown,
+        preview: (preview ?? this.preview).clamp(
+          previewWidths.min,
+          previewWidths.max,
+        ),
+      );
+
+  Map<String, Object> toJson() => {
+    'sidebar': sidebar,
+    'sidebar_shown': sidebarShown,
+    'preview': preview,
+  };
+
+  static FilePanes fromJson(Object? json) {
+    if (json is! Map) return const FilePanes();
+    double? width(Object? value) =>
+        value is num && value.isFinite ? value.toDouble() : null;
+    return const FilePanes().copyWith(
+      sidebar: width(json['sidebar']),
+      sidebarShown: json['sidebar_shown'] is bool
+          ? json['sidebar_shown'] as bool
+          : null,
+      preview: width(json['preview']),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is FilePanes &&
+      other.sidebar == sidebar &&
+      other.sidebarShown == sidebarShown &&
+      other.preview == preview;
+
+  @override
+  int get hashCode => Object.hash(sidebar, sidebarShown, preview);
+}
+
 /// How a tab shows a folder. New tabs copy the current tab's settings.
 @immutable
 class FileViewSettings {
@@ -233,6 +293,7 @@ class FileWorkspace extends ChangeNotifier {
   final _status = <SourceId, SourceStatus>{};
   final _pins = <FilePin>[];
   FileViewSettings _settings = const FileViewSettings();
+  FilePanes _panes = const FilePanes();
   FileClipboard? _clipboard;
   final _operations = <FileOperation>[];
   final _undo = <_Undo>[];
@@ -245,6 +306,7 @@ class FileWorkspace extends ChangeNotifier {
   SourceStatus status(SourceId id) => _status[id] ?? const SourceStatus.ready();
   List<FilePin> get pins => List.unmodifiable(_pins);
   FileViewSettings get settings => _settings;
+  FilePanes get panes => _panes;
   FileClipboard? get clipboard => _clipboard;
   List<FileOperation> get operations => List.unmodifiable(_operations);
 
@@ -301,6 +363,13 @@ class FileWorkspace extends ChangeNotifier {
     _notify();
   }
 
+  /// The pane widths for new windows, as a browser last left them.
+  set panes(FilePanes value) {
+    if (value == _panes) return;
+    _panes = value;
+    _notify();
+  }
+
   void setClipboard(
     List<FileRef> items, {
     required bool cut,
@@ -315,11 +384,12 @@ class FileWorkspace extends ChangeNotifier {
   bool isCut(FileRef item) =>
       (_clipboard?.cut ?? false) && _clipboard!.items.contains(item);
 
-  /// Pins and view settings, for the host to store.
+  /// Pins, view settings and pane widths, for the host to store.
   String encode() => jsonEncode({
     'version': 1,
     'pins': [for (final pin in _pins) pin.toJson()],
     'settings': _settings.toJson(),
+    'panes': _panes.toJson(),
   });
 
   void _restore(String? snapshot) {
@@ -341,6 +411,7 @@ class FileWorkspace extends ChangeNotifier {
         }
       }
       _settings = FileViewSettings.fromJson(data['settings']);
+      _panes = FilePanes.fromJson(data['panes']);
     } on FormatException {
       return;
     }

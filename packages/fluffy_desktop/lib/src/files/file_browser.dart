@@ -77,32 +77,47 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   bool _editingPath = false;
 
   /// The sidebar beside the folder: dragged narrower than its least width,
-  /// it hides, and Show sidebar brings it back at its last width.
-  final _panes = PaneController(
-    entries: const [
+  /// it hides, and Show sidebar brings it back at its last width. Both
+  /// splits start as the last window left them.
+  late final _panes = PaneController(
+    entries: [
       PaneEntry(
         id: 'sidebar',
-        initialSize: PaneSizePixel(220),
-        minSize: PaneSizePixel(160),
-        maxSize: PaneSizePixel(360),
+        visible: workspace.panes.sidebarShown,
+        initialSize: PaneSizePixel(workspace.panes.sidebar),
+        minSize: PaneSizePixel(FilePanes.sidebarWidths.min),
+        maxSize: PaneSizePixel(FilePanes.sidebarWidths.max),
         autoHide: true,
       ),
-      PaneEntry(id: 'main', initialSize: PaneSizeFraction(1)),
+      const PaneEntry(id: 'main', initialSize: PaneSizeFraction(1)),
     ],
-  );
+  )..addListener(_keepPanes);
 
   /// The folder and its preview.
-  final _previewPanes = PaneController(
-    entries: const [
-      PaneEntry(id: 'content', initialSize: PaneSizeFraction(1)),
+  late final _previewPanes = PaneController(
+    entries: [
+      const PaneEntry(id: 'content', initialSize: PaneSizeFraction(1)),
       PaneEntry(
         id: 'preview',
-        initialSize: PaneSizePixel(340),
-        minSize: PaneSizePixel(240),
-        maxSize: PaneSizePixel(560),
+        initialSize: PaneSizePixel(workspace.panes.preview),
+        minSize: PaneSizePixel(FilePanes.previewWidths.min),
+        maxSize: PaneSizePixel(FilePanes.previewWidths.max),
       ),
     ],
-  );
+  )..addListener(_keepPanes);
+
+  /// Hands the widths to the workspace once a resize ends, for new windows
+  /// and the next start.
+  void _keepPanes() {
+    if (_panes.isResizing || _previewPanes.isResizing) return;
+    final kept = workspace.panes;
+    workspace.panes = kept.copyWith(
+      sidebar: _panes.getVisualPixelSize('sidebar') ?? kept.sidebar,
+      sidebarShown: _panes.isVisible('sidebar'),
+      preview: _previewPanes.getVisualPixelSize('preview') ?? kept.preview,
+    );
+  }
+
   bool _drawer = false;
   bool _preview = false;
   late final _trees = _SidebarTrees(workspace);

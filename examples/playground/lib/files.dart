@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 
-/// Small read-only fixture trees. Item IDs are opaque keys with no path
-/// behind them. Nothing here reads storage or opens a network connection.
+/// Small read-only fixture trees. Item IDs are opaque keys; paths such as
+/// `/Trips/Seaside` are made from names, so the location bar can be typed
+/// in. Nothing here reads storage or opens a network connection.
 class SampleFiles extends FileSource {
   SampleFiles.local()
     : id = const SourceId('samples'),
@@ -79,7 +80,29 @@ class SampleFiles extends FileSource {
   Set<FileCapability> get capabilities => const {
     FileCapability.browse,
     FileCapability.read,
+    FileCapability.paths,
   };
+
+  @override
+  String? pathOf(ResourceId id) {
+    if (!_entries.containsKey(id)) return null;
+    final names = <String>[];
+    for (var at = id; at != root; at = _parents[at]!) {
+      names.add(_entries[at]!.name);
+    }
+    return '/${names.reversed.join('/')}';
+  }
+
+  @override
+  Future<ResourceId?> resolve(String path) async {
+    var at = root;
+    for (final name in path.split('/').where((p) => p.isNotEmpty)) {
+      final next = _children[at]?.where((c) => _entries[c]!.name == name);
+      if (next == null || next.isEmpty) return null;
+      at = next.first;
+    }
+    return at;
+  }
 
   @override
   ResourceId get root => const ResourceId('root');
