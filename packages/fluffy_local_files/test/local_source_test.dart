@@ -39,7 +39,7 @@ void main() {
 
   tearDown(() => sandbox.delete(recursive: true));
 
-  test('lists entries with metadata and hides dot files', () async {
+  test('lists entries with metadata and marks hidden files', () async {
     final entries = await source.list(source.root);
     expect(entries.map((e) => e.name), unorderedEquals(['Notes', 'photo.JPG']));
     final photo = entries.firstWhere((e) => e.name == 'photo.JPG');
@@ -49,6 +49,15 @@ void main() {
     expect(photo.modified, isNotNull);
     final notes = await source.list(at('Notes'));
     expect(notes.firstWhere((e) => e.name == '.secret').hidden, isTrue);
+    if (Platform.isWindows) {
+      // Explorer's hidden attribute counts too, as for AppData.
+      final marked = File(p.join(home, 'Notes', 'marked.txt'))
+        ..writeAsStringSync('x');
+      await Process.run('attrib', ['+h', marked.path]);
+      final listed = await source.list(at('Notes'));
+      expect(listed.firstWhere((e) => e.name == 'marked.txt').hidden, isTrue);
+      expect(listed.firstWhere((e) => e.name == 'today.txt').hidden, isFalse);
+    }
     expect((await source.stat(at('Notes'))).folder, isTrue);
   });
 

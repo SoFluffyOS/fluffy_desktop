@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
 
+import 'package:ffi/ffi.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
 
@@ -89,8 +91,30 @@ class LocalFileSource extends FileSource {
       modified: stat.modified,
       hidden:
           name.startsWith('.') ||
-          (Platform.isWindows && _systemNames.contains(name.toLowerCase())),
+          (Platform.isWindows &&
+              (_systemNames.contains(name.toLowerCase()) ||
+                  path != rootPath && _hiddenOnWindows(path))),
     );
+  }
+
+  static final _attributes = Platform.isWindows
+      ? DynamicLibrary.open('kernel32.dll').lookupFunction<
+          Uint32 Function(Pointer<Utf16>),
+          int Function(Pointer<Utf16>)
+        >('GetFileAttributesW')
+      : null;
+
+  // Explorer hides items marked hidden, such as AppData and the old
+  // "Application Data" junctions in a user's home.
+  static bool _hiddenOnWindows(String path) {
+    final native = path.toNativeUtf16();
+    try {
+      final attributes = _attributes!(native);
+      const invalid = 0xFFFFFFFF, hidden = 0x2;
+      return attributes != invalid && attributes & hidden != 0;
+    } finally {
+      malloc.free(native);
+    }
   }
 
   Future<FileEntry> _statPath(String path, [ResourceId? id]) async {
