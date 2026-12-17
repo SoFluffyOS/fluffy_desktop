@@ -538,4 +538,55 @@ void main() {
       expect(item('Letter.txt'), findsOneWidget);
     });
   });
+
+  group('tab strip', () {
+    Finder tabNamed(String name, int index, int count) =>
+        find.bySemanticsLabel('$name, tab $index of $count');
+
+    Future<void> twoTabs(WidgetTester t) async {
+      await mount(t);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+      await click(t, item('Documents'), twice: true);
+      expect(tabNamed('Documents', 2, 2), findsOneWidget);
+    }
+
+    testWidgets('dragging a tab moves it along and drops it in place', (
+      t,
+    ) async {
+      await twoTabs(t);
+      final first = find.bySemanticsLabel(RegExp(r', tab 1 of 2$'));
+      final name = t.getSemantics(first).label.split(',').first;
+      final width = t.getSize(first).width;
+      final gesture = await t.startGesture(
+        t.getCenter(first),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(Offset(width / 6, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await t.pumpAndSettle();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(tabNamed('Documents', 1, 2), findsOneWidget);
+      expect(tabNamed(name, 2, 2), findsOneWidget);
+      // The folder shown is still the one that was active.
+      expect(item('Letter.txt'), findsOneWidget);
+    });
+
+    testWidgets('a press that wobbles a little still selects the tab', (
+      t,
+    ) async {
+      await twoTabs(t);
+      final first = find.bySemanticsLabel(RegExp(r', tab 1 of 2$'));
+      final gesture = await t.startGesture(
+        t.getCenter(first),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(3, 0));
+      await gesture.up();
+      await settle(t);
+      expect(item('Notes.txt'), findsOneWidget);
+    });
+  });
 }

@@ -79,6 +79,8 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   double _sidebarWidth = 220;
   bool _preview = false;
   late final _trees = _SidebarTrees(workspace);
+  final _surface = _TabSurface();
+  final _mainKey = GlobalKey(debugLabel: 'Files main');
 
   FileWorkspace get workspace => widget.workspace;
   _FileTab? get tab => _tabs.isEmpty ? null : _tabs[_active];
@@ -135,6 +137,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   void dispose() {
     workspace.removeListener(_onWorkspace);
     _trees.dispose();
+    _surface.dispose();
     for (final tab in _tabs) {
       tab.dispose();
     }
@@ -887,7 +890,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       compact: compact,
       onColumns: (columns) => _columns = columns,
     );
-    return Column(
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (compact)
@@ -932,6 +935,23 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         else
           _StatusBar(state: this, tab: tab, compact: compact),
       ],
+    );
+    if (compact) {
+      return column;
+    }
+    // The active tab and the folder below it are one surface.
+    return CustomPaint(
+      key: _mainKey,
+      painter: _TabSurfacePainter(
+        surface: _surface,
+        host: _mainKey,
+        background: Color.alphaBlend(
+          palette.titleBar.withValues(alpha: .5),
+          palette.surface,
+        ),
+        fill: palette.surface,
+      ),
+      child: column,
     );
   }
 }
