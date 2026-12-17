@@ -862,10 +862,25 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                 );
               }
               if (compact) {
-                main = ColoredBox(
-                  color: look.fill(palette.surface),
-                  child: main,
-                );
+                // One column still sits in an island, the gap in from the
+                // window's edges.
+                main = islands
+                    ? Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          look.spacing,
+                          0,
+                          look.spacing,
+                          look.spacing,
+                        ),
+                        child: DesktopIsland(
+                          color: look.fill(palette.surface),
+                          child: main,
+                        ),
+                      )
+                    : ColoredBox(
+                        color: look.fill(palette.surface),
+                        child: main,
+                      );
                 return Stack(
                   children: [
                     main,

@@ -396,6 +396,14 @@ void main() {
     expect(sidebar.left, DesktopLook.defaultSpacing);
   });
 
+  testWidgets('one column still sits in an island', (t) async {
+    await mount(t, size: const Size(520, 700), look: const DesktopLook());
+    final island = find.byType(DesktopIsland);
+    expect(island, findsOneWidget);
+    expect(t.getRect(island).left, DesktopLook.defaultSpacing);
+    expect(t.getRect(island).bottom, 700 - DesktopLook.defaultSpacing);
+  });
+
   testWidgets('a tap selects and a double tap opens, as in Explorer', (
     t,
   ) async {
