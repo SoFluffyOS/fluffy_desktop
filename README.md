@@ -68,8 +68,8 @@ void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 ## Using the desktop
 
 - Drag the title bar to move a window. Double-click its title to maximize or restore. Resize floating windows from any edge or corner. Drag to an edge to preview a snap. Narrow displays use the available space and retain the floating bounds.
-- A long dock indicator marks the active window. A dot marks another running instance and a hollow ring marks a minimized one. Select the active icon to minimize it. Select a minimized icon to restore it. Use the mouse wheel or swipe a crowded dock.
-- Right-click or long-press the wallpaper, a caption, a dock icon or a launcher tile to see available actions. Use the caption's ellipsis for the window menu. A hidden dock can be recalled from the handle at the bottom.
+- A long dock indicator marks the active window. A dot marks another running instance and a hollow ring marks a minimized one. Select the active icon to minimize it. Select a minimized icon to restore it. Use the mouse wheel or swipe a crowded dock. With assistive technology, use the dock to switch windows. Only the front window exposes its controls.
+- Right-click or long-press the wallpaper, a caption, a dock icon or a launcher tile to see available actions. Use the caption’s ellipsis for the window menu. The arrow keys, Home and End move through menus. Enter selects and Escape closes. A hidden dock can be recalled from the handle at the bottom.
 - Search the launcher and use the arrow keys and Enter to open an app. Escape cancels. In Files and Settings, Ctrl + F focuses search. Files supports folder history, a grid or list, text preview and an optional editor callback.
 - Open **Settings → Shortcuts** to select a profile. Search by command or chord, then record a shortcut or use **Choose shortcut** on touch screens. Apply, unassign or restore a default. Reset affects the selected profile. Duplicate and reserved combinations leave the original binding intact.
 

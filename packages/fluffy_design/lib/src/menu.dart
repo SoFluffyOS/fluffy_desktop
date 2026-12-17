@@ -56,6 +56,38 @@ class _MenuRoute extends PopupRoute<void> {
   final String label;
   final Offset position;
   final List<MenuEntry> entries;
+  final _scroll = ScrollController();
+
+  @override
+  void install() {
+    super.install();
+    FocusManager.instance.addListener(_revealFocusedEntry);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_revealFocusedEntry);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  // MenuOverlay moves focus directly for arrows, Home and End. Only scroll
+  // this menu, and only enough to bring the newly focused row into view.
+  void _revealFocusedEntry() {
+    if (!isCurrent || !_scroll.hasClients) return;
+    final entry = FocusManager.instance.primaryFocus?.context;
+    if (entry == null || !entry.mounted) return;
+    final scroll = _scroll.position;
+    if (Scrollable.maybeOf(entry)?.position != scroll) return;
+    final row = entry.findRenderObject();
+    if (row == null || !row.attached || !scroll.hasContentDimensions) return;
+    for (final policy in const [
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    ]) {
+      scroll.ensureVisible(row, alignmentPolicy: policy);
+    }
+  }
 
   @override
   Color? get barrierColor => null;
@@ -83,17 +115,25 @@ class _MenuRoute extends PopupRoute<void> {
         onClose: () {
           if (isCurrent) navigator?.pop();
         },
-        placement: (menu) => Positioned.fill(
-          child: CustomSingleChildLayout(
-            delegate: _MenuLayout(position),
-            // Long menus scroll. Large print shrinks to the screen's width.
-            child: SingleChildScrollView(
-              primary: false,
-              clipBehavior: Clip.none,
-              child: FittedBox(fit: BoxFit.scaleDown, child: menu),
+        placement: (menu) {
+          // A route's overlay spans the system bars and keyboard, even when
+          // the desktop that opened the menu lives inside a SafeArea.
+          final inset =
+              MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context);
+          return Positioned.fill(
+            left: inset.left,
+            top: inset.top,
+            right: inset.right,
+            bottom: inset.bottom,
+            child: CustomSingleChildLayout(
+              delegate: _MenuLayout(position - inset.topLeft),
+              child: SingleChildScrollView(
+                controller: _scroll,
+                child: FittedBox(fit: BoxFit.scaleDown, child: menu),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     ),
   );

@@ -21,17 +21,18 @@ From the shared workspace root on Windows, `./scripts/check.ps1 -Offline -BuildW
 | Member | Passing tests | Checks include |
 | --- | ---: | --- |
 | Core | 8 | Movement, resize bounds, edge targets, restore order, invalid and duplicate layout data |
-| Design | 7 | Theme, focus and activation, menus, button and text semantics, search and selection |
+| Design | 8 | Theme, focus and activation, menus, button and text semantics, search and selection |
 | Window manager | 20 | Instance identity, focus, delayed completion, callback isolation, disposal, keyboard-safe bounds, logical sizes, scale and final resize |
-| Desktop | 39 | Builder slots, independent hosts, shortcuts, stale results, accessible dock and editor actions, editing, search, selection, pointer and touch gestures, lifecycle and layout errors |
+| Desktop | 40 | Builder slots, independent hosts, shortcuts, stale results, accessible dock and editor actions, editing, search, selection, pointer and touch gestures, lifecycle and layout errors |
 | Playground | 14 | Host switching, launch recovery, simulated connection, active menus, compact views and large text |
-| **Total** | **88** | **All passed** |
+| **Total** | **90** | **All passed** |
 
 ## Runtime checks
 
 - The Windows and Linux x64 release bundles built successfully. The Linux build ran in Ubuntu 26.04.1 under WSL2 with a private X display and Mesa software rendering. Keyboard and pointer checks covered launcher search, cycling, paired file search, viewer screens and disconnection. A rendering artifact on large gradients was reproduced and fixed by painting in a smaller coordinate space.
 - The web release built with `flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run`. Chrome loaded the bundle over loopback with external requests blocked. Both desktops, the launcher, switcher, settings, context menu, snap preview and disconnected state were exercised. The WebP screenshots in both READMEs show the running web app.
 - With web accessibility enabled, Chrome originally treated the editor and searches as disabled. Fields now accept typing and keep their accessible names. The clear button stays separate. Control labels are announced once in the tree, and the dock exposes the selected window and its action. In Chrome, Settings search found **Show launcher**, rejected a conflicting chord and accepted Ctrl + Shift + 4. The new shortcut opened the launcher and the old one stopped working. Screen reader speech remains untested.
+- Android exposed multiple indistinguishable window controls when windows overlapped. Now the dock changes the active window before its controls become available to assistive technology. Tests also activate an editor via semantics, check that a read-only selection keeps the keyboard closed and verify that a long shortcut menu scrolls to the focused entry between the system bars and keyboard.
 - The host tests mount both desktops together and separately. They exercise matching window IDs without shared settings, editors or focus. Responsive tests go down to 190 × 150 logical pixels with double text scaling. Compact layouts prioritize access to the launcher and window controls.
 - A rebuild counter checks that moving or resizing a neighboring window leaves other application content intact. Timed tests cover the 80 ms resize interval, pointer release and deferred hidden-surface updates. GPU throughput has not been benchmarked.
 

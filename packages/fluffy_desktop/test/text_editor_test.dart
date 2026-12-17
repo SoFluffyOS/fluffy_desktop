@@ -25,8 +25,10 @@ void main() {
     (t) async {
       await mount(t, initial: 'A draft');
       final field = find.byType(EditableText);
-      await t.showKeyboard(field);
-      await t.pump();
+      t.semantics.tap(find.semantics.byValue('A draft'));
+      await t.pumpAndSettle();
+      expect(t.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+      expect(t.testTextInput.isVisible, isTrue);
       expect(
         t.getSemantics(field),
         isSemantics(
@@ -36,6 +38,7 @@ void main() {
           isEnabled: true,
           hasEnabledState: true,
           isMultiline: true,
+          hasTapAction: true,
           hasSetTextAction: true,
         ),
       );

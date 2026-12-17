@@ -135,30 +135,19 @@ class _Workspace extends StatelessWidget {
                   child: Center(
                     child: MouseRegion(
                       onEnter: (_) => shell._showDock(),
-                      child: FluffyTooltip(
-                        message: 'Show dock',
-                        child: Semantics(
-                          button: true,
-                          label: 'Show dock',
-                          child: GestureDetector(
-                            onTap: shell._showDock,
-                            behavior: HitTestBehavior.opaque,
-                            child: SizedBox(
-                              width: 100,
-                              height: 18,
-                              child: Center(
-                                child: Container(
-                                  width: 55,
-                                  height: 5,
-                                  decoration: BoxDecoration(
-                                    color: context.palette.onSurface.withValues(
-                                      alpha: .5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                              ),
+                      child: DesktopButton(
+                        onPressed: shell._showDock,
+                        tooltip: 'Show dock',
+                        width: 100,
+                        height: 18,
+                        child: Container(
+                          width: 55,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: context.palette.onSurface.withValues(
+                              alpha: .5,
                             ),
+                            borderRadius: BorderRadius.circular(6),
                           ),
                         ),
                       ),

@@ -119,7 +119,7 @@ class _FrameState extends State<_Frame> {
                       _WindowBody(
                         corners: corners,
                         outline: outline,
-                        raised: window.active,
+                        active: window.active,
                         child: Column(
                           children: [
                             SizedBox(
@@ -199,12 +199,12 @@ class _WindowBody extends StatelessWidget {
   const _WindowBody({
     required this.corners,
     required this.outline,
-    required this.raised,
+    required this.active,
     required this.child,
   });
   final BorderRadius corners;
   final Color outline;
-  final bool raised;
+  final bool active;
   final Widget child;
 
   @override
@@ -213,9 +213,9 @@ class _WindowBody extends StatelessWidget {
       borderRadius: corners,
       boxShadow: [
         BoxShadow(
-          color: FluffyColors.black.withValues(alpha: raised ? .34 : .18),
-          blurRadius: raised ? 32 : 12,
-          offset: Offset(0, raised ? 12 : 4),
+          color: FluffyColors.black.withValues(alpha: active ? .34 : .18),
+          blurRadius: active ? 32 : 12,
+          offset: Offset(0, active ? 12 : 4),
         ),
       ],
     ),
@@ -227,7 +227,12 @@ class _WindowBody extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: corners,
-        child: ColoredBox(color: context.palette.surface, child: child),
+        // Assistive taps bypass the pointer listener that activates a window.
+        // Switch through the dock before exposing another set of controls.
+        child: ExcludeSemantics(
+          excluding: !active,
+          child: ColoredBox(color: context.palette.surface, child: child),
+        ),
       ),
     ),
   );

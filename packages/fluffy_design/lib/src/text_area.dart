@@ -103,6 +103,11 @@ class _DesktopTextAreaState extends State<DesktopTextArea>
     );
     return Semantics(
       enabled: true,
+      // The selection detector handles pointer gestures only. A screen
+      // reader activates the field without sending pointer coordinates.
+      onTap: widget.readOnly
+          ? null
+          : () => editableTextKey.currentState?.requestKeyboard(),
       child: MouseRegion(
         cursor: SystemMouseCursors.text,
         child: _gestures.buildGestureDetector(
@@ -221,18 +226,21 @@ class _TextMenu extends StatelessWidget {
     );
 
     const margin = 8.0;
-    final top = MediaQuery.paddingOf(context).top + margin;
-    final origin = Offset(margin, top);
+    final insets =
+        MediaQuery.paddingOf(context) +
+        MediaQuery.viewInsetsOf(context) +
+        const EdgeInsets.all(margin);
+    final origin = insets.topLeft;
     final above = anchors.primaryAnchor - const Offset(0, margin);
     final below = anchors.secondaryAnchor ?? anchors.primaryAnchor;
     return Padding(
-      padding: EdgeInsets.fromLTRB(margin, top, margin, margin),
+      padding: insets,
       child: CustomSingleChildLayout(
         delegate: touch
             ? TextSelectionToolbarLayoutDelegate(
                 anchorAbove: above - origin,
                 anchorBelow: below + const Offset(0, 24) - origin,
-                fitsAbove: above.dy - top >= 54,
+                fitsAbove: above.dy - insets.top >= 54,
               )
             : DesktopTextSelectionToolbarLayoutDelegate(
                 anchor: anchors.primaryAnchor - origin,

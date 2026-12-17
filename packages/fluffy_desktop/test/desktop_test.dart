@@ -171,6 +171,33 @@ void main() {
     check('Notes · 1', 'Activate', selected: true);
   });
 
+  testWidgets('the dock switches accessible controls to the front window', (
+    t,
+  ) async {
+    await start(t);
+    final first = controller.open(files)!;
+    final second = controller.open(options)!;
+    await t.pumpAndSettle();
+    final close = find.semantics.byLabel('Close');
+    final firstContent = find.semantics.byLabel('Content ${first.value}');
+    final secondContent = find.semantics.byLabel('Content ${second.value}');
+
+    expect(close, findsOneWidget);
+    expect(firstContent, findsNothing);
+    expect(secondContent, findsOneWidget);
+    // No pointer down is sent by assistive technology.
+    t.semantics.tap(find.semantics.byLabel('Files · ${first.value}'));
+    await t.pumpAndSettle();
+    expect(controller.active?.id, first);
+    expect(firstContent, findsOneWidget);
+    expect(secondContent, findsNothing);
+    t.semantics.tap(close);
+    await t.pumpAndSettle();
+    expect(controller.active?.id, second);
+    expect(secondContent, findsOneWidget);
+    expect(close, findsOneWidget);
+  });
+
   testWidgets('a Ctrl-only cycle keeps its order until Ctrl is released', (
     t,
   ) async {
@@ -538,6 +565,15 @@ void main() {
       await t.pumpAndSettle();
       expect(controller.active?.bounds.height, 600);
       expect(findTooltip('Launcher'), findsNothing);
+      expect(
+        t.getSemantics(findTooltip('Show dock')),
+        isSemantics(
+          label: 'Show dock',
+          tooltip: '',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
       await tap(t, findTooltip('Show dock'));
       expect(findTooltip('Launcher'), findsOneWidget);
       await tap(t, findTooltip('Hide dock'));

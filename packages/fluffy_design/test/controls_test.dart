@@ -50,12 +50,16 @@ void main() {
             label: 'Find a file',
             isTextField: true,
             isEnabled: true,
+            hasTapAction: true,
             hasEnabledState: true,
           ),
         );
       }
 
       checkField();
+      tester.semantics.tap(find.semantics.byLabel('Find a file'));
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
       await tester.enterText(field, 'draft');
       await tester.pumpAndSettle();
       checkField();
@@ -178,6 +182,59 @@ void main() {
     expect(find.text('Close'), findsNothing);
   });
 
+  testWidgets('long menus keep keyboard focus between system insets', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    tester.view.padding = const FakeViewPadding(top: 54, left: 36);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 204);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewInsets);
+    late BuildContext host;
+    int? picked;
+    await tester.pumpWidget(
+      DesktopApp(
+        home: Builder(
+          builder: (context) {
+            host = context;
+            return const SizedBox.expand();
+          },
+        ),
+      ),
+    );
+    unawaited(
+      showDesktopMenu(
+        host,
+        position: const Offset(1, 560),
+        label: 'Commands',
+        entries: [
+          for (var i = 0; i < 30; i++)
+            MenuEntry(label: 'Entry $i', onSelected: () => picked = i),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final first = find.widgetWithText(Tappable, 'Entry 0');
+    final last = find.widgetWithText(Tappable, 'Entry 29');
+    expect(tester.getTopLeft(first).dy, greaterThan(54));
+    expect(tester.getTopLeft(first).dx, greaterThan(36));
+    expect(last.hitTestable(), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(last).dy, lessThan(600 - 204));
+    expect(last.hitTestable(), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.pumpAndSettle();
+    expect(first.hitTestable(), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picked, 0);
+  });
+
   testWidgets('a long press selects read-only text and offers Copy', (
     tester,
   ) async {
@@ -199,6 +256,7 @@ void main() {
       tester.getTopLeft(find.byType(EditableText)) + const Offset(8, 8),
     );
     await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
     expect(text.selection.textInside(text.text), 'Meet');
     expect(find.text('Copy'), findsOneWidget);
     expect(find.text('Paste'), findsNothing);
