@@ -885,14 +885,15 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     );
   }
 
-  /// Hairline splits that take the accent while dragged or focused.
+  /// Hairline splits that light up along their length, brightest at the
+  /// pointer: faint on hover, full once pressed.
   Widget _splits(DesktopPalette palette, Widget child) => PaneTheme(
     data: PaneThemeData(
       resizerColor: palette.hairline,
-      resizerHoverColor: palette.primary.withValues(alpha: .6),
+      resizerHoverColor: palette.primary,
       resizerFocusedColor: palette.primary,
       resizerThickness: 1,
-      resizerHoverThickness: 2,
+      resizerHoverEffect: ResizerHoverEffect.glow,
       resizerHitTestThickness: 8,
     ),
     child: child,
