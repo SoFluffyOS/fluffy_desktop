@@ -8,6 +8,27 @@ class _Workspace extends StatelessWidget {
   const _Workspace({required this.shell});
   final _DesktopState shell;
 
+  Widget _wallpaper(BuildContext context, DesktopPreferences prefs) {
+    final aurora = Aurora(
+      wallpaper: prefs.wallpaper,
+      interactive: !prefs.reduceMotion,
+    );
+    final store = shell.widget.wallpaperStore;
+    final picture = prefs.picture;
+    if (store == null || picture == null || !prefs.showPicture) return aurora;
+    return PictureWallpaper(
+      store: store,
+      picture: picture,
+      fit: prefs.pictureFit.boxFit,
+      fallback: aurora,
+      backdrop: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: prefs.wallpaper.preview(prefs.dark),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -113,12 +134,7 @@ class _Workspace extends StatelessWidget {
                       ? (details) =>
                             _desktopMenu(context, shell, details.globalPosition)
                       : null,
-                  child:
-                      shell.widget.wallpaper ??
-                      Aurora(
-                        wallpaper: prefs.wallpaper,
-                        interactive: !prefs.reduceMotion,
-                      ),
+                  child: shell.widget.wallpaper ?? _wallpaper(context, prefs),
                 ),
               ),
               if (!shell.available)

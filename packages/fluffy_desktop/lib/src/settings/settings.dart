@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
@@ -7,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import '../find_scope.dart';
+import '../picture_wallpaper.dart';
 import '../preferences.dart';
 
 part 'appearance.dart';
@@ -129,7 +132,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     if (widget.allowWallpaper) {
       yield row(
         _Page.appearance,
-        'Wallpaper background ${DesktopWallpaper.values.map((v) => v.label).join(' ')}',
+        'Wallpaper background picture photo image custom fill fit ${DesktopWallpaper.values.map((v) => v.label).join(' ')}',
         _WallpaperPicker(prefs),
       );
     }

@@ -64,6 +64,12 @@ extension _Actions on _DesktopFileBrowserState {
           () => update(() => _preview = true),
           shortcut: 'Space',
         ),
+      if (one != null && _canBeWallpaper(one))
+        _Action(
+          'Set as wallpaper',
+          LucideIcons.wallpaper,
+          () => unawaited(_setWallpaper(one)),
+        ),
       _Action(
         'Cut',
         LucideIcons.scissors,

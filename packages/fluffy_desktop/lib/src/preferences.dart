@@ -4,6 +4,7 @@ import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show BoxFit;
 
 /// What the dock does when a window covers it.
 enum DockBehavior {
@@ -45,6 +46,19 @@ enum DockedStyle {
   final String label;
 }
 
+/// How a picture wallpaper takes the screen.
+enum WallpaperFit {
+  /// Covers the whole screen, cutting off what doesn't fit.
+  fill('Fill', BoxFit.cover),
+
+  /// Shows all of the picture, with the wallpaper's colors beside it.
+  fit('Fit', BoxFit.contain);
+
+  const WallpaperFit(this.label, this.boxFit);
+  final String label;
+  final BoxFit boxFit;
+}
+
 /// Desktop appearance, dock and keymap preferences. A host can retain a
 /// snapshot through [encode]. No window content or layout data is included.
 class DesktopPreferences extends ChangeNotifier {
@@ -63,6 +77,9 @@ class DesktopPreferences extends ChangeNotifier {
   bool _dark;
   DesktopAccent _accent;
   DesktopWallpaper _wallpaper;
+  String? _picture;
+  bool _showPicture = false;
+  WallpaperFit _pictureFit = WallpaperFit.fill;
   bool _restoreOnStart = false;
   bool _showClock = true;
   DockBehavior _dockBehavior = DockBehavior.shrink;
@@ -99,10 +116,48 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The built-in wallpaper. Choosing one shows it in place of a picture.
   DesktopWallpaper get wallpaper => _wallpaper;
   set wallpaper(DesktopWallpaper value) {
-    if (value == _wallpaper) return;
+    if (value == _wallpaper && !_showPicture) return;
     _wallpaper = value;
+    _showPicture = false;
+    notifyListeners();
+  }
+
+  /// The id of the picture the host's wallpaper store holds, or null when
+  /// it holds none. A new picture gets a new id.
+  String? get picture => _picture;
+
+  /// Whether the desktop shows [picture] rather than [wallpaper].
+  bool get showPicture => _showPicture && _picture != null;
+  set showPicture(bool value) {
+    if (value && _picture == null) return;
+    if (value == _showPicture) return;
+    _showPicture = value;
+    notifyListeners();
+  }
+
+  WallpaperFit get pictureFit => _pictureFit;
+  set pictureFit(WallpaperFit value) {
+    if (value == _pictureFit) return;
+    _pictureFit = value;
+    notifyListeners();
+  }
+
+  /// Shows the picture the store now holds as [id].
+  void usePicture(String id) {
+    if (id.isEmpty || (id == _picture && _showPicture)) return;
+    _picture = id;
+    _showPicture = true;
+    notifyListeners();
+  }
+
+  /// The store no longer holds a picture: back to [wallpaper].
+  void forgetPicture() {
+    if (_picture == null && !_showPicture) return;
+    _picture = null;
+    _showPicture = false;
     notifyListeners();
   }
 
@@ -272,6 +327,7 @@ class DesktopPreferences extends ChangeNotifier {
     'dark': dark,
     'accent': accent.name,
     'wallpaper': wallpaper.name,
+    'picture': {'id': picture, 'show': _showPicture, 'fit': pictureFit.name},
     'restore_on_start': restoreOnStart,
     'show_clock': showClock,
     'dock': {
@@ -327,6 +383,7 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['reduce_motion'] case bool reduce) _reduceMotion = reduce;
       if (json['translucent'] case bool glass) _translucent = glass;
       if (json['look'] case Map look) _restoreLook(look);
+      if (json['picture'] case Map picture) _restorePicture(picture);
       if (json['single_click'] case bool single) _singleClick = single;
       if (json['expand_on_go'] case bool expand) _expandOnGo = expand;
       _accent =
@@ -348,6 +405,19 @@ class DesktopPreferences extends ChangeNotifier {
     } on FormatException {
       // A truncated host preference should not keep the desktop from opening.
     }
+  }
+
+  void _restorePicture(Map picture) {
+    _picture = switch (picture['id']) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    };
+    if (picture['show'] case bool show) _showPicture = show;
+    _pictureFit =
+        WallpaperFit.values
+            .where((v) => v.name == picture['fit'])
+            .firstOrNull ??
+        _pictureFit;
   }
 
   void _restoreLook(Map look) {

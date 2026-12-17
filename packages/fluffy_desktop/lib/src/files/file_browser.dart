@@ -19,6 +19,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:panes/panes.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import '../picture_wallpaper.dart';
 import 'file_workspace.dart';
 
 part 'actions.dart';
@@ -601,6 +602,35 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       workspace.unpin(folder.source.id, folder.id);
     } else {
       workspace.pin(folder);
+    }
+  }
+
+  bool _canBeWallpaper(FileRef item) =>
+      context.getInheritedWidgetOfExactType<WallpaperScope>() != null &&
+      item.entry.kind == FileKind.image &&
+      !const {'svg', 'heic', 'heif'}.contains(item.entry.extension) &&
+      (item.entry.size ?? 0) <= maxWallpaperBytes &&
+      item.source.can(FileCapability.read);
+
+  Future<void> _setWallpaper(FileRef item) async {
+    final pictures = context.getInheritedWidgetOfExactType<WallpaperScope>();
+    if (pictures == null) return;
+    final name = item.entry.name;
+    try {
+      final builder = BytesBuilder(copy: false);
+      await for (final chunk in item.source.openRead(item.id)) {
+        builder.add(chunk);
+        if (builder.length > maxWallpaperBytes) {
+          if (mounted) _notice(context, '$name is too large for a wallpaper.');
+          return;
+        }
+      }
+      if (await pictures.use(builder.takeBytes()) || !mounted) return;
+      _notice(context, "$name can't be used as a wallpaper.");
+    } on Object catch (error) {
+      if (mounted) {
+        _notice(context, _problemText(FileProblem.from(error), name: name));
+      }
     }
   }
 

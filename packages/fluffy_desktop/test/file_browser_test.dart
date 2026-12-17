@@ -42,10 +42,24 @@ void main() {
     DesktopLook look = DesktopLook.plain,
     bool singleClick = false,
     bool expandOnGo = false,
+    Future<bool> Function(Uint8List bytes)? useWallpaper,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
+    Widget browser = DesktopFileBrowser(
+      workspace: workspace,
+      onEditCopy: onEditCopy,
+      onOpenFile: onOpenFile,
+    );
+    if (useWallpaper != null) {
+      browser = WallpaperScope(
+        store: MemoryWallpaperStore(),
+        picture: null,
+        use: useWallpaper,
+        child: browser,
+      );
+    }
     await t.pumpWidget(
       DesktopApp(
         home: DesktopLookScope(
@@ -53,14 +67,7 @@ void main() {
           child: FileOpenScope(
             singleClick: singleClick,
             expandOnGo: expandOnGo,
-            child: FluffyDensityScope(
-              density: density,
-              child: DesktopFileBrowser(
-                workspace: workspace,
-                onEditCopy: onEditCopy,
-                onOpenFile: onOpenFile,
-              ),
-            ),
+            child: FluffyDensityScope(density: density, child: browser),
           ),
         ),
       ),
@@ -469,6 +476,78 @@ void main() {
       final right = box.localToGlobal(box.size.bottomRight(Offset.zero)).dx;
       expect(right, lessThanOrEqualTo(edge));
     }
+  });
+
+  /// Files over a phone with one picture.
+  void usePictures() {
+    workspace.dispose();
+    workspace = FileWorkspace(
+      sources: [
+        MemorySource(
+          'Phone',
+          tree: {
+            'Pictures': <String, Object>{'Shore.png': onePixelPng},
+            'Notes.txt': 'Remember the tide table',
+          },
+        ),
+      ],
+    );
+  }
+
+  testWidgets('a picture can become the wallpaper', (t) async {
+    usePictures();
+    final used = <Uint8List>[];
+    var usable = true;
+    await mount(
+      t,
+      useWallpaper: (bytes) async {
+        used.add(bytes);
+        return usable;
+      },
+    );
+    Future<void> menu(String name) async {
+      await t.tapAt(
+        t.getCenter(item(name)),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+    }
+
+    await menu('Notes.txt');
+    expect(find.text('Set as wallpaper'), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+
+    await click(t, item('Pictures'), twice: true);
+    await menu('Shore.png');
+    await t.tap(find.text('Set as wallpaper').last);
+    await t.pumpAndSettle();
+    expect(used.single, onePixelPng);
+
+    usable = false;
+    await menu('Shore.png');
+    await t.tap(find.text('Set as wallpaper').last);
+    await t.pumpAndSettle();
+    expect(
+      find.text("Shore.png can't be used as a wallpaper."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('without a wallpaper scope, pictures offer no wallpaper', (
+    t,
+  ) async {
+    usePictures();
+    await mount(t);
+    await click(t, item('Pictures'), twice: true);
+    await t.tapAt(
+      t.getCenter(item('Shore.png')),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Set as wallpaper'), findsNothing);
   });
 
   testWidgets('pins persist with the workspace', (t) async {

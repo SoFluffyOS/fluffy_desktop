@@ -1,0 +1,201 @@
+import 'dart:typed_data';
+
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+class Catalog implements ApplicationProvider {
+  @override
+  Iterable<Application> get applications => const [];
+
+  @override
+  Future<WindowSurface> launch(AppId app, WindowId window) async =>
+      WindowSurface(const SizedBox());
+}
+
+void main() {
+  group('preferences', () {
+    test('keep the picture, whether it shows and how it fits', () {
+      final prefs = DesktopPreferences()
+        ..usePicture('42')
+        ..pictureFit = WallpaperFit.fit;
+      addTearDown(prefs.dispose);
+      final loaded = DesktopPreferences(snapshot: prefs.encode());
+      addTearDown(loaded.dispose);
+      expect(loaded.picture, '42');
+      expect(loaded.showPicture, isTrue);
+      expect(loaded.pictureFit, WallpaperFit.fit);
+    });
+
+    test('a built-in wallpaper takes over from the picture', () {
+      final prefs = DesktopPreferences()..usePicture('42');
+      addTearDown(prefs.dispose);
+      prefs.wallpaper = prefs.wallpaper;
+      expect(prefs.showPicture, isFalse);
+      expect(prefs.picture, '42', reason: 'the picture stays to go back to');
+      prefs.showPicture = true;
+      expect(prefs.showPicture, isTrue);
+      prefs.forgetPicture();
+      expect(prefs.showPicture, isFalse);
+      prefs.showPicture = true;
+      expect(prefs.showPicture, isFalse, reason: 'there is no picture');
+    });
+
+    test('a picture from another part of the host applies in place', () {
+      final prefs = DesktopPreferences();
+      addTearDown(prefs.dispose);
+      final other = DesktopPreferences()..usePicture('7');
+      addTearDown(other.dispose);
+      prefs.apply(other.encode());
+      expect(prefs.picture, '7');
+      expect(prefs.showPicture, isTrue);
+    });
+  });
+
+  testWidgets('reads only a picture Flutter can show', (t) async {
+    final sizes = await t.runAsync(
+      () async => [
+        await pictureSize(onePixelPng),
+        await pictureSize(Uint8List.fromList([1, 2, 3])),
+        await pictureSize(Uint8List(0)),
+      ],
+    );
+    expect(sizes, [const Size(1, 1), null, null]);
+  });
+
+  group('on the desktop', () {
+    late DesktopController controller;
+    late DesktopPreferences prefs;
+    late MemoryWallpaperStore store;
+
+    setUp(() {
+      controller = DesktopController(Catalog());
+      prefs = DesktopPreferences();
+      store = MemoryWallpaperStore();
+    });
+    tearDown(() {
+      controller.dispose();
+      prefs.dispose();
+    });
+
+    Future<void> mount(WidgetTester t, {WallpaperStore? pictures}) async {
+      await t.pumpWidget(
+        DesktopApp(
+          home: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            wallpaperStore: pictures,
+          ),
+        ),
+      );
+      await settleEngine(t);
+    }
+
+    testWidgets('shows the stored picture', (t) async {
+      await store.write(onePixelPng);
+      prefs.usePicture('1');
+      await mount(t, pictures: store);
+      expect(find.byType(PictureWallpaper), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PictureWallpaper),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(PictureWallpaper),
+          matching: find.byType(Aurora),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('keeps its own wallpaper when the picture is gone', (t) async {
+      prefs.usePicture('1');
+      await mount(t, pictures: store);
+      expect(find.byType(Aurora), findsOneWidget);
+    });
+
+    testWidgets('without a store, a saved picture shows nothing', (t) async {
+      prefs.usePicture('1');
+      await mount(t);
+      expect(find.byType(PictureWallpaper), findsNothing);
+      expect(find.byType(Aurora), findsOneWidget);
+    });
+
+    testWidgets('Settings takes a picture from the host', (t) async {
+      Uint8List? offered = onePixelPng;
+      // Settings shows in a window; here it sits in place of the wallpaper,
+      // under the same scope.
+      await t.pumpWidget(
+        DesktopApp(
+          home: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            wallpaperStore: store,
+            chooseWallpaper: () async => offered,
+            wallpaper: DesktopSettings(
+              controller: controller,
+              preferences: prefs,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.bySemanticsLabel('Choose a picture'));
+      await settleEngine(t);
+      expect(prefs.showPicture, isTrue);
+      expect(await store.read(), onePixelPng);
+      expect(find.text('Fill'), findsOneWidget);
+      await t.tap(find.text('Fit'));
+      await t.pump();
+      expect(prefs.pictureFit, WallpaperFit.fit);
+
+      offered = Uint8List.fromList([1, 2, 3]);
+      await t.tap(find.text('Choose another'));
+      await settleEngine(t);
+      expect(find.text("That picture can't be used."), findsOneWidget);
+      expect(await store.read(), onePixelPng);
+
+      await t.tap(find.text('Shore'));
+      await t.pump();
+      expect(prefs.showPicture, isFalse);
+      expect(find.text("That picture can't be used."), findsNothing);
+      await t.tap(find.bySemanticsLabel('Picture'));
+      await t.pump();
+      expect(prefs.showPicture, isTrue);
+
+      offered = null;
+      await t.tap(find.text('Choose another'));
+      await settleEngine(t);
+      expect(find.text("That picture can't be used."), findsNothing);
+    });
+
+    testWidgets('without a picker, Settings points to Files', (t) async {
+      await t.pumpWidget(
+        DesktopApp(
+          home: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            wallpaperStore: store,
+            wallpaper: DesktopSettings(
+              controller: controller,
+              preferences: prefs,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(
+        find.text(
+          'To use a picture, open it in Files and choose Set as wallpaper.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+}

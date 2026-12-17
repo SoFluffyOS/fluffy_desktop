@@ -70,7 +70,7 @@ class MemorySource extends FileSource {
         _put(id, null);
         _add(id, value);
       } else {
-        _put(id, utf8.encode(value as String));
+        _put(id, value is List<int> ? value : utf8.encode(value as String));
       }
     }
   }

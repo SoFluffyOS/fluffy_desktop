@@ -105,32 +105,329 @@ class _AccentPicker extends StatelessWidget {
   );
 }
 
-class _WallpaperPicker extends StatelessWidget {
+class _WallpaperPicker extends StatefulWidget {
   const _WallpaperPicker(this.preferences);
   final DesktopPreferences preferences;
+
   @override
-  Widget build(BuildContext context) => _Field(
-    title: 'Wallpaper',
-    child: LayoutBuilder(
-      builder: (context, box) {
-        final w = ((box.maxWidth - 16) / 3).clamp(60.0, 120.0);
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final wallpaper in DesktopWallpaper.values)
-              _WallpaperButton(
-                width: w,
-                wallpaper: wallpaper,
-                dark: preferences.dark,
-                selected: wallpaper == preferences.wallpaper,
-                onTap: () => preferences.wallpaper = wallpaper,
-              ),
+  State<_WallpaperPicker> createState() => _WallpaperPickerState();
+}
+
+class _WallpaperPickerState extends State<_WallpaperPicker> {
+  bool _choosing = false;
+  String? _problem;
+
+  DesktopPreferences get prefs => widget.preferences;
+
+  Future<void> _choose(WallpaperScope pictures) async {
+    final choose = pictures.choose;
+    if (choose == null || _choosing) return;
+    setState(() {
+      _choosing = true;
+      _problem = null;
+    });
+    bool? taken;
+    try {
+      taken = await choose();
+    } on Object {
+      taken = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _choosing = false;
+      if (taken == false) _problem = "That picture can't be used.";
+    });
+  }
+
+  void _showPicture(WallpaperScope pictures) {
+    setState(() => _problem = null);
+    if (prefs.picture != null) {
+      prefs.showPicture = true;
+    } else {
+      unawaited(_choose(pictures));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pictures = WallpaperScope.maybeOf(context);
+    final palette = context.palette;
+    final picked = pictures != null && prefs.showPicture;
+    final count = DesktopWallpaper.values.length + (pictures == null ? 0 : 1);
+    return _Field(
+      title: 'Wallpaper',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) {
+              final w = ((box.maxWidth - 8 * (count - 1)) / count).clamp(
+                60.0,
+                120.0,
+              );
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final wallpaper in DesktopWallpaper.values)
+                    _WallpaperButton(
+                      width: w,
+                      wallpaper: wallpaper,
+                      dark: prefs.dark,
+                      selected: !picked && wallpaper == prefs.wallpaper,
+                      onTap: () {
+                        setState(() => _problem = null);
+                        prefs.wallpaper = wallpaper;
+                      },
+                    ),
+                  if (pictures != null)
+                    _PictureButton(
+                      width: w,
+                      pictures: pictures,
+                      dark: prefs.dark,
+                      selected: picked,
+                      busy: _choosing,
+                      onTap: pictures.choose == null && prefs.picture == null
+                          ? null
+                          : () => _showPicture(pictures),
+                    ),
+                ],
+              );
+            },
+          ),
+          if (pictures != null && picked) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final fit in WallpaperFit.values)
+                  _SmallChoice(
+                    label: fit.label,
+                    selected: fit == prefs.pictureFit,
+                    onTap: () => prefs.pictureFit = fit,
+                  ),
+                if (pictures.choose != null)
+                  _SmallChoice(
+                    label: 'Choose another',
+                    icon: LucideIcons.imageUp,
+                    selected: false,
+                    onTap: _choosing ? null : () => _choose(pictures),
+                  ),
+              ],
+            ),
           ],
-        );
-      },
-    ),
-  );
+          if (_problem ?? _hint(pictures) case final text?) ...[
+            const SizedBox(height: 8),
+            Text(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                color: _problem == null ? palette.secondaryText : palette.error,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String? _hint(WallpaperScope? pictures) {
+    if (pictures == null || pictures.choose != null || prefs.picture != null) {
+      return null;
+    }
+    return 'To use a picture, open it in Files and choose Set as wallpaper.';
+  }
+}
+
+/// The picture the person chose as their wallpaper, or a button to choose
+/// one.
+class _PictureButton extends StatelessWidget {
+  const _PictureButton({
+    required this.width,
+    required this.pictures,
+    required this.dark,
+    required this.selected,
+    required this.busy,
+    required this.onTap,
+  });
+  final double width;
+  final WallpaperScope pictures;
+  final bool dark, selected, busy;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.palette;
+    final picture = pictures.picture;
+    final border = Border.all(
+      color: selected ? colors.primary : colors.hairline,
+      width: selected ? 2 : 1,
+    );
+    return Semantics(
+      selected: selected,
+      label: picture == null ? 'Choose a picture' : 'Picture',
+      excludeSemantics: true,
+      button: true,
+      child: SizedBox(
+        width: width,
+        child: DesktopButton(
+          onPressed: onTap,
+          padding: const EdgeInsets.all(2),
+          child: Column(
+            children: [
+              Container(
+                height: width * .59,
+                clipBehavior: Clip.antiAlias,
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  border: border,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  color: colors.well,
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (picture != null)
+                      _StoredPicture(
+                        store: pictures.store,
+                        picture: picture,
+                        width: width,
+                      )
+                    else
+                      Icon(
+                        LucideIcons.imagePlus,
+                        size: 20,
+                        color: onTap == null
+                            ? colors.hairline
+                            : colors.secondaryText,
+                      ),
+                    if (busy)
+                      const Center(child: FluffySpinner(size: 18))
+                    else if (selected)
+                      const Center(
+                        child: Icon(
+                          LucideIcons.circleCheck,
+                          size: 20,
+                          color: FluffyColors.white,
+                          shadows: [
+                            Shadow(color: Color(0x99000000), blurRadius: 6),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                picture == null ? 'Picture…' : 'Picture',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: selected ? colors.primary : colors.secondaryText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small copy of the stored picture.
+class _StoredPicture extends StatefulWidget {
+  const _StoredPicture({
+    required this.store,
+    required this.picture,
+    required this.width,
+  });
+  final WallpaperStore store;
+  final String picture;
+  final double width;
+
+  @override
+  State<_StoredPicture> createState() => _StoredPictureState();
+}
+
+class _StoredPictureState extends State<_StoredPicture> {
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void didUpdateWidget(_StoredPicture old) {
+    super.didUpdateWidget(old);
+    if (old.picture != widget.picture) unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final picture = widget.picture;
+    Uint8List? bytes;
+    try {
+      bytes = await widget.store.read();
+    } on Object {
+      bytes = null;
+    }
+    if (mounted && picture == widget.picture) setState(() => _bytes = bytes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes == null) return const SizedBox.shrink();
+    return Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+      cacheWidth: (widget.width * MediaQuery.devicePixelRatioOf(context))
+          .round(),
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// A compact button among a few, for options under a field.
+class _SmallChoice extends StatelessWidget {
+  const _SmallChoice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      selected: selected,
+      child: DesktopButton(
+        onPressed: onTap,
+        background: selected ? palette.selected : palette.well,
+        color: selected ? palette.primary : palette.onSurface,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            if (icon case final icon?) Icon(icon, size: 14),
+            Text(label, style: const TextStyle(fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _WallpaperButton extends StatelessWidget {

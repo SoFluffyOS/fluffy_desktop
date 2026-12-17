@@ -22,6 +22,7 @@ class DemoHost extends StatefulWidget {
 
 class _DemoHostState extends State<DemoHost> {
   late DemoSession _session;
+  final _pictures = MemoryWallpaperStore();
 
   DemoSession _create() => widget._paired ? PairedSession() : LocalSession();
 
@@ -125,6 +126,8 @@ class _DemoHostState extends State<DemoHost> {
     visible: widget.visible,
     preferences: _session.preferences,
     settingsId: settings,
+    // A picture set from Files lasts until the page reloads.
+    wallpaperStore: _pictures,
     iconBuilder: _session.icon,
     systemTrayBuilder: _tray,
     notifications: _session.notifications,

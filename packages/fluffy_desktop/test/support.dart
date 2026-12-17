@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
@@ -12,5 +15,21 @@ Finder findTooltip(String message) => find.byWidgetPredicate(
 Future<void> settleDock(WidgetTester t) async {
   await t.pump();
   await t.pump(const Duration(milliseconds: 200));
+  await t.pumpAndSettle();
+}
+
+/// A picture one pixel across, as a PNG file holds it.
+final onePixelPng = Uint8List.fromList(
+  base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  ),
+);
+
+/// Lets work that waits on the engine, such as reading a picture's size,
+/// finish.
+Future<void> settleEngine(WidgetTester t) async {
+  await t.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
   await t.pumpAndSettle();
 }

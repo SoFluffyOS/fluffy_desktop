@@ -17,6 +17,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'src/files/file_browser.dart' show FileOpenScope;
 import 'src/notifications.dart';
+import 'src/picture_wallpaper.dart';
 import 'src/preferences.dart';
 
 export 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
@@ -25,6 +26,14 @@ export 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
 export 'src/files/file_workspace.dart';
 export 'src/notifications.dart';
+export 'src/picture_wallpaper.dart'
+    show
+        MemoryWallpaperStore,
+        PictureWallpaper,
+        WallpaperScope,
+        WallpaperStore,
+        maxWallpaperBytes,
+        pictureSize;
 export 'src/preferences.dart';
 export 'src/settings/settings.dart';
 export 'src/files/file_browser.dart';
@@ -59,6 +68,8 @@ class FluffyDesktop extends StatefulWidget {
     this.launcherBuilder,
     this.settingsId,
     this.wallpaper,
+    this.wallpaperStore,
+    this.chooseWallpaper,
     this.showClock = true,
     this.allowSnap = true,
     this.visible = true,
@@ -81,6 +92,15 @@ class FluffyDesktop extends StatefulWidget {
   final LauncherBuilder? launcherBuilder;
   final AppId? settingsId;
   final Widget? wallpaper;
+
+  /// Keeps a picture the person takes as the wallpaper, from Files or
+  /// Settings. Without one, only the built-in wallpapers are offered.
+  final WallpaperStore? wallpaperStore;
+
+  /// Asks the person for a picture, such as with the system's photo picker,
+  /// and gives its bytes, or null when they chose none. Settings offers it
+  /// beside the built-in wallpapers.
+  final Future<Uint8List?> Function()? chooseWallpaper;
   final Widget Function(BuildContext context, Access access)? accessBuilder;
   final bool showClock, allowSnap;
 
@@ -610,6 +630,34 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     );
   }
 
+  /// Takes [bytes] as the wallpaper: stores them, then shows them.
+  Future<bool> _usePicture(Uint8List bytes) async {
+    final store = widget.wallpaperStore;
+    if (store == null || await pictureSize(bytes) == null) return false;
+    await store.write(bytes);
+    if (!mounted) return true;
+    preferences.usePicture(DateTime.now().microsecondsSinceEpoch.toString());
+    return true;
+  }
+
+  Future<bool?> _choosePicture() async {
+    final bytes = await widget.chooseWallpaper?.call();
+    if (bytes == null) return null;
+    return _usePicture(bytes);
+  }
+
+  Widget _withPictures(Widget child) {
+    final store = widget.wallpaperStore;
+    if (store == null) return child;
+    return WallpaperScope(
+      store: store,
+      picture: preferences.picture,
+      use: _usePicture,
+      choose: widget.chooseWallpaper == null ? null : _choosePicture,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: preferences,
@@ -630,27 +678,29 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
             child: FileOpenScope(
               singleClick: preferences.singleClick,
               expandOnGo: preferences.expandOnGo,
-              child: FluffyDensityScope(
-                density: media.size.shortestSide < 540
-                    ? FluffyDensity.compactTouch
-                    : FluffyDensity.pointer,
-                child: Offstage(
-                  offstage: !widget.visible,
-                  child: TickerMode(
-                    enabled: widget.visible,
-                    child: ColoredBox(
-                      color: DesktopPalette(theme).surface,
-                      child: Focus(
-                        focusNode: _focus,
-                        autofocus: widget.visible,
-                        canRequestFocus: widget.visible,
-                        descendantsAreFocusable: widget.visible,
-                        onFocusChange: _onFocusChange,
-                        onKeyEvent: _key,
-                        child: ListenableBuilder(
-                          listenable: controller,
-                          builder: _backScope,
-                          child: _Workspace(shell: this),
+              child: _withPictures(
+                FluffyDensityScope(
+                  density: media.size.shortestSide < 540
+                      ? FluffyDensity.compactTouch
+                      : FluffyDensity.pointer,
+                  child: Offstage(
+                    offstage: !widget.visible,
+                    child: TickerMode(
+                      enabled: widget.visible,
+                      child: ColoredBox(
+                        color: DesktopPalette(theme).surface,
+                        child: Focus(
+                          focusNode: _focus,
+                          autofocus: widget.visible,
+                          canRequestFocus: widget.visible,
+                          descendantsAreFocusable: widget.visible,
+                          onFocusChange: _onFocusChange,
+                          onKeyEvent: _key,
+                          child: ListenableBuilder(
+                            listenable: controller,
+                            builder: _backScope,
+                            child: _Workspace(shell: this),
+                          ),
                         ),
                       ),
                     ),
