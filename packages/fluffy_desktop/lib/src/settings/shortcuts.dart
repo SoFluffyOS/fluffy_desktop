@@ -12,13 +12,13 @@ class _ShortcutProfiles extends StatelessWidget {
       children: [
         Wrap(
           spacing: 6,
-          runSpacing: 4,
+          runSpacing: 6,
           children: [
             for (final profile in ShortcutProfile.values)
-              ChoiceChip(
+              ChoicePill(
                 selected: keys.profile == profile,
-                label: Text(profile.label),
-                onSelected: (_) => keys.profile = profile,
+                label: profile.label,
+                onPressed: () => keys.profile = profile,
               ),
           ],
         ),
@@ -27,10 +27,7 @@ class _ShortcutProfiles extends StatelessWidget {
           keys.profile == ShortcutProfile.standard
               ? 'Use letters and numbers. Select any command to edit it.'
               : 'Use the arrow keys for snapping and Page Up or Page Down for switching.',
-          style: TextStyle(
-            fontSize: 12,
-            color: Theme.of(context).colorScheme.secondaryText,
-          ),
+          style: TextStyle(fontSize: 12, color: context.palette.secondaryText),
         ),
       ],
     ),
@@ -44,69 +41,67 @@ class _ShortcutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final custom = keys.isCustom(command);
     return Semantics(
-      button: true,
       hint: custom ? 'Edit custom shortcut' : 'Edit shortcut',
-      child: InkWell(
-        onTap: () => showDialog<void>(
-          context: context,
-          builder: (context) => _Recorder(keys: keys, command: command),
+      child: DesktopButton(
+        onPressed: () => DialogCard.show<void>(
+          context,
+          builder: (_) => _Recorder(keys: keys, command: command),
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final title = Text(
-                      command.label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: custom ? colors.primary : colors.onSurface,
-                        fontWeight: FontWeight.w500,
-                      ),
+        scales: false,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final title = Text(
+                    command.label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: custom ? colors.primary : colors.onSurface,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  );
+                  final label = Text(
+                    keys.label(command),
+                    style: TextStyle(
+                      color: colors.secondaryText,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  );
+                  if (box.maxWidth < 282 ||
+                      MediaQuery.textScalerOf(context).scale(14) > 17) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [title, const SizedBox(height: 3), label],
                     );
-                    final label = Text(
-                      keys.label(command),
-                      style: TextStyle(
-                        color: colors.secondaryText,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    );
-                    if (box.maxWidth < 282 ||
-                        MediaQuery.textScalerOf(context).scale(14) > 17) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [title, const SizedBox(height: 3), label],
-                      );
-                    }
-                    return Row(
-                      children: [
-                        Expanded(child: title),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: label,
-                          ),
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: label,
                         ),
-                      ],
-                    );
-                  },
-                ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              const SizedBox(width: 10),
-              Icon(
-                custom ? Icons.edit_rounded : Icons.edit_outlined,
-                size: 16,
-                color: custom ? colors.primary : colors.secondaryText,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 10),
+            Icon(
+              custom ? LucideIcons.pencilLine : LucideIcons.pencil,
+              size: 16,
+              color: custom ? colors.primary : colors.secondaryText,
+            ),
+          ],
         ),
       ),
     );
@@ -118,24 +113,24 @@ class _ResetShortcuts extends StatelessWidget {
   final DesktopKeymap keys;
   Future<void> _confirm(BuildContext context) async {
     final selected = keys.profile;
-    final reset = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Reset shortcuts?'),
-        content: Text(
+    final reset = await DialogCard.show<bool>(
+      context,
+      builder: (context) => DesktopDialog(
+        title: 'Reset shortcuts?',
+        actions: DialogActions(
+          cancel: DialogActions.button(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          primary: DialogActions.button(
+            label: 'Reset',
+            isPrimary: true,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ),
+        child: Text(
           'Remove your changes to the ${selected.label} profile. Other profiles keep their shortcuts.',
         ),
-        scrollable: true,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset'),
-          ),
-        ],
       ),
     );
     if (reset == true && context.mounted && selected == keys.profile) {
@@ -144,12 +139,16 @@ class _ResetShortcuts extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: TextButton.icon(
-      onPressed: keys.customized ? () => _confirm(context) : null,
-      icon: const Icon(Icons.restart_alt_rounded, size: 18),
-      label: const Text('Reset shortcuts'),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Button(
+        variant: ButtonVariant.ghost,
+        onPressed: keys.customized ? () => _confirm(context) : null,
+        icon: const Icon(LucideIcons.rotateCcw, size: 16),
+        label: 'Reset shortcuts',
+      ),
     ),
   );
 }
@@ -214,152 +213,98 @@ class _RecorderState extends State<_Recorder> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     return Focus(
       autofocus: true,
       onKeyEvent: _record,
-      child: Dialog(
-        insetPadding: const EdgeInsets.all(14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 384),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            primary: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: DesktopDialog(
+        title: command.label,
+        actions: DialogActions(
+          cancel: DialogActions.button(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(context),
+          ),
+          primary: DialogActions.button(
+            label: 'Apply',
+            isPrimary: true,
+            onPressed: _changed ? _apply : null,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Press a Ctrl shortcut or choose one below.',
+              style: TextStyle(color: colors.secondaryText, fontSize: 13),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+              decoration: BoxDecoration(
+                color: colors.well,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _error == null ? colors.primary : colors.error,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: _pending == null
+                  ? const Text('Unassigned')
+                  : ShortcutCaps(DesktopKeymap.describe(_pending!)),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _error!,
+                    style: TextStyle(fontSize: 13, color: colors.error),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            DesktopMenuButton(
+              label: 'Choose shortcut',
+              color: colors.primary,
+              entries: () => [
+                for (final chord in DesktopKeymap.choices)
+                  MenuEntry(
+                    label: DesktopKeymap.describe(chord),
+                    shortcut: keys.lookup(chord)?.label,
+                    icon: chord == _pending ? LucideIcons.check : null,
+                    onSelected: () => _capture(chord),
+                  ),
+              ],
+              child: const Row(
+                children: [
+                  Icon(LucideIcons.keyboard, size: 18),
+                  SizedBox(width: 8),
+                  Expanded(child: Text('Choose shortcut')),
+                  Icon(LucideIcons.chevronDown, size: 18),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  command.label,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Button(
+                  variant: ButtonVariant.ghost,
+                  onPressed: _pending == null ? null : () => _capture(null),
+                  label: 'Unassign',
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Press a Ctrl shortcut or choose one below.',
-                  style: TextStyle(color: colors.secondaryText, fontSize: 13),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.well,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _error == null ? colors.primary : colors.error,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: _pending == null
-                      ? const Text('Unassigned')
-                      : ShortcutCaps(DesktopKeymap.describe(_pending!)),
-                ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _error!,
-                        style: TextStyle(fontSize: 13, color: colors.error),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                PopupMenuButton<String>(
-                  tooltip: 'Choose shortcut',
-                  initialValue: _pending,
-                  onSelected: _capture,
-                  itemBuilder: (_) => [
-                    for (final chord in DesktopKeymap.choices)
-                      PopupMenuItem(
-                        value: chord,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              DesktopKeymap.describe(chord),
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                            if (keys.lookup(chord) case final existing?)
-                              Text(
-                                existing.label,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: colors.secondaryText,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                  ],
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.keyboard_alt_outlined,
-                          size: 18,
-                          color: colors.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Choose shortcut',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: colors.primary,
-                            ),
-                          ),
-                        ),
-                        const Icon(Icons.expand_more_rounded, size: 18),
-                      ],
-                    ),
-                  ),
-                ),
-                Wrap(
-                  spacing: 2,
-                  children: [
-                    TextButton(
-                      onPressed: _pending == null ? null : () => _capture(null),
-                      child: const Text('Unassign'),
-                    ),
-                    TextButton(
-                      onPressed: () =>
-                          _capture(command.defaultBinding(keys.profile)),
-                      child: const Text('Use default'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                const Divider(),
-                const SizedBox(height: 10),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel'),
-                    ),
-                    FilledButton(
-                      onPressed: _changed ? _apply : null,
-                      child: const Text('Apply'),
-                    ),
-                  ],
+                Button(
+                  variant: ButtonVariant.ghost,
+                  onPressed: () =>
+                      _capture(command.defaultBinding(keys.profile)),
+                  label: 'Use default',
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -35,19 +35,17 @@ class _Toggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: InkWell(
-      onTap: () => onChange(!value),
+    child: DesktopButton(
+      onPressed: () => onChange(!value),
+      isButton: false,
+      scales: false,
       child: LayoutBuilder(
         builder: (context, box) => Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
           child: Row(
             children: [
               if (box.maxWidth > 270) ...[
-                Icon(
-                  icon,
-                  size: 18,
-                  color: Theme.of(context).colorScheme.secondaryText,
-                ),
+                Icon(icon, size: 18, color: context.palette.secondaryText),
                 const SizedBox(width: 10),
               ],
               Expanded(
@@ -61,11 +59,7 @@ class _Toggle extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               ExcludeFocus(
-                child: Switch(
-                  value: value,
-                  onChanged: onChange,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+                child: SwitchToggle(value: value, onChanged: onChange),
               ),
             ],
           ),
@@ -88,19 +82,21 @@ class _AccentPicker extends StatelessWidget {
         for (final accent in DesktopAccent.values)
           Semantics(
             selected: accent == preferences.accent,
-            child: IconButton(
+            child: DesktopButton(
               tooltip: accent.label,
               onPressed: () => preferences.accent = accent,
-              style: IconButton.styleFrom(
-                padding: const EdgeInsets.all(3),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: CircleAvatar(
-                radius: 15,
-                foregroundColor: preferences.dark ? Colors.black : Colors.white,
-                backgroundColor: accent.color(preferences.dark),
+              radius: 18,
+              padding: const EdgeInsets.all(3),
+              color: preferences.dark ? FluffyColors.black : FluffyColors.white,
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: accent.color(preferences.dark),
+                  shape: BoxShape.circle,
+                ),
                 child: accent == preferences.accent
-                    ? const Icon(Icons.check_rounded, size: 18)
+                    ? const Icon(LucideIcons.check, size: 18)
                     : null,
               ),
             ),
@@ -153,48 +149,47 @@ class _WallpaperButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     return Semantics(
       selected: selected,
       child: SizedBox(
         width: width,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(2),
-            child: Column(
-              children: [
-                Container(
-                  height: width * .59,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(9),
-                    gradient: wallpaper.preview(dark),
-                    border: Border.all(
-                      color: selected ? colors.primary : colors.hairline,
-                      width: selected ? 2 : 1,
-                    ),
-                  ),
-                  child: selected
-                      ? Center(
-                          child: Icon(
-                            Icons.check_circle_rounded,
-                            size: 20,
-                            color: dark ? Colors.white : Colors.black87,
-                          ),
-                        )
-                      : null,
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  wallpaper.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: selected ? colors.primary : colors.secondaryText,
+        child: DesktopButton(
+          onPressed: onTap,
+          padding: const EdgeInsets.all(2),
+          child: Column(
+            children: [
+              Container(
+                height: width * .59,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  gradient: wallpaper.preview(dark),
+                  border: Border.all(
+                    color: selected ? colors.primary : colors.hairline,
+                    width: selected ? 2 : 1,
                   ),
                 ),
-              ],
-            ),
+                child: selected
+                    ? Center(
+                        child: Icon(
+                          LucideIcons.circleCheck,
+                          size: 20,
+                          color: dark
+                              ? FluffyColors.white
+                              : const Color(0xdd000000),
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                wallpaper.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: selected ? colors.primary : colors.secondaryText,
+                ),
+              ),
+            ],
           ),
         ),
       ),

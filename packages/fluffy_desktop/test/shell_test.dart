@@ -2,8 +2,11 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/services.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'support.dart';
 
 const app = AppId('draft');
 
@@ -21,7 +24,7 @@ class FakeApps implements ApplicationProvider {
       Builder(
         builder: (_) {
           if (window.value == 1) builds++;
-          return TextField(key: ValueKey(window.value));
+          return InputText(key: ValueKey(window.value));
         },
       ),
     );
@@ -43,7 +46,7 @@ void main() {
   });
   Future<void> boot(WidgetTester t) async {
     await t.pumpWidget(
-      MaterialApp(
+      DesktopApp(
         home: FluffyDesktop(controller: c, keymap: keys),
       ),
     );
@@ -87,29 +90,29 @@ void main() {
     (t) async {
       final id = c.open(app)!;
       await boot(t);
-      await t.enterText(find.byType(TextField), 'K');
+      await t.enterText(find.byType(EditableText), 'K');
       await t.sendKeyEvent(LogicalKeyboardKey.keyK);
       expect(c.active?.id, id);
-      await t.tap(find.byTooltip('Window menu'));
+      await t.tap(findTooltip('Window menu'));
       await t.pumpAndSettle();
       await t.tap(find.text('Snap right'));
       await t.pumpAndSettle();
       expect(c.active?.bounds.x, 400);
-      await t.tap(find.byTooltip('Maximize'));
+      await t.tap(findTooltip('Maximize'));
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('Restore'));
+      await t.tap(findTooltip('Restore'));
       await t.pumpAndSettle();
       expect(c.active?.bounds.x, 400);
       c.restore(id);
       expect(c.active?.bounds.x, 28);
       c.minimize(id);
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('Draft · 1'));
+      await t.tap(findTooltip('Draft · 1'));
       await t.pumpAndSettle();
       expect(find.text('K'), findsOneWidget);
       expect(keys.assign(DesktopCommand.launcher, 'B'), isTrue);
       expect(keys.assign(DesktopCommand.close, 'B'), isFalse);
-      await t.tap(find.byType(TextField));
+      await t.tap(find.byType(EditableText));
       await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
       await t.sendKeyEvent(LogicalKeyboardKey.keyB);
@@ -122,13 +125,13 @@ void main() {
   testWidgets('launcher search, close and cycling keep input local', (t) async {
     final one = c.open(app)!;
     await boot(t);
-    await t.tap(find.byTooltip('Launcher'));
+    await t.tap(findTooltip('Launcher'));
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField).last, 'draft');
+    await t.enterText(find.byType(EditableText).last, 'draft');
     await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
     expect(c.windows.length, 2);
-    await t.tap(find.byType(TextField).last);
+    await t.tap(find.byType(EditableText).last);
     await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.keyY);
@@ -143,7 +146,7 @@ void main() {
     await t.binding.setSurfaceSize(const Size(216, 165));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpAndSettle();
-    expect(find.byTooltip('Close').hitTestable(), findsOneWidget);
+    expect(findTooltip('Close').hitTestable(), findsOneWidget);
     expect(c.active!.bounds.width, 216);
   });
   testWidgets('two hosts reuse IDs independently', (t) async {
@@ -152,7 +155,7 @@ void main() {
     final id = c.open(app)!;
     expect(other.open(app), id);
     await t.pumpWidget(
-      MaterialApp(
+      DesktopApp(
         home: Row(
           children: [
             Expanded(
@@ -170,14 +173,14 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(
-      Theme.of(t.element(find.text('Draft').first)).brightness,
+      FluffyTheme.of(t.element(find.text('Draft').first)).brightness,
       Brightness.dark,
     );
     expect(
-      Theme.of(t.element(find.text('Draft').last)).brightness,
+      FluffyTheme.of(t.element(find.text('Draft').last)).brightness,
       Brightness.light,
     );
-    await t.tap(find.byType(TextField).first);
+    await t.tap(find.byType(EditableText).first);
     await t.pump();
     expect(c.active!.focus.hasFocus, isTrue);
     expect(other.active!.focus.hasFocus, isFalse);

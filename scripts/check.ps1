@@ -14,10 +14,19 @@ function Invoke-DesktopCheck([string]$Tool, [string[]]$Arguments) {
 
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    if (-not (Test-Path -LiteralPath 'packages/sofluffy_ui/pubspec.yaml')) {
+        throw 'Initialize the sofluffy_ui submodule first: git submodule update --init'
+    }
+    # The UI is built on sofluffy_ui alone.
+    $material = Get-ChildItem packages/fluffy_*, examples/playground -Recurse -Include *.dart, pubspec.yaml |
+        Where-Object FullName -NotMatch '[\\/](build|\.dart_tool|ephemeral)[\\/]' |
+        Select-String -Pattern 'material_ui|cupertino_ui|package:flutter/(material|cupertino)'
+    if ($material) { throw "Use sofluffy_ui instead of Material or Cupertino.`n$($material -join "`n")" }
+
     $resolve = @('pub', 'get')
     if ($Offline) { $resolve += '--offline' }
     Invoke-DesktopCheck flutter $resolve
-    Invoke-DesktopCheck dart @('format', '--output=none', '--set-exit-if-changed', 'packages', 'examples/playground/lib', 'examples/playground/test')
+    Invoke-DesktopCheck dart @('format', '--output=none', '--set-exit-if-changed', 'packages/fluffy_desktop_core', 'packages/fluffy_design', 'packages/fluffy_window_manager', 'packages/fluffy_desktop', 'examples/playground/lib', 'examples/playground/test')
     Invoke-DesktopCheck dart @('analyze', '--fatal-infos')
 
     $members = @(

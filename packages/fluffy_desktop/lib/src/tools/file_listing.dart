@@ -14,7 +14,7 @@ class _FileListing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final scale = MediaQuery.textScalerOf(context).scale(14);
     final folders = entries.where((e) => e.folder).toList();
     final files = entries.where((e) => !e.folder).toList();
@@ -103,8 +103,7 @@ class _FileButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(11);
+    final colors = context.palette;
     final symbol = SizedBox.square(
       dimension: grid ? 66 : 32,
       child: CustomPaint(
@@ -122,48 +121,38 @@ class _FileButton extends StatelessWidget {
         color: onTap == null ? colors.secondaryText : colors.onSurface,
       ),
     );
-    return Semantics(
-      button: onTap != null,
-      enabled: onTap != null,
-      child: Material(
-        color: grid ? colors.surfaceContainerLow : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: grid ? BorderSide(color: colors.hairline) : BorderSide.none,
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: grid ? 6 : 8,
-              vertical: 10,
-            ),
-            child: grid
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      symbol,
-                      const SizedBox(height: 10),
-                      Flexible(child: name),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      symbol,
-                      const SizedBox(width: 12),
-                      Expanded(child: name),
-                      if (item.folder)
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 19,
-                          color: colors.secondaryText,
-                        ),
-                    ],
+    // Without a preview a file is listed as a disabled button.
+    return DesktopButton(
+      onPressed: onTap,
+      scales: grid,
+      radius: 11,
+      width: grid ? double.infinity : null,
+      height: grid ? double.infinity : null,
+      background: grid ? colors.sidebar : null,
+      side: grid ? BorderSide(color: colors.hairline) : BorderSide.none,
+      padding: EdgeInsets.symmetric(horizontal: grid ? 6 : 8, vertical: 10),
+      child: grid
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                symbol,
+                const SizedBox(height: 10),
+                Flexible(child: name),
+              ],
+            )
+          : Row(
+              children: [
+                symbol,
+                const SizedBox(width: 12),
+                Expanded(child: name),
+                if (item.folder)
+                  Icon(
+                    LucideIcons.chevronRight,
+                    size: 19,
+                    color: colors.secondaryText,
                   ),
-          ),
-        ),
-      ),
+              ],
+            ),
     );
   }
 }
@@ -224,7 +213,7 @@ class _DocumentIcon extends CustomPainter {
       final ink = Color.lerp(accent, const Color(0xff35558c), .52)!;
       canvas.drawPath(
         paper,
-        paint..color = Color.lerp(ink, Colors.white, .83)!,
+        paint..color = Color.lerp(ink, FluffyColors.white, .83)!,
       );
       canvas.drawPath(
         Path()
@@ -232,7 +221,7 @@ class _DocumentIcon extends CustomPainter {
           ..lineTo(40, 17)
           ..lineTo(52, 17)
           ..close(),
-        paint..color = Color.lerp(ink, Colors.white, .40)!,
+        paint..color = Color.lerp(ink, FluffyColors.white, .40)!,
       );
       paint
         ..color = ink

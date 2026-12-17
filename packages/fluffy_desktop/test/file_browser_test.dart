@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/services.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'support.dart';
 
 const folder = (
   id: ResourceId('opaque://route?no-parent'),
@@ -60,9 +63,9 @@ void main() {
     double scale = 1,
   }) async {
     await t.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: MediaQuery(
+      DesktopApp(
+        home: KeyedSubtree(
+          child: MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(scale)),
             child: DesktopFileBrowser(
               provider: files,
@@ -93,17 +96,17 @@ void main() {
     await tap(t, find.text('Pictures'));
     expect(files.listCalls, [null, folder.id]);
     expect(find.text('This folder is empty'), findsOneWidget);
-    await tap(t, find.byTooltip('Back'));
-    await tap(t, find.byTooltip('Forward'));
+    await tap(t, findTooltip('Back'));
+    await tap(t, findTooltip('Forward'));
     expect(files.listCalls, [null, folder.id, null, folder.id]);
-    await tap(t, find.byTooltip('Up one level'));
+    await tap(t, findTooltip('Up one level'));
     await tap(t, find.text('Letter.txt'));
     expect(files.previews, [letter.id]);
     expect(find.text('A short message'), findsOneWidget);
     await tap(t, find.text('Edit a copy'));
     expect(copied, files.text);
-    expect(find.byTooltip('Search files'), findsNothing);
-    await tap(t, find.byTooltip('Home'));
+    expect(findTooltip('Search files'), findsNothing);
+    await tap(t, findTooltip('Home'));
     expect(find.text('3 items'), findsOneWidget);
   });
 
@@ -112,8 +115,8 @@ void main() {
   ) async {
     files.defer = true;
     await mount(t);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    await t.tap(find.byTooltip('Refresh'));
+    expect(find.byType(FluffySpinner), findsOneWidget);
+    await t.tap(findTooltip('Refresh'));
     await t.pump();
     expect(files.requests, hasLength(2));
     files.requests.last.complete([letter]);
@@ -122,7 +125,7 @@ void main() {
     files.requests.first.complete([folder]);
     await t.pumpAndSettle();
     expect(find.text('Pictures'), findsNothing);
-    await t.tap(find.byTooltip('Refresh'));
+    await t.tap(findTooltip('Refresh'));
     await t.pump();
     await t.pumpWidget(const SizedBox());
     files.requests.last.completeError(StateError('late reply'));
@@ -162,7 +165,7 @@ void main() {
     files = Files()..capabilities = {};
     await mount(t);
     expect(find.text('Browsing unavailable'), findsOneWidget);
-    expect(find.byTooltip('Refresh'), findsNothing);
+    expect(findTooltip('Refresh'), findsNothing);
     expect(files.listCalls, isEmpty);
   });
 
@@ -170,25 +173,25 @@ void main() {
     t,
   ) async {
     await mount(t);
-    await tap(t, find.byTooltip('List view'));
-    await tap(t, find.byTooltip('Grid view'));
-    await tap(t, find.byTooltip('Search files'));
-    await t.enterText(find.byType(TextField), 'letter');
+    await tap(t, findTooltip('List view'));
+    await tap(t, findTooltip('Grid view'));
+    await tap(t, findTooltip('Search files'));
+    await t.enterText(find.byType(EditableText), 'letter');
     await t.pumpAndSettle();
     expect(find.text('Pictures'), findsNothing);
     expect(find.text('Letter.txt'), findsOneWidget);
     expect(find.text('1 of 3 items'), findsOneWidget);
-    await t.enterText(find.byType(TextField), 'missing');
+    await t.enterText(find.byType(EditableText), 'missing');
     await t.pumpAndSettle();
     expect(find.text('No matching files'), findsOneWidget);
     expect(find.text('0 of 3 items'), findsOneWidget);
     await tap(t, find.text('Clear filter'));
     expect(find.text('Pictures'), findsOneWidget);
     expect(find.text('3 items'), findsOneWidget);
-    await t.tap(find.byType(TextField));
+    await t.tap(find.byType(EditableText));
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(EditableText), findsNothing);
     expect(files.listCalls, [null]);
   });
 
@@ -198,12 +201,12 @@ void main() {
     await t.binding.setSurfaceSize(const Size(284, 154));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await mount(t, scale: 1.9);
-    await tap(t, find.byTooltip('Grid view'));
-    await tap(t, find.byTooltip('List view'));
-    await tap(t, find.byTooltip('Search files'));
+    await tap(t, findTooltip('Grid view'));
+    await tap(t, findTooltip('List view'));
+    await tap(t, findTooltip('Search files'));
     await t.binding.setSurfaceSize(const Size(180, 90));
     await t.pumpAndSettle();
-    await tap(t, find.byTooltip('Close search'));
+    await tap(t, findTooltip('Close search'));
     expect(t.takeException(), isNull);
   });
 }

@@ -1,9 +1,11 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'sessions.dart';
 
-/// Either demo can also be mounted alone in a bounded MaterialApp.
+/// Either demo can also be mounted alone in a [DesktopApp].
 class DemoHost extends StatefulWidget {
   const DemoHost.local({super.key, this.visible = true, this.onSwitch})
     : _paired = false;
@@ -53,57 +55,53 @@ class _DemoHostState extends State<DemoHost> {
       children: [
         if (session is PairedSession) ...[
           if (connected)
-            PopupMenuButton<DemoScenario>(
-              tooltip: 'Demo controls',
-              onSelected: session.simulate,
-              icon: const Icon(Icons.tune_rounded, size: 19),
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  enabled: false,
-                  child: Text('Simulate a problem'),
-                ),
-                PopupMenuItem(
-                  value: DemoScenario.denied,
-                  child: Text('Deny file access'),
-                ),
-                PopupMenuItem(
-                  value: DemoScenario.failedList,
-                  child: Text('Fail a folder request'),
-                ),
-                PopupMenuItem(
-                  value: DemoScenario.failedLaunch,
-                  child: Text('Fail viewer launch'),
-                ),
+            DesktopMenuButton(
+              label: 'Demo controls',
+              icon: LucideIcons.slidersHorizontal,
+              entries: () => [
+                for (final (scenario, label) in const [
+                  (DemoScenario.denied, 'Deny file access'),
+                  (DemoScenario.failedList, 'Fail a folder request'),
+                  (DemoScenario.failedLaunch, 'Fail viewer launch'),
+                ])
+                  MenuEntry(
+                    label: label,
+                    onSelected: () => session.simulate(scenario),
+                  ),
               ],
             ),
-          IconButton(
-            tooltip: connected ? 'Disconnect' : 'Reconnect',
+          DesktopIconButton(
+            label: connected ? 'Disconnect' : 'Reconnect',
+            icon: connected ? LucideIcons.link : LucideIcons.unlink,
             onPressed: session.toggleConnection,
-            icon: Icon(
-              connected ? Icons.link_rounded : Icons.link_off_rounded,
-              size: 20,
-            ),
           ),
         ],
         if (widget.onSwitch != null)
-          MergeSemantics(
-            child: Tooltip(
-              message: widget._paired ? 'Switch to Otter' : 'Switch to Ferret',
-              child: compact && widget._paired
-                  ? IconButton(
-                      onPressed: widget.onSwitch,
-                      icon: const Icon(Icons.swap_horiz_rounded),
-                    )
-                  : TextButton.icon(
-                      onPressed: widget.onSwitch,
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 19),
-                      label: Text(
-                        session.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-            ),
-          )
+          if (compact && widget._paired)
+            DesktopIconButton(
+              label: 'Switch to Otter',
+              icon: LucideIcons.arrowLeftRight,
+              onPressed: widget.onSwitch,
+            )
+          else
+            DesktopButton(
+              tooltip: widget._paired ? 'Switch to Otter' : 'Switch to Ferret',
+              onPressed: widget.onSwitch,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  const Icon(LucideIcons.arrowLeftRight, size: 18),
+                  Text(
+                    session.name,
+                    // The action names the button.
+                    semanticsLabel: '',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            )
         else
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -144,11 +142,7 @@ class _ConnectionCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.link_off_rounded,
-              size: 34,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            Icon(LucideIcons.unlink, size: 34, color: context.palette.primary),
             const SizedBox(height: 12),
             const Text(
               'Disconnected',
@@ -160,7 +154,11 @@ class _ConnectionCard extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
-            FilledButton(onPressed: reconnect, child: const Text('Reconnect')),
+            Button(
+              variant: ButtonVariant.primary,
+              onPressed: reconnect,
+              label: 'Reconnect',
+            ),
           ],
         ),
       ),

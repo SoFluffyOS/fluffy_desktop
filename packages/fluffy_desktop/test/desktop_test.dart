@@ -3,7 +3,10 @@ import 'package:flutter/gestures.dart'
     show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'support.dart';
 
 const notes = AppId('notes');
 const files = AppId('files');
@@ -22,7 +25,7 @@ class Apps implements ApplicationProvider {
   @override
   Future<WindowSurface> launch(AppId app, WindowId window) async =>
       WindowSurface(
-        app == notes ? const TextField() : Text('Content ${window.value}'),
+        app == notes ? const InputText() : Text('Content ${window.value}'),
         onFocus: (v) => focus[window] = v,
         onVisibility: (v) => visibility[window] = v,
         onSize: (size, _) => updates.add(size),
@@ -49,7 +52,7 @@ void main() {
     double scale = 1,
   }) async {
     await t.pumpWidget(
-      MaterialApp(
+      DesktopApp(
         home: MediaQuery(
           data: MediaQueryData(
             size: const Size(800, 600),
@@ -129,7 +132,7 @@ void main() {
     await start(t);
     void check(String name, String action, {bool selected = false}) {
       expect(
-        t.getSemantics(find.byTooltip(name)),
+        t.getSemantics(findTooltip(name)),
         isSemantics(
           label: name,
           hint: action,
@@ -142,15 +145,15 @@ void main() {
     }
 
     check('Open Notes', 'Launch');
-    await tap(t, find.byTooltip('Open Notes'));
+    await tap(t, findTooltip('Open Notes'));
     check('Notes · 1', 'Minimize', selected: true);
     controller.open(notes);
     await t.pumpAndSettle();
     check('Notes · 1', 'Activate');
     check('Notes · 2', 'Minimize', selected: true);
-    await tap(t, find.byTooltip('Notes · 2'));
+    await tap(t, findTooltip('Notes · 2'));
     check('Notes · 2', 'Restore');
-    await tap(t, find.byTooltip('Launcher'));
+    await tap(t, findTooltip('Launcher'));
     check('Notes · 1', 'Activate', selected: true);
   });
 
@@ -186,7 +189,7 @@ void main() {
     addTearDown(other.dispose);
     Future<void> build(DesktopController desktop) async {
       await t.pumpWidget(
-        MaterialApp(
+        DesktopApp(
           home: FluffyDesktop(
             controller: desktop,
             onReady: (value) {
@@ -219,7 +222,7 @@ void main() {
     (t) async {
       final id = controller.open(notes)!;
       await t.pumpWidget(
-        MaterialApp(
+        DesktopApp(
           home: FluffyDesktop(
             controller: controller,
             preferences: prefs,
@@ -228,8 +231,8 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.enterText(find.byType(TextField), 'Keep me');
-      await tap(t, find.byTooltip('Launcher'));
+      await t.enterText(find.byType(EditableText), 'Keep me');
+      await tap(t, findTooltip('Launcher'));
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(find.text('Search apps'), findsNothing);
@@ -237,7 +240,7 @@ void main() {
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(controller.active, isNull);
-      await tap(t, find.byTooltip('Notes · 1'));
+      await tap(t, findTooltip('Notes · 1'));
       expect(find.text('Keep me'), findsOneWidget);
     },
   );
@@ -251,9 +254,9 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetViewInsets);
       await t.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: FluffyDesktop(
+        DesktopApp(
+          home: KeyedSubtree(
+            child: FluffyDesktop(
               controller: controller,
               onReady: (desktop) => desktop.openWorkspace(notes),
             ),
@@ -262,11 +265,11 @@ void main() {
       );
       await t.pumpAndSettle();
       final normal = controller.active!.bounds;
-      await t.enterText(find.byType(TextField), 'Retained');
+      await t.enterText(find.byType(EditableText), 'Retained');
       t.view.viewInsets = const FakeViewPadding(bottom: 344);
       await t.pumpAndSettle();
       expect(controller.active!.bounds.height, lessThan(normal.height));
-      await tap(t, find.byTooltip('Open Files'));
+      await tap(t, findTooltip('Open Files'));
       expect(controller.active!.app.id, files);
       expect(controller.active!.bounds.height, lessThan(normal.height));
       expect(controller.active!.record.bounds, normal);
@@ -315,7 +318,7 @@ void main() {
       final id = controller.open(notes)!;
       await start(t);
       final window = controller.getWindow(id)!;
-      await t.enterText(find.byType(TextField), 'select this text');
+      await t.enterText(find.byType(EditableText), 'select this text');
       final editable = t.widget<EditableText>(find.byType(EditableText));
       const selection = TextSelection(baseOffset: 1, extentOffset: 7);
       editable.controller.selection = selection;
@@ -379,10 +382,10 @@ void main() {
   ) async {
     final id = controller.open(notes)!;
     await start(t);
-    await t.tap(find.byType(TextField));
+    await t.tap(find.byType(EditableText));
     await t.pumpAndSettle();
     expect(apps.focus[id], isTrue);
-    await tap(t, find.byTooltip('Launcher'));
+    await tap(t, findTooltip('Launcher'));
     expect(apps.focus[id], isFalse);
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
@@ -392,7 +395,7 @@ void main() {
     expect(apps.focus[id], isFalse);
     await start(t);
     expect(apps.visibility[id], isTrue);
-    await tap(t, find.byTooltip('Launcher'));
+    await tap(t, findTooltip('Launcher'));
     controller.setAccess(Access.disconnected);
     await t.pumpAndSettle();
     controller.setAccess(Access.available);
@@ -411,8 +414,8 @@ void main() {
       controller.open(notes);
     }
     await start(t);
-    final first = find.byTooltip('Notes · 1').hitTestable();
-    final last = find.byTooltip('Notes · 16').hitTestable();
+    final first = findTooltip('Notes · 1').hitTestable();
+    final last = findTooltip('Notes · 16').hitTestable();
     expect(first, findsNothing);
     expect(last, findsOneWidget);
     await t.sendEventToBinding(
@@ -432,16 +435,17 @@ void main() {
     'a host supplies a launcher, tray, wallpaper and access message',
     (t) async {
       await t.pumpWidget(
-        MaterialApp(
+        DesktopApp(
           home: FluffyDesktop(
             controller: controller,
             preferences: prefs,
             showClock: false,
             wallpaper: const Text('Custom background'),
             systemTrayBuilder: (context) => const Text('Guest'),
-            launcherBuilder: (context, launch) => TextButton(
+            launcherBuilder: (context, launch) => Button(
+              variant: ButtonVariant.ghost,
               onPressed: () => launch(files),
-              child: const Text('Browse samples'),
+              label: 'Browse samples',
             ),
             accessBuilder: (context, access) => Text('Guest ${access.name}'),
           ),
@@ -450,7 +454,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Guest'), findsOneWidget);
       expect(find.text('Custom background'), findsOneWidget);
-      await tap(t, find.byTooltip('Launcher'));
+      await tap(t, findTooltip('Launcher'));
       expect(find.text('Search apps'), findsNothing);
       await tap(t, find.text('Browse samples'));
       expect(find.text('Browse samples'), findsNothing);
@@ -458,7 +462,7 @@ void main() {
       controller.setAccess(Access.denied);
       await t.pumpAndSettle();
       expect(find.text('Guest denied'), findsOneWidget);
-      expect(find.byTooltip('Launcher'), findsNothing);
+      expect(findTooltip('Launcher'), findsNothing);
     },
   );
 
@@ -467,7 +471,7 @@ void main() {
   ) async {
     final id = controller.open(notes)!;
     await start(t);
-    await tap(t, find.byType(TextField));
+    await tap(t, find.byType(EditableText));
     expect(apps.focus[id], isTrue);
     final lifecycle = t.binding.handleAppLifecycleStateChanged;
     try {
@@ -492,22 +496,22 @@ void main() {
   ) async {
     final id = controller.open(notes)!;
     await start(t);
-    await t.longPress(find.byTooltip('Notes · 1'));
+    await t.longPress(findTooltip('Notes · 1'));
     await t.pumpAndSettle();
     await tap(t, find.text('Unpin from dock'));
     expect(prefs.isPinned(notes), isFalse);
-    expect(find.byTooltip('Notes · 1'), findsOneWidget);
+    expect(findTooltip('Notes · 1'), findsOneWidget);
     controller.close(id);
     await t.pumpAndSettle();
-    expect(find.byTooltip('Open Notes'), findsNothing);
-    await tap(t, find.byTooltip('Launcher'));
+    expect(findTooltip('Open Notes'), findsNothing);
+    await tap(t, findTooltip('Launcher'));
     await t.longPress(find.text('Notes').last);
     await t.pumpAndSettle();
     await tap(t, find.text('Pin to dock'));
     expect(prefs.isPinned(notes), isTrue);
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
-    expect(find.byTooltip('Open Notes'), findsOneWidget);
+    expect(findTooltip('Open Notes'), findsOneWidget);
   });
 
   testWidgets(
@@ -519,12 +523,12 @@ void main() {
       controller.maximize(id);
       await t.pumpAndSettle();
       expect(controller.active?.bounds.height, 600);
-      expect(find.byTooltip('Launcher'), findsNothing);
-      await tap(t, find.byTooltip('Show dock'));
-      expect(find.byTooltip('Launcher'), findsOneWidget);
-      await tap(t, find.byTooltip('Hide dock'));
-      await tap(t, find.byTooltip('Restore'));
-      expect(find.byTooltip('Launcher'), findsOneWidget);
+      expect(findTooltip('Launcher'), findsNothing);
+      await tap(t, findTooltip('Show dock'));
+      expect(findTooltip('Launcher'), findsOneWidget);
+      await tap(t, findTooltip('Hide dock'));
+      await tap(t, findTooltip('Restore'));
+      expect(findTooltip('Launcher'), findsOneWidget);
       expect(controller.workArea.height, lessThan(600));
     },
   );
@@ -535,7 +539,7 @@ void main() {
     controller.open(files);
     prefs.keymap.profile = ShortcutProfile.navigation;
     await start(t, snap: false);
-    await tap(t, find.byTooltip('Window menu'));
+    await tap(t, findTooltip('Window menu'));
     expect(find.text('Snap left'), findsNothing);
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
@@ -555,7 +559,7 @@ void main() {
     (t) async {
       apps.applications = const [];
       await start(t, scale: 1.6);
-      await tap(t, find.byTooltip('Launcher'));
+      await tap(t, findTooltip('Launcher'));
       expect(find.text('No apps available'), findsOneWidget);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
@@ -566,8 +570,8 @@ void main() {
       await t.binding.setSurfaceSize(const Size(250, 245));
       addTearDown(() => t.binding.setSurfaceSize(null));
       await t.pumpAndSettle();
-      expect(find.byTooltip('Close').hitTestable(), findsOneWidget);
-      expect(find.byTooltip('Launcher').hitTestable(), findsOneWidget);
+      expect(findTooltip('Close').hitTestable(), findsOneWidget);
+      expect(findTooltip('Launcher').hitTestable(), findsOneWidget);
     },
   );
 }

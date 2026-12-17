@@ -1,7 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:playground/main.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'support.dart';
 
 void main() {
   testWidgets('local draft, remote files, disconnect and reconnect', (t) async {
@@ -12,35 +15,39 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await t.enterText(find.byType(TextField), 'Draft');
-    await tap(find.byTooltip('Minimize'));
-    await tap(find.byTooltip('Notes · 1'));
+    await t.enterText(find.byType(EditableText), 'Draft');
+    await tap(findTooltip('Minimize'));
+    await tap(findTooltip('Notes · 1'));
     expect(find.text('Draft'), findsOneWidget);
-    await t.showKeyboard(find.byType(TextField));
+    await t.showKeyboard(find.byType(EditableText));
     await t.pumpAndSettle();
     final editor = t.widget<EditableText>(find.byType(EditableText));
     expect(editor.focusNode.hasFocus, isTrue);
-    await tap(find.byTooltip('Open Files'));
+    await tap(findTooltip('Open Files'));
     expect(editor.focusNode.hasFocus, isFalse);
     expect(t.testTextInput.isVisible, isFalse);
     await tap(find.text('Documents'));
     expect(find.text('Ideas.txt'), findsOneWidget);
     await tap(find.text('Ideas.txt'));
     expect(find.textContaining('split view'), findsOneWidget);
-    await tap(find.byTooltip('Switch to Ferret'));
+    await tap(findTooltip('Switch to Ferret'));
     expect(find.textContaining('Simulated remote screen'), findsOneWidget);
-    await tap(find.byTooltip('Open Paired files'));
+    await tap(findTooltip('Open Paired files'));
     await tap(find.text('Downloads'));
     expect(find.text('Trip notes.txt'), findsOneWidget);
-    await tap(find.byTooltip('Disconnect'));
+    await tap(findTooltip('Disconnect'));
     expect(find.text('Disconnected'), findsOneWidget);
     expect(find.text('Trip notes.txt'), findsNothing);
-    await tap(find.byTooltip('Reconnect'));
+    await tap(findTooltip('Reconnect'));
     expect(find.text('Downloads'), findsOneWidget);
-    await tap(find.byTooltip('Switch to Otter'));
+    await tap(findTooltip('Switch to Otter'));
     expect(find.text('Draft'), findsOneWidget);
-    await tap(find.byTooltip('Notes · 1'));
-    await t.enterText(find.byType(TextField), 'Resumed');
+    await tap(findTooltip('Notes · 1'));
+    // The file preview behind the note is read-only text.
+    final note = find.byWidgetPredicate(
+      (widget) => widget is EditableText && !widget.readOnly,
+    );
+    await t.enterText(note, 'Resumed');
     expect(find.text('Resumed'), findsOneWidget);
   });
   testWidgets('compact settings filter and light mode', (t) async {
@@ -48,15 +55,15 @@ void main() {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpWidget(const Playground());
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Open Settings'));
+    await t.tap(findTooltip('Open Settings'));
     await t.pumpAndSettle();
     await t.tap(find.text('Dark theme'));
     await t.pumpAndSettle();
     expect(
-      Theme.of(t.element(find.text('Dark theme'))).brightness,
+      FluffyTheme.of(t.element(find.text('Dark theme'))).brightness,
       Brightness.light,
     );
-    await t.enterText(find.byType(TextField).last, 'Next');
+    await t.enterText(find.byType(EditableText).last, 'Next');
     await t.pumpAndSettle();
     expect(find.text('Next window'), findsOneWidget);
     expect(find.text('Dark theme'), findsNothing);

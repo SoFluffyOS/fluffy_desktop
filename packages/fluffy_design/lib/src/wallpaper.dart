@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 enum DesktopWallpaper {
   aurora('Aurora', Color(0xff090e28), Color(0xff344ba6), Color(0xff633e9e)),
@@ -70,7 +71,7 @@ class _AuroraState extends State<Aurora> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = context.isDark;
     final shader = _shader;
     final interactive =
         widget.interactive && !MediaQuery.disableAnimationsOf(context);

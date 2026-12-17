@@ -1,6 +1,11 @@
 /// Theme, surfaces and compact controls for a desktop made of Flutter widgets.
 library;
 
+export 'src/app.dart';
 export 'src/appearance.dart';
+export 'src/buttons.dart';
 export 'src/controls.dart';
+export 'src/dialog.dart';
+export 'src/menu.dart';
+export 'src/text_area.dart';
 export 'src/wallpaper.dart';

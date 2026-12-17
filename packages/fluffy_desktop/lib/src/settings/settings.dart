@@ -2,7 +2,9 @@ import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import '../find_scope.dart';
 import '../preferences.dart';
@@ -35,9 +37,9 @@ class DesktopSettings extends StatefulWidget {
 }
 
 enum _Page {
-  appearance('Appearance', Icons.palette_outlined),
-  windows('Dock & windows', Icons.space_dashboard_outlined),
-  shortcuts('Shortcuts', Icons.keyboard_alt_outlined);
+  appearance('Appearance', LucideIcons.palette),
+  windows('Dock & windows', LucideIcons.panelsTopLeft),
+  shortcuts('Shortcuts', LucideIcons.keyboard);
 
   const _Page(this.label, this.icon);
   final String label;
@@ -110,7 +112,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       _Page.appearance,
       'Dark theme',
       'light mode color',
-      Icons.dark_mode_outlined,
+      LucideIcons.moon,
       prefs.dark,
       (v) => prefs.dark = v,
     );
@@ -130,7 +132,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       _Page.appearance,
       'Transparency',
       'blur frosted glass',
-      Icons.blur_on_rounded,
+      LucideIcons.droplets,
       prefs.translucent,
       (v) => prefs.translucent = v,
     );
@@ -138,7 +140,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       _Page.appearance,
       'Reduce motion',
       'disable animations accessibility',
-      Icons.motion_photos_off_outlined,
+      LucideIcons.zapOff,
       prefs.reduceMotion,
       (v) => prefs.reduceMotion = v,
     );
@@ -147,7 +149,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         _Page.windows,
         'Show clock',
         'date time',
-        Icons.schedule_rounded,
+        LucideIcons.clock,
         prefs.showClock,
         (v) => prefs.showClock = v,
       );
@@ -156,7 +158,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       _Page.windows,
       'Hide dock when maximized',
       'auto hide taskbar',
-      Icons.dock_outlined,
+      LucideIcons.panelBottom,
       prefs.hideDock,
       (v) => prefs.hideDock = v,
     );
@@ -165,7 +167,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         _Page.windows,
         'Snap at screen edges',
         'tile drag corners',
-        Icons.vertical_split_outlined,
+        LucideIcons.columns2,
         prefs.edgeSnap,
         (v) => prefs.edgeSnap = v,
       );
@@ -182,7 +184,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         _Page.windows,
         'Open saved layout at startup',
         'restore on start resume',
-        Icons.restore_page_outlined,
+        LucideIcons.history,
         prefs.restoreOnStart,
         (v) => prefs.restoreOnStart = v,
       );
@@ -216,31 +218,34 @@ class _DesktopSettingsState extends State<DesktopSettings> {
   }
 
   Widget _navigation(bool rail) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final links = [
       for (final page in _Page.values)
         Semantics(
           selected: _query.isEmpty && _page == page,
-          child: TextButton.icon(
+          child: DesktopButton(
             onPressed: () => _select(page),
-            style: TextButton.styleFrom(
-              alignment: Alignment.centerLeft,
-              foregroundColor: _query.isEmpty && _page == page
-                  ? colors.primary
-                  : colors.onSurface,
-              backgroundColor: _query.isEmpty && _page == page
-                  ? colors.selected
-                  : null,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              textStyle: const TextStyle(
-                fontFamily: DesktopStyle.font,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            scales: false,
+            color: _query.isEmpty && _page == page ? colors.primary : null,
+            background: _query.isEmpty && _page == page
+                ? colors.selected
+                : null,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              spacing: 8,
+              children: [
+                Icon(page.icon, size: 18),
+                Expanded(
+                  child: Text(
+                    page.label,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            icon: Icon(page.icon, size: 18),
-            label: Text(page.label),
           ),
         ),
     ];
@@ -248,7 +253,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       return Container(
         width: 178,
         decoration: BoxDecoration(
-          color: colors.surfaceContainerLow,
+          color: colors.sidebar,
           border: Border(right: BorderSide(color: colors.hairline)),
         ),
         child: SingleChildScrollView(
@@ -268,32 +273,29 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         builder: (context, box) {
           final em = MediaQuery.textScalerOf(context).scale(13);
           if (box.maxWidth < em * 23) {
-            return PopupMenuButton<_Page>(
-              tooltip: 'Choose section',
-              onSelected: _select,
-              initialValue: _page,
-              itemBuilder: (_) => [
+            return DesktopMenuButton(
+              label: 'Choose section',
+              color: colors.primary,
+              entries: () => [
                 for (final page in _Page.values)
-                  PopupMenuItem(value: page, child: Text(page.label)),
+                  MenuEntry(
+                    label: page.label,
+                    icon: page.icon,
+                    onSelected: () => _select(page),
+                  ),
               ],
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(_page.icon, color: colors.primary, size: 19),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _page.label,
-                        style: TextStyle(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+              child: Row(
+                children: [
+                  Icon(_page.icon, size: 19),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _page.label,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    const Icon(Icons.expand_more_rounded),
-                  ],
-                ),
+                  ),
+                  const Icon(LucideIcons.chevronDown, size: 18),
+                ],
               ),
             );
           }
@@ -304,21 +306,19 @@ class _DesktopSettingsState extends State<DesktopSettings> {
                   flex: page == _Page.windows ? 4 : 3,
                   child: Semantics(
                     selected: _page == page,
-                    child: TextButton(
+                    child: DesktopButton(
                       onPressed: () => _select(page),
-                      style: TextButton.styleFrom(
-                        foregroundColor: _page == page
-                            ? colors.primary
-                            : colors.onSurface,
-                        backgroundColor: _page == page ? colors.selected : null,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 11,
-                          horizontal: 3,
-                        ),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      scales: false,
+                      width: double.infinity,
+                      color: _page == page ? colors.primary : null,
+                      background: _page == page ? colors.selected : null,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 11,
+                        horizontal: 3,
                       ),
                       child: Text(
                         page.label,
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -351,7 +351,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     final rail = box.maxWidth >= 578 && !largeText;
     final short = box.maxHeight < (largeText ? 310 : 222);
     final inset = box.maxWidth < 340 ? 10.0 : 16.0;
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final terms = _query
         .split(RegExp(r'[\s+]+'))
         .where((v) => v.isNotEmpty)
@@ -458,19 +458,25 @@ class _SettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: colors.hairline),
+    final colors = context.palette;
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.sidebar,
         borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: colors.hairline),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, child) in children.indexed) ...[
-            if (index > 0) const Divider(indent: 13, endIndent: 13),
+            if (index > 0)
+              FluffyDivider(
+                extent: 1,
+                indent: 13,
+                endIndent: 13,
+                color: colors.hairline,
+              ),
             child,
           ],
         ],
@@ -522,34 +528,36 @@ class _LayoutPanelState extends State<_LayoutPanel> {
             'Save open apps and window positions. Drafts stay in memory.',
             style: TextStyle(
               fontSize: 12,
-              color: Theme.of(context).colorScheme.secondaryText,
+              color: context.palette.secondaryText,
             ),
           ),
           const SizedBox(height: 6),
           Wrap(
-            spacing: 4,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              TextButton(
+              Button(
+                variant: ButtonVariant.ghost,
                 onPressed: stored == null ? null : _save,
-                child: const Text('Save layout'),
+                label: 'Save layout',
               ),
-              TextButton(
+              Button(
+                variant: ButtonVariant.ghost,
                 onPressed: stored?.isEmpty == true ? null : _restore,
-                child: const Text('Restore layout'),
+                label: 'Restore layout',
               ),
             ],
           ),
-          if (status != null)
+          if (status != null) ...[
+            const SizedBox(height: 8),
             Semantics(
               liveRegion: true,
               child: Text(
                 status,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: context.palette.primary, fontSize: 12),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -565,13 +573,13 @@ class _PinnedApps extends StatelessWidget {
     title: 'Pinned apps',
     child: Wrap(
       spacing: 6,
-      runSpacing: 4,
+      runSpacing: 6,
       children: [
         for (final app in apps)
-          FilterChip(
-            label: Text(app.title),
+          ChoicePill(
+            label: app.title,
             selected: prefs.isPinned(app.id),
-            onSelected: (v) => prefs.pin(app.id, pinned: v),
+            onPressed: () => prefs.pin(app.id, pinned: !prefs.isPinned(app.id)),
           ),
       ],
     ),

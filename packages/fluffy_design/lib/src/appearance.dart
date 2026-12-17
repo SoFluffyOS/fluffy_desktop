@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// A host can use one of these accent pairs or pass its own seed to DesktopStyle.
 enum DesktopAccent {
@@ -16,17 +17,35 @@ enum DesktopAccent {
 }
 
 /// Neutral chrome leaves most of the color to app artwork and the wallpaper.
-extension DesktopPalette on ColorScheme {
-  bool get isDark => brightness == Brightness.dark;
-  Color get titleBar =>
-      isDark ? const Color(0xff2c2c2e) : const Color(0xfff2f2f7);
+/// Every tone follows the nearest [FluffyTheme], so a host can restyle the
+/// shell through the kit's own theme data.
+class DesktopPalette {
+  const DesktopPalette(this._theme);
+  final FluffyThemeData _theme;
+
+  ColorData get _colors => _theme.colors;
+  bool get isDark => _theme.isDark;
+  Color _pick(int dark, int light) => Color(isDark ? dark : light);
+
+  Color get primary => _colors.primary;
+  Color get onSurface => isDark ? _colors.neutral1 : _colors.neutral7;
+  Color get surface => isDark ? _colors.neutral7 : _colors.neutral1;
+  Color get raised => isDark ? _colors.neutral6 : _colors.neutral2;
+  Color get secondaryText => isDark ? _colors.neutral4 : _colors.neutral5;
+  Color get error => _pick(0xffff8a80, 0xffb3261e);
+
+  Color get titleBar => raised;
+  Color get sidebar => _pick(0xff222225, 0xfff8f8fc);
+  Color get solidPanel => _pick(0xff262629, 0xfff5f5f8);
+  Color get panel => _pick(0xd6202023, 0xe0fafafe);
+  Color get glass => _pick(0xa61c1c1e, 0xabffffff);
   Color get hairline => onSurface.withValues(alpha: isDark ? 0.12 : .10);
   Color get well => onSurface.withValues(alpha: isDark ? 0.085 : .055);
   Color get selected => primary.withValues(alpha: isDark ? 0.19 : .115);
-  Color get panel => isDark ? const Color(0xd6202023) : const Color(0xe0fafafe);
-  Color get glass => isDark ? const Color(0xa61c1c1e) : const Color(0xabffffff);
-  Color get secondaryText =>
-      isDark ? const Color(0xffb2b2be) : const Color(0xff606068);
+}
+
+extension DesktopPaletteContext on BuildContext {
+  DesktopPalette get palette => DesktopPalette(fluffyTheme);
 }
 
 class DesktopStyle {
@@ -40,110 +59,45 @@ class DesktopStyle {
   static const motion = Duration(milliseconds: 160);
   static const font = 'packages/fluffy_design/Inter';
 
-  ThemeData get theme {
-    final seed = ColorScheme.fromSeed(
-      seedColor: accent,
+  FluffyThemeData get theme {
+    final neutrals = dark ? _darkNeutrals : _lightNeutrals;
+    return FluffyThemeData(
       brightness: dark ? Brightness.dark : Brightness.light,
-    );
-    // Custom seeds must remain readable against the neutral chrome.
-    final luminance = accent.computeLuminance();
-    final usable = dark ? luminance > .31 : luminance < .20;
-    final primary = usable ? accent : seed.primary;
-    final scheme = seed.copyWith(
-      primary: primary,
-      onPrimary: dark ? const Color(0xff0e1421) : Colors.white,
-      surface: dark ? const Color(0xff1c1c1e) : Colors.white,
-      onSurface: dark ? const Color(0xfffafaff) : const Color(0xff1c1c1e),
-      onSurfaceVariant: dark
-          ? const Color(0xffc3c3cd)
-          : const Color(0xff53535d),
-      surfaceContainer: dark
-          ? const Color(0xff262629)
-          : const Color(0xfff5f5f8),
-      surfaceContainerHigh: dark
-          ? const Color(0xff2c2c2e)
-          : const Color(0xffeeeef2),
-      surfaceContainerHighest: dark
-          ? const Color(0xff3a3a3d)
-          : const Color(0xffe6e6ec),
-      surfaceContainerLow: dark
-          ? const Color(0xff222225)
-          : const Color(0xfff8f8fc),
-      outlineVariant: dark ? const Color(0xff414145) : const Color(0xffd9d9df),
-      outline: dark ? const Color(0xff9696a0) : const Color(0xff787882),
-    );
-    final outline = WidgetStateProperty.resolveWith<BorderSide?>(
-      (states) => states.contains(WidgetState.focused)
-          ? BorderSide(color: primary, width: 2)
-          : BorderSide.none,
-    );
-    final overlay = WidgetStateProperty.resolveWith<Color?>((states) {
-      if (states.contains(WidgetState.pressed)) return scheme.selected;
-      if (states.contains(WidgetState.hovered)) return scheme.well;
-      if (states.contains(WidgetState.focused)) {
-        return primary.withValues(alpha: .14);
-      }
-      return null;
-    });
-    final button = ButtonStyle(
-      side: outline,
-      overlayColor: overlay,
-      animationDuration: motion,
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
-    return ThemeData(
-      colorScheme: scheme,
-      fontFamily: font,
-      fontFamilyFallback: const ['Segoe UI', 'Roboto', 'sans-serif'],
-      scaffoldBackgroundColor: scheme.surface,
-      focusColor: primary.withValues(alpha: .22),
-      hoverColor: scheme.well,
-      dividerColor: scheme.hairline,
-      dividerTheme: DividerThemeData(
-        color: scheme.hairline,
-        space: 1,
-        thickness: 1,
-      ),
-      iconButtonTheme: IconButtonThemeData(style: button),
-      textButtonTheme: TextButtonThemeData(style: button),
-      listTileTheme: ListTileThemeData(
-        textColor: scheme.onSurface,
-        iconColor: scheme.secondaryText,
-        selectedColor: primary,
-        selectedTileColor: scheme.selected,
-        titleTextStyle: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: scheme.onSurface,
-        ),
-        subtitleTextStyle: TextStyle(fontSize: 12, color: scheme.secondaryText),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        minLeadingWidth: 20,
-        horizontalTitleGap: 12,
-      ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: scheme.surfaceContainerHigh,
-        surfaceTintColor: Colors.transparent,
-        elevation: 12,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: scheme.hairline),
-        ),
-        textStyle: TextStyle(fontSize: 13, color: scheme.onSurface),
-      ),
-      tooltipTheme: const TooltipThemeData(
-        waitDuration: Duration(milliseconds: 450),
-        showDuration: Duration(seconds: 2),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        border: InputBorder.none,
-        hintStyle: TextStyle(
-          color: scheme.secondaryText,
-          fontWeight: FontWeight.w400,
+      // Draw the kit's desktop layout on Android too. Touch targets follow
+      // the FluffyDensityScope that the shell sets from its size.
+      platform: TargetPlatform.linux,
+      typography: const TypographyData(fontFamily: font, bodyFontFamily: font),
+      // Custom seeds must remain readable against the neutral chrome.
+      colors: neutrals.copyWith(
+        primary: readableOn(
+          accent,
+          dark ? neutrals.neutral6 : neutrals.neutral2,
+          toward: dark ? neutrals.neutral1 : neutrals.neutral7,
         ),
       ),
     );
   }
+
+  static const _darkNeutrals = ColorData(
+    primary: Color(0xff65aeff),
+    secondary: Color(0xffb5a3ff),
+    neutral1: Color(0xfffafaff),
+    neutral2: Color(0xffe6e6ec),
+    neutral3: Color(0xffd9d9df),
+    neutral4: Color(0xffb2b2be),
+    neutral5: Color(0xff4a4a50),
+    neutral6: Color(0xff2c2c2e),
+    neutral7: Color(0xff1c1c1e),
+  );
+  static const _lightNeutrals = ColorData(
+    primary: Color(0xff0062cc),
+    secondary: Color(0xff6045bd),
+    neutral1: Color(0xffffffff),
+    neutral2: Color(0xfff2f2f7),
+    neutral3: Color(0xffe6e6ec),
+    neutral4: Color(0xffd1d1d6),
+    neutral5: Color(0xff606068),
+    neutral6: Color(0xff2c2c2e),
+    neutral7: Color(0xff1c1c1e),
+  );
 }

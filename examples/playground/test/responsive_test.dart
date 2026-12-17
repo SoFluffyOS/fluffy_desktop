@@ -1,9 +1,10 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:playground/demo.dart';
 import 'package:playground/sessions.dart';
+
+import 'support.dart';
 
 void main() {
   for (final paired in [false, true]) {
@@ -12,15 +13,12 @@ void main() {
       (t) async {
         await t.binding.setSurfaceSize(const Size(1200, 750));
         addTearDown(() => t.binding.setSurfaceSize(null));
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        t.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(highContrast: true);
+        addTearDown(t.platformDispatcher.clearAllTestValues);
         await t.pumpWidget(
-          MaterialApp(
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: const TextScaler.linear(2),
-                highContrast: true,
-              ),
-              child: child!,
-            ),
+          DesktopApp(
             home: paired ? const DemoHost.paired() : const DemoHost.local(),
           ),
         );
@@ -40,8 +38,8 @@ void main() {
         ]) {
           await t.binding.setSurfaceSize(size);
           await t.pumpAndSettle();
-          expect(find.byTooltip('Close').hitTestable(), findsWidgets);
-          await t.tap(find.byTooltip('Launcher'));
+          expect(findTooltip('Close').hitTestable(), findsWidgets);
+          await t.tap(findTooltip('Launcher'));
           await t.pumpAndSettle();
           expect(find.text('All apps'), findsOneWidget);
           await t.sendKeyEvent(LogicalKeyboardKey.escape);

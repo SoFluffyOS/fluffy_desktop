@@ -56,101 +56,42 @@ Future<void> _showChoices(
   Offset point,
   String title,
   List<_Item?> choices,
-) async {
-  final overlay = Overlay.of(context).context.findRenderObject();
-  if (overlay is! RenderBox) return;
+) {
   final controller = shell.controller;
-  final local = overlay.globalToLocal(point);
-  final palette = Theme.of(context).colorScheme;
   final compact =
-      overlay.size.width < 360 ||
+      MediaQuery.sizeOf(context).width < 360 ||
       MediaQuery.textScalerOf(context).scale(13) > 17;
-  final result = await showMenu<VoidCallback>(
-    context: context,
-    position: RelativeRect.fromRect(
-      local & Size.zero,
-      Offset.zero & overlay.size,
-    ),
-    semanticLabel: title,
-    constraints: BoxConstraints.tightFor(
-      width: math.min(
-        compact ? 220.0 : 292.0,
-        math.max(1.0, overlay.size.width - 24),
-      ),
-    ),
-    items: [
-      PopupMenuItem(
-        enabled: false,
-        height: 28,
-        child: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: palette.secondaryText,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      for (final item in choices)
-        if (item == null)
-          const PopupMenuDivider(height: 9)
-        else
-          PopupMenuItem(
-            value: item.run,
-            height: compact ? 44 : 36,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                Icon(
-                  item.icon,
-                  size: 17,
-                  color: item.shortcut == DesktopCommand.close
-                      ? palette.error
-                      : palette.secondaryText,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (!compact &&
-                    item.shortcut != null &&
-                    shell.shortcuts.binding(item.shortcut!) != null)
-                  Text(
-                    shell.shortcuts
-                        .label(item.shortcut!)
-                        .replaceAll(' + ', '+'),
-                    style: TextStyle(
-                      color: palette.secondaryText,
-                      fontSize: 11,
-                    ),
-                  ),
-              ],
-            ),
+  return showDesktopMenu(
+    context,
+    position: point,
+    label: title,
+    // A null choice starts a new group.
+    entries: [
+      for (final (index, item) in choices.indexed)
+        if (item != null)
+          MenuEntry(
+            label: item.title,
+            icon: item.icon,
+            startsGroup: index > 0 && choices[index - 1] == null,
+            shortcut:
+                compact ||
+                    item.shortcut == null ||
+                    shell.shortcuts.binding(item.shortcut!) == null
+                ? null
+                : shell.shortcuts.label(item.shortcut!).replaceAll(' + ', '+'),
+            onSelected: item.run,
           ),
     ],
+    canRun: () =>
+        shell.mounted && controller == shell.controller && shell.available,
   );
-  if (!shell.mounted ||
-      !context.mounted ||
-      controller != shell.controller ||
-      !shell.available) {
-    return;
-  }
-  result?.call();
 }
 
 _Item _pinChoice(_DesktopState shell, AppId app) {
   final pinned = shell.preferences.isPinned(app);
   return _choice(
     pinned ? 'Unpin from dock' : 'Pin to dock',
-    pinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
+    pinned ? LucideIcons.pinOff : LucideIcons.pin,
     () => shell.preferences.pin(app, pinned: !pinned),
   );
 }
@@ -165,7 +106,7 @@ void _appMenu(
     _showChoices(context, shell, point, app.title, [
       _choice(
         app.multiple ? 'Open new window' : 'Open',
-        Icons.open_in_new_rounded,
+        LucideIcons.externalLink,
         () => shell.launch(app.id),
       ),
       _pinChoice(shell, app.id),
@@ -196,32 +137,24 @@ void _windowMenu(
         if (app.multiple)
           _choice(
             'Open new window',
-            Icons.open_in_new_rounded,
+            LucideIcons.externalLink,
             () => shell.launch(app.id),
           ),
         null,
       ],
       if (window.minimized || window.placement != Placement.floating)
-        action('Restore', Icons.filter_none_rounded, DesktopCommand.restore),
+        action('Restore', LucideIcons.copy, DesktopCommand.restore),
       if (!window.minimized)
-        action('Minimize', Icons.remove_rounded, DesktopCommand.minimize),
+        action('Minimize', LucideIcons.minus, DesktopCommand.minimize),
       if (window.placement != Placement.maximized)
-        action('Maximize', Icons.crop_square_rounded, DesktopCommand.maximize),
+        action('Maximize', LucideIcons.square, DesktopCommand.maximize),
       if (shell.widget.allowSnap) ...[
         null,
-        action(
-          'Snap left',
-          Icons.align_horizontal_left_rounded,
-          DesktopCommand.left,
-        ),
-        action(
-          'Snap right',
-          Icons.align_horizontal_right_rounded,
-          DesktopCommand.right,
-        ),
+        action('Snap left', LucideIcons.panelLeft, DesktopCommand.left),
+        action('Snap right', LucideIcons.panelRight, DesktopCommand.right),
       ],
       null,
-      action('Close', Icons.close_rounded, DesktopCommand.close),
+      action('Close', LucideIcons.x, DesktopCommand.close),
     ]),
   );
 }
@@ -234,34 +167,32 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
     _showChoices(context, shell, point, 'Desktop', [
       _choice(
         'Show launcher',
-        Icons.search_rounded,
+        LucideIcons.search,
         shell.toggleLauncher,
         DesktopCommand.launcher,
       ),
       if (shell.widget.settingsId case final id?)
         _choice(
           'Settings',
-          Icons.settings_outlined,
+          LucideIcons.settings,
           () => shell.launch(id),
           DesktopCommand.settings,
         ),
       if (shell.widget.style == null)
         _choice(
           preferences.dark ? 'Use light theme' : 'Use dark theme',
-          preferences.dark
-              ? Icons.light_mode_outlined
-              : Icons.dark_mode_outlined,
+          preferences.dark ? LucideIcons.sun : LucideIcons.moon,
           () => preferences.dark = !preferences.dark,
         ),
       if (shell.widget.allowSnap &&
           visible.length >= 2 &&
           controller.workArea.width >= 2 * Bounds.minimumWidth)
-        _choice('Arrange side by side', Icons.vertical_split_rounded, () {
+        _choice('Arrange side by side', LucideIcons.columns2, () {
           controller.snap(visible[visible.length - 2].id, left: true);
           controller.snap(visible.last.id, left: false);
         }),
       if (visible.isNotEmpty)
-        _choice('Minimize all', Icons.desktop_windows_outlined, () {
+        _choice('Minimize all', LucideIcons.monitor, () {
           for (final window in visible) {
             controller.minimize(window.id);
           }

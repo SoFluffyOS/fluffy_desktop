@@ -9,7 +9,7 @@ class _Dock extends StatelessWidget {
 
   Widget _build(BuildContext context, BoxConstraints box) {
     final compact = box.maxWidth < 530;
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final canHide = shell.hideDock && !shell._launcher;
     final showClock = shell.widget.showClock && shell.preferences.showClock;
     final applications = shell.available
@@ -45,7 +45,12 @@ class _Dock extends StatelessWidget {
               multiple: windows[app.id]!.length > 1,
             ),
     ];
-    const divider = VerticalDivider(width: 14, indent: 16, endIndent: 16);
+    final divider = FluffyDivider.vertical(
+      extent: 14,
+      indent: 16,
+      endIndent: 16,
+      color: colors.hairline,
+    );
 
     final width = math.max(1.0, box.maxWidth - 16);
     final showTime = showClock && width >= (canHide ? 420 : 332);
@@ -85,25 +90,18 @@ class _Dock extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (shell.available)
-                        IconButton(
-                          tooltip: 'Launcher',
+                        DesktopIconButton(
+                          label: 'Launcher',
+                          icon: shell._launcher
+                              ? LucideIcons.x
+                              : LucideIcons.search,
                           onPressed: shell.toggleLauncher,
-                          style: IconButton.styleFrom(
-                            fixedSize: const Size.square(44),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            backgroundColor: shell._launcher
-                                ? colors.selected
-                                : colors.well,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          icon: Icon(
-                            shell._launcher
-                                ? Icons.close_rounded
-                                : Icons.search_rounded,
-                            size: 24,
-                          ),
+                          size: 44,
+                          iconSize: 22,
+                          radius: 12,
+                          background: shell._launcher
+                              ? colors.selected
+                              : colors.well,
                         ),
                       if (pinned.isNotEmpty || running.isNotEmpty) ...[
                         divider,
@@ -139,10 +137,10 @@ class _Dock extends StatelessWidget {
                         if (showTime) time,
                       ],
                       if (canHide)
-                        IconButton(
-                          tooltip: 'Hide dock',
+                        DesktopIconButton(
+                          label: 'Hide dock',
+                          icon: LucideIcons.chevronDown,
                           onPressed: shell._hideDock,
-                          icon: const Icon(Icons.expand_more),
                         ),
                     ],
                   ),
@@ -216,7 +214,7 @@ class _DockIconState extends State<_DockIcon> {
     final window = widget.window;
     final app = widget.app;
     final selected = window?.active ?? false;
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final chip = widget.compact ? 44.0 : 48.0;
     final iconSize = widget.compact ? 34.0 : 40.0;
     if (selected && !_selected) {
@@ -269,22 +267,16 @@ class _DockIconState extends State<_DockIcon> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                IconButton(
-                  style: IconButton.styleFrom(
-                    fixedSize: Size.square(chip),
-                    backgroundColor: selected ? colors.well : null,
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                  ),
+                DesktopButton(
+                  width: chip,
+                  height: chip,
+                  radius: 13,
+                  background: selected ? colors.well : null,
                   onPressed: press,
                   // Android can expose a tooltip separately from the button
                   // name. Keep this copy purely visual on every platform.
-                  icon: ExcludeSemantics(
-                    child: Tooltip(
-                      triggerMode: TooltipTriggerMode.manual,
+                  child: ExcludeSemantics(
+                    child: FluffyTooltip(
                       message: label,
                       child: SizedBox.square(
                         dimension: chip,
@@ -304,7 +296,7 @@ class _DockIconState extends State<_DockIcon> {
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
-                          color: colors.surfaceContainerHigh,
+                          color: colors.raised,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: colors.hairline),
                         ),
@@ -331,7 +323,7 @@ class _DockIconState extends State<_DockIcon> {
                         height: 4,
                         decoration: BoxDecoration(
                           color: window.minimized
-                              ? Colors.transparent
+                              ? FluffyColors.transparent
                               : selected
                               ? colors.primary
                               : colors.onSurface,
@@ -394,10 +386,8 @@ class _ClockState extends State<_Clock> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final time = TimeOfDay.fromDateTime(now).format(context);
-    final formats = MaterialLocalizations.of(context);
-    return Tooltip(
-      message: formats.formatFullDate(now),
+    return FluffyTooltip(
+      message: _fullDate(now),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: FittedBox(
@@ -407,7 +397,7 @@ class _ClockState extends State<_Clock> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                time,
+                _time(now, MediaQuery.alwaysUse24HourFormatOf(context)),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -416,10 +406,10 @@ class _ClockState extends State<_Clock> {
               ),
               if (!widget.compact)
                 Text(
-                  formats.formatShortDate(now),
+                  _shortDate(now),
                   style: TextStyle(
                     fontSize: 11,
-                    color: Theme.of(context).colorScheme.secondaryText,
+                    color: context.palette.secondaryText,
                   ),
                 ),
             ],
@@ -429,3 +419,40 @@ class _ClockState extends State<_Clock> {
     );
   }
 }
+
+const _months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const _days = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+String _time(DateTime now, bool twentyFour) {
+  final minute = '${now.minute}'.padLeft(2, '0');
+  if (twentyFour) return '${'${now.hour}'.padLeft(2, '0')}:$minute';
+  final hour = now.hour % 12;
+  return '${hour == 0 ? 12 : hour}:$minute ${now.hour < 12 ? 'AM' : 'PM'}';
+}
+
+String _shortDate(DateTime now) =>
+    '${_months[now.month - 1].substring(0, 3)} ${now.day}, ${now.year}';
+
+String _fullDate(DateTime now) =>
+    '${_days[now.weekday - 1]}, ${_months[now.month - 1]} ${now.day}, ${now.year}';

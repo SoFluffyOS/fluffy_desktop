@@ -1,6 +1,8 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'support.dart';
 
 void main() {
   Future<void> mount(
@@ -9,10 +11,9 @@ void main() {
     VoidCallback? onNew,
   }) async {
     await t.pumpWidget(
-      MaterialApp(
-        theme: const DesktopStyle().theme,
-        home: Scaffold(
-          body: DesktopTextEditor(initialText: initial, onNew: onNew),
+      DesktopApp(
+        home: KeyedSubtree(
+          child: DesktopTextEditor(initialText: initial, onNew: onNew),
         ),
       ),
     );
@@ -44,7 +45,7 @@ void main() {
     (t) async {
       await mount(t);
       const text = 'One\nCafe\u0301 👩🏽‍💻';
-      final field = find.byType(TextField);
+      final field = find.byType(EditableText);
       await t.showKeyboard(field);
       const value = TextEditingValue(
         text: text,
@@ -53,7 +54,7 @@ void main() {
       );
       t.testTextInput.updateEditingValue(value);
       await t.pump();
-      final controller = t.widget<TextField>(field).controller!;
+      final controller = t.widget<EditableText>(field).controller;
       expect(controller.value, value);
       final span = controller.buildTextSpan(
         context: t.element(field),
@@ -75,31 +76,31 @@ void main() {
     (t) async {
       int newDrafts = 0;
       await mount(t, initial: 'Sample', onNew: () => newDrafts++);
-      final field = find.byType(TextField);
+      final field = find.byType(EditableText);
       Future<void> tap(Finder button) async {
         await t.tap(button);
         await t.pumpAndSettle();
       }
 
-      final controller = t.widget<TextField>(field).controller!;
+      final controller = t.widget<EditableText>(field).controller;
       await t.tap(field);
       await t.pump(const Duration(milliseconds: 650));
       await t.enterText(field, 'First');
       await t.pump(const Duration(milliseconds: 650));
       await t.enterText(field, 'First\nAnother line');
       await t.pump(const Duration(milliseconds: 650));
-      await tap(find.byTooltip('Undo'));
+      await tap(findTooltip('Undo'));
       expect(controller.text, 'First');
-      await tap(find.byTooltip('Redo'));
+      await tap(findTooltip('Redo'));
       expect(controller.text, 'First\nAnother line');
       const selection = TextSelection(baseOffset: 2, extentOffset: 8);
       controller.selection = selection;
       await t.pump();
-      await tap(find.byTooltip('Text size'));
+      await tap(findTooltip('Text size'));
       await tap(find.text('Large'));
-      expect(t.widget<TextField>(field).style!.fontSize, 19);
+      expect(t.widget<EditableText>(field).style.fontSize, 19);
       expect(controller.selection, selection);
-      await tap(find.byTooltip('New note'));
+      await tap(findTooltip('New note'));
       expect(newDrafts, 1);
     },
   );
@@ -108,7 +109,7 @@ void main() {
     'keyboard-height changes leave the same editable and undo stack mounted',
     (t) async {
       await mount(t);
-      final field = find.byType(TextField);
+      final field = find.byType(EditableText);
       await t.enterText(field, 'Draft');
       await t.pumpAndSettle();
       final state = t.state<EditableTextState>(find.byType(EditableText));

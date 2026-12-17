@@ -3,10 +3,12 @@ import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:playground/demo.dart';
 import 'package:playground/main.dart';
 import 'package:playground/sessions.dart';
+
+import 'support.dart';
 
 void main() {
   Future<void> start(
@@ -29,15 +31,15 @@ void main() {
   testWidgets('both hosts can also run as standalone desktop consumers', (
     t,
   ) async {
-    await t.pumpWidget(const MaterialApp(home: DemoHost.local()));
+    await t.pumpWidget(const DesktopApp(home: DemoHost.local()));
     await t.pumpAndSettle();
     expect(find.byType(DesktopTextEditor), findsOneWidget);
-    expect(find.byTooltip('Switch to Ferret'), findsNothing);
-    await t.pumpWidget(const MaterialApp(home: DemoHost.paired()));
+    expect(findTooltip('Switch to Ferret'), findsNothing);
+    await t.pumpWidget(const DesktopApp(home: DemoHost.paired()));
     await t.pumpAndSettle();
     expect(find.textContaining('Simulated remote screen'), findsOneWidget);
-    expect(find.byTooltip('Disconnect'), findsOneWidget);
-    expect(find.byTooltip('Switch to Otter'), findsNothing);
+    expect(findTooltip('Disconnect'), findsOneWidget);
+    expect(findTooltip('Switch to Otter'), findsNothing);
   });
 
   testWidgets(
@@ -50,10 +52,10 @@ void main() {
       localPrefs.dark = false;
       localPrefs.keymap.unbind(DesktopCommand.close);
       await t.pumpAndSettle();
-      await t.enterText(find.byType(TextField), 'Private draft');
+      await t.enterText(find.byType(EditableText), 'Private draft');
       await t.pumpAndSettle();
       expect(a.focus.hasFocus, isTrue);
-      await tap(t, find.byTooltip('Switch to Ferret'));
+      await tap(t, findTooltip('Switch to Ferret'));
       final paired = host(t);
       final b = paired.controller.active!;
       expect(b.id, a.id);
@@ -68,10 +70,10 @@ void main() {
       expect(find.text('Private draft'), findsNothing);
       expect(find.text('Downloads'), findsOneWidget);
       expect(find.text('Documents'), findsNothing);
-      await tap(t, find.byTooltip('Show demo home screen'));
+      await tap(t, findTooltip('Show demo home screen'));
       await tap(t, find.text('Open paired files'));
       expect(paired.controller.active!.app.id, files);
-      await tap(t, find.byTooltip('Switch to Otter'));
+      await tap(t, findTooltip('Switch to Otter'));
       expect(host(t).controller, same(local.controller));
       expect(host(t).preferences!.dark, isFalse);
       expect(find.text('Private draft'), findsOneWidget);
@@ -96,7 +98,7 @@ void main() {
         await t.pumpAndSettle();
       }
 
-      await t.enterText(find.byType(TextField), 'Find my draft');
+      await t.enterText(find.byType(EditableText), 'Find my draft');
       await search();
       expect(find.text('Search this folder'), findsNothing);
       desktop.activate(browser.id);
@@ -120,16 +122,16 @@ void main() {
     t,
   ) async {
     await start(t);
-    await tap(t, find.byTooltip('Open Settings'));
+    await tap(t, findTooltip('Open Settings'));
     await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.keyF);
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
     final search = find.descendant(
       of: find.byType(DesktopSettings),
-      matching: find.byType(TextField),
+      matching: find.byType(EditableText),
     );
-    expect(t.widget<TextField>(search).focusNode!.hasFocus, isTrue);
+    expect(t.widget<EditableText>(search).focusNode.hasFocus, isTrue);
     await t.enterText(search, 'ctrl+shift+l');
     await t.pumpAndSettle();
     expect(find.text('Show launcher'), findsOneWidget);
@@ -137,7 +139,7 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
     expect(find.text('Dark theme'), findsOneWidget);
-    expect(t.widget<TextField>(search).controller!.text, isEmpty);
+    expect(t.widget<EditableText>(search).controller.text, isEmpty);
     expect(host(t).controller.active?.app.id, settings);
   });
 
@@ -147,7 +149,7 @@ void main() {
       await start(t);
       final desktop = host(t).controller;
       final original = desktop.active!;
-      await t.enterText(find.byType(TextField), 'Original note');
+      await t.enterText(find.byType(EditableText), 'Original note');
       await tap(t, find.text('Documents'));
       await tap(t, find.text('Ideas.txt'));
       await tap(t, find.text('Edit a copy'));
@@ -155,28 +157,28 @@ void main() {
       expect(copy.app.id, notes);
       expect(copy, isNot(same(original)));
       expect(find.byType(DesktopTextEditor), findsNWidgets(2));
-      final editor = t.widget<TextField>(find.byType(TextField).last);
-      expect(editor.controller!.text, contains('split view'));
-      await t.enterText(find.byType(TextField).last, 'Updated copy');
+      final editor = t.widget<EditableText>(find.byType(EditableText).last);
+      expect(editor.controller.text, contains('split view'));
+      await t.enterText(find.byType(EditableText).last, 'Updated copy');
       final floating = copy.bounds;
-      await tap(t, find.byTooltip('Window menu').last);
+      await tap(t, findTooltip('Window menu').last);
       await tap(t, find.text('Snap right'));
       expect(copy.placement, Placement.right);
-      await tap(t, find.byTooltip('Maximize').last);
+      await tap(t, findTooltip('Maximize').last);
       expect(copy.placement, Placement.maximized);
-      await tap(t, find.byTooltip('Minimize').last);
+      await tap(t, findTooltip('Minimize').last);
       expect(copy.minimized, isTrue);
-      await tap(t, find.byTooltip('Notes · ${copy.id.value}'));
+      await tap(t, findTooltip('Notes · ${copy.id.value}'));
       expect(copy.placement, Placement.maximized);
-      await tap(t, find.byTooltip('Restore').last);
+      await tap(t, findTooltip('Restore').last);
       expect(copy.placement, Placement.right);
       desktop.restore(copy.id);
       await t.pumpAndSettle();
       expect(copy.bounds, floating);
-      expect(editor.controller!.text, 'Updated copy');
+      expect(editor.controller.text, 'Updated copy');
       expect(find.text('Original note'), findsOneWidget);
       expect(find.textContaining('split view'), findsOneWidget);
-      await tap(t, find.byTooltip('Close').last);
+      await tap(t, findTooltip('Close').last);
       expect(find.text('Updated copy'), findsNothing);
       expect(desktop.active!.app.id, files);
     },
@@ -186,10 +188,10 @@ void main() {
     'manual QA menu causes recoverable launch, access and file failures',
     (t) async {
       await start(t);
-      await tap(t, find.byTooltip('Switch to Ferret'));
+      await tap(t, findTooltip('Switch to Ferret'));
       final desktop = host(t).controller;
       final other = desktop.windows.first;
-      await tap(t, find.byTooltip('Demo controls'));
+      await tap(t, findTooltip('Demo controls'));
       await tap(t, find.text('Fail viewer launch'));
       expect(find.text('Could not launch app'), findsOneWidget);
       final failed = desktop.active!;
@@ -204,7 +206,7 @@ void main() {
         ('Deny file access', 'Access denied'),
         ('Fail a folder request', 'Could not load folder'),
       ]) {
-        await tap(t, find.byTooltip('Demo controls'));
+        await tap(t, findTooltip('Demo controls'));
         await tap(t, find.text(label));
         expect(find.text(error), findsOneWidget);
         await tap(t, find.text('Retry'));
@@ -214,7 +216,7 @@ void main() {
       desktop.close(failed.id);
       await t.pumpAndSettle();
       expect(desktop.access, Access.available);
-      expect(find.byTooltip('Disconnect'), findsOneWidget);
+      expect(findTooltip('Disconnect'), findsOneWidget);
       expect(find.text('Downloads'), findsOneWidget);
     },
   );
@@ -223,7 +225,7 @@ void main() {
     'right-clicking a background window leaves Escape with its menu',
     (t) async {
       await start(t);
-      await tap(t, find.byTooltip('Switch to Ferret'));
+      await tap(t, findTooltip('Switch to Ferret'));
       final desktop = host(t).controller;
       expect(desktop.active?.app.id, viewer);
 
@@ -244,17 +246,17 @@ void main() {
 
   testWidgets('reconnection leaves the custom layout untouched', (t) async {
     await start(t);
-    await tap(t, find.byTooltip('Switch to Ferret'));
+    await tap(t, findTooltip('Switch to Ferret'));
     final desktop = host(t).controller;
     desktop.saveLayout();
     final saved = desktop.store!.read();
     final old = desktop.active!;
     desktop.maximize(old.id);
     await t.pumpAndSettle();
-    await tap(t, find.byTooltip('Disconnect'));
+    await tap(t, findTooltip('Disconnect'));
     expect(desktop.windows, isEmpty);
     expect(desktop.store!.read(), saved);
-    expect(find.byTooltip('Demo controls'), findsNothing);
+    expect(findTooltip('Demo controls'), findsNothing);
     await tap(t, find.text('Reconnect'));
     expect(desktop.active!.id, isNot(old.id));
     expect(desktop.active!.placement, Placement.maximized);
@@ -269,7 +271,7 @@ void main() {
     (t) async {
       await start(t);
       final desktop = host(t).controller;
-      await t.enterText(find.byType(TextField), 'HLKYME');
+      await t.enterText(find.byType(EditableText), 'HLKYME');
       await t.sendKeyEvent(LogicalKeyboardKey.keyL);
       await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await t.sendKeyEvent(LogicalKeyboardKey.keyA);
@@ -300,36 +302,31 @@ void main() {
       addTearDown(t.view.resetDevicePixelRatio);
       addTearDown(t.view.resetPhysicalSize);
       await start(t, size: const Size(412, 836));
-      await tap(t, find.byTooltip('Open Settings'));
+      await tap(t, findTooltip('Open Settings'));
       await tap(t, find.text('Shortcuts'));
       await tap(t, find.text('Navigation'));
-      await t.enterText(find.byType(TextField).last, 'launch');
+      await t.enterText(find.byType(EditableText).last, 'launch');
       await t.pumpAndSettle();
-      final field = t.widget<TextField>(find.byType(TextField).last);
-      expect(field.focusNode!.hasFocus, isTrue);
+      final field = t.widget<EditableText>(find.byType(EditableText).last);
+      expect(field.focusNode.hasFocus, isTrue);
       await t.binding.setSurfaceSize(const Size(412, 315));
       await t.pumpAndSettle();
-      expect(field.focusNode!.hasFocus, isTrue);
+      expect(field.focusNode.hasFocus, isTrue);
       expect(find.text('Show launcher'), findsOneWidget);
       await t.binding.setSurfaceSize(const Size(412, 836));
       await t.pumpAndSettle();
-      await tap(t, find.byTooltip('Switch to Ferret'));
+      await tap(t, findTooltip('Switch to Ferret'));
       expect(
-        t.getSemantics(
-          find.descendant(
-            of: find.byTooltip('Switch to Otter'),
-            matching: find.byType(IconButton),
-          ),
-        ),
+        t.getSemantics(findTooltip('Switch to Otter')),
         isSemantics(
           tooltip: 'Switch to Otter',
           isButton: true,
           hasTapAction: true,
         ),
       );
-      await tap(t, find.byTooltip('Disconnect'));
-      await tap(t, find.byTooltip('Reconnect'));
-      await tap(t, find.byTooltip('Switch to Otter'));
+      await tap(t, findTooltip('Disconnect'));
+      await tap(t, findTooltip('Reconnect'));
+      await tap(t, findTooltip('Switch to Otter'));
       expect(host(t).preferences!.keymap.profile, ShortcutProfile.navigation);
       expect(find.text('Show launcher'), findsOneWidget);
     },

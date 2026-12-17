@@ -115,7 +115,7 @@ class _LauncherState extends State<_Launcher> {
     child: Text(
       label,
       style: TextStyle(
-        color: Theme.of(context).colorScheme.secondaryText,
+        color: context.palette.secondaryText,
         fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
@@ -123,24 +123,32 @@ class _LauncherState extends State<_Launcher> {
   );
 
   Widget _chip(Application app, VoidCallback onPressed, {WindowId? window}) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final title = window == null ? app.title : '${app.title} · ${window.value}';
-    return TextButton.icon(
+    return DesktopButton(
       onPressed: onPressed,
-      icon: shell.icon(app.id, 26),
-      label: Text(title, overflow: TextOverflow.ellipsis),
-      style: TextButton.styleFrom(
-        foregroundColor: colors.onSurface,
-        backgroundColor: colors.well,
-        padding: const EdgeInsetsDirectional.fromSTEB(7, 6, 12, 6),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+      background: colors.well,
+      padding: const EdgeInsets.fromLTRB(7, 6, 12, 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          shell.icon(app.id, 26),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _icon(Application app, int index) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final selected = index == _index;
     final pinned = shell.preferences.isPinned(app.id);
     if (selected && _index > 0) {
@@ -159,22 +167,19 @@ class _LauncherState extends State<_Launcher> {
       child: Semantics(
         selected: selected,
         hint: pinned ? 'Pinned to dock' : 'Not pinned',
-        child: TextButton(
+        child: DesktopButton(
           onPressed: () => shell.launch(app.id),
-          style: TextButton.styleFrom(
-            backgroundColor: selected ? colors.selected : null,
-            side: selected
-                ? BorderSide(
-                    color: colors.primary.withValues(alpha: .75),
-                    width: 1.4,
-                  )
-                : BorderSide.none,
-            foregroundColor: colors.onSurface,
-            padding: const EdgeInsets.all(6),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(13),
-            ),
-          ),
+          width: double.infinity,
+          height: double.infinity,
+          radius: 13,
+          padding: const EdgeInsets.all(6),
+          background: selected ? colors.selected : null,
+          side: selected
+              ? BorderSide(
+                  color: colors.primary.withValues(alpha: .75),
+                  width: 1.4,
+                )
+              : BorderSide.none,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -210,7 +215,7 @@ class _LauncherState extends State<_Launcher> {
         .whereType<Application>()
         .take(4)
         .toList();
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final binding = shell.shortcuts.binding(DesktopCommand.launcher);
     return LayoutBuilder(
       builder: (context, box) {
@@ -230,7 +235,6 @@ class _LauncherState extends State<_Launcher> {
                   controller: _query,
                   focusNode: _search,
                   hint: 'Search apps',
-                  autofocus: true,
                   onSubmitted: (_) => _submit(),
                   trailing: compact || binding == null
                       ? null
@@ -307,7 +311,7 @@ class _LauncherState extends State<_Launcher> {
               ),
               if (!compact) ...[
                 const SizedBox(height: 12),
-                const Divider(),
+                FluffyDivider(extent: 1, color: colors.hairline),
                 const SizedBox(height: 10),
                 Row(
                   children: [

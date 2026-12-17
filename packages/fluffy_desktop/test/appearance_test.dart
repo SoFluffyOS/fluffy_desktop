@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
@@ -22,7 +21,7 @@ void main() {
       shader.dispose();
       for (final background in DesktopWallpaper.values) {
         await tester.pumpWidget(
-          MaterialApp(home: Aurora(wallpaper: background)),
+          DesktopApp(home: Aurora(wallpaper: background)),
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);

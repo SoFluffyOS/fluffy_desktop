@@ -1,5 +1,6 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'files.dart';
 import 'viewer.dart';
@@ -28,10 +29,10 @@ sealed class DemoSession implements ApplicationProvider {
 
   Widget icon(AppId id, double size) {
     final (glyph, color) = switch (id) {
-      files => (Icons.folder_rounded, 0xffe49325),
-      notes => (Icons.edit_note_rounded, 0xff118d83),
-      viewer => (Icons.phone_android, 0xff7955de),
-      _ => (Icons.settings_rounded, 0xff59657d),
+      files => (LucideIcons.folder, 0xffe49325),
+      notes => (LucideIcons.notebookPen, 0xff118d83),
+      viewer => (LucideIcons.smartphone, 0xff7955de),
+      _ => (LucideIcons.settings, 0xff59657d),
     };
     return AppTile(glyph, Color(color), size: size);
   }
@@ -160,7 +161,7 @@ final class PairedSession extends DemoSession {
             provider: fileSystem,
             rootLabel: 'Pixel 9',
             sourceLabel: 'Simulated paired files',
-            sourceIcon: Icons.phone_android_rounded,
+            sourceIcon: LucideIcons.smartphone,
           ),
         );
       case viewer:

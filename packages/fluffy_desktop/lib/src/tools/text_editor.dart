@@ -1,5 +1,7 @@
 import 'package:fluffy_design/fluffy_design.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// A private, in-memory draft. Give each open window its own editor.
 /// [initialText] is only read when the editor first mounts.
@@ -44,32 +46,23 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     super.dispose();
   }
 
-  Widget _toolbar(ColorScheme colors, double width) {
+  Widget _toolbar(DesktopPalette colors, double width) {
     Widget action(String label, IconData icon, VoidCallback? callback) =>
-        IconButton(
-          tooltip: label,
-          onPressed: callback,
-          icon: Icon(icon, size: 19),
-          style: IconButton.styleFrom(
-            padding: const EdgeInsets.all(8),
-            minimumSize: const Size.square(38),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-        );
+        DesktopIconButton(label: label, icon: icon, onPressed: callback);
 
     return TextFieldTapRegion(
       child: Container(
         height: 51,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: colors.surfaceContainerLow,
+          color: colors.sidebar,
           border: Border(bottom: BorderSide(color: colors.hairline)),
         ),
         child: Row(
           children: [
             if (width >= 350) ...[
               const SizedBox(width: 6),
-              Icon(Icons.edit_note_rounded, color: colors.primary, size: 20),
+              Icon(LucideIcons.notebookPen, color: colors.primary, size: 20),
               const SizedBox(width: 8),
             ],
             Expanded(
@@ -90,58 +83,43 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                 children: [
                   action(
                     'Undo',
-                    Icons.undo_rounded,
+                    LucideIcons.undo2,
                     state.canUndo ? _undo.undo : null,
                   ),
                   action(
                     'Redo',
-                    Icons.redo_rounded,
+                    LucideIcons.redo2,
                     state.canRedo ? _undo.redo : null,
                   ),
                 ],
               ),
             ),
-            PopupMenuButton<double>(
-              tooltip: 'Text size',
-              icon: const Icon(Icons.text_fields_rounded, size: 20),
-              initialValue: _fontSize,
-              onSelected: (size) => setState(() => _fontSize = size),
-              itemBuilder: (_) => [
+            DesktopMenuButton(
+              label: 'Text size',
+              icon: LucideIcons.aLargeSmall,
+              entries: () => [
                 for (final (size, name) in const [
                   (14.0, 'Small'),
                   (16.0, 'Default'),
                   (19.0, 'Large'),
                   (23.0, 'Extra large'),
                 ])
-                  PopupMenuItem(
-                    value: size,
-                    child: Semantics(
-                      selected: _fontSize == size,
-                      child: Row(
-                        children: [
-                          Icon(
-                            _fontSize == size ? Icons.check_rounded : null,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 9),
-                          Flexible(
-                            child: Text(name, style: TextStyle(fontSize: size)),
-                          ),
-                        ],
-                      ),
-                    ),
+                  MenuEntry(
+                    label: name,
+                    icon: _fontSize == size ? LucideIcons.check : null,
+                    onSelected: () => setState(() => _fontSize = size),
                   ),
               ],
             ),
             if (widget.onNew != null)
-              action('New note', Icons.add_rounded, widget.onNew),
+              action('New note', LucideIcons.plus, widget.onNew),
           ],
         ),
       ),
     );
   }
 
-  Widget _status(ColorScheme colors, double width) => ValueListenableBuilder(
+  Widget _status(DesktopPalette colors, double width) => ValueListenableBuilder(
     valueListenable: _contents,
     builder: (context, text, _) {
       final words = RegExp(r'\S+').allMatches(text).length;
@@ -171,13 +149,9 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(
-                Icons.info_outline_rounded,
-                color: colors.secondaryText,
-                size: 15,
-              ),
+              Icon(LucideIcons.info, color: colors.secondaryText, size: 15),
               const SizedBox(width: 5),
-              const Tooltip(
+              const FluffyTooltip(
                 message: 'Closing this window clears the draft.',
                 child: Text('In memory'),
               ),
@@ -190,7 +164,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 480;
@@ -209,27 +183,14 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                 ),
                 child: Semantics(
                   label: widget.title,
-                  child: TextField(
+                  child: DesktopTextArea(
                     controller: _text,
                     focusNode: _focus,
                     undoController: _undo,
                     scrollController: _scroll,
-                    textCapitalization: TextCapitalization.sentences,
-                    keyboardType: TextInputType.multiline,
-                    textAlignVertical: TextAlignVertical.top,
                     expands: true,
-                    maxLines: null,
-                    minLines: null,
-                    style: TextStyle(
-                      fontSize: _fontSize,
-                      height: 1.55,
-                      color: colors.onSurface,
-                    ),
-                    decoration: const InputDecoration(
-                      hintText: 'Start writing…',
-                      border: InputBorder.none,
-                      isCollapsed: true,
-                    ),
+                    hint: 'Start writing…',
+                    style: TextStyle(fontSize: _fontSize, height: 1.55),
                   ),
                 ),
               ),

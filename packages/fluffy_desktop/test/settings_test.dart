@@ -1,7 +1,9 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'support.dart';
 
 const docs = AppId('docs');
 const preferences = AppId('prefs');
@@ -57,12 +59,12 @@ void main() {
     bool features = true,
   }) async {
     await t.pumpWidget(
-      MaterialApp(
-        theme: prefs.style.theme,
+      DesktopApp(
+        style: prefs.style,
         home: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-          child: Scaffold(
-            body: DesktopSettings(
+          child: KeyedSubtree(
+            child: DesktopSettings(
               controller: desktop,
               preferences: prefs,
               allowSnap: features,
@@ -84,7 +86,7 @@ void main() {
   }
 
   Future<void> search(WidgetTester t, String query) async {
-    await t.enterText(find.byType(TextField), query);
+    await t.enterText(find.byType(EditableText), query);
     await t.pumpAndSettle();
   }
 
@@ -131,7 +133,7 @@ void main() {
     desktop.open(docs);
     await mount(t);
     await tap(t, find.text('Dark theme'));
-    await tap(t, find.byTooltip('Violet'));
+    await tap(t, findTooltip('Violet'));
     await tap(t, find.text('Shore'));
     await tap(t, find.text('Reduce motion'));
     await tap(t, find.text('Transparency'));
@@ -176,7 +178,7 @@ void main() {
       await search(t, 'win');
       expect(find.text('Save layout'), findsOneWidget);
       expect(find.text('Next window'), findsOneWidget);
-      await tap(t, find.byTooltip('Clear search'));
+      await tap(t, findTooltip('Clear search'));
       expect(find.text('Dark theme'), findsOneWidget);
     },
   );
@@ -238,7 +240,7 @@ void main() {
     await mount(t, scale: 1.85);
     await tap(t, find.text('Reduce motion'));
     expect(prefs.reduceMotion, isTrue);
-    await t.ensureVisible(find.byType(TextField));
+    await t.ensureVisible(find.byType(EditableText));
     await search(t, 'keymap');
     await tap(t, find.text('Close window'));
     await tap(t, find.text('Unassign'));

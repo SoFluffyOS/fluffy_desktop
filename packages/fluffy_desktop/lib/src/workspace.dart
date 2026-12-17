@@ -95,7 +95,7 @@ class _Workspace extends StatelessWidget {
                   dismissible: true,
                   onDismiss: shell.toggleLauncher,
                   semanticsLabel: 'Close launcher',
-                  color: Colors.black.withValues(alpha: .34),
+                  color: FluffyColors.black.withValues(alpha: .34),
                 ),
                 Positioned.fill(
                   bottom: bar,
@@ -118,7 +118,7 @@ class _Workspace extends StatelessWidget {
                   child: Center(
                     child: MouseRegion(
                       onEnter: (_) => shell._showDock(),
-                      child: Tooltip(
+                      child: FluffyTooltip(
                         message: 'Show dock',
                         child: Semantics(
                           button: true,
@@ -134,10 +134,9 @@ class _Workspace extends StatelessWidget {
                                   width: 55,
                                   height: 5,
                                   decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: .5),
+                                    color: context.palette.onSurface.withValues(
+                                      alpha: .5,
+                                    ),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                 ),
@@ -168,11 +167,7 @@ class _AccessCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            access == Access.denied
-                ? Icons.lock_outline
-                : Icons.link_off_rounded,
-          ),
+          Icon(access == Access.denied ? LucideIcons.lock : LucideIcons.unlink),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
@@ -197,7 +192,7 @@ class _SnapPreview extends StatelessWidget {
       builder: (context, preview, _) {
         if (preview == null) return const SizedBox.shrink();
         final bounds = const Bounds(0, 0, 0, 0).place(preview.target, area);
-        final palette = Theme.of(context).colorScheme;
+        final palette = context.palette;
         final label = switch (preview.target) {
           Placement.left => 'Left half',
           Placement.right => 'Right half',

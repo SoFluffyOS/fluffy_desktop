@@ -5,7 +5,9 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 dependencies:
-  material_ui: ^1.1.0
+  lucide_icons_flutter: ^4.0.3
+  sofluffy_ui:
+    path: ../sofluffy_ui
   flutter:
     sdk: flutter
   fluffy_desktop_core:
@@ -17,5 +19,3 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-flutter:
-  uses-material-design: true

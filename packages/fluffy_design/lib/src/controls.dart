@@ -1,8 +1,11 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'appearance.dart';
+import 'buttons.dart';
 
 /// Frost only the clipped foreground, leaving the rest of the desktop untouched.
 class GlassPanel extends StatelessWidget {
@@ -18,14 +21,16 @@ class GlassPanel extends StatelessWidget {
   final bool dock, blur;
   @override
   Widget build(BuildContext context) {
-    final palette = Theme.of(context).colorScheme;
+    final palette = context.palette;
     final shape = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: shape,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: palette.isDark ? 0.27 : .15),
+            color: FluffyColors.black.withValues(
+              alpha: palette.isDark ? 0.27 : .15,
+            ),
             blurRadius: dock ? 28 : 48,
             offset: Offset(0, dock ? 10 : 17),
           ),
@@ -49,10 +54,10 @@ class GlassPanel extends StatelessWidget {
                 ),
               ),
             ),
-            child: Material(
+            child: ColoredBox(
               color: blur
                   ? (dock ? palette.glass : palette.panel)
-                  : palette.surfaceContainer,
+                  : palette.solidPanel,
               child: child,
             ),
           ),
@@ -79,7 +84,7 @@ class AppTile extends StatelessWidget {
           borderRadius: shape,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .14),
+              color: FluffyColors.black.withValues(alpha: .14),
               offset: Offset(0, size * .04),
               blurRadius: size * .11,
             ),
@@ -88,20 +93,20 @@ class AppTile extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color.lerp(color, Colors.white, .23)!,
+              Color.lerp(color, FluffyColors.white, .23)!,
               color,
-              Color.lerp(color, Colors.black, .18)!,
+              Color.lerp(color, FluffyColors.black, .18)!,
             ],
           ),
         ),
         foregroundDecoration: BoxDecoration(
           borderRadius: shape,
           border: Border.all(
-            color: Colors.white.withValues(alpha: .2),
+            color: FluffyColors.white.withValues(alpha: .2),
             width: .7,
           ),
         ),
-        child: Icon(icon, color: Colors.white, size: size * .63),
+        child: Icon(icon, color: FluffyColors.white, size: size * .63),
       ),
     );
   }
@@ -113,7 +118,7 @@ class KeyCap extends StatelessWidget {
   final String label;
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.well,
@@ -152,67 +157,49 @@ class ShortcutCaps extends StatelessWidget {
   );
 }
 
+/// The kit's text field with a search icon, and a clear button once filled.
 class DesktopSearch extends StatelessWidget {
   const DesktopSearch({
     super.key,
     required this.controller,
     required this.hint,
     this.onSubmitted,
-    this.autofocus = false,
     this.trailing,
     this.focusNode,
   });
   final TextEditingController controller;
   final String hint;
-  final bool autofocus;
   final Widget? trailing;
   final FocusNode? focusNode;
   final ValueChanged<String>? onSubmitted;
+
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ValueListenableBuilder(
-      valueListenable: controller,
-      builder: (context, value, _) {
-        return TextField(
-          controller: controller,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          style: const TextStyle(fontSize: 15),
-          textInputAction: TextInputAction.search,
-          onSubmitted: onSubmitted,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: const Icon(Icons.search_rounded, size: 21),
-            suffixIcon: value.text.isNotEmpty
-                ? IconButton(
-                    tooltip: 'Clear search',
-                    onPressed: () {
-                      controller.clear();
-                      focusNode?.requestFocus();
-                    },
-                    icon: const Icon(Icons.cancel_rounded, size: 18),
-                  )
-                : trailing,
-            filled: true,
-            fillColor: colors.well,
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(
-              12,
-              12,
-              12,
-              12,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(13),
-              borderSide: BorderSide(color: colors.primary, width: 1.5),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: controller,
+    builder: (context, value, _) => InputText(
+      controller: controller,
+      focusNode: focusNode,
+      hintText: hint,
+      kind: InputKind.search,
+      textStyle: context.fluffyTheme.typography.base2,
+      onSubmitted: onSubmitted,
+      prefix: Icon(
+        LucideIcons.search,
+        size: 18,
+        color: context.palette.secondaryText,
+      ),
+      suffix: value.text.isNotEmpty
+          ? DesktopIconButton(
+              label: 'Clear search',
+              icon: LucideIcons.circleX,
+              size: 28,
+              iconSize: 16,
+              onPressed: () {
+                controller.clear();
+                focusNode?.requestFocus();
+              },
+            )
+          : trailing,
+    ),
+  );
 }

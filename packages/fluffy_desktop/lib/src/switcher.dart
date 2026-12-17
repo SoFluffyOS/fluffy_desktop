@@ -50,12 +50,12 @@ class _Switcher extends StatelessWidget {
     };
     final active = shell.controller.active;
     if (active == null) return const SizedBox.shrink();
-    final palette = Theme.of(context).colorScheme;
+    final palette = context.palette;
     return Stack(
       fit: StackFit.expand,
       children: [
         ModalBarrier(
-          color: Colors.black26,
+          color: const Color(0x42000000),
           dismissible: true,
           onDismiss: () => shell._endSwitch(cancel: true),
           semanticsLabel: 'Cancel switching',
@@ -132,7 +132,7 @@ class _SwitchTile extends StatelessWidget {
         }
       });
     }
-    final palette = Theme.of(context).colorScheme;
+    final palette = context.palette;
     final label = window.app.multiple
         ? '${window.app.title} · ${window.id.value}'
         : window.app.title;
@@ -140,20 +140,16 @@ class _SwitchTile extends StatelessWidget {
       selected: selected,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: TextButton(
+        child: DesktopButton(
           onPressed: () => shell.selectWindow(window.id),
-          style: TextButton.styleFrom(
-            backgroundColor: selected ? palette.selected : null,
-            foregroundColor: palette.onSurface,
-            side: selected
-                ? BorderSide(color: palette.primary, width: 2)
-                : BorderSide.none,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            fixedSize: const Size(112, 120),
-            padding: const EdgeInsets.all(6),
-          ),
+          width: 112,
+          height: 120,
+          radius: 16,
+          padding: const EdgeInsets.all(6),
+          background: selected ? palette.selected : null,
+          side: selected
+              ? BorderSide(color: palette.primary, width: 2)
+              : BorderSide.none,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

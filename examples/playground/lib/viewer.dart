@@ -1,5 +1,7 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// A local illustration with two screens. No device data or input channel.
 class SimulatedPhone extends StatefulWidget {
@@ -15,12 +17,12 @@ class _SimulatedPhoneState extends State<SimulatedPhone> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     return LayoutBuilder(
       builder: (context, box) {
         final inset = box.maxHeight >= 420 ? 22.0 : 8.0;
         return ColoredBox(
-          color: Color.lerp(colors.surfaceContainerLow, colors.primary, .095)!,
+          color: Color.lerp(colors.sidebar, colors.primary, .095)!,
           child: Column(
             children: [
               Flexible(
@@ -37,15 +39,15 @@ class _SimulatedPhoneState extends State<SimulatedPhone> {
                 ),
               ),
               if (box.maxHeight >= 50)
-                Material(
-                  color: colors.surfaceContainerLow,
+                ColoredBox(
+                  color: colors.sidebar,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Row(
                       children: [
                         if (box.maxWidth > 325) ...[
                           Icon(
-                            Icons.phone_android_rounded,
+                            LucideIcons.smartphone,
                             color: colors.primary,
                             size: 18,
                           ),
@@ -64,17 +66,12 @@ class _SimulatedPhoneState extends State<SimulatedPhone> {
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: _locked
+                        DesktopIconButton(
+                          label: _locked
                               ? 'Show demo home screen'
                               : 'Show demo lock screen',
+                          icon: _locked ? LucideIcons.house : LucideIcons.lock,
                           onPressed: () => setState(() => _locked = !_locked),
-                          icon: Icon(
-                            _locked
-                                ? Icons.home_outlined
-                                : Icons.lock_outline_rounded,
-                            size: 20,
-                          ),
                         ),
                       ],
                     ),
@@ -97,10 +94,10 @@ class _PhoneFrame extends StatelessWidget {
     child: DefaultTextStyle(
       style: const TextStyle(
         fontFamily: DesktopStyle.font,
-        color: Colors.white,
+        color: FluffyColors.white,
       ),
       child: IconTheme(
-        data: const IconThemeData(color: Colors.white, size: 16),
+        data: const IconThemeData(color: FluffyColors.white, size: 16),
         child: Container(
           width: 282,
           height: 555,
@@ -111,7 +108,7 @@ class _PhoneFrame extends StatelessWidget {
             border: Border.all(color: const Color(0xff787982), width: 1.5),
             boxShadow: const [
               BoxShadow(
-                color: Colors.black38,
+                color: Color(0x61000000),
                 blurRadius: 18,
                 offset: Offset(0, 9),
               ),
@@ -141,13 +138,13 @@ class _PhoneFrame extends StatelessWidget {
                         width: 11,
                         height: 11,
                         decoration: const BoxDecoration(
-                          color: Colors.black,
+                          color: FluffyColors.black,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const Spacer(),
-                      const Icon(Icons.wifi_rounded, size: 12),
-                      const Icon(Icons.battery_full_rounded, size: 12),
+                      const Icon(LucideIcons.wifi, size: 12),
+                      const Icon(LucideIcons.batteryFull, size: 12),
                     ],
                   ),
                 ),
@@ -159,7 +156,7 @@ class _PhoneFrame extends StatelessWidget {
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: FluffyColors.white,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -217,7 +214,7 @@ class _LockScreen extends StatelessWidget {
   Widget build(BuildContext context) => const Column(
     children: [
       SizedBox(height: 14),
-      Icon(Icons.lock_outline_rounded, size: 19),
+      Icon(LucideIcons.lock, size: 19),
       Spacer(),
       Text(
         'Saturday, 18 July',
@@ -234,7 +231,7 @@ class _LockScreen extends StatelessWidget {
         ),
       ),
       Spacer(flex: 2),
-      Icon(Icons.fingerprint_rounded, size: 38),
+      Icon(LucideIcons.fingerprint, size: 38),
       SizedBox(height: 34),
     ],
   );
@@ -257,7 +254,7 @@ class _HomeScreen extends StatelessWidget {
         const SizedBox(height: 6),
         const Row(
           children: [
-            Icon(Icons.wb_sunny_outlined),
+            Icon(LucideIcons.sun),
             SizedBox(width: 6),
             Flexible(child: Text('22°  ·  Clear skies')),
           ],
@@ -266,7 +263,7 @@ class _HomeScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.black38,
+            color: const Color(0x61000000),
             borderRadius: BorderRadius.circular(18),
           ),
           child: const Column(
@@ -274,7 +271,7 @@ class _HomeScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.train_outlined),
+                  Icon(LucideIcons.trainFront),
                   SizedBox(width: 8),
                   Text('Next stop'),
                 ],
@@ -290,10 +287,11 @@ class _HomeScreen extends StatelessWidget {
         ),
         const Spacer(),
         Center(
-          child: FilledButton.icon(
+          child: Button(
+            variant: ButtonVariant.primary,
             onPressed: onFiles,
-            icon: const Icon(Icons.folder_rounded),
-            label: const Text('Open paired files'),
+            icon: const Icon(LucideIcons.folder, size: 16),
+            label: 'Open paired files',
           ),
         ),
         const SizedBox(height: 22),

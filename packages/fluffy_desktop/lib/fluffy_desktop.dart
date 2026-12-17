@@ -10,7 +10,9 @@ import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'src/preferences.dart';
 
@@ -36,7 +38,7 @@ typedef LauncherBuilder = Widget Function(
   ValueChanged<AppId> launch,
 );
 
-/// Embed in a bounded, localized Material tree. Provide [preferences] for
+/// Embed in a bounded area under a Navigator, such as a [DesktopApp]. Provide [preferences] for
 /// live settings, or override just [style] or [keymap] for a custom host.
 class FluffyDesktop extends StatefulWidget {
   const FluffyDesktop({
@@ -103,6 +105,20 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       widget.preferences ?? (_owned ??= DesktopPreferences());
   DesktopKeymap get shortcuts => widget.keymap ?? preferences.keymap;
   DesktopStyle get style => widget.style ?? preferences.style;
+
+  // A new theme object rebuilds everything that reads it, including window
+  // content. Keep one for as long as the style stays the same.
+  DesktopStyle? _themed;
+  late FluffyThemeData _theme;
+  FluffyThemeData get theme {
+    final next = style;
+    if (next.accent != _themed?.accent || next.dark != _themed?.dark) {
+      _themed = next;
+      _theme = next.theme;
+    }
+    return _theme;
+  }
+
   bool get available => controller.access == Access.available;
   bool get hideDock =>
       preferences.hideDock &&
@@ -110,7 +126,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   Widget icon(AppId id, double size) =>
       widget.iconBuilder?.call(id, size) ??
-      AppTile(Icons.apps, style.accent, size: size);
+      AppTile(LucideIcons.layoutGrid, style.accent, size: size);
 
   @override
   void initState() {
@@ -141,7 +157,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   }
 
   void _setViewport(Size size) {
-    // Scaffold may remove MediaQuery's inset after reducing its body height.
+    // The host may remove MediaQuery's inset after reducing its body height.
     controller.viewport(
       size,
       transient: View.of(context).viewInsets.bottom > 0,
@@ -359,24 +375,30 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
           disableAnimations:
               media.disableAnimations || preferences.reduceMotion,
         ),
-        child: Theme(
-          data: style.theme,
-          child: Offstage(
-            offstage: !widget.visible,
-            child: TickerMode(
-              enabled: widget.visible,
-              child: Material(
-                child: Focus(
-                  focusNode: _focus,
-                  autofocus: widget.visible,
-                  canRequestFocus: widget.visible,
-                  descendantsAreFocusable: widget.visible,
-                  onFocusChange: _onFocusChange,
-                  onKeyEvent: _key,
-                  child: ListenableBuilder(
-                    listenable: controller,
-                    builder: _backScope,
-                    child: _Workspace(shell: this),
+        child: FluffyTheme(
+          data: theme,
+          child: FluffyDensityScope(
+            density: media.size.shortestSide < 540
+                ? FluffyDensity.compactTouch
+                : FluffyDensity.pointer,
+            child: Offstage(
+              offstage: !widget.visible,
+              child: TickerMode(
+                enabled: widget.visible,
+                child: ColoredBox(
+                  color: DesktopPalette(theme).surface,
+                  child: Focus(
+                    focusNode: _focus,
+                    autofocus: widget.visible,
+                    canRequestFocus: widget.visible,
+                    descendantsAreFocusable: widget.visible,
+                    onFocusChange: _onFocusChange,
+                    onKeyEvent: _key,
+                    child: ListenableBuilder(
+                      listenable: controller,
+                      builder: _backScope,
+                      child: _Workspace(shell: this),
+                    ),
                   ),
                 ),
               ),

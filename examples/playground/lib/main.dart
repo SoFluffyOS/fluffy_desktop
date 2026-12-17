@@ -1,6 +1,7 @@
+import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 import 'demo.dart';
 
@@ -24,19 +25,14 @@ class _PlaygroundState extends State<Playground> {
   void _switch() => setState(() => _paired = !_paired);
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => DesktopApp(
     title: 'Fluffy Desktop',
-    debugShowCheckedModeBanner: false,
-    home: Scaffold(
-      body: SafeArea(
-        child: IndexedStack(
-          index: _paired ? 1 : 0,
-          children: [
-            DemoHost.local(visible: !_paired, onSwitch: _switch),
-            DemoHost.paired(visible: _paired, onSwitch: _switch),
-          ],
-        ),
-      ),
+    home: IndexedStack(
+      index: _paired ? 1 : 0,
+      children: [
+        DemoHost.local(visible: !_paired, onSwitch: _switch),
+        DemoHost.paired(visible: _paired, onSwitch: _switch),
+      ],
     ),
   );
 }

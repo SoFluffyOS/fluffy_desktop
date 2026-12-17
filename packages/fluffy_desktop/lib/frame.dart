@@ -69,7 +69,7 @@ class _FrameState extends State<_Frame> {
     listenable: window,
     builder: (context, _) {
       final bounds = window.bounds;
-      final palette = Theme.of(context).colorScheme;
+      final palette = context.palette;
       final full = window.placement == Placement.maximized;
       final touch = MediaQuery.sizeOf(context).shortestSide < 540;
       final caption = math.min(
@@ -91,14 +91,10 @@ class _FrameState extends State<_Frame> {
           }
         });
       }
-      final shape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(full ? 0 : DesktopStyle.radius),
-        side: BorderSide(
-          color: window.active
-              ? palette.primary.withValues(alpha: .42)
-              : palette.hairline,
-        ),
-      );
+      final corners = BorderRadius.circular(full ? 0 : DesktopStyle.radius);
+      final outline = window.active
+          ? palette.primary.withValues(alpha: .42)
+          : palette.hairline;
       return Positioned(
         left: bounds.x,
         top: bounds.y,
@@ -120,12 +116,10 @@ class _FrameState extends State<_Frame> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Material(
-                        elevation: window.active ? 16 : 5,
-                        shadowColor: Colors.black87,
-                        surfaceTintColor: Colors.transparent,
-                        clipBehavior: Clip.antiAlias,
-                        shape: shape,
+                      _WindowBody(
+                        corners: corners,
+                        outline: outline,
+                        raised: window.active,
                         child: Column(
                           children: [
                             SizedBox(
@@ -200,6 +194,45 @@ class _FrameState extends State<_Frame> {
   );
 }
 
+/// The window's surface, clipped to its rounded outline over a shadow.
+class _WindowBody extends StatelessWidget {
+  const _WindowBody({
+    required this.corners,
+    required this.outline,
+    required this.raised,
+    required this.child,
+  });
+  final BorderRadius corners;
+  final Color outline;
+  final bool raised;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: corners,
+      boxShadow: [
+        BoxShadow(
+          color: FluffyColors.black.withValues(alpha: raised ? .34 : .18),
+          blurRadius: raised ? 32 : 12,
+          offset: Offset(0, raised ? 12 : 4),
+        ),
+      ],
+    ),
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: corners,
+        border: Border.all(color: outline),
+      ),
+      child: ClipRRect(
+        borderRadius: corners,
+        child: ColoredBox(color: context.palette.surface, child: child),
+      ),
+    ),
+  );
+}
+
 class _Caption extends StatelessWidget {
   const _Caption({
     required this.window,
@@ -212,7 +245,7 @@ class _Caption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = Theme.of(context).colorScheme;
+    final palette = context.palette;
     final full = window.placement == Placement.maximized;
     final width = window.bounds.width;
     final buttonSize = touch ? 40.0 : 30.0;
@@ -225,30 +258,21 @@ class _Caption extends StatelessWidget {
       VoidCallback action, {
       bool close = false,
     }) {
-      return SizedBox.square(
-        dimension: buttonSize,
-        child: IconButton(
-          tooltip: label,
-          onPressed: action,
-          icon: Icon(glyph, size: touch ? 18 : 16),
-          padding: EdgeInsets.zero,
-          style: IconButton.styleFrom(
-            foregroundColor: palette.secondaryText,
-            hoverColor: close
-                ? palette.error.withValues(alpha: .25)
-                : palette.well,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
+      return DesktopIconButton(
+        label: label,
+        icon: glyph,
+        onPressed: action,
+        size: buttonSize,
+        iconSize: touch ? 18 : 16,
+        radius: 8,
+        color: palette.secondaryText,
+        hoverColor: close ? palette.error.withValues(alpha: .25) : null,
       );
     }
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: window.active ? palette.titleBar : palette.surfaceContainerLow,
+        color: window.active ? palette.titleBar : palette.sidebar,
         border: Border(bottom: BorderSide(color: palette.hairline)),
       ),
       child: Row(
@@ -290,7 +314,7 @@ class _Caption extends StatelessWidget {
                   children: [
                     Builder(
                       builder: (anchor) =>
-                          control('Window menu', Icons.more_horiz_rounded, () {
+                          control('Window menu', LucideIcons.ellipsis, () {
                             final box = anchor.findRenderObject();
                             if (box is RenderBox) {
                               _windowMenu(
@@ -305,20 +329,18 @@ class _Caption extends StatelessWidget {
                     if (!compact) ...[
                       control(
                         'Minimize',
-                        Icons.remove_rounded,
+                        LucideIcons.minus,
                         () => shell.controller.minimize(window.id),
                       ),
                       control(
                         full ? 'Restore' : 'Maximize',
-                        full
-                            ? Icons.filter_none_rounded
-                            : Icons.crop_square_rounded,
+                        full ? LucideIcons.copy : LucideIcons.square,
                         expand,
                       ),
                     ],
                     control(
                       'Close',
-                      Icons.close_rounded,
+                      LucideIcons.x,
                       () => shell.controller.close(window.id),
                       close: true,
                     ),
@@ -403,42 +425,37 @@ class _Pending extends StatelessWidget {
     final error = window.failure;
     if (error == null) {
       return Center(
-        child: SizedBox.square(
-          dimension: 24,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            semanticsLabel: 'Opening ${window.app.title}',
-          ),
+        child: Semantics(
+          label: 'Opening ${window.app.title}',
+          child: const FluffySpinner(size: 24),
         ),
       );
     }
     final (label, icon) = switch (error) {
       ResourceUnavailable(access: Access.denied) => (
         'Access denied',
-        Icons.lock_outline,
+        LucideIcons.lock,
       ),
       ResourceUnavailable(access: Access.disconnected) => (
         'Disconnected',
-        Icons.link_off,
+        LucideIcons.unlink,
       ),
-      _ => ('Could not launch app', Icons.error_outline),
+      _ => ('Could not launch app', LucideIcons.circleAlert),
     };
     return Center(
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 24,
-              color: Theme.of(context).colorScheme.secondaryText,
-            ),
+            Icon(icon, size: 24, color: context.palette.secondaryText),
             const SizedBox(height: 10),
             Text(label, textAlign: TextAlign.center),
-            TextButton.icon(
+            const SizedBox(height: 10),
+            Button(
+              variant: ButtonVariant.ghost,
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              icon: const Icon(LucideIcons.refreshCw, size: 16),
+              label: 'Retry',
             ),
           ],
         ),

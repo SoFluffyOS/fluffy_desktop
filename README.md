@@ -6,9 +6,10 @@ A Flutter desktop shell with two independent, offline hosts. **Otter** opens loc
 
 ## Run the playground
 
-Tested with Flutter 3.50.3 and Dart 3.14.3. Install the Flutter toolchain for the target you want to run. From this repository root, resolve the workspace once.
+Tested with Flutter 3.50.3 and Dart 3.14.3. Install the Flutter toolchain for the target you want to run. From this repository root, fetch the design kit and resolve the workspace once.
 
 ```sh
+git submodule update --init
 flutter pub get
 cd examples/playground
 flutter run -d windows
@@ -22,12 +23,12 @@ Use the **Otter** button with the two arrows in the dock to switch to **Ferret**
 
 ## Workspace dependencies
 
-The package graph is acyclic. The table lists direct dependencies within the workspace. Design and the desktop facade use Material UI. The window manager uses the Flutter SDK directly.
+The package graph is acyclic. The table lists direct dependencies within the workspace. The UI is built on [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui), a submodule at `packages/sofluffy_ui` that follows its `develop` branch, with Lucide icons. Do not add `material_ui`, `cupertino_ui` or Flutter's Material and Cupertino libraries. The check scripts reject them. The window manager uses the Flutter SDK directly.
 
 | Member | Workspace dependencies | Responsibility |
 | --- | --- | --- |
 | [fluffy_desktop_core](packages/fluffy_desktop_core/lib/fluffy_desktop_core.dart) | None | Pure Dart IDs, metadata, events, file contracts, geometry and layout records |
-| [fluffy_design](packages/fluffy_design/lib/fluffy_design.dart) | None | Theme tokens, typography, controls, glass panels and wallpaper |
+| [fluffy_design](packages/fluffy_design/lib/fluffy_design.dart) | None | Desktop theme for sofluffy_ui, app root, menus, document text, glass panels and wallpaper |
 | [fluffy_window_manager](packages/fluffy_window_manager/lib/fluffy_window_manager.dart) | Core | Window identity and stacking, focus, lifecycle, resize delivery and keymaps |
 | [fluffy_desktop](packages/fluffy_desktop/lib/fluffy_desktop.dart) | Core, design, window manager | Public facade, shell, window controls, dock, launcher, settings and reusable tools |
 | [playground](examples/playground/lib/main.dart) | Desktop facade | Local and paired demo sessions, app factories, fixtures and recovery scenarios |
@@ -36,15 +37,16 @@ Consumers import `package:fluffy_desktop/fluffy_desktop.dart`. The facade re-exp
 
 ## Two working consumers
 
-These are the two standalone widget trees exercised by [hosts_test.dart](examples/playground/test/hosts_test.dart). The entry points use the example application's own host adapters. Embed either in a bounded area with Material localizations.
+These are the two standalone widget trees exercised by [hosts_test.dart](examples/playground/test/hosts_test.dart). The entry points use the example application's own host adapters. Embed either in a bounded area under a Navigator. `DesktopApp` provides one.
 
 ### Otter with local apps
 
 ```dart
-import 'package:material_ui/material_ui.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/widgets.dart';
 import 'package:playground/demo.dart';
 
-void main() => runApp(const MaterialApp(home: DemoHost.local()));
+void main() => runApp(const DesktopApp(home: DemoHost.local()));
 ```
 
 [LocalSession](examples/playground/lib/sessions.dart) supplies Files, multi-instance Notes, Settings, a mint accent and an in-memory layout store. **Edit a copy** starts a separate draft. Minimizing or switching hosts preserves the text. Closing a note clears it.
@@ -52,10 +54,11 @@ void main() => runApp(const MaterialApp(home: DemoHost.local()));
 ### Ferret with a simulated device
 
 ```dart
-import 'package:material_ui/material_ui.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/widgets.dart';
 import 'package:playground/demo.dart';
 
-void main() => runApp(const MaterialApp(home: DemoHost.paired()));
+void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 ```
 
 [PairedSession](examples/playground/lib/sessions.dart) supplies a different tree, a violet accent, connection controls and an [illustrated phone](examples/playground/lib/viewer.dart). **Disconnect** saves a temporary layout, drops pending launches and closes the surfaces. **Reconnect** rebuilds them without overwriting a manually saved layout. Closing the viewer leaves the simulated connection active. No live pairing, remote input or streaming occurs.

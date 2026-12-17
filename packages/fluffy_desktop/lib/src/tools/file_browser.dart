@@ -1,6 +1,8 @@
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import '../find_scope.dart';
 
@@ -14,7 +16,7 @@ class DesktopFileBrowser extends StatefulWidget {
     required this.provider,
     required this.rootLabel,
     required this.sourceLabel,
-    this.sourceIcon = Icons.storage_rounded,
+    this.sourceIcon = LucideIcons.hardDrive,
     this.onCopyToEditor,
   });
 
@@ -139,20 +141,16 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   }
 
   Widget _toolbar(double width, bool grid) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     final compact = width < 450;
     final title = _current?.name ?? widget.rootLabel;
     Widget button(String label, IconData icon, VoidCallback? action) =>
-        IconButton(
-          tooltip: label,
+        DesktopIconButton(
+          label: label,
+          icon: icon,
           onPressed: action,
           color: colors.secondaryText,
-          icon: Icon(icon, size: 19),
-          style: IconButton.styleFrom(
-            minimumSize: Size.square(compact ? 36 : 38),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            padding: const EdgeInsets.all(5),
-          ),
+          size: compact ? 36 : 38,
         );
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: 6),
@@ -164,23 +162,22 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                     controller: _search,
                     focusNode: _searchFocus,
                     hint: 'Search this folder',
-                    autofocus: true,
                   ),
                 ),
-                button('Close search', Icons.close_rounded, _toggleSearch),
+                button('Close search', LucideIcons.x, _toggleSearch),
               ],
             )
           : Row(
               children: [
                 button(
                   'Back',
-                  Icons.arrow_back_rounded,
+                  LucideIcons.arrowLeft,
                   _index == 0 ? null : () => _jump(_index - 1),
                 ),
                 if (!compact || _index + 1 < _history.length)
                   button(
                     'Forward',
-                    Icons.arrow_forward_rounded,
+                    LucideIcons.arrowRight,
                     _index + 1 >= _history.length
                         ? null
                         : () => _jump(_index + 1),
@@ -188,7 +185,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                 if (!compact)
                   button(
                     'Up one level',
-                    Icons.arrow_upward_rounded,
+                    LucideIcons.arrowUp,
                     _trail.isEmpty
                         ? null
                         : () => _visit(_trail.sublist(0, _trail.length - 1)),
@@ -196,85 +193,82 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Material(
-                      color: colors.well,
-                      borderRadius: BorderRadius.circular(9),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(9),
-                        onTap: _trail.isEmpty ? null : () => _visit(const []),
-                        child: Tooltip(
-                          message: _trail.isEmpty ? title : 'Home',
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 8,
+                    child: DesktopButton(
+                      onPressed: _trail.isEmpty ? null : () => _visit(const []),
+                      tooltip: _trail.isEmpty ? title : 'Home',
+                      scales: false,
+                      radius: 9,
+                      background: colors.well,
+                      // Disabled at the root, where it is only a heading.
+                      isButton: _trail.isNotEmpty,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          if (!compact) ...[
+                            Icon(
+                              _trail.isEmpty
+                                  ? widget.sourceIcon
+                                  : LucideIcons.house,
+                              size: 16,
+                              color: colors.secondaryText,
                             ),
-                            child: Row(
-                              children: [
-                                if (!compact) ...[
-                                  Icon(
-                                    _trail.isEmpty
-                                        ? widget.sourceIcon
-                                        : Icons.home_outlined,
-                                    size: 16,
-                                    color: colors.secondaryText,
-                                  ),
-                                  const SizedBox(width: 8),
-                                ],
-                                if (_trail.isNotEmpty && width >= 615) ...[
-                                  Flexible(
-                                    child: Text(
-                                      widget.rootLabel,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: colors.secondaryText,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
-                                  Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 17,
-                                    color: colors.secondaryText,
-                                  ),
-                                ],
-                                Flexible(
-                                  flex: 2,
-                                  child: Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                            const SizedBox(width: 8),
+                          ],
+                          if (_trail.isNotEmpty && width >= 615) ...[
+                            Flexible(
+                              child: Text(
+                                widget.rootLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: colors.secondaryText,
+                                  fontSize: 13,
                                 ),
-                              ],
+                              ),
+                            ),
+                            Icon(
+                              LucideIcons.chevronRight,
+                              size: 17,
+                              color: colors.secondaryText,
+                            ),
+                          ],
+                          Flexible(
+                            flex: 2,
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: colors.onSurface,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
                 ),
                 if (_isFolder)
-                  button('Search files', Icons.search_rounded, _toggleSearch),
+                  button('Search files', LucideIcons.search, _toggleSearch),
                 if (_isFolder && width >= 280)
                   button(
                     grid ? 'List view' : 'Grid view',
-                    grid ? Icons.view_list_rounded : Icons.grid_view_rounded,
+                    grid ? LucideIcons.list : LucideIcons.grid2x2,
                     () => setState(() => _grid = !grid),
                   ),
-                button('Refresh', Icons.refresh_rounded, _refresh),
+                button('Refresh', LucideIcons.refreshCw, _refresh),
               ],
             ),
     );
   }
 
   Widget _footer(BuildContext context, double width, String? count) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.palette;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: DefaultTextStyle(
@@ -306,28 +300,25 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   Widget _body(Object? data, bool grid, String query) {
     if (!_canPreview && !_isFolder) {
       return const _Notice(
-        icon: Icons.visibility_off_outlined,
+        icon: LucideIcons.eyeOff,
         message: 'Preview unavailable',
       );
     }
     if (data == null) {
-      return const Center(
-        child: SizedBox.square(
-          dimension: 24,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            semanticsLabel: 'Loading files',
-          ),
+      return Center(
+        child: Semantics(
+          label: 'Loading files',
+          child: const FluffySpinner(size: 24),
         ),
       );
     }
     if (data is _Failure) {
       final (label, glyph) = switch (data) {
-        _Failure.denied => ('Access denied', Icons.lock_outline),
-        _Failure.disconnected => ('Disconnected', Icons.link_off),
+        _Failure.denied => ('Access denied', LucideIcons.lock),
+        _Failure.disconnected => ('Disconnected', LucideIcons.unlink),
         _Failure.load => (
           'Could not load ${_isFolder ? 'folder' : 'file'}',
-          Icons.error_outline_rounded,
+          LucideIcons.circleAlert,
         ),
       };
       return _Notice(
@@ -343,7 +334,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     final entries = data as List<Entry>;
     if (entries.isEmpty && query.isNotEmpty) {
       return _Notice(
-        icon: Icons.search_off_rounded,
+        icon: LucideIcons.searchX,
         message: 'No matching files',
         action: _search.clear,
         label: 'Clear filter',
@@ -351,7 +342,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     }
     if (entries.isEmpty) {
       return const _Notice(
-        icon: Icons.folder_open_rounded,
+        icon: LucideIcons.folderOpen,
         message: 'This folder is empty',
       );
     }
@@ -368,7 +359,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   Widget build(BuildContext context) {
     if (!_canBrowse) {
       return const _Notice(
-        icon: Icons.folder_off_outlined,
+        icon: LucideIcons.folderX,
         message: 'Browsing unavailable',
       );
     }
@@ -385,7 +376,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       child: LayoutBuilder(
         builder: (context, box) {
           final grid = _grid ?? box.maxWidth >= 460;
-          final colors = Theme.of(context).colorScheme;
+          final colors = context.palette;
           final compact = box.maxHeight < 125 || box.maxWidth < 225;
           return FutureBuilder<Object>(
             future: _request,
@@ -396,7 +387,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
               final toolbar = _toolbar(compact ? 275 : box.maxWidth, grid);
               final bar = DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors.surfaceContainerLow,
+                  color: colors.sidebar,
                   border: Border(bottom: BorderSide(color: colors.hairline)),
                 ),
                 child: compact
@@ -439,7 +430,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                       ),
                       Expanded(child: _body(visible, grid, query)),
                       if (!compact) ...[
-                        const Divider(),
+                        FluffyDivider(extent: 1, color: colors.hairline),
                         _footer(context, box.maxWidth, count),
                       ],
                     ],
@@ -467,22 +458,51 @@ class _Preview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (onCopy != null) ...[
-          TextButton.icon(
+          Button(
+            variant: ButtonVariant.ghost,
             onPressed: () => onCopy!(text),
-            icon: const Icon(Icons.edit_note_rounded),
-            label: const Text('Edit a copy'),
+            icon: const Icon(LucideIcons.notebookPen, size: 16),
+            label: 'Edit a copy',
           ),
           const SizedBox(height: 16),
         ],
         if (text.isEmpty)
           const Text('This file is empty')
         else
-          SelectableText(
-            text,
-            style: const TextStyle(fontSize: 15, height: 1.6),
-          ),
+          _PreviewText(text),
       ],
     ),
+  );
+}
+
+/// Read-only text with selection and copy.
+class _PreviewText extends StatefulWidget {
+  const _PreviewText(this.text);
+  final String text;
+  @override
+  State<_PreviewText> createState() => _PreviewTextState();
+}
+
+class _PreviewTextState extends State<_PreviewText> {
+  late final _text = TextEditingController(text: widget.text);
+
+  @override
+  void didUpdateWidget(_PreviewText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.text != oldWidget.text) _text.text = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => DesktopTextArea(
+    controller: _text,
+    readOnly: true,
+    style: const TextStyle(fontSize: 15, height: 1.6),
   );
 }
 
@@ -506,19 +526,21 @@ class _Notice extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 36,
-            color: Theme.of(context).colorScheme.secondaryText,
-          ),
+          Icon(icon, size: 36, color: context.palette.secondaryText),
           const SizedBox(height: 8),
           Text(
             message,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
-          if (action != null && label != null)
-            TextButton(onPressed: action, child: Text(label!)),
+          if (action != null && label != null) ...[
+            const SizedBox(height: 10),
+            Button(
+              variant: ButtonVariant.ghost,
+              onPressed: action,
+              label: label,
+            ),
+          ],
         ],
       ),
     ),

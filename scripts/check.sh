@@ -14,8 +14,19 @@ for argument in "$@"; do
   esac
 done
 
+if [[ ! -f packages/sofluffy_ui/pubspec.yaml ]]; then
+  echo "Initialize the sofluffy_ui submodule first: git submodule update --init" >&2
+  exit 1
+fi
+# The UI is built on sofluffy_ui alone.
+if grep -rnE "material_ui|cupertino_ui|package:flutter/(material|cupertino)" \
+  --include='*.dart' --include=pubspec.yaml packages/fluffy_* examples/playground/{lib,test,pubspec.yaml}; then
+  echo "Use sofluffy_ui instead of Material or Cupertino." >&2
+  exit 1
+fi
+
 flutter "${resolve[@]}"
-dart format --output=none --set-exit-if-changed packages examples/playground/{lib,test}
+dart format --output=none --set-exit-if-changed packages/fluffy_* examples/playground/{lib,test}
 dart analyze --fatal-infos
 for member in packages/{fluffy_desktop_core,fluffy_design,fluffy_window_manager,fluffy_desktop} examples/playground; do
   echo "Testing $member"
