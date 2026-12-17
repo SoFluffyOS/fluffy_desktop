@@ -30,11 +30,12 @@ try {
     $resolve = @('pub', 'get', '--enforce-lockfile')
     if ($Offline) { $resolve += '--offline' }
     Invoke-DesktopCheck flutter $resolve
-    Invoke-DesktopCheck dart @('format', '--output=none', '--set-exit-if-changed', 'packages/fluffy_desktop_core', 'packages/fluffy_design', 'packages/fluffy_window_manager', 'packages/fluffy_desktop', 'examples/playground/lib', 'examples/playground/test')
+    Invoke-DesktopCheck dart @('format', '--output=none', '--set-exit-if-changed', 'packages/fluffy_desktop_core', 'packages/fluffy_local_files', 'packages/fluffy_design', 'packages/fluffy_window_manager', 'packages/fluffy_desktop', 'examples/playground/lib', 'examples/playground/test')
     Invoke-DesktopCheck dart @('analyze', '--fatal-infos')
 
     $members = @(
         'packages/fluffy_desktop_core'
+        'packages/fluffy_local_files'
         'packages/fluffy_design'
         'packages/fluffy_window_manager'
         'packages/fluffy_desktop'
@@ -44,7 +45,7 @@ try {
         Write-Host "Testing $member"
         Push-Location $member
         try {
-            if ($member -eq 'packages/fluffy_desktop_core') {
+            if ($member -in @('packages/fluffy_desktop_core', 'packages/fluffy_local_files')) {
                 # Run the Dart test runner with the workspace's Flutter SDK available.
                 Invoke-DesktopCheck flutter @('pub', 'run', 'test', '--reporter', 'expanded')
             } else {

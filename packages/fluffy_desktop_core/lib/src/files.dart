@@ -1,0 +1,344 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'contracts.dart';
+
+/// Names one file source within a workspace. Stable across runs, so pins can
+/// refer to it.
+extension type const SourceId(String value) {}
+
+enum SourceKind { device, removable, remote, app }
+
+/// What a source can do. Actions that need a missing capability are hidden or
+/// disabled, so a read-only source shows a read-only browser.
+enum FileCapability {
+  browse,
+  read,
+  write,
+  createFolder,
+  rename,
+  move,
+  copy,
+  trash,
+
+  /// Lists trashed items, restores them and removes them for good.
+  restore,
+  delete,
+  watch,
+  paths,
+}
+
+enum FileKind {
+  folder,
+  text,
+  code,
+  image,
+  audio,
+  video,
+  archive,
+  document,
+  other,
+}
+
+/// Icons a place may ask for. The UI maps them to its own icon set.
+enum PlaceIcon {
+  home,
+  desktop,
+  documents,
+  downloads,
+  pictures,
+  music,
+  videos,
+  folder,
+  drive,
+  phone,
+  sdCard,
+  usb,
+  app,
+}
+
+/// A well-known folder shown under its source in the sidebar.
+class FilePlace {
+  const FilePlace(this.label, this.id, {this.icon = PlaceIcon.folder});
+
+  final String label;
+  final ResourceId id;
+  final PlaceIcon icon;
+}
+
+class FileEntry {
+  FileEntry({
+    required this.id,
+    required this.name,
+    required this.folder,
+    this.size,
+    this.modified,
+    bool? hidden,
+  }) : hidden = hidden ?? name.startsWith('.');
+
+  final ResourceId id;
+  final String name;
+  final bool folder;
+
+  /// Bytes for files. Null when unknown and for folders.
+  final int? size;
+  final DateTime? modified;
+  final bool hidden;
+
+  /// The lowercase extension without its dot, or an empty string.
+  String get extension {
+    final dot = name.lastIndexOf('.');
+    return dot <= 0 || folder ? '' : name.substring(dot + 1).toLowerCase();
+  }
+
+  FileKind get kind => folder ? FileKind.folder : kindOf(extension);
+
+  static FileKind kindOf(String extension) => switch (extension) {
+    'txt' || 'md' || 'markdown' || 'log' || 'csv' || 'rtf' => FileKind.text,
+    'dart' ||
+    'json' ||
+    'yaml' ||
+    'yml' ||
+    'xml' ||
+    'html' ||
+    'css' ||
+    'js' ||
+    'ts' ||
+    'py' ||
+    'kt' ||
+    'java' ||
+    'swift' ||
+    'c' ||
+    'h' ||
+    'cpp' ||
+    'rs' ||
+    'go' ||
+    'sh' ||
+    'ps1' ||
+    'toml' ||
+    'ini' => FileKind.code,
+    'png' ||
+    'jpg' ||
+    'jpeg' ||
+    'gif' ||
+    'webp' ||
+    'bmp' ||
+    'heic' ||
+    'heif' ||
+    'svg' ||
+    'ico' => FileKind.image,
+    'mp3' ||
+    'wav' ||
+    'flac' ||
+    'ogg' ||
+    'm4a' ||
+    'aac' ||
+    'opus' => FileKind.audio,
+    'mp4' || 'mkv' || 'mov' || 'webm' || 'avi' || '3gp' => FileKind.video,
+    'zip' ||
+    'rar' ||
+    '7z' ||
+    'tar' ||
+    'gz' ||
+    'bz2' ||
+    'xz' ||
+    'apk' => FileKind.archive,
+    'pdf' ||
+    'doc' ||
+    'docx' ||
+    'xls' ||
+    'xlsx' ||
+    'ppt' ||
+    'pptx' ||
+    'odt' ||
+    'ods' ||
+    'odp' ||
+    'epub' => FileKind.document,
+    _ => FileKind.other,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is FileEntry &&
+      other.id == id &&
+      other.name == name &&
+      other.folder == folder &&
+      other.size == size &&
+      other.modified == modified &&
+      other.hidden == hidden;
+
+  @override
+  int get hashCode => Object.hash(id, name, folder, size, modified, hidden);
+
+  @override
+  String toString() => 'FileEntry($name${folder ? '/' : ''})';
+}
+
+enum FileProblemKind {
+  notFound,
+  exists,
+  denied,
+  noSpace,
+  invalidName,
+  busy,
+  unsupported,
+  disconnected,
+  cancelled,
+  failed,
+}
+
+/// A categorized failure. The UI writes the message, so sources never leak
+/// transport or platform details to the user.
+class FileProblem implements Exception {
+  const FileProblem(this.kind, [this.id]);
+
+  final FileProblemKind kind;
+
+  /// The item the problem is about, when there is one.
+  final ResourceId? id;
+
+  /// Map any error from a source to a problem.
+  static FileProblem from(Object error, [ResourceId? id]) => switch (error) {
+    FileProblem() => error,
+    ResourceUnavailable(access: Access.denied) => FileProblem(
+      FileProblemKind.denied,
+      id,
+    ),
+    ResourceUnavailable() => FileProblem(FileProblemKind.disconnected, id),
+    _ => FileProblem(FileProblemKind.failed, id),
+  };
+
+  @override
+  String toString() => 'FileProblem(${kind.name}${id == null ? '' : ', $id'})';
+}
+
+/// Progress and cancellation for one item of an operation.
+class FileTransfer {
+  FileTransfer({this.onProgress});
+
+  /// Receives the number of bytes completed since the previous call.
+  final void Function(int bytes)? onProgress;
+  bool _cancelled = false;
+
+  bool get cancelled => _cancelled;
+
+  void cancel() => _cancelled = true;
+
+  void report(int bytes) => onProgress?.call(bytes);
+
+  /// Throws [FileProblemKind.cancelled] once [cancel] was called.
+  void check() {
+    if (_cancelled) throw const FileProblem(FileProblemKind.cancelled);
+  }
+}
+
+/// Enough to restore a trashed item. [token] is opaque to everyone but the
+/// source that issued it.
+class TrashTicket {
+  const TrashTicket({
+    required this.source,
+    required this.name,
+    required this.from,
+    required this.token,
+    required this.folder,
+    this.trashed,
+    this.size,
+  });
+
+  final SourceId source;
+  final String name;
+  final bool folder;
+  final DateTime? trashed;
+  final int? size;
+
+  /// The folder the item was in.
+  final ResourceId from;
+  final String token;
+}
+
+/// One tree of files. Implement the primitives your storage supports and
+/// list them in [capabilities]. The workspace composes them into multi-item
+/// copy and move, transfers between sources, conflicts, progress and undo.
+///
+/// Every mutation throws [FileProblemKind.exists] instead of replacing an
+/// item, and [FileProblemKind.unsupported] when the capability is missing.
+abstract class FileSource {
+  SourceId get id;
+
+  /// Shown in the sidebar and in messages, such as "This phone" or "Pixel 9".
+  String get label;
+  SourceKind get kind;
+  Set<FileCapability> get capabilities;
+  ResourceId get root;
+
+  /// Well-known folders shown under the source.
+  List<FilePlace> get places => const [];
+
+  bool can(FileCapability capability) => capabilities.contains(capability);
+
+  Future<FileEntry> stat(ResourceId id);
+
+  Future<List<FileEntry>> list(ResourceId folder);
+
+  /// The folders from [root] down to [id], both included.
+  Future<List<FileEntry>> ancestors(ResourceId id);
+
+  /// Signals changes inside [folder]. Requires [FileCapability.watch].
+  Stream<void> watch(ResourceId folder) => const Stream.empty();
+
+  /// The path the user can read and type. Requires [FileCapability.paths].
+  String? pathOf(ResourceId id) => null;
+
+  Future<ResourceId?> resolve(String path) async => null;
+
+  Stream<List<int>> openRead(ResourceId id) => Stream.error(_missing);
+
+  Future<FileEntry> write(
+    ResourceId folder,
+    String name,
+    Stream<List<int>> data, {
+    int? length,
+    FileTransfer? transfer,
+  }) => _unsupported();
+
+  Future<FileEntry> createFolder(ResourceId parent, String name) =>
+      _unsupported();
+
+  Future<FileEntry> rename(ResourceId id, String name) => _unsupported();
+
+  Future<FileEntry> move(ResourceId id, ResourceId folder, {String? name}) =>
+      _unsupported();
+
+  Future<FileEntry> copy(
+    ResourceId id,
+    ResourceId folder, {
+    String? name,
+    FileTransfer? transfer,
+  }) => _unsupported();
+
+  Future<TrashTicket> trash(ResourceId id) => _unsupported();
+
+  Future<FileEntry> restore(TrashTicket ticket) => _unsupported();
+
+  /// Items in this source's trash, most recent first.
+  Future<List<TrashTicket>> trashed() => _unsupported();
+
+  /// Removes a trashed item for good.
+  Future<void> purge(TrashTicket ticket) => _unsupported();
+
+  Future<void> delete(ResourceId id) => _unsupported();
+
+  /// Reads up to [maxBytes] of a text file, replacing invalid UTF-8.
+  Future<String> readText(ResourceId id, {int maxBytes = 512 * 1024}) async {
+    final bytes = <int>[];
+    await for (final chunk in openRead(id)) {
+      bytes.addAll(chunk.take(maxBytes - bytes.length));
+      if (bytes.length >= maxBytes) break;
+    }
+    return utf8.decode(bytes, allowMalformed: true);
+  }
+
+  static const _missing = FileProblem(FileProblemKind.unsupported);
+
+  static Future<T> _unsupported<T>() => Future.error(_missing);
+}

@@ -1,0 +1,14 @@
+name: fluffy_local_files
+description: Local disk file source for Fluffy Desktop hosts, built on dart:io.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  ffi: ^2.1.0
+  fluffy_desktop_core:
+    path: ../fluffy_desktop_core
+  path: ^1.9.0
+dev_dependencies:
+  test: ^1.31.0

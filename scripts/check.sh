@@ -33,11 +33,11 @@ fi
 flutter "${resolve[@]}"
 dart format --output=none --set-exit-if-changed packages/fluffy_* examples/playground/{lib,test}
 dart analyze --fatal-infos
-for member in packages/{fluffy_desktop_core,fluffy_design,fluffy_window_manager,fluffy_desktop} examples/playground; do
+for member in packages/{fluffy_desktop_core,fluffy_local_files,fluffy_design,fluffy_window_manager,fluffy_desktop} examples/playground; do
   echo "Testing $member"
   (
     cd "$member"
-    if [[ "$member" == packages/fluffy_desktop_core ]]; then
+    if [[ "$member" == packages/fluffy_desktop_core || "$member" == packages/fluffy_local_files ]]; then
       flutter pub run test --reporter expanded
     else
       flutter test --no-pub --reporter expanded
