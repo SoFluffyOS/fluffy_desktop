@@ -14,12 +14,16 @@ function Invoke-DesktopCheck([string]$Tool, [string[]]$Arguments) {
 
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    if (-not (Test-Path -LiteralPath 'packages/sofluffy_ui/pubspec.yaml')) {
-        throw 'Initialize the sofluffy_ui submodule first. Run git submodule update --init --recursive.'
+    foreach ($submodule in 'sofluffy_ui', 'fluffy_file_tree') {
+        if (-not (Test-Path -LiteralPath "packages/$submodule/pubspec.yaml")) {
+            throw "Initialize the $submodule submodule first. Run git submodule update --init --recursive."
+        }
     }
+    # The workspace's own packages. The submodules have their own checks.
+    $owned = 'fluffy_desktop_core', 'fluffy_local_files', 'fluffy_design', 'fluffy_window_manager', 'fluffy_desktop'
     # Check owned sources only. Build folders can contain links to the SDK cache.
-    $sources = @('packages/fluffy_*/lib', 'packages/fluffy_*/test', 'examples/playground/lib', 'examples/playground/test')
-    $files = @(Get-Item -Path 'pubspec.yaml', 'packages/fluffy_*/pubspec.yaml', 'examples/playground/pubspec.yaml')
+    $sources = @($owned | ForEach-Object { "packages/$_/lib"; "packages/$_/test" }) + @('examples/playground/lib', 'examples/playground/test')
+    $files = @(Get-Item -Path (@('pubspec.yaml', 'examples/playground/pubspec.yaml') + ($owned | ForEach-Object { "packages/$_/pubspec.yaml" })))
     $folders = Get-Item -Path $sources
     $files += Get-ChildItem -LiteralPath $folders.FullName -Recurse -File -Filter '*.dart'
     $forbidden = $files | Select-String -Pattern 'material_ui|cupertino_ui|package:flutter/(material|cupertino)|uses-material-design\s*:\s*true'

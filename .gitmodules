@@ -2,3 +2,7 @@
 	path = packages/sofluffy_ui
 	url = https://github.com/SoFluffyOS/sofluffy_ui.git
 	branch = develop
+[submodule "packages/fluffy_file_tree"]
+	path = packages/fluffy_file_tree
+	url = https://github.com/SoFluffyOS/fluffy_file_tree.git
+	branch = main

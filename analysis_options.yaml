@@ -2,5 +2,6 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
-    # The design kit is a submodule with its own checks.
+    # The design kit and the file tree are submodules with their own checks.
     - packages/sofluffy_ui/**
+    - packages/fluffy_file_tree/**

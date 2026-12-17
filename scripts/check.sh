@@ -14,13 +14,17 @@ for argument in "$@"; do
   esac
 done
 
-if [[ ! -f packages/sofluffy_ui/pubspec.yaml ]]; then
-  echo "Initialize the sofluffy_ui submodule first. Run git submodule update --init --recursive." >&2
-  exit 1
-fi
+for submodule in sofluffy_ui fluffy_file_tree; do
+  if [[ ! -f packages/$submodule/pubspec.yaml ]]; then
+    echo "Initialize the $submodule submodule first. Run git submodule update --init --recursive." >&2
+    exit 1
+  fi
+done
+# The workspace's own packages. The submodules have their own checks.
+owned=(packages/{fluffy_desktop_core,fluffy_local_files,fluffy_design,fluffy_window_manager,fluffy_desktop})
 # Check owned sources only. Build folders can contain links to the SDK cache.
 if grep -rinE 'material_ui|cupertino_ui|package:flutter/(material|cupertino)|uses-material-design[[:space:]]*:[[:space:]]*true' \
-  --include='*.dart' --include=pubspec.yaml pubspec.yaml packages/fluffy_*/{lib,test,pubspec.yaml} examples/playground/{lib,test,pubspec.yaml}; then
+  --include='*.dart' --include=pubspec.yaml pubspec.yaml "${owned[@]/%//lib}" "${owned[@]/%//test}" "${owned[@]/%//pubspec.yaml}" examples/playground/{lib,test,pubspec.yaml}; then
   echo "Use sofluffy_ui for desktop controls." >&2
   exit 1
 fi
@@ -31,7 +35,7 @@ if [[ -n "$screenshots" ]]; then
 fi
 
 flutter "${resolve[@]}"
-dart format --output=none --set-exit-if-changed packages/fluffy_* examples/playground/{lib,test}
+dart format --output=none --set-exit-if-changed "${owned[@]}" examples/playground/{lib,test}
 dart analyze --fatal-infos
 for member in packages/{fluffy_desktop_core,fluffy_local_files,fluffy_design,fluffy_window_manager,fluffy_desktop} examples/playground; do
   echo "Testing $member"
