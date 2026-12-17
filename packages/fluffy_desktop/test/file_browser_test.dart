@@ -483,4 +483,51 @@ void main() {
       expect(row('Documents'), findsOneWidget);
     });
   });
+
+  group('location bar', () {
+    Finder field() => find.descendant(
+      of: find.bySemanticsLabel('Location').hitTestable(),
+      matching: find.byType(EditableText),
+    );
+
+    testWidgets('a click beside the last folder edits the path', (t) async {
+      await mount(t);
+      await click(t, item('Documents'), twice: true);
+      final bar = t.getRect(find.bySemanticsLabel('Location').last);
+      await t.tapAt(bar.centerRight - const Offset(12, 0));
+      await settle(t);
+      final editor = find.byType(EditableText).first;
+      expect((t.widget(editor) as EditableText).controller.text, '/Documents');
+      await t.enterText(editor, '/Pictures');
+      await t.testTextInput.receiveAction(TextInputAction.go);
+      await settle(t);
+      expect(phone.listed.last, const ResourceId('/Pictures'));
+      expect(item('Letter.txt'), findsNothing);
+      expect(field(), findsNothing);
+    });
+
+    testWidgets('a chevron lists the folders beside, to filter and go', (
+      t,
+    ) async {
+      await mount(t);
+      await click(t, item('Documents'), twice: true);
+      await t.tap(find.bySemanticsLabel(RegExp('^Folders in ')).first);
+      await settle(t);
+      expect(find.text('Filter folders'), findsOneWidget);
+      expect(find.byIcon(LucideIcons.check), findsOneWidget);
+
+      await keys(t, [LogicalKeyboardKey.escape]);
+      expect(find.text('Filter folders'), findsNothing);
+
+      await t.tap(find.bySemanticsLabel(RegExp('^Folders in ')).first);
+      await settle(t);
+      await t.enterText(find.byType(EditableText).last, 'pic');
+      await t.pump();
+      expect(find.byIcon(LucideIcons.check), findsNothing);
+      await keys(t, [LogicalKeyboardKey.enter]);
+      expect(find.text('Filter folders'), findsNothing);
+      expect(phone.listed.last, const ResourceId('/Pictures'));
+      expect(item('Letter.txt'), findsNothing);
+    });
+  });
 }

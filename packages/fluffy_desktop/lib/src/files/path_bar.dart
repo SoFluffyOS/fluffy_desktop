@@ -94,8 +94,13 @@ class _Breadcrumbs extends StatefulWidget {
   State<_Breadcrumbs> createState() => _BreadcrumbsState();
 }
 
+/// The folders down to this one as plain text, the last brightest. A
+/// folder goes there, the chevron after it lists its folders, and a click
+/// beside the last one, or on it, edits the path. A long path keeps its
+/// end in view.
 class _BreadcrumbsState extends State<_Breadcrumbs> {
   final _scroll = ScrollController();
+  bool _hover = false;
 
   @override
   void dispose() {
@@ -112,60 +117,387 @@ class _BreadcrumbsState extends State<_Breadcrumbs> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
     });
-    final segments = tab.place.trash
-        ? [
-            _Segment(
-              label: 'Trash',
-              subtitle: tab.source.label,
-              icon: LucideIcons.trash2,
-              onTap: null,
-              last: true,
+    final trail = tab.trail;
+    final parts = <Widget>[
+      if (tab.place.trash)
+        _Segment(
+          label: 'Trash',
+          subtitle: tab.source.label,
+          icon: LucideIcons.trash2,
+          onTap: null,
+          last: true,
+        )
+      else
+        for (var i = 0; i < trail.length; i++) ...[
+          if (i > 0)
+            _Separator(
+              state: state,
+              tab: tab,
+              folder: trail[i - 1],
+              next: trail[i].id,
             ),
-          ]
-        : [
-            for (var i = 0; i < tab.trail.length; i++)
-              _Segment(
-                label: tab.trail[i].name,
-                icon: i == 0 ? _sourceIcon(tab.source) : null,
-                last: i == tab.trail.length - 1,
-                onTap: i == tab.trail.length - 1
-                    ? (editable ? state._editPath : null)
-                    : () => state._goFolder(tab.source, tab.trail[i].id),
-                drop: (items, copy) => state._drop(
-                  items,
-                  tab.source,
-                  tab.trail[i].id,
-                  tab.trail[i].name,
-                  copy: copy,
+          _Segment(
+            label: trail[i].name,
+            icon: i == 0 ? _sourceIcon(tab.source) : null,
+            last: i == trail.length - 1,
+            onTap: i == trail.length - 1
+                ? (editable ? state._editPath : null)
+                : () => state._goFolder(tab.source, trail[i].id),
+            drop: (items, copy) => state._drop(
+              items,
+              tab.source,
+              trail[i].id,
+              trail[i].name,
+              copy: copy,
+            ),
+          ),
+        ],
+    ];
+    return MouseRegion(
+      cursor: editable ? SystemMouseCursors.text : MouseCursor.defer,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: editable ? state._editPath : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          height: _grown(context, 34),
+          decoration: BoxDecoration(
+            // Plain text at rest; the field shows through on hover, where a
+            // click edits the path.
+            color: editable && _hover
+                ? palette.well
+                : palette.well.withValues(alpha: 0),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Semantics(
+            label: 'Location',
+            container: true,
+            child: ListView(
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              children: [
+                ...parts,
+                if (editable)
+                  Semantics(
+                    button: true,
+                    label: 'Edit location',
+                    onTap: state._editPath,
+                    child: const SizedBox(width: 40),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The chevron between two folders: lists the folders inside the one
+/// before it, to go sideways without going up first.
+class _Separator extends StatefulWidget {
+  const _Separator({
+    required this.state,
+    required this.tab,
+    required this.folder,
+    required this.next,
+  });
+
+  final _DesktopFileBrowserState state;
+  final _FileTab tab;
+  final FileEntry folder;
+
+  /// The folder after the chevron, marked in the list.
+  final ResourceId next;
+
+  @override
+  State<_Separator> createState() => _SeparatorState();
+}
+
+class _SeparatorState extends State<_Separator> {
+  final _portal = OverlayPortalController();
+  final _link = LayerLink();
+
+  void _close() {
+    if (!_portal.isShowing) return;
+    _portal.hide();
+    setState(() {});
+    widget.state._focus.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final open = _portal.isShowing;
+    return Center(
+      child: CompositedTransformTarget(
+        link: _link,
+        child: OverlayPortal(
+          controller: _portal,
+          overlayChildBuilder: (context) => Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _close,
                 ),
               ),
-          ];
-    return GestureDetector(
-      onTap: editable ? state._editPath : null,
-      child: Container(
-        height: _grown(context, 34),
-        decoration: BoxDecoration(
-          color: palette.well,
-          borderRadius: BorderRadius.circular(9),
+              CompositedTransformFollower(
+                link: _link,
+                targetAnchor: Alignment.bottomLeft,
+                offset: const Offset(-8, 6),
+                child: _FolderPicker(
+                  tab: widget.tab,
+                  folder: widget.folder,
+                  current: widget.next,
+                  onGo: (id) {
+                    _close();
+                    widget.state._goFolder(widget.tab.source, id);
+                  },
+                  onClose: _close,
+                ),
+              ),
+            ],
+          ),
+          child: DesktopButton(
+            onPressed: () => setState(_portal.toggle),
+            semanticLabel: 'Folders in ${widget.folder.name}',
+            background: open ? palette.selected : null,
+            radius: 5,
+            width: 18,
+            height: 24,
+            child: Icon(
+              open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
+              size: 12,
+              color: palette.secondaryText.withValues(alpha: .7),
+            ),
+          ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Semantics(
-          label: 'Location',
-          container: true,
-          child: ListView(
-            controller: _scroll,
-            scrollDirection: Axis.horizontal,
+      ),
+    );
+  }
+}
+
+/// The folders inside [folder], narrowed as you type. Up and Down move,
+/// Enter goes, Escape closes.
+class _FolderPicker extends StatefulWidget {
+  const _FolderPicker({
+    required this.tab,
+    required this.folder,
+    required this.current,
+    required this.onGo,
+    required this.onClose,
+  });
+
+  final _FileTab tab;
+  final FileEntry folder;
+  final ResourceId current;
+  final ValueChanged<ResourceId> onGo;
+  final VoidCallback onClose;
+
+  @override
+  State<_FolderPicker> createState() => _FolderPickerState();
+}
+
+class _FolderPickerState extends State<_FolderPicker> {
+  static const _rowHeight = 30.0;
+
+  final _filter = TextEditingController();
+  final _focus = FocusNode(debugLabel: 'Folder picker filter');
+  final _scroll = ScrollController();
+  List<FileEntry>? _folders;
+  Object? _error;
+  int _highlight = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _filter.addListener(() => setState(() => _highlight = 0));
+    unawaited(_load());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+  }
+
+  Future<void> _load() async {
+    try {
+      final entries = await widget.tab.source.list(widget.folder.id);
+      if (!mounted) return;
+      final folders = widget.tab.settings
+          .arrange(entries)
+          .where((e) => e.folder)
+          .toList();
+      setState(() {
+        _folders = folders;
+        _highlight = math.max(
+          0,
+          folders.indexWhere((e) => e.id == widget.current),
+        );
+      });
+    } on Object catch (error) {
+      if (mounted) setState(() => _error = error);
+    }
+  }
+
+  @override
+  void dispose() {
+    _filter.dispose();
+    _focus.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  List<FileEntry> get _shown {
+    final query = _filter.text.toLowerCase();
+    final folders = _folders ?? const <FileEntry>[];
+    if (query.isEmpty) return folders;
+    return folders.where((e) => e.name.toLowerCase().contains(query)).toList();
+  }
+
+  void _move(int by, int count) {
+    if (count == 0) return;
+    final next = (_highlight + by).clamp(0, count - 1);
+    setState(() => _highlight = next);
+    if (!_scroll.hasClients) return;
+    final top = next * _rowHeight;
+    final position = _scroll.position;
+    if (top < position.pixels) {
+      _scroll.jumpTo(top);
+    } else if (top + _rowHeight >
+        position.pixels + position.viewportDimension) {
+      _scroll.jumpTo(top + _rowHeight - position.viewportDimension);
+    }
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final shown = _shown;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.escape:
+        widget.onClose();
+      case LogicalKeyboardKey.arrowDown:
+        _move(1, shown.length);
+      case LogicalKeyboardKey.arrowUp:
+        _move(-1, shown.length);
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
+        if (_highlight < shown.length) widget.onGo(shown[_highlight].id);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final shown = _shown;
+    final secondary = TextStyle(fontSize: 12, color: palette.secondaryText);
+    final Widget body;
+    if (_error != null) {
+      body = Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text("Couldn't list this folder", style: secondary),
+      );
+    } else if (_folders == null) {
+      body = const Padding(
+        padding: EdgeInsets.all(12),
+        child: Center(child: FluffySpinner(size: 14)),
+      );
+    } else if (shown.isEmpty) {
+      body = Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          _folders!.isEmpty ? 'No folders inside' : 'No matching folders',
+          style: secondary,
+        ),
+      );
+    } else {
+      body = Flexible(
+        child: ListView.builder(
+          controller: _scroll,
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+          itemExtent: _rowHeight,
+          itemCount: shown.length,
+          itemBuilder: (context, index) {
+            final entry = shown[index];
+            final current = entry.id == widget.current;
+            return Semantics(
+              selected: current,
+              child: DesktopButton(
+                onPressed: () => widget.onGo(entry.id),
+                semanticLabel: entry.name,
+                background: index == _highlight ? palette.selected : null,
+                radius: 6,
+                scales: false,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    Icon(
+                      LucideIcons.folder,
+                      size: 14,
+                      color: palette.secondaryText,
+                    ),
+                    Expanded(
+                      child: Text(
+                        entry.name,
+                        semanticsLabel: '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: current
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: palette.onSurface,
+                        ),
+                      ),
+                    ),
+                    if (current)
+                      Icon(LucideIcons.check, size: 14, color: palette.primary),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    }
+    return Semantics(
+      container: true,
+      label: 'Folders in ${widget.folder.name}',
+      child: Focus(
+        onKeyEvent: _onKey,
+        child: Container(
+          width: 260,
+          constraints: const BoxConstraints(maxHeight: 340),
+          decoration: BoxDecoration(
+            color: palette.raised,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: palette.hairline),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x33000000),
+                blurRadius: 24,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < segments.length; i++) ...[
-                if (i > 0)
-                  Icon(
-                    LucideIcons.chevronRight,
-                    size: 14,
-                    color: palette.secondaryText,
-                  ),
-                segments[i],
-              ],
-              if (editable) const SizedBox(width: 40),
+              Padding(
+                padding: const EdgeInsets.all(6),
+                child: DesktopSearch(
+                  controller: _filter,
+                  focusNode: _focus,
+                  hint: 'Filter folders',
+                ),
+              ),
+              body,
             ],
           ),
         ),
