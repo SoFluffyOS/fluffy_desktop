@@ -14,12 +14,14 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'src/notifications.dart';
 import 'src/preferences.dart';
 
 export 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 export 'package:fluffy_design/fluffy_design.dart';
 export 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
+export 'src/notifications.dart';
 export 'src/preferences.dart';
 export 'src/settings/settings.dart';
 export 'src/tools/file_browser.dart';
@@ -29,6 +31,7 @@ part 'dock.dart';
 part 'frame.dart';
 part 'src/launcher.dart';
 part 'src/menus.dart';
+part 'src/notification_panel.dart';
 part 'src/switcher.dart';
 part 'src/workspace.dart';
 
@@ -58,6 +61,8 @@ class FluffyDesktop extends StatefulWidget {
     this.visible = true,
     this.minimizeOnBack = false,
     this.accessBuilder,
+    this.notifications,
+    this.system,
   });
 
   final DesktopController controller;
@@ -75,6 +80,12 @@ class FluffyDesktop extends StatefulWidget {
   final Widget? wallpaper;
   final Widget Function(BuildContext context, Access access)? accessBuilder;
   final bool showClock, allowSnap;
+
+  /// Adds a bell to the dock and a notification panel. The host owns it.
+  final NotificationProvider? notifications;
+
+  /// Shows battery status in the dock and the notification panel.
+  final SystemStatus? system;
 
   /// Keep this desktop mounted offstage while another host is visible.
   final bool visible;
@@ -96,6 +107,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   DesktopPreferences? _owned;
   bool _ready = false;
   bool _launcher = false;
+  bool _notifications = false;
   bool _reveal = false;
   bool _foreground = true;
   bool _interactive = true;
@@ -187,7 +199,12 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (!mounted) return;
     controller.setSurfaceActivity(
       visible: widget.visible && _foreground,
-      focused: _interactive && _focus.hasFocus && !_launcher && !_switcher.open,
+      focused:
+          _interactive &&
+          _focus.hasFocus &&
+          !_launcher &&
+          !_notifications &&
+          !_switcher.open,
     );
   }
 
@@ -222,6 +239,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       if (!mounted ||
           !widget.visible ||
           _launcher ||
+          _notifications ||
           _switcher.open ||
           ModalRoute.isCurrentOf(context) == false ||
           !_interactive) {
@@ -234,6 +252,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   void _clearOverlays() {
     _launcher = false;
+    _notifications = false;
     _reveal = false;
     _drop.value = null;
     _switcher.clear();
@@ -262,10 +281,51 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (!available) return;
     setState(() {
       _launcher = !_launcher;
+      _notifications = false;
       _switcher.clear();
     });
     _activity();
     if (!_launcher) _focusActiveAfterBuild();
+  }
+
+  String? snapShortcut(Placement target) => shortcuts.binding(switch (target) {
+    Placement.left => DesktopCommand.left,
+    Placement.right => DesktopCommand.right,
+    Placement.topLeft => DesktopCommand.topLeft,
+    Placement.topRight => DesktopCommand.topRight,
+    Placement.bottomLeft => DesktopCommand.bottomLeft,
+    Placement.bottomRight => DesktopCommand.bottomRight,
+    _ => DesktopCommand.maximize,
+  });
+
+  bool get canNotify => available && widget.notifications != null;
+
+  void toggleNotifications() {
+    if (!canNotify && !_notifications) return;
+    setState(() {
+      _notifications = !_notifications;
+      _launcher = false;
+      _switcher.clear();
+    });
+    _activity();
+    if (!_notifications) _focusActiveAfterBuild();
+  }
+
+  /// Bring the notification's app forward when this desktop offers it,
+  /// reusing its most recent window.
+  void openNotification(DesktopNotification notification) {
+    widget.notifications?.open(notification.id);
+    if (_notifications) toggleNotifications();
+    final recent = controller.windows
+        .where((window) => window.app.id == notification.app)
+        .lastOrNull;
+    if (recent != null) {
+      selectWindow(recent.id);
+    } else if (controller.provider.applications.any(
+      (app) => app.id == notification.app,
+    )) {
+      launch(notification.app);
+    }
   }
 
   void launch(AppId id) {
@@ -311,13 +371,23 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         toggleLauncher();
         return KeyEventResult.handled;
       }
+      if (_notifications) {
+        toggleNotifications();
+        return KeyEventResult.handled;
+      }
       if (_switcher.open) {
         _endSwitch(cancel: true);
         return KeyEventResult.handled;
       }
     }
     final action = shortcuts.lookup(DesktopKeymap.chord(event));
-    if (action == null || (_launcher && action != DesktopCommand.launcher)) {
+    if (action == null ||
+        (_launcher &&
+            action != DesktopCommand.launcher &&
+            action != DesktopCommand.notifications) ||
+        (_notifications &&
+            action != DesktopCommand.notifications &&
+            action != DesktopCommand.launcher)) {
       return KeyEventResult.ignored;
     }
     if (action == DesktopCommand.cycle || action == DesktopCommand.previous) {
@@ -327,6 +397,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (_switcher.open) _endSwitch();
     if (action == DesktopCommand.launcher) {
       toggleLauncher();
+      return KeyEventResult.handled;
+    }
+    if (action == DesktopCommand.notifications) {
+      if (!canNotify) return KeyEventResult.ignored;
+      toggleNotifications();
       return KeyEventResult.handled;
     }
     if (action == DesktopCommand.settings) {
@@ -346,11 +421,17 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   Widget _backScope(BuildContext context, Widget? child) {
     final minimize = widget.minimizeOnBack && controller.active != null;
     return PopScope(
-      canPop: !widget.visible || (!_launcher && !_switcher.open && !minimize),
+      canPop:
+          !widget.visible ||
+          (!_launcher && !_notifications && !_switcher.open && !minimize),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || !widget.visible) return;
         if (_launcher) {
           toggleLauncher();
+          return;
+        }
+        if (_notifications) {
+          toggleNotifications();
           return;
         }
         if (_switcher.open) {

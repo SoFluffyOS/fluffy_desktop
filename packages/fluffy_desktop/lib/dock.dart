@@ -68,6 +68,12 @@ class _Dock extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 100),
       child: _Clock(compact: compact),
     );
+    final notifications = shell.available ? shell.widget.notifications : null;
+    final system = shell.widget.system;
+    final status = [
+      if (notifications != null) _Bell(shell: shell, provider: notifications),
+      if (system != null && !compact) _Battery(status: system),
+    ];
     // The icon lane scrolls on its own. The launcher and tray never scroll
     // offscreen, even with many independent instances of the same app.
     final minimum = compact ? 290.0 : 420.0;
@@ -119,8 +125,10 @@ class _Dock extends StatelessWidget {
                           ),
                         ),
                       ],
-                      if (shell.available && (traySlot != null || showTime))
+                      if (shell.available &&
+                          (traySlot != null || showTime || status.isNotEmpty))
                         divider,
+                      ...status,
                       if (traySlot != null && compact && showTime)
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -342,6 +350,122 @@ class _DockIconState extends State<_DockIcon> {
       ),
     );
   }
+}
+
+/// Opens the notification panel. Only the bell rebuilds as notifications
+/// arrive.
+class _Bell extends StatelessWidget {
+  const _Bell({required this.shell, required this.provider});
+  final _DesktopState shell;
+  final NotificationProvider provider;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: provider,
+    builder: (context, _) {
+      final colors = context.palette;
+      final count = provider.notifications.length;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          DesktopIconButton(
+            label: count == 0 ? 'Notifications' : 'Notifications, $count new',
+            icon: provider.doNotDisturb ?? false
+                ? LucideIcons.bellOff
+                : LucideIcons.bell,
+            onPressed: shell.toggleNotifications,
+            size: 40,
+            iconSize: 20,
+            radius: 12,
+            background: shell._notifications ? colors.selected : null,
+          ),
+          if (count > 0)
+            Positioned(
+              top: 3,
+              right: 2,
+              child: IgnorePointer(
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 17),
+                  height: 17,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffd93a2f),
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: colors.surface, width: 1.5),
+                  ),
+                  child: Text(
+                    count > 9 ? '9+' : '$count',
+                    semanticsLabel: '',
+                    style: const TextStyle(
+                      color: FluffyColors.white,
+                      fontSize: 10,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+IconData _batteryIcon(BatteryStatus battery) => battery.charging
+    ? LucideIcons.batteryCharging
+    : battery.level >= 75
+    ? LucideIcons.batteryFull
+    : battery.level >= 40
+    ? LucideIcons.batteryMedium
+    : battery.level >= 15
+    ? LucideIcons.batteryLow
+    : LucideIcons.batteryWarning;
+
+class _Battery extends StatelessWidget {
+  const _Battery({required this.status});
+  final SystemStatus status;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: status,
+    builder: (context, _) {
+      final battery = status.battery;
+      if (battery == null) return const SizedBox.shrink();
+      final low = !battery.charging && battery.level < 15;
+      return Semantics(
+        container: true,
+        label: 'Battery ${battery.level} %, ${battery.description}',
+        excludeSemantics: true,
+        child: FluffyTooltip(
+          message: battery.description,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 5,
+              children: [
+                Icon(
+                  _batteryIcon(battery),
+                  size: 19,
+                  color: low ? context.palette.error : null,
+                ),
+                Text(
+                  '${battery.level} %',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _Clock extends StatefulWidget {

@@ -1,4 +1,5 @@
 import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -34,7 +35,35 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     _text.addListener(_updateContents);
   }
 
-  void _updateContents() => _contents.value = _text.text;
+  void _updateContents() {
+    _contents.value = _text.text;
+    _publishTitle();
+  }
+
+  WindowSurface? _surface;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _surface = WindowSurface.maybeOf(context);
+    // Listeners may rebuild. Never notify them while this tree builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _publishTitle();
+    });
+  }
+
+  /// The first nonblank line names the window in the switcher.
+  void _publishTitle() {
+    final surface = _surface;
+    if (surface == null) return;
+    final heading = _text.text
+        .split('\n')
+        .map((line) => line.trim())
+        .firstWhere((line) => line.isNotEmpty, orElse: () => '');
+    surface.title.value = heading.length > 60
+        ? '${heading.substring(0, 59)}…'
+        : heading;
+  }
 
   @override
   void dispose() {

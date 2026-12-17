@@ -25,7 +25,8 @@ Run `git submodule update --init --recursive` and `flutter pub get --enforce-loc
 1. Switch to Ferret. The simulated Pixel 9 and its paired file tree are local fixtures. The local desktop's theme, shortcuts and drafts stay private to that session.
 2. Open **Downloads → Trip notes.txt** in Paired files. The simulated provider offers read-only previews. Use the viewer's home icon, then **Open paired files**. Closing the viewer should leave the file window and connection intact.
 3. Choose **Demo controls** in the tray. Exercise **Deny file access**, **Fail a folder request** and **Fail viewer launch** separately. Each should show a safe error and a working **Retry**. The other app should remain usable.
-4. Save the layout and move a window. Select **Disconnect**. Verify that content and app icons disappear. Reconnect and verify the positions at disconnection. Manually restoring the earlier layout should still work.
-5. Return to Otter. The first draft and its original settings should still be present.
+4. Press Ctrl + Shift + O. Type a reply to Mai and send it. Use **Archive** on the invoice, dismiss the bank card and select **Send a notification** in **Demo controls** to add another one. The bell count and the battery in the dock should follow.
+5. Save the layout and move a window. Select **Disconnect**. Verify that content, app icons, the bell and the battery disappear. Reconnect, wait for setup to finish and verify the positions at disconnection. Manually restoring the earlier layout should still work.
+6. Return to Otter. The first draft and its original settings should still be present.
 
 The [interaction tests](test/hosts_test.dart) and [compact layout tests](test/responsive_test.dart) exercise both hosts. The [window manager tests](../../packages/fluffy_window_manager/test) cover delayed launches, hidden content, focus, disposal, layout state and resize throttling. See [verification](../../VERIFICATION.md) for the latest results.

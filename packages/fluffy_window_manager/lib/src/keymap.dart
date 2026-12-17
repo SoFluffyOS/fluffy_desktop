@@ -13,6 +13,7 @@ enum ShortcutProfile {
 
 enum DesktopCommand {
   launcher('Show launcher', 'L', 'ctrl+shift+space'),
+  notifications('Show notifications', 'O', 'O'),
   cycle('Next window', 'Y', 'ctrl+alt+pagedown'),
   previous('Previous window', 'E', 'ctrl+alt+pageup'),
   close('Close window', 'K', 'K'),
@@ -227,14 +228,20 @@ class DesktopKeymap extends ChangeNotifier {
             }
           }
         }
+        // Saved overrides must not collide with each other. A default added
+        // in a later version yields to a saved override and starts unbound.
         final keys = <String>{};
-        for (final command in DesktopCommand.values) {
-          final binding = overrides.containsKey(command)
-              ? overrides[command]
-              : command.defaultBinding(profile);
+        for (final MapEntry(value: binding) in overrides.entries) {
           if (binding != null && !keys.add(binding)) {
             overrides.clear();
+            keys.clear();
             break;
+          }
+        }
+        for (final command in DesktopCommand.values) {
+          if (overrides.containsKey(command)) continue;
+          if (!keys.add(command.defaultBinding(profile))) {
+            overrides[command] = null;
           }
         }
         _overrides[profile] = overrides;

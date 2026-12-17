@@ -27,10 +27,10 @@ The package graph is acyclic. The table lists direct dependencies within the wor
 
 | Member | Workspace dependencies | Responsibility |
 | --- | --- | --- |
-| [fluffy_desktop_core](packages/fluffy_desktop_core/lib/fluffy_desktop_core.dart) | None | Pure Dart IDs, metadata, events, file contracts, geometry and layout records |
+| [fluffy_desktop_core](packages/fluffy_desktop_core/lib/fluffy_desktop_core.dart) | None | Pure Dart IDs, metadata, events, file contracts, notification and battery records, geometry and layout records |
 | [fluffy_design](packages/fluffy_design/lib/fluffy_design.dart) | None | Desktop theme for sofluffy_ui, app root, menus, document text, glass panels and wallpaper |
 | [fluffy_window_manager](packages/fluffy_window_manager/lib/fluffy_window_manager.dart) | Core | Window identity and stacking, focus, lifecycle, resize delivery and keymaps |
-| [fluffy_desktop](packages/fluffy_desktop/lib/fluffy_desktop.dart) | Core, design, window manager | Public facade, shell, window controls, dock, launcher, settings and reusable tools |
+| [fluffy_desktop](packages/fluffy_desktop/lib/fluffy_desktop.dart) | Core, design, window manager | Public facade, shell, window controls, dock, launcher, notification panel, settings and reusable tools |
 | [playground](examples/playground/lib/main.dart) | Desktop facade | Local and paired demo sessions, app factories, fixtures and recovery scenarios |
 
 Consumers import `package:fluffy_desktop/fluffy_desktop.dart`. The facade re-exports every public type needed to compose a desktop. Platform plugins, IO, authentication and durable storage belong to the host. See the [bundled Inter license](packages/fluffy_design/fonts/OFL.txt).
@@ -63,7 +63,7 @@ import 'package:playground/demo.dart';
 void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 ```
 
-[PairedSession](examples/playground/lib/sessions.dart) supplies a different tree, a violet accent, connection controls and an [illustrated phone](examples/playground/lib/viewer.dart). **Disconnect** saves a temporary layout, drops pending launches and closes the surfaces. **Reconnect** rebuilds them without overwriting a manually saved layout. Closing the viewer leaves the simulated connection active. No live pairing, remote input or streaming occurs.
+[PairedSession](examples/playground/lib/sessions.dart) supplies a different tree, a violet accent, connection controls, simulated phone notifications, a battery reading and an [illustrated phone](examples/playground/lib/viewer.dart). **Disconnect** saves a temporary layout, drops pending launches and closes the surfaces. **Reconnect** shows a short setup state, then rebuilds them without overwriting a manually saved layout. Closing the viewer leaves the simulated connection active. No live pairing, remote input or streaming occurs.
 
 ## Using the desktop
 
@@ -71,11 +71,14 @@ void main() => runApp(const DesktopApp(home: DemoHost.paired()));
 - A long dock indicator marks the active window. A dot marks another running instance and a hollow ring marks a minimized one. Select the active icon to minimize it. Select a minimized icon to restore it. Use the mouse wheel or swipe a crowded dock. With assistive technology, use the dock to switch windows. Only the front window exposes its controls.
 - Right-click or long-press the wallpaper, a caption, a dock icon or a launcher tile to see available actions. Use the caption’s ellipsis for the window menu. The arrow keys, Home and End move through menus. Enter selects and Escape closes. A hidden dock can be recalled from the handle at the bottom.
 - Search the launcher and use the arrow keys and Enter to open an app. Escape cancels. In Files and Settings, Ctrl + F focuses search. Files supports folder history, a grid or list, text preview and an optional editor callback.
+- Select the bell in the dock or press Ctrl + Shift + O to open notifications. Select a card to open its app on the desktop, reply inline where the source allows it, use an action or dismiss it. **Clear all** empties the list. The quick tiles show Do Not Disturb and the battery when the host reports them. Escape or a click outside closes the panel.
+- Drag a window to an edge and the preview names the matching shortcut. While cycling windows, the switcher shows each window's title and the keys to continue.
 - Open **Settings → Shortcuts** to select a profile. Search by command or chord, then record a shortcut or use **Choose shortcut** on touch screens. Apply, unassign or restore a default. Reset affects the selected profile. Duplicate and reserved combinations leave the original binding intact.
 
 | Command | Standard | Navigation |
 | --- | --- | --- |
 | Launcher | Ctrl + Shift + L | Ctrl + Shift + Space |
+| Notifications | Ctrl + Shift + O | Ctrl + Shift + O |
 | Next or previous window | Ctrl + Shift + Y or E | Ctrl + Alt + Page Down or Page Up |
 | Close | Ctrl + Shift + K | Ctrl + Shift + K |
 | Minimize | Ctrl + Shift + 2 | Ctrl + Alt + Down |
@@ -89,13 +92,17 @@ Hold the modifiers to keep cycling in a stable order. Release to switch or press
 
 ![Keyboard configuration in Settings](docs/shortcuts.webp)
 
+![Notifications from the simulated phone with an inline reply](docs/notifications.webp)
+
 ## Migration guide
 
 1. Add the facade as a dependency. In a local checkout point at `packages/fluffy_desktop` within this repository. Pin the repository to a reviewed immutable commit in each host and initialize its submodules recursively. Keep the host's Pub workspace separate.
 2. Implement `ApplicationProvider` with stable `AppId` values and a fresh `WindowSurface` per launch. Mark multi-instance apps with `multiple: true`. Give each file source its own `FileProvider`. A `ResourceId` belongs to that provider and may have no filesystem representation. Advertise only supported capabilities.
 3. In the host State create one `DesktopController(provider, store: store)` and one `DesktopPreferences`. Pass both to `FluffyDesktop` and to the host's `DesktopSettings` window. In `onReady` restore a layout or call `openWorkspace` once a real viewport is available. [DemoHost](examples/playground/lib/demo.dart) shows the complete wiring.
 4. Supply the app icons, optional `settingsId`, `systemTrayBuilder`, `launcherBuilder`, `wallpaper` or `accessBuilder`. Keep feature flags consistent with Settings. Set `visible: false` when keeping an inactive host mounted. `minimizeOnBack` is opt-in.
-5. Translate host connection changes into `setAccess`. Bring up real adapters behind an opt-in route with the old route available for rollback. In Ferret, verify file permissions, actual stream granularity, scaling and focus loss before forwarding input. In Otter, keep display discovery and phone controls in Android-specific code.
+5. To show notifications, implement `NotificationProvider` or use `MemoryNotifications`, and pass it as `notifications`. Its `source` names the device in the panel. Return `null` from `doNotDisturb` to hide that tile. `reply` completes when the message is sent and throws to show a retry. Pass a `SystemStatus`, such as `MemorySystemStatus`, as `system` to show the battery. Set `allowNotifications: true` on `DesktopSettings` so the shortcut can be changed. The panel's shortcut stays inactive until the host provides notifications.
+6. Apps can name their window for the switcher. Read `WindowSurface.maybeOf(context)` and set its `title` notifier, for example to the open document's name.
+7. Translate host connection changes into `setAccess`. Bring up real adapters behind an opt-in route with the old route available for rollback. In Ferret, verify file permissions, actual stream granularity, scaling and focus loss before forwarding input. In Otter, keep display discovery and phone controls in Android-specific code.
 
 ### Ownership and persistence
 

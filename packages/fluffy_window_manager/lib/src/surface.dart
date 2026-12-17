@@ -25,6 +25,15 @@ class WindowSurface {
 
   final Widget content;
 
+  /// What the window shows, such as a document heading or a folder name.
+  /// Content publishes it through [WindowSurface.maybeOf]. Empty means the
+  /// application title alone describes the window.
+  final ValueNotifier<String> title = ValueNotifier('');
+
+  /// The surface whose content contains [context], if any.
+  static WindowSurface? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<WindowSurfaceScope>()?.surface;
+
   /// Logical content area, excluding the title bar. Convert to physical pixels
   /// by multiplying by the second argument when a backend needs pixel sizes.
   final void Function(Size logicalSize, double pixelRatio)? onSize;
@@ -108,4 +117,19 @@ class WindowSurface {
       notifyHost('releasing a surface', release);
     }
   }
+}
+
+/// Placed by the shell above a surface's content.
+class WindowSurfaceScope extends InheritedWidget {
+  const WindowSurfaceScope({
+    super.key,
+    required this.surface,
+    required super.child,
+  });
+
+  final WindowSurface surface;
+
+  @override
+  bool updateShouldNotify(WindowSurfaceScope oldWidget) =>
+      oldWidget.surface != surface;
 }

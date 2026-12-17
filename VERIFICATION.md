@@ -9,7 +9,7 @@ Checked 17 December 2026 with Flutter 3.50.3 and Dart 3.14.3. This workspace run
 | `packages/fluffy_desktop_core` | Pure Dart app and window identity, opaque resources, access states, reversible geometry and versioned layout records |
 | `packages/fluffy_design` | Light and dark sofluffy_ui themes, Lucide icons, local Inter, controls, glass panels and three procedural wallpapers |
 | `packages/fluffy_window_manager` | Per-window updates, focus and stacking, async launch and retry, coalesced surface sizing and remappable shortcut profiles |
-| `packages/fluffy_desktop` | Public shell and exports, dock, launcher, switcher, snapping, context menus, settings, file browser and editor |
+| `packages/fluffy_desktop` | Public shell and exports, dock, launcher, switcher, snapping, context menus, notification panel, battery status, settings, file browser and editor |
 | `examples/playground` | Two separately mountable hosts, local fixtures, simulated paired viewer and fault controls with web, Windows and Linux runners |
 | `packages/sofluffy_ui` | Pinned Git submodule at `6c019502361c57d53953395e30bf146ced9d3d18` from `develop` |
 | `scripts`, `pubspec.yaml`, `pubspec.lock` | Workspace resolution and repeatable checks |
@@ -20,17 +20,17 @@ From the shared workspace root on Windows, `./scripts/check.ps1 -Offline -BuildW
 
 | Member | Passing tests | Checks include |
 | --- | ---: | --- |
-| Core | 8 | Movement, resize bounds, edge targets, restore order, invalid and duplicate layout data |
+| Core | 11 | Movement, resize bounds, edge targets, restore order, invalid and duplicate layout data, notification records and relative times |
 | Design | 8 | Theme, focus and activation, menus, button and text semantics, search and selection |
-| Window manager | 20 | Instance identity, focus, delayed completion, callback isolation, disposal, keyboard-safe bounds, logical sizes, scale and final resize |
-| Desktop | 40 | Builder slots, independent hosts, shortcuts, stale results, accessible dock and editor actions, editing, search, selection, pointer and touch gestures, lifecycle and layout errors |
-| Playground | 14 | Host switching, launch recovery, simulated connection, active menus, compact views and large text |
-| **Total** | **90** | **All passed** |
+| Window manager | 21 | Instance identity, focus, delayed completion, callback isolation, disposal, keyboard-safe bounds, logical sizes, scale, final resize and new defaults yielding to saved shortcuts |
+| Desktop | 49 | Builder slots, independent hosts, shortcuts, stale results, accessible dock and editor actions, editing, search, selection, pointer and touch gestures, lifecycle and layout errors, notification panel, inline replies, switcher titles and snap hints |
+| Playground | 14 | Host switching, launch recovery, simulated connection and setup, active menus, compact views and large text |
+| **Total** | **103** | **All passed** |
 
 ## Runtime checks
 
 - The Windows and Linux x64 release bundles built successfully. The Linux build ran in Ubuntu 26.04.1 under WSL2 with a private X display and Mesa software rendering. Keyboard and pointer checks covered launcher search, cycling, paired file search, viewer screens and disconnection. A rendering artifact on large gradients was reproduced and fixed by painting in a smaller coordinate space.
-- The web release built with `flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run`. Chrome loaded the bundle over loopback with external requests blocked. Both desktops, the launcher, switcher, settings, context menu, snap preview and disconnected state were exercised. The WebP screenshots in both READMEs show the running web app.
+- The web release built with `flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run`. Chrome loaded the bundle over loopback with external requests blocked. Both desktops, the launcher, switcher, settings, context menu, snap preview, notification panel and disconnected state were exercised. With the pointer resting on a dock button, the first Escape closes its tooltip and the second closes the panel. The WebP screenshots in both READMEs show the running web app.
 - With web accessibility enabled, Chrome originally treated the editor and searches as disabled. Fields now accept typing and keep their accessible names. The clear button stays separate. Control labels are announced once in the tree, and the dock exposes the selected window and its action. In Chrome, Settings search found **Show launcher**, rejected a conflicting chord and accepted Ctrl + Shift + 4. The new shortcut opened the launcher and the old one stopped working. Screen reader speech remains untested.
 - Android exposed multiple indistinguishable window controls when windows overlapped. Now the dock changes the active window before its controls become available to assistive technology. Tests also activate an editor via semantics, check that a read-only selection keeps the keyboard closed and verify that a long shortcut menu scrolls to the focused entry between the system bars and keyboard.
 - The host tests mount both desktops together and separately. They exercise matching window IDs without shared settings, editors or focus. Responsive tests go down to 190 × 150 logical pixels with double text scaling. Compact layouts prioritize access to the launcher and window controls.
@@ -40,4 +40,4 @@ From the shared workspace root on Windows, `./scripts/check.ps1 -Offline -BuildW
 
 All paired content is simulated. There are no credentials, transport sessions, native remote windows or live streams behind the viewer. The playground's preferences and layout store last for the current run. Browser and platform shortcuts may intercept some chords. Physical keyboard and mouse routing through a phone, separate displays and Android-hosted Linux remain unverified.
 
-M2 belongs in the consuming continuity app. Inspect the real transport and stream granularity, then add an opt-in route using its trusted file and viewer adapters. Keep the current route available during validation. Test disconnect, permissions, letterboxing, coordinate mapping and focus loss before enabling remote input. Virtual desktops, notifications and richer file operations are future work.
+M2 belongs in the consuming continuity app. Inspect the real transport and stream granularity, then add an opt-in route using its trusted file and viewer adapters. Keep the current route available during validation. Test disconnect, permissions, letterboxing, coordinate mapping and focus loss before enabling remote input. The notification panel works with any provider, but the playground's notifications and battery are simulated. Virtual desktops and richer file operations are future work.

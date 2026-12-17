@@ -87,6 +87,24 @@ void main() {
     expect(keys.profile, ShortcutProfile.standard);
   });
 
+  test('a default added later yields to a saved override', () {
+    // Saved before Show notifications claimed Ctrl + Shift + O.
+    keys.restore({
+      'version': 1,
+      'profile': 'standard',
+      'overrides': {
+        'standard': {'launcher': 'O'},
+      },
+    });
+    expect(keys.lookup('O'), DesktopCommand.launcher);
+    expect(keys.binding(DesktopCommand.notifications), isNull);
+    expect(keys.binding(DesktopCommand.close), DesktopKeymap.normalize('K'));
+    expect(keys.resetCommand(DesktopCommand.notifications), isFalse);
+    keys.reset();
+    expect(keys.lookup('O'), DesktopCommand.notifications);
+    expect(keys.lookup('L'), DesktopCommand.launcher);
+  });
+
   testWidgets(
     'translated events ignore modifier-only presses and printable AltGr input',
     (tester) async {

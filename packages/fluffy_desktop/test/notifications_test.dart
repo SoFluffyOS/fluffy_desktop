@@ -1,0 +1,356 @@
+import 'dart:async';
+
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+import 'support.dart';
+
+const chat = AppId('chat');
+const mail = AppId('mail');
+const notes = AppId('notes');
+
+class Apps implements ApplicationProvider {
+  @override
+  Iterable<Application> get applications => const [
+    Application(chat, 'Chat'),
+    Application(mail, 'Mail'),
+    Application(notes, 'Notes', multiple: true),
+  ];
+
+  @override
+  Future<WindowSurface> launch(AppId app, WindowId window) async =>
+      WindowSurface(
+        app == notes
+            ? DesktopTextEditor(initialText: 'Packing list\n\nFilm')
+            : Text('${app.value} ${window.value}'),
+      );
+}
+
+DesktopNotification message(String id, {DateTime? time}) => DesktopNotification(
+  id: NotificationId(id),
+  app: chat,
+  time: time ?? DateTime.now().subtract(const Duration(minutes: 2)),
+  summary: '2 messages',
+  lines: const [
+    (title: 'Mai', body: 'Still on for 7? I booked the table.'),
+    (title: 'Mai', body: 'Send me the address when you can.'),
+  ],
+  replyHint: 'Reply to Mai',
+);
+
+DesktopNotification invoice() => DesktopNotification(
+  id: const NotificationId('invoice'),
+  app: mail,
+  time: DateTime.now().subtract(const Duration(minutes: 14)),
+  lines: const [
+    (title: 'Accounts payable', body: 'Invoice 2291 is ready to download.'),
+  ],
+  actions: const [
+    NotificationAction('archive', 'Archive'),
+    NotificationAction('reply', 'Reply'),
+  ],
+);
+
+void main() {
+  late DesktopController controller;
+  late DesktopPreferences prefs;
+  late MemoryNotifications inbox;
+  late MemorySystemStatus system;
+  final actions = <String>[];
+  final replies = <String>[];
+  Completer<void>? pendingReply;
+  var failReply = false;
+
+  setUp(() {
+    actions.clear();
+    replies.clear();
+    pendingReply = null;
+    failReply = false;
+    controller = DesktopController(Apps());
+    prefs = DesktopPreferences();
+    system = MemorySystemStatus(battery: (level: 82, power: PowerSource.usb));
+    inbox = MemoryNotifications(
+      source: 'Pixel 9',
+      doNotDisturb: false,
+      onAction: (item, action) => actions.add('${item.id.value}:$action'),
+      onReply: (item, text) {
+        replies.add(text);
+        if (failReply) throw StateError('offline');
+        return pendingReply?.future ?? Future.value();
+      },
+    );
+  });
+
+  tearDown(() {
+    controller.dispose();
+    prefs.dispose();
+    inbox.dispose();
+    system.dispose();
+  });
+
+  Future<void> start(
+    WidgetTester t, {
+    bool withInbox = true,
+    Size size = const Size(1200, 800),
+  }) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = size;
+    addTearDown(t.view.resetDevicePixelRatio);
+    addTearDown(t.view.resetPhysicalSize);
+    await t.pumpWidget(
+      DesktopApp(
+        home: FluffyDesktop(
+          controller: controller,
+          preferences: prefs,
+          notifications: withInbox ? inbox : null,
+          system: system,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester t, Finder finder) async {
+    await t.tap(finder);
+    await t.pumpAndSettle();
+  }
+
+  Future<void> chord(WidgetTester t, LogicalKeyboardKey key) async {
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(key);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('the dock shows a bell only for a host with notifications', (
+    t,
+  ) async {
+    await start(t, withInbox: false);
+    expect(findTooltip('Notifications'), findsNothing);
+    expect(find.text('82 %'), findsOneWidget);
+    expect(find.bySemanticsLabel('Battery 82 %, Charging over USB'), findsOne);
+
+    await start(t);
+    expect(findTooltip('Notifications'), findsOneWidget);
+    inbox
+      ..post(invoice())
+      ..post(message('chat'));
+    await t.pump();
+    expect(findTooltip('Notifications, 2 new'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+
+    system.battery = (level: 9, power: PowerSource.battery);
+    await t.pump();
+    expect(find.text('9 %'), findsOneWidget);
+    system.battery = null;
+    await t.pump();
+    expect(find.textContaining('%'), findsNothing);
+  });
+
+  testWidgets('the panel lists notifications newest first with quick tiles', (
+    t,
+  ) async {
+    inbox
+      ..post(invoice())
+      ..post(message('chat'));
+    await start(t);
+    await tap(t, findTooltip('Notifications, 2 new'));
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Clear all'), findsOneWidget);
+    expect(find.text('Do Not Disturb'), findsOneWidget);
+    expect(find.text('Off on Pixel 9'), findsOneWidget);
+    expect(find.text('Charging over USB'), findsOneWidget);
+    expect(find.text('2 min'), findsOneWidget);
+    expect(find.text('14 min'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('Still on for 7? I booked the table.')).dy,
+      lessThan(t.getTopLeft(find.text('Accounts payable')).dy),
+    );
+
+    await tap(t, find.byType(SwitchToggle));
+    expect(inbox.doNotDisturb, isTrue);
+    expect(find.text('Silencing Pixel 9'), findsOneWidget);
+    expect(findTooltip('Notifications, 2 new'), findsOneWidget);
+
+    await tap(t, find.text('Archive'));
+    expect(actions, ['invoice:archive']);
+
+    await tap(t, findTooltip('Dismiss').last);
+    expect(inbox.notifications.map((n) => n.id.value), ['chat']);
+    expect(find.text('Accounts payable'), findsNothing);
+
+    await tap(t, find.text('Clear all'));
+    expect(inbox.notifications, isEmpty);
+    expect(find.text('No notifications'), findsOneWidget);
+    expect(find.text('Clear all'), findsNothing);
+    expect(findTooltip('Notifications'), findsOneWidget);
+  });
+
+  testWidgets('Do Not Disturb is hidden when the host cannot change it', (
+    t,
+  ) async {
+    inbox.dispose();
+    inbox = MemoryNotifications();
+    await start(t);
+    await tap(t, findTooltip('Notifications'));
+    expect(find.text('Do Not Disturb'), findsNothing);
+    expect(find.text('Battery'), findsOneWidget);
+    expect(find.text('No notifications'), findsOneWidget);
+  });
+
+  testWidgets('a reply is sent once and a failure keeps the draft', (t) async {
+    inbox.post(message('chat'));
+    await start(t);
+    await tap(t, findTooltip('Notifications, 1 new'));
+
+    await t.enterText(find.byType(EditableText), '  Yes! On my way at 6:30 ');
+    pendingReply = Completer();
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pump();
+    await tap(t, find.text('Send'));
+    expect(replies, ['Yes! On my way at 6:30']);
+    pendingReply!.complete();
+    await t.pumpAndSettle();
+    expect(find.text('  Yes! On my way at 6:30 '), findsNothing);
+
+    await t.enterText(find.byType(EditableText), 'Running late');
+    failReply = true;
+    // The kit ignores a second press of the same control in quick succession.
+    await t.pump(const Duration(seconds: 1));
+    await tap(t, find.text('Send'));
+    expect(replies.last, 'Running late');
+    expect(find.text("Couldn't send. Try again."), findsOneWidget);
+    expect(find.text('Running late'), findsOneWidget);
+
+    failReply = false;
+    await t.pump(const Duration(seconds: 1));
+    await tap(t, find.text('Send'));
+    expect(find.text("Couldn't send. Try again."), findsNothing);
+    expect(find.text('Running late'), findsNothing);
+  });
+
+  testWidgets('selecting a notification opens its app and closes the panel', (
+    t,
+  ) async {
+    final opened = <String>[];
+    inbox.dispose();
+    inbox = MemoryNotifications(onOpen: (item) => opened.add(item.id.value));
+    inbox
+      ..post(invoice())
+      ..post(message('chat'));
+    await start(t);
+    await tap(t, findTooltip('Notifications, 2 new'));
+    await tap(t, find.text('Still on for 7? I booked the table.'));
+
+    expect(opened, ['chat']);
+    expect(inbox.notifications.map((n) => n.id.value), ['invoice']);
+    expect(find.text('Clear all'), findsNothing);
+    expect(controller.active?.app.id, chat);
+    expect(find.text('chat 1'), findsOneWidget);
+  });
+
+  testWidgets('shortcut, Escape, launcher and disconnect close the panel', (
+    t,
+  ) async {
+    inbox.post(invoice());
+    await start(t);
+
+    await chord(t, LogicalKeyboardKey.keyO);
+    expect(find.text('Accounts payable'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(find.text('Accounts payable'), findsNothing);
+
+    await chord(t, LogicalKeyboardKey.keyO);
+    await chord(t, LogicalKeyboardKey.keyL);
+    expect(find.text('Accounts payable'), findsNothing);
+    expect(find.text('Search apps'), findsOneWidget);
+    await chord(t, LogicalKeyboardKey.keyO);
+    expect(find.text('Search apps'), findsNothing);
+    expect(find.text('Accounts payable'), findsOneWidget);
+
+    controller.setAccess(Access.disconnected);
+    await t.pumpAndSettle();
+    expect(find.text('Accounts payable'), findsNothing);
+    expect(findTooltip('Notifications, 1 new'), findsNothing);
+    await chord(t, LogicalKeyboardKey.keyO);
+    expect(find.text('Accounts payable'), findsNothing);
+  });
+
+  testWidgets('a narrow desktop keeps the panel and its actions reachable', (
+    t,
+  ) async {
+    inbox
+      ..post(invoice())
+      ..post(message('chat'));
+    await start(t, size: const Size(320, 480));
+    expect(find.textContaining('%'), findsNothing);
+    await tap(t, findTooltip('Notifications, 2 new'));
+    expect(t.takeException(), isNull);
+    await t.scrollUntilVisible(
+      find.text('Archive'),
+      80,
+      scrollable: find
+          .ancestor(
+            of: find.text('Mai').first,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await t.pumpAndSettle();
+    await tap(t, find.text('Archive'));
+    expect(actions, ['invoice:archive']);
+    final panel = t.getRect(find.text('Notifications'));
+    expect(panel.left, greaterThanOrEqualTo(0));
+    expect(panel.right, lessThanOrEqualTo(320));
+  });
+
+  testWidgets('the switcher names a window by its content', (t) async {
+    final first = controller.open(notes)!;
+    controller.open(chat);
+    await start(t);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyY);
+    await t.pumpAndSettle();
+    expect(controller.active?.id, first);
+    expect(find.text('Notes — Packing list'), findsOneWidget);
+    expect(
+      find.text(
+        'Hold Ctrl + Shift, press Y to move  ·  E goes back  ·  '
+        'Release to switch',
+      ),
+      findsOneWidget,
+    );
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+    expect(find.text('Notes — Packing list'), findsNothing);
+  });
+
+  testWidgets('a snap preview teaches the matching shortcut', (t) async {
+    controller.open(chat);
+    await start(t);
+    final caption = find.text('Chat').first;
+    final gesture = await t.startGesture(t.getCenter(caption));
+    await gesture.moveBy(const Offset(20, 0));
+    await gesture.moveTo(const Offset(1198, 300));
+    await t.pump();
+    expect(find.text('Right half'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is ShortcutCaps && w.label == 'Ctrl + Shift + M',
+      ),
+      findsOneWidget,
+    );
+    await gesture.up();
+    await t.pumpAndSettle();
+    expect(controller.active?.placement, Placement.right);
+  });
+}

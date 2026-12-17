@@ -87,13 +87,10 @@ class _Switcher extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Text(
-                      '${active.app.title} · Window ${active.id.value}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
+                    _WindowName(window: active),
                     const SizedBox(height: 6),
                     Text(
-                      'Release to switch   ·   Esc to cancel',
+                      _switchHint(shell.shortcuts),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
@@ -107,6 +104,63 @@ class _Switcher extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Hold Ctrl + Shift, press Y to move · E goes back · Release to switch.
+String _switchHint(DesktopKeymap keys) {
+  const fallback = 'Release to switch   ·   Esc to cancel';
+  final next = keys.binding(DesktopCommand.cycle)?.split('+');
+  final back = keys.binding(DesktopCommand.previous)?.split('+');
+  if (next == null || next.length < 2) return fallback;
+  // A lone letter would otherwise read as the Ctrl + Shift shorthand.
+  String describe(Iterable<String> parts) => parts.length == 1
+      ? (parts.single.length == 1
+            ? parts.single.toUpperCase()
+            : DesktopKeymap.describe(parts.single))
+      : DesktopKeymap.describe(parts.join('+'));
+  final hold = next.sublist(0, next.length - 1);
+  final sameHold =
+      back != null &&
+      back.length == next.length &&
+      back.take(hold.length).join('+') == hold.join('+');
+  final previous = back == null
+      ? null
+      : sameHold
+      ? describe([back.last])
+      : describe(back);
+  return [
+    'Hold ${describe(hold)}, press ${describe([next.last])} to move',
+    if (previous != null) '$previous goes back',
+    'Release to switch',
+  ].join('  ·  ');
+}
+
+/// The app and, when the content names it, what the window shows.
+class _WindowName extends StatelessWidget {
+  const _WindowName({required this.window});
+  final DesktopWindow window;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = window.app;
+    final fallback = app.multiple
+        ? '${app.title} · Window ${window.id.value}'
+        : app.title;
+    final title = window.surface?.title;
+    Widget text(String value) => Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    );
+    if (title == null) return text(fallback);
+    return ValueListenableBuilder(
+      valueListenable: title,
+      builder: (context, value, _) =>
+          text(value.trim().isEmpty ? fallback : '${app.title} — $value'),
     );
   }
 }

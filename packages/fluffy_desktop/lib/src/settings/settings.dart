@@ -23,6 +23,7 @@ class DesktopSettings extends StatefulWidget {
     this.showClock = true,
     this.allowWallpaper = true,
     this.allowStartupRestore = false,
+    this.allowNotifications = false,
   });
 
   final DesktopController controller;
@@ -31,6 +32,10 @@ class DesktopSettings extends StatefulWidget {
 
   /// Enable if the host checks DesktopPreferences.restoreOnStart at startup.
   final bool allowStartupRestore;
+
+  /// Enable when the desktop has a notification provider, to list its
+  /// shortcut.
+  final bool allowNotifications;
 
   @override
   State<DesktopSettings> createState() => _DesktopSettingsState();
@@ -204,6 +209,10 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     );
     for (final command in DesktopCommand.values) {
       if (command.isSnap && !widget.allowSnap) continue;
+      if (command == DesktopCommand.notifications &&
+          !widget.allowNotifications) {
+        continue;
+      }
       yield row(
         _Page.shortcuts,
         'Keyboard keymap ${command.label} ${keys.label(command)} ${keys.isCustom(command) ? 'modified custom' : ''}',

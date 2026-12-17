@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:playground/main.dart';
+import 'package:playground/sessions.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
@@ -36,9 +37,12 @@ void main() {
     await tap(find.text('Downloads'));
     expect(find.text('Trip notes.txt'), findsOneWidget);
     await tap(findTooltip('Disconnect'));
-    expect(find.text('Disconnected'), findsOneWidget);
+    expect(find.text("Pixel 9 isn't connected anymore"), findsOneWidget);
     expect(find.text('Trip notes.txt'), findsNothing);
     await tap(findTooltip('Reconnect'));
+    expect(find.text("Setting up Pixel 9's desktop…"), findsOneWidget);
+    await t.pump(PairedSession.setupTime);
+    await t.pumpAndSettle();
     expect(find.text('Downloads'), findsOneWidget);
     await tap(findTooltip('Switch to Otter'));
     expect(find.text('Draft'), findsOneWidget);

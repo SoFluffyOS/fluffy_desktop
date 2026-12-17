@@ -1,5 +1,6 @@
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -358,6 +359,14 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
 
   @override
   Widget build(BuildContext context) {
+    // The folder or file on screen names the window in the switcher.
+    final surface = WindowSurface.maybeOf(context);
+    final title = _current?.name ?? widget.rootLabel;
+    if (surface != null && surface.title.value != title) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) surface.title.value = _current?.name ?? widget.rootLabel;
+      });
+    }
     if (!_canBrowse) {
       return const _Notice(
         icon: LucideIcons.folderX,

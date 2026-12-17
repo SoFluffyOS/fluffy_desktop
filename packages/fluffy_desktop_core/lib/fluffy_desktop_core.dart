@@ -4,3 +4,4 @@ library;
 export 'src/contracts.dart';
 export 'src/geometry.dart';
 export 'src/layout.dart';
+export 'src/notifications.dart';

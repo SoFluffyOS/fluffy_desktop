@@ -258,6 +258,8 @@ void main() {
     expect(desktop.store!.read(), saved);
     expect(findTooltip('Demo controls'), findsNothing);
     await tap(t, find.text('Reconnect'));
+    await t.pump(PairedSession.setupTime);
+    await t.pumpAndSettle();
     expect(desktop.active!.id, isNot(old.id));
     expect(desktop.active!.placement, Placement.maximized);
     desktop.restoreLayout();
@@ -327,6 +329,8 @@ void main() {
       );
       await tap(t, findTooltip('Disconnect'));
       await tap(t, findTooltip('Reconnect'));
+      await t.pump(PairedSession.setupTime);
+      await t.pumpAndSettle();
       await tap(t, findTooltip('Switch to Otter'));
       expect(host(t).preferences!.keymap.profile, ShortcutProfile.navigation);
       expect(find.text('Show launcher'), findsOneWidget);

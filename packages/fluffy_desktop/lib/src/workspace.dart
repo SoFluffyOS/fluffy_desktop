@@ -19,7 +19,11 @@ class _Workspace extends StatelessWidget {
           final bar = math.min(84.0, box.maxHeight * .35);
           final height = box.maxHeight - (shell.hideDock ? 0 : bar);
           final viewport = Size(box.maxWidth, height);
-          final showDock = !shell.hideDock || shell._reveal || shell._launcher;
+          final showDock =
+              !shell.hideDock ||
+              shell._reveal ||
+              shell._launcher ||
+              shell._notifications;
           if (!shell._ready ||
               controller.workArea !=
                   (width: viewport.width, height: viewport.height)) {
@@ -87,7 +91,7 @@ class _Workspace extends StatelessWidget {
                 child: ClipRect(
                   key: shell._workspace,
                   child: ExcludeFocus(
-                    excluding: shell._launcher,
+                    excluding: shell._launcher || shell._notifications,
                     child: Stack(
                       children: [
                         for (final window in controller.windows)
@@ -100,6 +104,7 @@ class _Workspace extends StatelessWidget {
                           child: _SnapPreview(
                             drop: shell._drop,
                             area: (width: viewport.width, height: height),
+                            shortcut: shell.snapShortcut,
                           ),
                         ),
                       ],
@@ -117,6 +122,21 @@ class _Workspace extends StatelessWidget {
                 Positioned.fill(
                   bottom: bar,
                   child: _LauncherPanel(shell: shell),
+                ),
+              ],
+              if (shell._notifications && shell.canNotify) ...[
+                ModalBarrier(
+                  dismissible: true,
+                  onDismiss: shell.toggleNotifications,
+                  semanticsLabel: 'Close notifications',
+                  color: FluffyColors.transparent,
+                ),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  bottom: bar,
+                  width: math.min(404.0, box.maxWidth),
+                  child: _NotificationPanel(shell: shell),
                 ),
               ],
               if (showDock)
@@ -188,9 +208,16 @@ class _AccessCard extends StatelessWidget {
 }
 
 class _SnapPreview extends StatelessWidget {
-  const _SnapPreview({required this.drop, required this.area});
+  const _SnapPreview({
+    required this.drop,
+    required this.area,
+    required this.shortcut,
+  });
   final ValueNotifier<_Drop?> drop;
   final WorkArea area;
+
+  /// The chord that places a window the same way, if any.
+  final String? Function(Placement target) shortcut;
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ValueListenableBuilder(
@@ -208,6 +235,7 @@ class _SnapPreview extends StatelessWidget {
           Placement.bottomRight => 'Bottom right',
           _ => 'Maximize',
         };
+        final keys = shortcut(preview.target);
         return Stack(
           children: [
             Positioned(
@@ -218,23 +246,32 @@ class _SnapPreview extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: palette.primary.withValues(alpha: .17),
+                  color: palette.primary.withValues(alpha: .1),
                   border: Border.all(color: palette.primary, width: 2),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                alignment: Alignment.center,
+                alignment: Alignment.topCenter,
+                padding: const EdgeInsets.all(18),
+                // Name the target and teach its shortcut, as a pill at the top.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: GlassPanel(
-                    radius: 12,
+                    radius: 22,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      child: Text(
-                        label,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      padding: const EdgeInsets.fromLTRB(10, 8, 16, 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 10,
+                        children: [
+                          if (keys != null)
+                            ShortcutCaps(DesktopKeymap.describe(keys))
+                          else
+                            const SizedBox(width: 4),
+                          Text(
+                            label,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ],
                       ),
                     ),
                   ),

@@ -154,13 +154,16 @@ class _FrameState extends State<_Frame> {
                             ),
                             Expanded(
                               child: RepaintBoundary(
-                                child:
-                                    surface?.content ??
-                                    _Pending(
-                                      window: window,
-                                      onRetry: () =>
-                                          controller.retry(window.id),
-                                    ),
+                                child: surface != null
+                                    ? WindowSurfaceScope(
+                                        surface: surface,
+                                        child: surface.content,
+                                      )
+                                    : _Pending(
+                                        window: window,
+                                        onRetry: () =>
+                                            controller.retry(window.id),
+                                      ),
                               ),
                             ),
                           ],
