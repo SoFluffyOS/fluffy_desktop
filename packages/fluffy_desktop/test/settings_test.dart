@@ -306,6 +306,85 @@ void main() {
       expect(find.text('1 result'), findsOneWidget);
       expect(find.text('Islands'), findsOneWidget);
     });
+
+    testWidgets('a changed shortcut is marked, and the mark puts it back', (
+      t,
+    ) async {
+      final keys = prefs.keymap;
+      await mount(t);
+      await tap(t, find.text('Shortcuts'));
+      await tap(t, find.text('Close window'));
+      await combo(t, LogicalKeyboardKey.keyF);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(keys.letter(DesktopCommand.close), 'F');
+      await tap(t, mark('Close window'));
+      expect(keys.letter(DesktopCommand.close), 'K');
+    });
+
+    testWidgets('Files\' shortcuts can be changed like the desktop\'s', (
+      t,
+    ) async {
+      final keys = prefs.keymap;
+      final files = FileShortcuts.all;
+      await mount(t);
+      await tap(t, find.text('Shortcuts'));
+      expect(find.text('Files'), findsOneWidget);
+      expect(find.text('Ctrl + T, Alt + T'), findsOneWidget);
+
+      await tap(t, find.text('Rename'));
+      await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining('Already used by Filter this folder'),
+        findsOneWidget,
+      );
+      await t.sendKeyEvent(LogicalKeyboardKey.keyR);
+      await t.pumpAndSettle();
+      expect(find.textContaining('Reserved shortcut'), findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.f3);
+      await t.pumpAndSettle();
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(keys.appBindings(FileShortcuts.rename), ['f3']);
+      expect(find.text('F3'), findsOneWidget);
+
+      // A desktop command can't take a chord Files uses.
+      expect(
+        keys.assignApp(files, FileShortcuts.filter, 'ctrl+shift+g'),
+        isTrue,
+      );
+      await t.pumpAndSettle();
+      await tap(t, find.text('Close window'));
+      await combo(t, LogicalKeyboardKey.keyG);
+      expect(
+        find.textContaining('Already used by Files: Filter this folder'),
+        findsOneWidget,
+      );
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+
+      await tap(t, find.text('New tab'));
+      await tap(t, find.text('Unassign'));
+      await tap(t, find.text('Apply'));
+      expect(keys.appLabel(FileShortcuts.newTab), isNull);
+      expect(find.text('Unassigned'), findsOneWidget);
+
+      await search(t, 'modified');
+      expect(find.text('3 results'), findsOneWidget);
+      await search(t, 'f3');
+      expect(find.text('Rename'), findsOneWidget);
+      await tap(t, findTooltip('Clear search'));
+
+      await tap(t, mark('Rename'));
+      expect(keys.appBindings(FileShortcuts.rename), ['f2']);
+      await tap(t, find.text('Reset shortcuts'));
+      await tap(t, find.text('Reset'));
+      expect(keys.appsCustomized(files), isFalse);
+      expect(keys.appBindings(FileShortcuts.newTab), ['ctrl+t', 'alt+t']);
+    });
   });
 
   testWidgets('a host adds a page of its own', (t) async {

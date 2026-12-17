@@ -495,12 +495,47 @@ class _DesktopSettingsState extends State<DesktopSettings> {
           !widget.allowNotifications) {
         continue;
       }
+      final custom = keys.isCustom(command);
       yield row(
         _Page.shortcuts,
         command.label,
-        'keyboard keymap ${keys.label(command)} ${keys.isCustom(command) ? 'modified custom' : ''}',
-        _ShortcutRow(keys: keys, command: command),
+        'keyboard keymap ${keys.label(command)} ${custom ? 'custom' : ''}',
+        _ShortcutRow(
+          binding: () => _Binding.desktop(keys, command),
+          label: keys.label(command),
+          custom: custom,
+        ),
+        modified: custom,
+        reset: () => keys.resetCommand(command),
       );
+    }
+    for (final app in keys.apps) {
+      // Shows only while browsing: each command names its app for search.
+      yield _Setting(
+        page: _Page.shortcuts,
+        title: app.title,
+        keywords: '',
+        control: _ShortcutGroup(app.title),
+      );
+      for (final command in app.commands) {
+        final custom = keys.isAppCustom(command);
+        final label = [
+          for (final chord in keys.appBindings(command))
+            KeyChords.describe(chord),
+        ];
+        yield row(
+          _Page.shortcuts,
+          command.label,
+          'keyboard keymap ${app.title} ${label.join(' ')} ${custom ? 'custom' : ''}',
+          _ShortcutRow(
+            binding: () => _Binding.app(keys, app, command),
+            label: label.isEmpty ? 'Unassigned' : label.join(', '),
+            custom: custom,
+          ),
+          modified: custom,
+          reset: () => keys.resetApp(app, command),
+        );
+      }
     }
     yield row(
       _Page.shortcuts,

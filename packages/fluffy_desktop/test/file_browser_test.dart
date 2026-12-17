@@ -43,6 +43,7 @@ void main() {
     bool singleClick = false,
     bool expandOnGo = false,
     Future<bool> Function(Uint8List bytes)? useWallpaper,
+    DesktopKeymap? keymap,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -52,6 +53,9 @@ void main() {
       onEditCopy: onEditCopy,
       onOpenFile: onOpenFile,
     );
+    if (keymap != null) {
+      browser = KeymapScope(keymap: keymap, child: browser);
+    }
     if (useWallpaper != null) {
       browser = WallpaperScope(
         store: MemoryWallpaperStore(),
@@ -186,6 +190,31 @@ void main() {
     expect(item('Notes.txt'), findsOneWidget);
     await keys(t, [ctrl, LogicalKeyboardKey.tab]);
     expect(find.bySemanticsLabel(RegExp(r'tab \d of 3$')), findsNWidgets(3));
+  });
+
+  testWidgets('keys follow the keymap a person set', (t) async {
+    final keymap = DesktopKeymap()..register(FileShortcuts.all);
+    addTearDown(keymap.dispose);
+    const files = FileShortcuts.all;
+    keymap
+      ..assignApp(files, FileShortcuts.rename, 'f3')
+      ..assignApp(files, FileShortcuts.back, 'alt+b');
+    await mount(t, keymap: keymap);
+    expect(findTooltip('Back (Alt+B)'), findsOneWidget);
+
+    await click(t, item('Notes.txt'));
+    final fields = find.byType(EditableText).evaluate().length;
+    await keys(t, [LogicalKeyboardKey.f2]);
+    expect(find.byType(EditableText).evaluate().length, fields);
+    await keys(t, [LogicalKeyboardKey.f3]);
+    expect(find.byType(EditableText).evaluate().length, fields + 1);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+
+    // Changes reach an open window.
+    keymap.unbindApp(FileShortcuts.back);
+    await settle(t);
+    expect(findTooltip('Back'), findsOneWidget);
   });
 
   testWidgets('new folder and rename edit names in place', (t) async {

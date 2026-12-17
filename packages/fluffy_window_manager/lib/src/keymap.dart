@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'app_shortcuts.dart';
+
 /// Standard keeps the desktop usable without a full-sized keyboard.
 /// Navigation adds the arrow cluster and the numeric layout grid.
 enum ShortcutProfile {
@@ -157,13 +159,26 @@ class DesktopKeymap extends ChangeNotifier {
         .firstOrNull;
   }
 
+  /// What else [chord] runs, named for a person, such as `Files: New tab`.
+  String? owner(String chord, {Object? except}) {
+    final desktop = lookup(chord);
+    if (desktop != null && desktop != except) return desktop.label;
+    final key = KeyChords.normalize(chord);
+    for (final app in _apps) {
+      final command = appCommand(app, key);
+      if (command != null && command != except) {
+        return '${app.title}: ${command.label}';
+      }
+    }
+    return null;
+  }
+
   /// Conflict checking and updates are atomic. A rejected edit leaves the
   /// previous shortcut live. A null override explicitly disables an action.
   bool assign(DesktopCommand command, String input) {
     final key = normalize(input);
     if (reserved(key)) return false;
-    final used = lookup(key);
-    if (used != null && used != command) return false;
+    if (owner(key, except: command) != null) return false;
     if (key == binding(command)) return true;
     if (key == command.defaultBinding(profile)) {
       _custom.remove(command);
@@ -190,6 +205,111 @@ class DesktopKeymap extends ChangeNotifier {
     notifyListeners();
   }
 
+  final _apps = <AppShortcuts>[];
+  final _appOverrides = <String, String?>{};
+
+  /// The apps whose commands follow this keymap, in Settings' order.
+  List<AppShortcuts> get apps => List.unmodifiable(_apps);
+
+  /// Lets [app]'s commands follow this keymap and show in Settings. An app
+  /// registered already stays as it is.
+  void register(AppShortcuts app) {
+    if (_apps.any((a) => a.title == app.title)) return;
+    _apps.add(app);
+    notifyListeners();
+  }
+
+  /// The chords that run [command], first the one to show.
+  List<String> appBindings(AppShortcut command) {
+    if (_appOverrides.containsKey(command.id)) {
+      return [?_appOverrides[command.id]];
+    }
+    return [for (final chord in command.defaults) KeyChords.normalize(chord)];
+  }
+
+  bool isAppCustom(AppShortcut command) =>
+      _appOverrides.containsKey(command.id);
+
+  bool appsCustomized(AppShortcuts app) => app.commands.any(isAppCustom);
+
+  /// [command]'s shortcut as a person reads it, or null when it has none.
+  String? appLabel(AppShortcut command, {bool compact = false}) {
+    final chords = appBindings(command);
+    if (chords.isEmpty) return null;
+    return KeyChords.describe(chords.first, compact: compact);
+  }
+
+  /// The command of [app] that [chord] runs.
+  AppShortcut? appCommand(AppShortcuts app, String? chord) {
+    if (chord == null) return null;
+    final key = KeyChords.normalize(chord);
+    for (final command in app.commands) {
+      if (appBindings(command).contains(key)) return command;
+    }
+    return null;
+  }
+
+  /// Why [chord] can't run [command] of [app], or null when it can.
+  String? appProblem(AppShortcuts app, AppShortcut command, String chord) {
+    final key = KeyChords.normalize(chord);
+    if (KeyChords.reserved(key)) {
+      return 'Reserved shortcut. Choose another combination.';
+    }
+    final desktop = lookup(key);
+    if (desktop != null) return 'Already used by ${desktop.label}';
+    final other = appCommand(app, key);
+    if (other != null && other != command) {
+      return 'Already used by ${other.label}';
+    }
+    return null;
+  }
+
+  /// Gives [command] of [app] the one shortcut [chord]. False, and nothing
+  /// changes, when [appProblem] has a reason against it.
+  bool assignApp(AppShortcuts app, AppShortcut command, String chord) {
+    if (appProblem(app, command, chord) != null) return false;
+    final key = KeyChords.normalize(chord);
+    final defaults = command.defaults.map(KeyChords.normalize);
+    // A command's first own chord brings back all of them.
+    if (defaults.firstOrNull == key) return resetApp(app, command);
+    if (_appOverrides.containsKey(command.id) &&
+        _appOverrides[command.id] == key) {
+      return true;
+    }
+    _appOverrides[command.id] = key;
+    notifyListeners();
+    return true;
+  }
+
+  void unbindApp(AppShortcut command) {
+    if (appBindings(command).isEmpty) return;
+    _appOverrides[command.id] = null;
+    notifyListeners();
+  }
+
+  /// Puts back [command]'s own shortcuts. False when another command took
+  /// one of them meanwhile.
+  bool resetApp(AppShortcuts app, AppShortcut command) {
+    if (!isAppCustom(command)) return true;
+    for (final chord in command.defaults) {
+      final other = appCommand(app, chord);
+      if (other != null && other != command) return false;
+      if (lookup(chord) != null) return false;
+    }
+    _appOverrides.remove(command.id);
+    notifyListeners();
+    return true;
+  }
+
+  /// Puts back the shortcuts of every command of [app].
+  void resetApps(AppShortcuts app) {
+    final before = _appOverrides.length;
+    for (final command in app.commands) {
+      _appOverrides.remove(command.id);
+    }
+    if (_appOverrides.length != before) notifyListeners();
+  }
+
   Map<String, Object> toJson() => {
     'version': 1,
     'profile': profile.name,
@@ -200,6 +320,7 @@ class DesktopKeymap extends ChangeNotifier {
             for (final item in entry.value.entries) item.key.name: item.value,
           },
     },
+    if (_appOverrides.isNotEmpty) 'apps': {..._appOverrides},
   };
 
   /// Merge validated overrides with versioned defaults. Never import duplicate
@@ -245,6 +366,17 @@ class DesktopKeymap extends ChangeNotifier {
           }
         }
         _overrides[profile] = overrides;
+      }
+      _appOverrides.clear();
+      if (raw['apps'] case Map apps) {
+        for (final MapEntry(:key, :value) in apps.entries) {
+          if (key is! String || key.isEmpty) continue;
+          if (value == null) {
+            _appOverrides[key] = null;
+          } else if (value is String && !KeyChords.reserved(value)) {
+            _appOverrides[key] = KeyChords.normalize(value);
+          }
+        }
       }
       _profile = next;
       notifyListeners();

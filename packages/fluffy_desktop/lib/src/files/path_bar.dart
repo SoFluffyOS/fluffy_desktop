@@ -61,18 +61,18 @@ class _NavigationBar extends StatelessWidget {
               ),
             ),
           button(
-            'Back (Alt+Left)',
+            state._withShortcut('Back', FileShortcuts.back),
             LucideIcons.arrowLeft,
             tab.canBack ? tab.back : null,
           ),
           if (!compact || tab.canForward)
             button(
-              'Forward (Alt+Right)',
+              state._withShortcut('Forward', FileShortcuts.forward),
               LucideIcons.arrowRight,
               tab.canForward ? tab.forward : null,
             ),
           button(
-            'Up one level (Alt+Up)',
+            state._withShortcut('Up one level', FileShortcuts.up),
             LucideIcons.arrowUp,
             tab.canUp ? tab.up : null,
           ),
@@ -85,7 +85,7 @@ class _NavigationBar extends StatelessWidget {
           const SizedBox(width: 4),
           if (!tab.place.trash)
             button(
-              'Filter this folder (Ctrl+F)',
+              state._withShortcut('Filter this folder', FileShortcuts.filter),
               LucideIcons.search,
               state._toggleFilter,
             ),

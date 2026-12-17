@@ -1,0 +1,197 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import 'keymap.dart';
+
+/// A command an app offers on the keyboard, which a person can rebind in
+/// Settings. Chords are written like `ctrl+shift+t`, `alt+left` or `f2`.
+@immutable
+class AppShortcut {
+  const AppShortcut(this.id, this.label, this.defaults);
+
+  /// Unique across all apps, such as `files.newTab`. Saved bindings use it.
+  final String id;
+
+  final String label;
+
+  /// The chords that run it out of the box, the first one shown. Empty
+  /// leaves it unassigned.
+  final List<String> defaults;
+}
+
+/// The rebindable commands of one app, listed under [title] in Settings.
+@immutable
+class AppShortcuts {
+  const AppShortcuts(this.title, this.commands);
+
+  final String title;
+  final List<AppShortcut> commands;
+}
+
+/// Chords for app shortcuts: any key with Ctrl, Alt and Shift, or a key that
+/// doesn't type, such as F2.
+abstract final class KeyChords {
+  static const _modifiers = ['ctrl', 'alt', 'shift'];
+
+  static const _names = <String, String>{
+    'ctrl': 'Ctrl',
+    'alt': 'Alt',
+    'shift': 'Shift',
+    'space': 'Space',
+    'left': 'Left',
+    'right': 'Right',
+    'up': 'Up',
+    'down': 'Down',
+    'pageup': 'Page Up',
+    'pagedown': 'Page Down',
+    'home': 'Home',
+    'end': 'End',
+    'enter': 'Enter',
+    'tab': 'Tab',
+    'delete': 'Delete',
+    'backspace': 'Backspace',
+    'escape': 'Esc',
+    'insert': 'Insert',
+  };
+
+  /// Keys that move through a list or edit text on their own.
+  static const _plain = {
+    'left',
+    'right',
+    'up',
+    'down',
+    'pageup',
+    'pagedown',
+    'home',
+    'end',
+    'enter',
+    'tab',
+    'delete',
+    'escape',
+  };
+
+  /// [text] with its modifiers in one order, so equal chords compare equal.
+  static String normalize(String text) {
+    final parts = text.toLowerCase().replaceAll(' ', '').split('+');
+    if (parts.length > 1 && parts.last.isEmpty) {
+      // `ctrl++` names the plus key.
+      parts
+        ..removeLast()
+        ..last = '+';
+    }
+    final key = parts.removeLast();
+    final mods = {for (final part in parts) part == 'meta' ? 'ctrl' : part};
+    return [
+      for (final modifier in _modifiers)
+        if (mods.contains(modifier)) modifier,
+      key,
+    ].join('+');
+  }
+
+  /// The chord a key press makes, or null for a modifier on its own. The
+  /// Mac's Command counts as Ctrl.
+  static String? of(KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return null;
+    final key = event.logicalKey;
+    final name = switch (key) {
+      LogicalKeyboardKey.controlLeft ||
+      LogicalKeyboardKey.controlRight ||
+      LogicalKeyboardKey.metaLeft ||
+      LogicalKeyboardKey.metaRight ||
+      LogicalKeyboardKey.altLeft ||
+      LogicalKeyboardKey.altRight ||
+      LogicalKeyboardKey.shiftLeft ||
+      LogicalKeyboardKey.shiftRight ||
+      LogicalKeyboardKey.capsLock => null,
+      LogicalKeyboardKey.arrowLeft => 'left',
+      LogicalKeyboardKey.arrowRight => 'right',
+      LogicalKeyboardKey.arrowUp => 'up',
+      LogicalKeyboardKey.arrowDown => 'down',
+      LogicalKeyboardKey.pageUp => 'pageup',
+      LogicalKeyboardKey.pageDown => 'pagedown',
+      LogicalKeyboardKey.home => 'home',
+      LogicalKeyboardKey.end => 'end',
+      LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter => 'enter',
+      LogicalKeyboardKey.tab => 'tab',
+      LogicalKeyboardKey.space => 'space',
+      LogicalKeyboardKey.delete => 'delete',
+      LogicalKeyboardKey.backspace => 'backspace',
+      LogicalKeyboardKey.escape => 'escape',
+      LogicalKeyboardKey.insert => 'insert',
+      _ => key.keyLabel.toLowerCase(),
+    };
+    if (name == null || name.isEmpty) return null;
+    final keyboard = HardwareKeyboard.instance;
+    return [
+      if (keyboard.isControlPressed || keyboard.isMetaPressed) 'ctrl',
+      if (keyboard.isAltPressed) 'alt',
+      if (keyboard.isShiftPressed) 'shift',
+      name,
+    ].join('+');
+  }
+
+  /// How a person reads [chord], such as `Ctrl + Shift + T`.
+  static String describe(String chord, {bool compact = false}) =>
+      normalize(chord)
+          .split('+')
+          .map((part) => _names[part] ?? part.toUpperCase())
+          .join(compact ? '+' : ' + ');
+
+  /// Whether [chord] is kept from app commands: typing, moving through a
+  /// list, editing text and the system's own keys stay theirs.
+  static bool reserved(String chord) {
+    final parts = normalize(chord).split('+');
+    final key = parts.removeLast();
+    final ctrl = parts.contains('ctrl');
+    final alt = parts.contains('alt');
+    final shift = parts.contains('shift');
+    final types = key.length == 1;
+    final function = RegExp(r'^f([1-9]|1[0-9]|2[0-4])$').hasMatch(key);
+    if (!ctrl && !alt) {
+      // Shift alone types capitals, and the plain keys move and edit.
+      if (types || _plain.contains(key)) return true;
+      return !(function ||
+          key == 'space' ||
+          key == 'backspace' ||
+          key == 'insert');
+    }
+    // Text editing.
+    if (ctrl && !alt && !shift && 'acvxyz'.contains(key) && types) return true;
+    // AltGr types with Ctrl + Alt on many keyboards.
+    if (ctrl && alt && types) return true;
+    // The system's own.
+    return switch (key) {
+      'tab' when alt => true,
+      'f4' when alt => true,
+      'space' when alt && !ctrl => true,
+      'delete' when ctrl && alt => true,
+      'escape' => true,
+      _ => false,
+    };
+  }
+
+  /// Chords to choose from without a keyboard, for touch screens.
+  static final List<String> choices = List.unmodifiable([
+    for (final key in 'abcdefghijklmnopqrstuvwxyz0123456789'.split(''))
+      if (!reserved('ctrl+$key')) 'ctrl+$key',
+    for (final key in 'abcdefghijklmnopqrstuvwxyz'.split('')) 'ctrl+shift+$key',
+    for (final key in 'abcdefghijklmnopqrstuvwxyz'.split('')) 'alt+$key',
+    for (final key in const ['left', 'right', 'up', 'down']) 'alt+$key',
+    for (var n = 1; n <= 12; n++) 'f$n',
+    'space',
+    'backspace',
+  ]);
+}
+
+/// Hands a desktop's keymap to the apps in it, so their commands follow the
+/// person's shortcuts.
+class KeymapScope extends InheritedNotifier<DesktopKeymap> {
+  const KeymapScope({
+    super.key,
+    required DesktopKeymap keymap,
+    required super.child,
+  }) : super(notifier: keymap);
+
+  static DesktopKeymap? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<KeymapScope>()?.notifier;
+}

@@ -21,6 +21,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import '../picture_wallpaper.dart';
 import 'file_workspace.dart';
+import 'shortcuts.dart';
 
 part 'actions.dart';
 part 'browser_tab.dart';
@@ -675,6 +676,70 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         focused.findAncestorWidgetOfExactType<EditableText>() != null;
   }
 
+  /// Without a desktop around it, Files keeps its usual keys.
+  static final _usualKeys = DesktopKeymap()..register(FileShortcuts.all);
+
+  DesktopKeymap get _keys => KeymapScope.maybeOf(context) ?? _usualKeys;
+
+  /// [command]'s shortcut, as menus show it, or null when it has none.
+  String? _shortcut(AppShortcut command) =>
+      _keys.appLabel(command, compact: true);
+
+  /// [label] with [command]'s shortcut after it, for a tooltip.
+  String _withShortcut(String label, AppShortcut command) =>
+      switch (_shortcut(command)) {
+        final key? => '$label ($key)',
+        null => label,
+      };
+
+  /// Runs a command a person can rebind. False when it doesn't apply here.
+  bool _runShortcut(AppShortcut command) {
+    final tab = this.tab;
+    if (tab == null) return false;
+    switch (command) {
+      case FileShortcuts.newTab:
+        _open(tab.place);
+      case FileShortcuts.closeTab:
+        _close(tab);
+      case FileShortcuts.reopenTab:
+        _reopen();
+      case FileShortcuts.nextTab:
+        _cycle(1);
+      case FileShortcuts.previousTab:
+        _cycle(-1);
+      case FileShortcuts.openInTab:
+        for (final item in tab.selected.where((i) => i.entry.folder)) {
+          _openInTab(item);
+        }
+      case FileShortcuts.newFolder:
+        unawaited(_newFolder());
+      case FileShortcuts.rename:
+        _rename();
+      case FileShortcuts.refresh:
+        unawaited(tab.refresh());
+      case FileShortcuts.preview:
+        setState(() => _preview = !_preview);
+      case FileShortcuts.filter:
+        if (tab.place.trash) return false;
+        _openFilter();
+      case FileShortcuts.location:
+        _editPath();
+      case FileShortcuts.hidden:
+        _applySettings(
+          tab.settings.copyWith(showHidden: !tab.settings.showHidden),
+        );
+      case FileShortcuts.back:
+        tab.back();
+      case FileShortcuts.forward:
+        tab.forward();
+      case FileShortcuts.up:
+        tab.up();
+      default:
+        return false;
+    }
+    return true;
+  }
+
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -700,57 +765,30 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       return KeyEventResult.ignored;
     }
 
+    // The commands a person can rebind come first.
+    final command = _keys.appCommand(FileShortcuts.all, KeyChords.of(event));
+    if (command != null && _runShortcut(command)) {
+      return KeyEventResult.handled;
+    }
+
     final done = switch (key) {
-      LogicalKeyboardKey.keyT when ctrl && shift => handled(_reopen),
-      LogicalKeyboardKey.keyT when (ctrl || alt) => handled(
-        () => _open(tab.place),
-      ),
-      LogicalKeyboardKey.keyW when (ctrl || alt) && !shift => handled(
-        () => _close(tab),
-      ),
-      LogicalKeyboardKey.tab when ctrl => handled(() => _cycle(shift ? -1 : 1)),
-      LogicalKeyboardKey.pageDown when ctrl => handled(() => _cycle(1)),
-      LogicalKeyboardKey.pageUp when ctrl => handled(() => _cycle(-1)),
       LogicalKeyboardKey.digit9 when ctrl => handled(
         () => _select(_tabs.length - 1),
       ),
       final digit when ctrl && _digit(digit) != null => handled(
         () => _select(_digit(digit)! - 1),
       ),
-      LogicalKeyboardKey.keyN when ctrl && shift => handled(
-        () => unawaited(_newFolder()),
-      ),
       LogicalKeyboardKey.keyA when ctrl => handled(tab.selectAll),
       LogicalKeyboardKey.keyC when ctrl => handled(_copy),
       LogicalKeyboardKey.keyX when ctrl => handled(() => _copy(cut: true)),
       LogicalKeyboardKey.keyV when ctrl => handled(_paste),
       LogicalKeyboardKey.keyZ when ctrl => handled(() => unawaited(_undo())),
-      LogicalKeyboardKey.keyH when ctrl => handled(
-        () => _applySettings(
-          tab.settings.copyWith(showHidden: !tab.settings.showHidden),
-        ),
-      ),
-      LogicalKeyboardKey.keyF when ctrl && !tab.place.trash => handled(
-        _openFilter,
-      ),
-      LogicalKeyboardKey.keyL when ctrl => handled(_editPath),
-      LogicalKeyboardKey.f5 => handled(() => unawaited(tab.refresh())),
-      LogicalKeyboardKey.f2 => handled(_rename),
       LogicalKeyboardKey.delete when shift => handled(
         () => unawaited(_deleteForever()),
       ),
       LogicalKeyboardKey.delete => handled(
         () => unawaited(tab.place.trash ? _deleteForever() : _trash()),
       ),
-      LogicalKeyboardKey.arrowLeft when alt => handled(tab.back),
-      LogicalKeyboardKey.arrowRight when alt => handled(tab.forward),
-      LogicalKeyboardKey.arrowUp when alt => handled(tab.up),
-      LogicalKeyboardKey.backspace => handled(tab.up),
-      LogicalKeyboardKey.enter when ctrl => handled(() {
-        for (final item in tab.selected.where((i) => i.entry.folder)) {
-          _openInTab(item);
-        }
-      }),
       LogicalKeyboardKey.enter => handled(() {
         final items = tab.selected;
         if (items.length == 1) unawaited(_openItem(items.single));
@@ -763,9 +801,6 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         }
       }),
       LogicalKeyboardKey.space when ctrl => handled(tab.toggleFocused),
-      LogicalKeyboardKey.space => handled(
-        () => setState(() => _preview = !_preview),
-      ),
       LogicalKeyboardKey.arrowDown => handled(
         () => tab.moveFocus(_columns, extend: shift, focusOnly: ctrl),
       ),

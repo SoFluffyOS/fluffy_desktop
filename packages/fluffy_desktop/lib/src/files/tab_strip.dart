@@ -467,7 +467,7 @@ class _TabStripState extends State<_TabStrip> with TickerProviderStateMixin {
                 ),
               ),
               DesktopIconButton(
-                label: 'New tab (Ctrl+T)',
+                label: state._withShortcut('New tab', FileShortcuts.newTab),
                 icon: LucideIcons.plus,
                 color: palette.secondaryText,
                 size: 30,
@@ -552,7 +552,7 @@ class _TabChipState extends State<_TabChip> {
           'Close',
           LucideIcons.x,
           () => state._close(tab),
-          shortcut: 'Ctrl+W',
+          shortcut: state._shortcut(FileShortcuts.closeTab),
         ),
         _Action(
           'Close others',
@@ -569,7 +569,7 @@ class _TabChipState extends State<_TabChip> {
           'Reopen closed tab',
           LucideIcons.undo2,
           state._closed.isEmpty ? null : state._reopen,
-          shortcut: 'Ctrl+Shift+T',
+          shortcut: state._shortcut(FileShortcuts.reopenTab),
           group: true,
         ),
         if (current != null && tab.trail.length > 1)

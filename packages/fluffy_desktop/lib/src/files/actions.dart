@@ -55,14 +55,14 @@ extension _Actions on _DesktopFileBrowserState {
           items.length == 1 ? 'Open in new tab' : 'Open in new tabs',
           LucideIcons.squarePlus,
           () => items.forEach(_openInTab),
-          shortcut: 'Ctrl+Enter',
+          shortcut: _shortcut(FileShortcuts.openInTab),
         ),
       if (one != null && !one.entry.folder && source.can(FileCapability.read))
         _Action(
           'Preview',
           LucideIcons.eye,
           () => update(() => _preview = true),
-          shortcut: 'Space',
+          shortcut: _shortcut(FileShortcuts.preview),
         ),
       if (one != null && _canBeWallpaper(one))
         _Action(
@@ -96,7 +96,7 @@ extension _Actions on _DesktopFileBrowserState {
           'Rename',
           LucideIcons.pencil,
           one == null ? null : _rename,
-          shortcut: 'F2',
+          shortcut: _shortcut(FileShortcuts.rename),
           group: true,
         ),
       if (source.can(FileCapability.trash))
@@ -170,7 +170,7 @@ extension _Actions on _DesktopFileBrowserState {
           'Refresh',
           LucideIcons.refreshCw,
           () => unawaited(tab.refresh()),
-          shortcut: 'F5',
+          shortcut: _shortcut(FileShortcuts.refresh),
           group: true,
         ),
       ];
@@ -185,7 +185,7 @@ extension _Actions on _DesktopFileBrowserState {
           'New folder',
           LucideIcons.folderPlus,
           () => unawaited(_newFolder()),
-          shortcut: 'Ctrl+Shift+N',
+          shortcut: _shortcut(FileShortcuts.newFolder),
         ),
       if (_canPasteInto(source))
         _Action(
@@ -246,7 +246,7 @@ extension _Actions on _DesktopFileBrowserState {
         settings.showHidden ? LucideIcons.eyeOff : LucideIcons.eye,
         () =>
             _applySettings(settings.copyWith(showHidden: !settings.showHidden)),
-        shortcut: 'Ctrl+H',
+        shortcut: _shortcut(FileShortcuts.hidden),
         group: true,
       ),
       if (current != null && tab.trail.length > 1)
@@ -261,7 +261,7 @@ extension _Actions on _DesktopFileBrowserState {
         'Refresh',
         LucideIcons.refreshCw,
         () => unawaited(tab.refresh()),
-        shortcut: 'F5',
+        shortcut: _shortcut(FileShortcuts.refresh),
       ),
     ];
   }
@@ -429,7 +429,7 @@ class _Toolbar extends StatelessWidget {
                   ...all.where(
                     (a) => const {'List', 'Grid', 'Details'}.contains(a.label),
                   ),
-                  ...all.where((a) => a.shortcut == 'Ctrl+H'),
+                  ...all.where((a) => a.label.endsWith('hidden files')),
                 ];
               },
             ),

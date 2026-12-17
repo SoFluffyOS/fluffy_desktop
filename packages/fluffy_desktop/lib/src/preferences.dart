@@ -6,6 +6,8 @@ import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show BoxFit;
 
+import 'files/shortcuts.dart';
+
 /// What the dock does when a window covers it.
 enum DockBehavior {
   /// Attaches to its edge as a slim strip with smaller icons.
@@ -71,6 +73,8 @@ class DesktopPreferences extends ChangeNotifier {
        _accent = accent,
        _wallpaper = wallpaper,
        _start = (dark: dark, accent: accent, wallpaper: wallpaper) {
+    // Before restoring, so Files' saved shortcuts have their commands.
+    keymap.register(FileShortcuts.all);
     _restore(snapshot);
     keymap.addListener(notifyListeners);
   }

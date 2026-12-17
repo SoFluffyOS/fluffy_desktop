@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'src/files/file_browser.dart' show FileOpenScope;
+import 'src/files/shortcuts.dart';
 import 'src/notifications.dart';
 import 'src/picture_wallpaper.dart';
 import 'src/preferences.dart';
@@ -37,6 +38,7 @@ export 'src/picture_wallpaper.dart'
 export 'src/preferences.dart';
 export 'src/settings/settings.dart';
 export 'src/files/file_browser.dart';
+export 'src/files/shortcuts.dart';
 export 'src/tools/text_editor.dart';
 
 part 'dock.dart';
@@ -197,6 +199,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     controller.addListener(_onDesktopChange);
+    // A keymap the host made itself learns Files' commands here.
+    widget.keymap?.register(FileShortcuts.all);
     _listenPreferences();
     _commands = controller.commandRequests.listen(_request);
     _watchWindows();
@@ -209,6 +213,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   void didUpdateWidget(FluffyDesktop oldWidget) {
     super.didUpdateWidget(oldWidget);
     _listenPreferences();
+    widget.keymap?.register(FileShortcuts.all);
     if (oldWidget.controller != controller) {
       oldWidget.controller.removeListener(_onDesktopChange);
       oldWidget.controller.setSurfaceActivity(visible: false, focused: false);
@@ -678,28 +683,31 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
             child: FileOpenScope(
               singleClick: preferences.singleClick,
               expandOnGo: preferences.expandOnGo,
-              child: _withPictures(
-                FluffyDensityScope(
-                  density: media.size.shortestSide < 540
-                      ? FluffyDensity.compactTouch
-                      : FluffyDensity.pointer,
-                  child: Offstage(
-                    offstage: !widget.visible,
-                    child: TickerMode(
-                      enabled: widget.visible,
-                      child: ColoredBox(
-                        color: DesktopPalette(theme).surface,
-                        child: Focus(
-                          focusNode: _focus,
-                          autofocus: widget.visible,
-                          canRequestFocus: widget.visible,
-                          descendantsAreFocusable: widget.visible,
-                          onFocusChange: _onFocusChange,
-                          onKeyEvent: _key,
-                          child: ListenableBuilder(
-                            listenable: controller,
-                            builder: _backScope,
-                            child: _Workspace(shell: this),
+              child: KeymapScope(
+                keymap: shortcuts,
+                child: _withPictures(
+                  FluffyDensityScope(
+                    density: media.size.shortestSide < 540
+                        ? FluffyDensity.compactTouch
+                        : FluffyDensity.pointer,
+                    child: Offstage(
+                      offstage: !widget.visible,
+                      child: TickerMode(
+                        enabled: widget.visible,
+                        child: ColoredBox(
+                          color: DesktopPalette(theme).surface,
+                          child: Focus(
+                            focusNode: _focus,
+                            autofocus: widget.visible,
+                            canRequestFocus: widget.visible,
+                            descendantsAreFocusable: widget.visible,
+                            onFocusChange: _onFocusChange,
+                            onKeyEvent: _key,
+                            child: ListenableBuilder(
+                              listenable: controller,
+                              builder: _backScope,
+                              child: _Workspace(shell: this),
+                            ),
                           ),
                         ),
                       ),

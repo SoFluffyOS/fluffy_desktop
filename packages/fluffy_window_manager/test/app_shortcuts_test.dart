@@ -1,0 +1,171 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+
+const newTab = AppShortcut('files.newTab', 'New tab', ['ctrl+t', 'alt+t']);
+const rename = AppShortcut('files.rename', 'Rename', ['f2']);
+const filter = AppShortcut('files.filter', 'Filter', ['ctrl+f']);
+const files = AppShortcuts('Files', [newTab, rename, filter]);
+
+void main() {
+  group('chords', () {
+    test('read the same however they are written', () {
+      expect(KeyChords.normalize('Shift + Ctrl + T'), 'ctrl+shift+t');
+      expect(KeyChords.normalize('meta+alt+left'), 'ctrl+alt+left');
+      expect(KeyChords.normalize('ctrl++'), 'ctrl++');
+      expect(KeyChords.describe('alt+left'), 'Alt + Left');
+      expect(KeyChords.describe('ctrl+shift+t', compact: true), 'Ctrl+Shift+T');
+      expect(KeyChords.describe('f2'), 'F2');
+    });
+
+    test('keep typing, editing and the system for themselves', () {
+      for (final chord in [
+        't',
+        'shift+t',
+        'enter',
+        'left',
+        'escape',
+        'ctrl+c',
+        'ctrl+v',
+        'ctrl+alt+e',
+        'alt+tab',
+        'alt+f4',
+        'alt+space',
+        'ctrl+alt+delete',
+      ]) {
+        expect(KeyChords.reserved(chord), isTrue, reason: chord);
+      }
+      for (final chord in [
+        'f2',
+        'shift+f10',
+        'space',
+        'ctrl+t',
+        'ctrl+shift+c',
+        'alt+left',
+        'ctrl+tab',
+        'ctrl+alt+left',
+      ]) {
+        expect(KeyChords.reserved(chord), isFalse, reason: chord);
+      }
+      expect(KeyChords.choices.where(KeyChords.reserved), isEmpty);
+    });
+
+    testWidgets('come from key presses', (t) async {
+      final chords = <String?>[];
+      await t.pumpWidget(
+        Focus(
+          autofocus: true,
+          onKeyEvent: (_, event) {
+            chords.add(KeyChords.of(event));
+            return KeyEventResult.handled;
+          },
+          child: const SizedBox(),
+        ),
+      );
+      await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyT);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.f2);
+      expect(chords.whereType<String>(), ['ctrl+shift+t', 'f2']);
+    });
+  });
+
+  group('app shortcuts', () {
+    late DesktopKeymap keys;
+    setUp(() => keys = DesktopKeymap()..register(files));
+    tearDown(() => keys.dispose());
+
+    test('run their commands by any default chord', () {
+      expect(keys.appCommand(files, 'ctrl+t'), newTab);
+      expect(keys.appCommand(files, 'alt+t'), newTab);
+      expect(keys.appCommand(files, 'f2'), rename);
+      expect(keys.appCommand(files, 'ctrl+w'), isNull);
+      expect(keys.appLabel(newTab), 'Ctrl + T');
+      expect(keys.appLabel(newTab, compact: true), 'Ctrl+T');
+    });
+
+    test('take a new chord only when nothing else has it', () {
+      expect(
+        keys.appProblem(files, rename, 'ctrl+f'),
+        'Already used by Filter',
+      );
+      expect(
+        keys.appProblem(files, rename, keys.binding(DesktopCommand.close)!),
+        'Already used by Close window',
+      );
+      expect(keys.appProblem(files, rename, 'ctrl+c'), contains('Reserved'));
+      expect(keys.assignApp(files, rename, 'ctrl+f'), isFalse);
+      expect(keys.assignApp(files, rename, 'ctrl+r'), isTrue);
+      expect(keys.appBindings(rename), ['ctrl+r']);
+      expect(keys.appCommand(files, 'f2'), isNull);
+      expect(keys.isAppCustom(rename), isTrue);
+    });
+
+    test('a desktop command can\'t take an app\'s chord', () {
+      keys.profile = ShortcutProfile.standard;
+      expect(keys.assignApp(files, filter, 'ctrl+shift+l'), isFalse);
+      expect(keys.owner('ctrl+t'), 'Files: New tab');
+      expect(keys.assignApp(files, filter, 'ctrl+shift+a'), isTrue);
+      expect(keys.assign(DesktopCommand.close, 'ctrl+shift+a'), isFalse);
+      expect(keys.binding(DesktopCommand.close), isNot('ctrl+shift+a'));
+    });
+
+    test('unassign, reset and keep across a restart', () {
+      keys
+        ..unbindApp(newTab)
+        ..assignApp(files, rename, 'ctrl+r');
+      expect(keys.appLabel(newTab), isNull);
+      final restored = DesktopKeymap()
+        ..register(files)
+        ..restore(keys.toJson());
+      addTearDown(restored.dispose);
+      expect(restored.appBindings(newTab), isEmpty);
+      expect(restored.appBindings(rename), ['ctrl+r']);
+
+      expect(restored.resetApp(files, newTab), isTrue);
+      expect(restored.appBindings(newTab), ['ctrl+t', 'alt+t']);
+      restored.resetApps(files);
+      expect(restored.appsCustomized(files), isFalse);
+      expect(restored.appBindings(rename), ['f2']);
+    });
+
+    test('a reset waits while another command holds the chord', () {
+      keys
+        ..assignApp(files, rename, 'ctrl+r')
+        ..assignApp(files, filter, 'f2');
+      expect(keys.resetApp(files, rename), isFalse);
+      expect(keys.appBindings(rename), ['ctrl+r']);
+    });
+
+    test('saved chords that are reserved are dropped', () {
+      final restored = DesktopKeymap()
+        ..register(files)
+        ..restore({
+          ...keys.toJson(),
+          'apps': {'files.rename': 'ctrl+c', 'files.filter': 'f3'},
+        });
+      addTearDown(restored.dispose);
+      expect(restored.appBindings(rename), ['f2']);
+      expect(restored.appBindings(filter), ['f3']);
+    });
+
+    testWidgets('reach apps through the scope', (t) async {
+      DesktopKeymap? found;
+      await t.pumpWidget(
+        KeymapScope(
+          keymap: keys,
+          child: Builder(
+            builder: (context) {
+              found = KeymapScope.maybeOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(found, same(keys));
+    });
+  });
+}

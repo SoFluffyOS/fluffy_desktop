@@ -34,21 +34,112 @@ class _ShortcutProfiles extends StatelessWidget {
   );
 }
 
+/// What the recorder edits: one desktop or app command's shortcut.
+class _Binding {
+  const _Binding({
+    required this.title,
+    required this.current,
+    required this.fallback,
+    required this.prompt,
+    required this.chordOf,
+    required this.describe,
+    required this.problem,
+    required this.apply,
+    required this.choices,
+    required this.ownerOf,
+  });
+
+  factory _Binding.desktop(DesktopKeymap keys, DesktopCommand command) =>
+      _Binding(
+        title: command.label,
+        current: keys.binding(command),
+        fallback: command.defaultBinding(keys.profile),
+        prompt: 'Press a Ctrl shortcut or choose one below.',
+        chordOf: DesktopKeymap.chord,
+        describe: DesktopKeymap.describe,
+        problem: (chord) {
+          if (DesktopKeymap.reserved(chord)) {
+            return 'Reserved shortcut. Choose another combination.';
+          }
+          return switch (keys.owner(chord, except: command)) {
+            final other? => 'Already used by $other',
+            null => null,
+          };
+        },
+        apply: (chord) {
+          if (chord == null) {
+            keys.unbind(command);
+            return true;
+          }
+          return keys.assign(command, chord);
+        },
+        choices: DesktopKeymap.choices,
+        ownerOf: (chord) => keys.owner(chord),
+      );
+
+  factory _Binding.app(
+    DesktopKeymap keys,
+    AppShortcuts app,
+    AppShortcut command,
+  ) => _Binding(
+    title: command.label,
+    current: keys.appBindings(command).firstOrNull,
+    fallback: command.defaults.isEmpty
+        ? null
+        : KeyChords.normalize(command.defaults.first),
+    prompt: 'Press a shortcut or choose one below.',
+    chordOf: KeyChords.of,
+    describe: KeyChords.describe,
+    problem: (chord) => keys.appProblem(app, command, chord),
+    apply: (chord) {
+      if (chord == null) {
+        keys.unbindApp(command);
+        return true;
+      }
+      return keys.assignApp(app, command, chord);
+    },
+    choices: KeyChords.choices,
+    ownerOf: (chord) =>
+        keys.lookup(chord)?.label ?? keys.appCommand(app, chord)?.label,
+  );
+
+  final String title;
+  final String? current, fallback;
+  final String prompt;
+  final String? Function(KeyEvent event) chordOf;
+  final String Function(String chord) describe;
+
+  /// Why a chord can't be used, or null when it can.
+  final String? Function(String chord) problem;
+
+  /// Sets the shortcut, or takes it away for null. False when refused.
+  final bool Function(String? chord) apply;
+  final List<String> choices;
+  final String? Function(String chord) ownerOf;
+}
+
 class _ShortcutRow extends StatelessWidget {
-  const _ShortcutRow({required this.keys, required this.command});
-  final DesktopKeymap keys;
-  final DesktopCommand command;
+  const _ShortcutRow({
+    required this.binding,
+    required this.label,
+    required this.custom,
+  });
+
+  /// Made when the row is pressed, so the recorder starts from now.
+  final _Binding Function() binding;
+  final String label;
+  final bool custom;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
-    final custom = keys.isCustom(command);
+    final title = binding().title;
     return Semantics(
       hint: custom ? 'Edit custom shortcut' : 'Edit shortcut',
       child: DesktopButton(
         onPressed: () => DialogCard.show<void>(
           context,
-          builder: (_) => _Recorder(keys: keys, command: command),
+          builder: (_) => _Recorder(binding: binding()),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
@@ -56,16 +147,16 @@ class _ShortcutRow extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, box) {
-                  final title = Text(
-                    command.label,
+                  final name = Text(
+                    title,
                     style: TextStyle(
                       fontSize: 14,
                       color: custom ? colors.primary : colors.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   );
-                  final label = Text(
-                    keys.label(command),
+                  final keys = Text(
+                    label,
                     style: TextStyle(
                       color: colors.secondaryText,
                       fontSize: 12,
@@ -76,17 +167,17 @@ class _ShortcutRow extends StatelessWidget {
                       MediaQuery.textScalerOf(context).scale(14) > 17) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [title, const SizedBox(height: 3), label],
+                      children: [name, const SizedBox(height: 3), keys],
                     );
                   }
                   return Row(
                     children: [
-                      Expanded(child: title),
+                      Expanded(child: name),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: label,
+                          child: keys,
                         ),
                       ),
                     ],
@@ -105,6 +196,28 @@ class _ShortcutRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Heads an app's commands on the Shortcuts page.
+class _ShortcutGroup extends StatelessWidget {
+  const _ShortcutGroup(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 16, 14, 4),
+    child: Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: context.palette.secondaryText,
+        ),
+      ),
+    ),
+  );
 }
 
 class _ResetShortcuts extends StatelessWidget {
@@ -128,12 +241,15 @@ class _ResetShortcuts extends StatelessWidget {
           ),
         ),
         child: Text(
-          'Remove your changes to the ${selected.label} profile. Other profiles keep their shortcuts.',
+          'Remove your changes to the ${selected.label} profile and to app shortcuts. Other profiles keep their shortcuts.',
         ),
       ),
     );
     if (reset == true && context.mounted && selected == keys.profile) {
       keys.reset();
+      for (final app in keys.apps) {
+        keys.resetApps(app);
+      }
     }
   }
 
@@ -144,7 +260,9 @@ class _ResetShortcuts extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Button(
         variant: ButtonVariant.ghost,
-        onPressed: keys.customized ? () => _confirm(context) : null,
+        onPressed: keys.customized || keys.apps.any(keys.appsCustomized)
+            ? () => _confirm(context)
+            : null,
         icon: const Icon(LucideIcons.rotateCcw, size: 16),
         label: 'Reset shortcuts',
       ),
@@ -153,41 +271,29 @@ class _ResetShortcuts extends StatelessWidget {
 }
 
 class _Recorder extends StatefulWidget {
-  const _Recorder({required this.keys, required this.command});
-  final DesktopKeymap keys;
-  final DesktopCommand command;
+  const _Recorder({required this.binding});
+  final _Binding binding;
   @override
   State<_Recorder> createState() => _RecorderState();
 }
 
 class _RecorderState extends State<_Recorder> {
-  DesktopKeymap get keys => widget.keys;
-  DesktopCommand get command => widget.command;
-  late String? _pending = keys.binding(command);
+  _Binding get binding => widget.binding;
+  late String? _pending = binding.current;
   String? _error;
   bool _changed = false;
 
   void _capture(String? candidate) {
-    final owner = keys.lookup(candidate);
     setState(() {
       _pending = candidate;
-      _error = switch (candidate) {
-        null => null,
-        _ when DesktopKeymap.reserved(candidate) =>
-          'Reserved shortcut. Choose another combination.',
-        _ when owner != null && owner != command =>
-          'Already used by ${owner.label}',
-        _ => null,
-      };
-      _changed = _error == null && candidate != keys.binding(command);
+      _error = candidate == null ? null : binding.problem(candidate);
+      _changed = _error == null && candidate != binding.current;
     });
   }
 
   void _apply() {
     if (!_changed) return;
-    if (_pending == null) {
-      keys.unbind(command);
-    } else if (!keys.assign(command, _pending!)) {
+    if (!binding.apply(_pending)) {
       _capture(_pending);
       return;
     }
@@ -196,15 +302,28 @@ class _RecorderState extends State<_Recorder> {
 
   KeyEventResult _record(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    if (event.logicalKey == LogicalKeyboardKey.escape) {
+    final keyboard = HardwareKeyboard.instance;
+    final plain =
+        !keyboard.isControlPressed &&
+        !keyboard.isMetaPressed &&
+        !keyboard.isAltPressed;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape && plain) {
       Navigator.pop(context);
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.enter && node.hasPrimaryFocus) {
+    // Tab moves between the dialog's buttons.
+    if (key == LogicalKeyboardKey.tab && plain) return KeyEventResult.ignored;
+    if (!node.hasPrimaryFocus) {
+      // A focused button keeps the keys that press it.
+      if (plain) return KeyEventResult.ignored;
+    } else if (key == LogicalKeyboardKey.enter &&
+        plain &&
+        !keyboard.isShiftPressed) {
       _apply();
       return KeyEventResult.handled;
     }
-    final chord = DesktopKeymap.chord(event);
+    final chord = binding.chordOf(event);
     if (chord == null) return KeyEventResult.ignored;
     _capture(chord);
     return KeyEventResult.handled;
@@ -217,7 +336,7 @@ class _RecorderState extends State<_Recorder> {
       autofocus: true,
       onKeyEvent: _record,
       child: DesktopDialog(
-        title: command.label,
+        title: binding.title,
         actions: DialogActions(
           cancel: DialogActions.button(
             label: 'Cancel',
@@ -234,7 +353,7 @@ class _RecorderState extends State<_Recorder> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Press a Ctrl shortcut or choose one below.',
+              binding.prompt,
               style: TextStyle(color: colors.secondaryText, fontSize: 13),
             ),
             const SizedBox(height: 14),
@@ -250,7 +369,7 @@ class _RecorderState extends State<_Recorder> {
               alignment: Alignment.center,
               child: _pending == null
                   ? const Text('Unassigned')
-                  : ShortcutCaps(DesktopKeymap.describe(_pending!)),
+                  : ShortcutCaps(binding.describe(_pending!)),
             ),
             if (_error != null)
               Padding(
@@ -268,10 +387,10 @@ class _RecorderState extends State<_Recorder> {
               label: 'Choose shortcut',
               color: colors.primary,
               entries: () => [
-                for (final chord in DesktopKeymap.choices)
+                for (final chord in binding.choices)
                   MenuEntry(
-                    label: DesktopKeymap.describe(chord),
-                    shortcut: keys.lookup(chord)?.label,
+                    label: binding.describe(chord),
+                    shortcut: binding.ownerOf(chord),
                     icon: chord == _pending ? LucideIcons.check : null,
                     onSelected: () => _capture(chord),
                   ),
@@ -297,8 +416,7 @@ class _RecorderState extends State<_Recorder> {
                 ),
                 Button(
                   variant: ButtonVariant.ghost,
-                  onPressed: () =>
-                      _capture(command.defaultBinding(keys.profile)),
+                  onPressed: () => _capture(binding.fallback),
                   label: 'Use default',
                 ),
               ],
