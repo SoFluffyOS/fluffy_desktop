@@ -17,5 +17,8 @@ dependencies:
   fluffy_window_manager:
     path: ../fluffy_window_manager
 dev_dependencies:
+  fluffy_local_files:
+    path: ../fluffy_local_files
   flutter_test:
     sdk: flutter
+  path: ^1.9.0

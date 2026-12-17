@@ -21,6 +21,7 @@ export 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 export 'package:fluffy_design/fluffy_design.dart';
 export 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
+export 'src/files/file_workspace.dart';
 export 'src/notifications.dart';
 export 'src/preferences.dart';
 export 'src/settings/settings.dart';
