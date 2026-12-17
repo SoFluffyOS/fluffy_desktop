@@ -196,3 +196,111 @@ class _WallpaperButton extends StatelessWidget {
     );
   }
 }
+
+/// One choice of a few, as a row of buttons that wraps when narrow.
+class _Choice<T> extends StatelessWidget {
+  const _Choice({
+    required this.title,
+    required this.values,
+    required this.label,
+    required this.selected,
+    required this.onSelect,
+  });
+  final String title;
+  final List<T> values;
+  final String Function(T value) label;
+  final T selected;
+  final ValueChanged<T> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return _Field(
+      title: title,
+      child: Semantics(
+        container: true,
+        label: title,
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final value in values)
+              Semantics(
+                selected: value == selected,
+                inMutuallyExclusiveGroup: true,
+                child: DesktopButton(
+                  onPressed: () => onSelect(value),
+                  radius: 8,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  background: value == selected
+                      ? palette.selected
+                      : palette.well,
+                  side: BorderSide(
+                    color: value == selected
+                        ? palette.primary
+                        : FluffyColors.transparent,
+                  ),
+                  child: Text(
+                    label(value),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: value == selected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The floating dock's icon size, in 4 point steps.
+class _DockSize extends StatelessWidget {
+  const _DockSize(this.preferences);
+  final DesktopPreferences preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    const range = DesktopPreferences.dockSizes;
+    return _Field(
+      title: 'Dock size',
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              label: 'Dock size',
+              value: '${preferences.dockSize.round()} px',
+              child: FluffySlider(
+                value: preferences.dockSize,
+                min: range.min,
+                max: range.max,
+                divisions: ((range.max - range.min) / 4).round(),
+                onChanged: (v) => preferences.dockSize = v,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 44,
+            child: Text(
+              '${preferences.dockSize.round()} px',
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: 13,
+                color: context.palette.secondaryText,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -17,6 +17,7 @@ class _FrameState extends State<_Frame> {
   double _captionY = 0;
 
   void _beginDrag(DragStartDetails details) {
+    shell._gestureStarted(this);
     final width = window.bounds.width;
     if (width <= 0) return;
     _fraction = details.localPosition.dx / width;
@@ -43,11 +44,20 @@ class _FrameState extends State<_Frame> {
   void _finishDrag({bool cancel = false}) {
     if (!mounted) return;
     final drop = shell._drop.value;
-    if (drop == null || drop.window != window.id) return;
-    shell._drop.value = null;
-    if (!cancel && shell.widget.allowSnap && shell.preferences.edgeSnap) {
-      controller.place(window.id, drop.target);
+    if (drop != null && drop.window == window.id) {
+      shell._drop.value = null;
+      if (!cancel && shell.widget.allowSnap && shell.preferences.edgeSnap) {
+        controller.place(window.id, drop.target);
+      }
     }
+    // The dock decides whether it is covered once the window has landed.
+    shell._gestureEnded(this);
+  }
+
+  @override
+  void dispose() {
+    shell._gestureEnded(this);
+    super.dispose();
   }
 
   void _activate(PointerDownEvent event) {
@@ -58,6 +68,7 @@ class _FrameState extends State<_Frame> {
   bool _finalResize = false;
 
   void _flushSize() {
+    shell._gestureEnded(this);
     if (!mounted || window.surface?.onSize == null) return;
     // A pointer-up can arrive before the last move has been painted.
     // Mark that layout for immediate delivery, including when no move is due.
@@ -183,6 +194,7 @@ class _FrameState extends State<_Frame> {
                                 touch: touch,
                                 onResize: (delta) =>
                                     controller.resize(window.id, x, y, delta),
+                                onStart: () => shell._gestureStarted(this),
                                 onFinish: _flushSize,
                               ),
                     ],
@@ -368,11 +380,13 @@ class _Handle extends StatelessWidget {
     required this.x,
     required this.y,
     required this.touch,
+    required this.onStart,
     required this.onResize,
     required this.onFinish,
   });
   final int x, y;
   final bool touch;
+  final VoidCallback onStart;
   final ValueChanged<Offset> onResize;
   final VoidCallback onFinish;
 
@@ -413,6 +427,7 @@ class _Handle extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
             dragStartBehavior: DragStartBehavior.down,
+            onPanStart: (_) => onStart(),
             onPanUpdate: (details) => onResize(details.delta),
             onPanEnd: (_) => onFinish(),
             onPanCancel: onFinish,

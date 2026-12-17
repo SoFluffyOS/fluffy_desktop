@@ -13,16 +13,20 @@ class GlassPanel extends StatelessWidget {
     super.key,
     required this.child,
     this.radius = 20,
+    this.borderRadius,
     this.dock = false,
     this.blur = true,
   });
   final Widget child;
   final double radius;
+
+  /// Corners of their own, in place of [radius] on every corner.
+  final BorderRadius? borderRadius;
   final bool dock, blur;
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final shape = BorderRadius.circular(radius);
+    final shape = borderRadius ?? BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: shape,

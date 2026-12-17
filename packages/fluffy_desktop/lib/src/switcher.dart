@@ -71,7 +71,8 @@ class _Switcher extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _HorizontalLane(
+                    _Lane(
+                      axis: Axis.horizontal,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

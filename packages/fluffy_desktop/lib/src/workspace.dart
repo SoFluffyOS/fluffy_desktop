@@ -16,14 +16,63 @@ class _Workspace extends StatelessWidget {
         builder: (context, _) {
           final controller = shell.controller;
           final prefs = shell.preferences;
-          final bar = math.min(84.0, box.maxHeight * .35);
-          final height = box.maxHeight - (shell.hideDock ? 0 : bar);
-          final viewport = Size(box.maxWidth, height);
-          final showDock =
-              !shell.hideDock ||
-              shell._reveal ||
-              shell._launcher ||
-              shell._notifications;
+          final edge = prefs.dockEdge;
+          final vertical = edge.vertical;
+          final depth = vertical ? box.maxWidth : box.maxHeight;
+          final metrics = _DockMetrics.of(
+            prefs,
+            compact: (vertical ? box.maxHeight : box.maxWidth) < 530,
+            touch: context.fluffyDensity != FluffyDensity.pointer,
+          );
+          final floating = math.min(metrics.extent, depth * .35);
+          final strip = math.min(metrics.strip, depth * .35);
+          final mode = shell.dockMode;
+          // The work area leaves the strip free in every state, so maximized
+          // windows never resize as the dock moves.
+          final reserve = switch (prefs.dockBehavior) {
+            DockBehavior.shrink || DockBehavior.docked => strip,
+            DockBehavior.hide || DockBehavior.overlap => 0.0,
+          };
+          final viewport = vertical
+              ? Size(box.maxWidth - reserve, box.maxHeight)
+              : Size(box.maxWidth, box.maxHeight - reserve);
+          final area =
+              Offset(edge == DockEdge.left ? reserve : 0, 0) & viewport;
+          if (area != shell._area) {
+            shell._area = area;
+            shell._scheduleCover();
+          }
+          // Panels keep clear of the dock as it shows.
+          final shown = switch (mode) {
+            _DockMode.floating => floating,
+            _DockMode.docked => strip,
+            _DockMode.hidden => 0.0,
+          };
+          final clear = switch (edge) {
+            DockEdge.bottom => EdgeInsets.only(bottom: shown),
+            DockEdge.left => EdgeInsets.only(left: shown),
+            DockEdge.right => EdgeInsets.only(right: shown),
+          };
+          final under =
+              prefs.dockBehavior == DockBehavior.overlap &&
+              !shell._launcher &&
+              !shell._notifications;
+          final dock = mode == _DockMode.hidden
+              ? _RevealDock(shell: shell, edge: edge)
+              : Positioned(
+                  left: edge == DockEdge.right ? null : 0,
+                  right: edge == DockEdge.left ? null : 0,
+                  top: vertical ? 0 : null,
+                  bottom: 0,
+                  width: vertical ? floating : null,
+                  height: vertical ? null : floating,
+                  child: _DockHost(
+                    shell: shell,
+                    docked: mode == _DockMode.docked,
+                    metrics: metrics,
+                    edge: edge,
+                  ),
+                );
           if (!shell._ready ||
               controller.workArea !=
                   (width: viewport.width, height: viewport.height)) {
@@ -34,6 +83,7 @@ class _Workspace extends StatelessWidget {
             });
           }
           return Stack(
+            key: shell._desk,
             fit: StackFit.expand,
             children: [
               Semantics(
@@ -73,7 +123,9 @@ class _Workspace extends StatelessWidget {
               ),
               if (!shell.available)
                 Positioned.fill(
-                  bottom: bar,
+                  left: clear.left,
+                  right: clear.right,
+                  bottom: clear.bottom,
                   child: Center(
                     child:
                         shell.widget.accessBuilder?.call(
@@ -83,11 +135,9 @@ class _Workspace extends StatelessWidget {
                         _AccessCard(access: controller.access),
                   ),
                 ),
-              Positioned(
-                left: 0,
-                top: 0,
-                width: viewport.width,
-                height: height,
+              if (under) dock,
+              Positioned.fromRect(
+                rect: area,
                 child: ClipRect(
                   key: shell._workspace,
                   child: ExcludeFocus(
@@ -103,7 +153,10 @@ class _Workspace extends StatelessWidget {
                         Positioned.fill(
                           child: _SnapPreview(
                             drop: shell._drop,
-                            area: (width: viewport.width, height: height),
+                            area: (
+                              width: viewport.width,
+                              height: viewport.height,
+                            ),
                             shortcut: shell.snapShortcut,
                           ),
                         ),
@@ -120,7 +173,9 @@ class _Workspace extends StatelessWidget {
                   color: FluffyColors.black.withValues(alpha: .34),
                 ),
                 Positioned.fill(
-                  bottom: bar,
+                  left: clear.left,
+                  right: clear.right,
+                  bottom: clear.bottom,
                   child: _LauncherPanel(shell: shell),
                 ),
               ],
@@ -133,47 +188,13 @@ class _Workspace extends StatelessWidget {
                 ),
                 Positioned(
                   top: 0,
-                  right: 0,
-                  bottom: bar,
-                  width: math.min(404.0, box.maxWidth),
+                  right: clear.right,
+                  bottom: clear.bottom,
+                  width: math.min(404.0, box.maxWidth - clear.horizontal),
                   child: _NotificationPanel(shell: shell),
                 ),
               ],
-              if (showDock)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: bar,
-                  child: Center(child: _Dock(shell: shell)),
-                )
-              else
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: MouseRegion(
-                      onEnter: (_) => shell._showDock(),
-                      child: DesktopButton(
-                        onPressed: shell._showDock,
-                        tooltip: 'Show dock',
-                        width: 100,
-                        height: 18,
-                        child: Container(
-                          width: 55,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: context.palette.onSurface.withValues(
-                              alpha: .5,
-                            ),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              if (!under) dock,
               if (shell._switcher.open) _Switcher(shell: shell),
             ],
           );
@@ -283,4 +304,62 @@ class _SnapPreview extends StatelessWidget {
       },
     ),
   );
+}
+
+/// The way back to a hidden dock: reaching its edge, or the handle on it.
+class _RevealDock extends StatelessWidget {
+  const _RevealDock({required this.shell, required this.edge});
+  final _DesktopState shell;
+  final DockEdge edge;
+
+  @override
+  Widget build(BuildContext context) {
+    final vertical = edge.vertical;
+    final handle = MouseRegion(
+      onEnter: (_) => shell._showDock(),
+      child: DesktopButton(
+        onPressed: shell._showDock,
+        tooltip: 'Show dock',
+        width: vertical ? 18 : 100,
+        height: vertical ? 100 : 18,
+        child: Container(
+          width: vertical ? 5 : 55,
+          height: vertical ? 55 : 5,
+          decoration: BoxDecoration(
+            color: context.palette.onSurface.withValues(alpha: .5),
+            borderRadius: BorderRadius.circular(6),
+          ),
+        ),
+      ),
+    );
+    return Positioned(
+      left: edge == DockEdge.right ? null : 0,
+      right: edge == DockEdge.left ? null : 0,
+      top: vertical ? 0 : null,
+      bottom: 0,
+      child: Stack(
+        alignment: switch (edge) {
+          DockEdge.bottom => Alignment.bottomCenter,
+          DockEdge.left => Alignment.centerLeft,
+          DockEdge.right => Alignment.centerRight,
+        },
+        children: [
+          // The whole edge reveals the dock, as the pointer reaches it.
+          Positioned(
+            left: edge == DockEdge.right ? null : 0,
+            right: edge == DockEdge.left ? null : 0,
+            top: vertical ? 0 : null,
+            bottom: 0,
+            width: vertical ? 2 : null,
+            height: vertical ? null : 2,
+            child: MouseRegion(
+              opaque: false,
+              onEnter: (_) => shell._showDock(),
+            ),
+          ),
+          handle,
+        ],
+      ),
+    );
+  }
 }

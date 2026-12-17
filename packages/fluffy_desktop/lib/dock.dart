@@ -1,16 +1,237 @@
 part of 'fluffy_desktop.dart';
 
-class _Dock extends StatelessWidget {
-  const _Dock({required this.shell});
+/// The dock's sizes, floating and attached to its edge, for the user's
+/// choices.
+class _DockMetrics {
+  const _DockMetrics({
+    required this.icon,
+    required this.dockedIcon,
+    required this.touch,
+  });
+
+  factory _DockMetrics.of(
+    DesktopPreferences prefs, {
+    required bool compact,
+    required bool touch,
+  }) => _DockMetrics(
+    icon: compact ? math.min(prefs.dockSize, 34) : prefs.dockSize,
+    // A finger needs 40 point targets: the strip keeps 32 point icons.
+    dockedIcon: touch ? math.max(prefs.dockedSize, 32) : prefs.dockedSize,
+    touch: touch,
+  );
+
+  /// The floating dock's icon size.
+  final double icon;
+
+  /// The strip's icon size.
+  final double dockedIcon;
+  final bool touch;
+
+  /// The gap between the floating dock and its edge.
+  static const margin = 12.0;
+
+  double get chip => icon + 8;
+  double get thickness => chip + 12;
+
+  /// The depth the floating dock takes from its edge.
+  double get extent => thickness + 2 * margin;
+
+  /// Strip targets stay at least 28 points, above the 24 point minimum.
+  double get dockedChip => math.max(touch ? 40 : 28, dockedIcon + 8);
+
+  /// The depth of the strip, which the work area always leaves free.
+  double get strip => dockedChip + 4;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _DockMetrics &&
+      other.icon == icon &&
+      other.dockedIcon == dockedIcon &&
+      other.touch == touch;
+
+  @override
+  int get hashCode => Object.hash(icon, dockedIcon, touch);
+}
+
+/// Moves the dock between floating and its strip: position, size and
+/// corners together, or a cross-fade with reduced motion.
+class _DockHost extends StatefulWidget {
+  const _DockHost({
+    required this.shell,
+    required this.docked,
+    required this.metrics,
+    required this.edge,
+  });
   final _DesktopState shell;
+  final bool docked;
+  final _DockMetrics metrics;
+  final DockEdge edge;
+
+  @override
+  State<_DockHost> createState() => _DockHostState();
+}
+
+class _DockHostState extends State<_DockHost>
+    with SingleTickerProviderStateMixin {
+  static const _duration = Duration(milliseconds: 200);
+  final _panel = GlobalKey(debugLabel: 'Dock');
+
+  // While reduced motion cross-fades, both docks are on screen at once.
+  final _strip = GlobalKey(debugLabel: 'Docked dock');
+  late final _docking = AnimationController(
+    vsync: this,
+    duration: _duration,
+    value: widget.docked ? 1 : 0,
+  );
+
+  @override
+  void didUpdateWidget(_DockHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.docked == widget.docked) return;
+    final target = widget.docked ? 1.0 : 0.0;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _docking.value = target;
+    } else {
+      _docking.animateTo(target, curve: Curves.easeInOutCubicEmphasized);
+    }
+  }
+
+  @override
+  void dispose() {
+    _docking.dispose();
+    super.dispose();
+  }
+
+  /// Tells the shell where the dock floats, to know when windows cover it.
+  void _measure() {
+    if (!mounted || widget.docked || _docking.value != 0) return;
+    final panel = _panel.currentContext?.findRenderObject();
+    final desk = widget.shell._desk.currentContext?.findRenderObject();
+    if (panel is! RenderBox ||
+        desk is! RenderBox ||
+        !panel.hasSize ||
+        !panel.attached) {
+      return;
+    }
+    widget.shell._measureDock(
+      MatrixUtils.transformRect(
+        panel.getTransformTo(desk),
+        Offset.zero & panel.size,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return AnimatedSwitcher(
+        duration: DesktopStyle.motion,
+        layoutBuilder: (current, previous) =>
+            Stack(children: [...previous, ?current]),
+        child: KeyedSubtree(
+          key: ValueKey(widget.docked),
+          child: _at(widget.docked ? 1 : 0),
+        ),
+      );
+    }
+    return AnimatedBuilder(
+      animation: _docking,
+      builder: (context, _) {
+        if (_docking.value == 0) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+        }
+        return _at(_docking.value);
+      },
+    );
+  }
+
+  /// The dock [t] of the way from floating to its strip.
+  Widget _at(double t) {
+    final m = widget.metrics;
+    final edge = widget.edge;
+    final full = widget.shell.preferences.dockedStyle == DockedStyle.full;
+    double lerp(double a, double b) => a + (b - a) * t;
+    final margin = lerp(_DockMetrics.margin, 0);
+    // Corners away from the edge round less; corners on it go square.
+    final away = Radius.circular(lerp(20, full ? 0 : 12));
+    final onEdge = Radius.circular(lerp(20, 0));
+    final shape = switch (edge) {
+      DockEdge.bottom => BorderRadius.vertical(top: away, bottom: onEdge),
+      DockEdge.left => BorderRadius.horizontal(left: onEdge, right: away),
+      DockEdge.right => BorderRadius.horizontal(left: away, right: onEdge),
+    };
+    return Padding(
+      padding: switch (edge) {
+        DockEdge.bottom => EdgeInsets.only(bottom: margin),
+        DockEdge.left => EdgeInsets.only(left: margin),
+        DockEdge.right => EdgeInsets.only(right: margin),
+      },
+      child: Align(
+        alignment: switch (edge) {
+          DockEdge.bottom => Alignment.bottomCenter,
+          DockEdge.left => Alignment.centerLeft,
+          DockEdge.right => Alignment.centerRight,
+        },
+        child: _Dock(
+          shell: widget.shell,
+          panelKey: t == 1 && MediaQuery.disableAnimationsOf(context)
+              ? _strip
+              : _panel,
+          edge: edge,
+          icon: lerp(m.icon, m.dockedIcon),
+          chip: lerp(m.chip, m.dockedChip),
+          thickness: lerp(m.thickness, m.strip),
+          shape: shape,
+          inset: lerp(8, 0),
+          fill: full ? t : 0,
+          docked: t > .5,
+          magnify: t == 0 && widget.shell.preferences.dockMagnify,
+        ),
+      ),
+    );
+  }
+}
+
+class _Dock extends StatelessWidget {
+  const _Dock({
+    required this.shell,
+    required this.panelKey,
+    required this.edge,
+    required this.icon,
+    required this.chip,
+    required this.thickness,
+    required this.shape,
+    required this.inset,
+    required this.fill,
+    required this.docked,
+    required this.magnify,
+  });
+  final _DesktopState shell;
+  final GlobalKey panelKey;
+  final DockEdge edge;
+
+  /// Sizes of an app icon, of its target and of the dock across its edge.
+  final double icon, chip, thickness;
+  final BorderRadius shape;
+
+  /// The space kept from the screen's sides along the edge.
+  final double inset;
+
+  /// How much of the edge's length the dock fills at least, from 0 to 1.
+  final double fill;
+  final bool docked, magnify;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _build);
 
   Widget _build(BuildContext context, BoxConstraints box) {
-    final compact = box.maxWidth < 530;
+    final vertical = edge.vertical;
+    final axis = vertical ? Axis.vertical : Axis.horizontal;
+    final space = vertical ? box.maxHeight : box.maxWidth;
+    final compact = space < 530;
     final colors = context.palette;
-    final canHide = shell.hideDock && !shell._launcher;
+    final canHide = shell._revealed;
     final showClock = shell.widget.showClock && shell.preferences.showClock;
     final applications = shell.available
         ? shell.controller.provider.applications.toList()
@@ -30,127 +251,176 @@ class _Dock extends StatelessWidget {
           (a) => !shell.preferences.isPinned(a.id) && windows.containsKey(a.id),
         )
         .toList();
+    _DockIcon tile(Application app, [DesktopWindow? window]) => _DockIcon(
+      key: window == null ? null : ObjectKey(window),
+      shell: shell,
+      app: app,
+      window: window,
+      edge: edge,
+      icon: icon,
+      chip: chip,
+      thickness: thickness,
+      magnify: magnify,
+      multiple: window != null && windows[app.id]!.length > 1,
+    );
     List<Widget> icons(Iterable<Application> apps) => [
       for (final app in apps)
         if (!windows.containsKey(app.id))
-          _DockIcon(shell: shell, app: app, compact: compact)
+          tile(app)
         else
-          for (final window in windows[app.id]!)
-            _DockIcon(
-              key: ObjectKey(window),
-              shell: shell,
-              app: app,
-              window: window,
-              compact: compact,
-              multiple: windows[app.id]!.length > 1,
-            ),
+          for (final window in windows[app.id]!) tile(app, window),
     ];
-    final divider = FluffyDivider.vertical(
-      extent: 14,
-      indent: 16,
-      endIndent: 16,
-      color: colors.hairline,
-    );
+    // Dividers keep the floating dock's proportions at every size.
+    final indent = (thickness * 16 / 60).roundToDouble();
+    final divider = vertical
+        ? FluffyDivider(
+            extent: 14,
+            indent: indent,
+            endIndent: indent,
+            color: colors.hairline,
+          )
+        : FluffyDivider.vertical(
+            extent: 14,
+            indent: indent,
+            endIndent: indent,
+            color: colors.hairline,
+          );
 
-    final width = math.max(1.0, box.maxWidth - 16);
-    final showTime = showClock && width >= (canHide ? 420 : 332);
+    final length = math.max(1.0, space - 2 * inset);
+    final showTime = showClock && length >= (canHide ? 420 : 332);
     final tray = shell.widget.systemTrayBuilder?.call(context);
-    final maxTrayWidth = compact
-        ? (width - 232).clamp(96.0, 144.0)
-        : width * .37;
     final traySlot = tray == null
         ? null
         : ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxTrayWidth),
+            constraints: vertical
+                ? BoxConstraints(
+                    maxWidth: thickness - 8,
+                    maxHeight: thickness * 1.5,
+                  )
+                : BoxConstraints(
+                    maxWidth: compact
+                        ? (length - 232).clamp(96.0, 144.0)
+                        : length * .37,
+                  ),
             child: FittedBox(fit: BoxFit.scaleDown, child: tray),
           );
-    final time = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 100),
-      child: _Clock(compact: compact),
-    );
+    // The strip has room for the time alone; down a side it stacks.
+    final time = vertical
+        ? SizedBox(
+            width: thickness - 6,
+            child: _Clock(compact: true, stacked: true),
+          )
+        : ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 100),
+            child: _Clock(compact: compact || thickness < 50),
+          );
     final notifications = shell.available ? shell.widget.notifications : null;
     final system = shell.widget.system;
+    // The floating dock's buttons sit a little inside its icons.
+    final control = docked ? chip : chip - 4;
     final status = [
-      if (notifications != null) _Bell(shell: shell, provider: notifications),
-      if (system != null && !compact) _Battery(status: system),
+      if (notifications != null)
+        _Bell(
+          shell: shell,
+          provider: notifications,
+          size: docked ? chip : chip - 8,
+          iconSize: math.max(14, icon / 2),
+        ),
+      if (system != null && !compact)
+        _Battery(status: system, iconOnly: vertical || docked),
     ];
     // The icon lane scrolls on its own. The launcher and tray never scroll
     // offscreen, even with many independent instances of the same app.
     final minimum = compact ? 290.0 : 420.0;
+    final children = [
+      if (shell.available)
+        DesktopIconButton(
+          label: 'Launcher',
+          icon: shell._launcher ? LucideIcons.x : LucideIcons.search,
+          onPressed: shell.toggleLauncher,
+          size: control,
+          iconSize: math.max(14, icon * .55),
+          radius: math.min(12, control * .28),
+          background: shell._launcher ? colors.selected : colors.well,
+        ),
+      if (pinned.isNotEmpty || running.isNotEmpty) ...[
+        divider,
+        Flexible(
+          child: _Lane(
+            axis: axis,
+            child: Flex(
+              direction: axis,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ...icons(pinned),
+                if (pinned.isNotEmpty && running.isNotEmpty) divider,
+                ...icons(running),
+              ],
+            ),
+          ),
+        ),
+      ],
+      if (shell.available &&
+          (traySlot != null || showTime || status.isNotEmpty))
+        divider,
+      ...status,
+      if (traySlot != null && compact && showTime && !vertical)
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(child: traySlot),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 16),
+              child: time,
+            ),
+          ],
+        )
+      else ...[
+        ?traySlot,
+        if (showTime) time,
+      ],
+      if (canHide)
+        DesktopIconButton(
+          label: 'Hide dock',
+          icon: switch (edge) {
+            DockEdge.bottom => LucideIcons.chevronDown,
+            DockEdge.left => LucideIcons.chevronLeft,
+            DockEdge.right => LucideIcons.chevronRight,
+          },
+          onPressed: shell._hideDock,
+        ),
+    ];
+    final most = math.max(length, minimum);
+    final least = math.min(fill * space, most);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: vertical
+          ? EdgeInsets.symmetric(vertical: inset)
+          : EdgeInsets.symmetric(horizontal: inset),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: math.max(width, minimum)),
+          constraints: vertical
+              ? BoxConstraints(maxHeight: most, minHeight: least)
+              : BoxConstraints(maxWidth: most, minWidth: least),
           child: TapRegion(
             onTapOutside: canHide ? (_) => shell._hideDock() : null,
             child: GlassPanel(
+              key: panelKey,
               dock: true,
               blur: shell.preferences.translucent,
+              borderRadius: shape,
               child: SizedBox(
-                height: DesktopStyle.dockHeight,
+                width: vertical ? thickness : null,
+                height: vertical ? null : thickness,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
+                  padding: vertical
+                      ? const EdgeInsets.symmetric(vertical: 8)
+                      : const EdgeInsets.symmetric(horizontal: 8),
+                  child: Flex(
+                    direction: axis,
                     mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (shell.available)
-                        DesktopIconButton(
-                          label: 'Launcher',
-                          icon: shell._launcher
-                              ? LucideIcons.x
-                              : LucideIcons.search,
-                          onPressed: shell.toggleLauncher,
-                          size: 44,
-                          iconSize: 22,
-                          radius: 12,
-                          background: shell._launcher
-                              ? colors.selected
-                              : colors.well,
-                        ),
-                      if (pinned.isNotEmpty || running.isNotEmpty) ...[
-                        divider,
-                        Flexible(
-                          child: _HorizontalLane(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ...icons(pinned),
-                                if (pinned.isNotEmpty && running.isNotEmpty)
-                                  divider,
-                                ...icons(running),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (shell.available &&
-                          (traySlot != null || showTime || status.isNotEmpty))
-                        divider,
-                      ...status,
-                      if (traySlot != null && compact && showTime)
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(child: traySlot),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxHeight: 16),
-                              child: time,
-                            ),
-                          ],
-                        )
-                      else ...[
-                        ?traySlot,
-                        if (showTime) time,
-                      ],
-                      if (canHide)
-                        DesktopIconButton(
-                          label: 'Hide dock',
-                          icon: LucideIcons.chevronDown,
-                          onPressed: shell._hideDock,
-                        ),
-                    ],
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: children,
                   ),
                 ),
               ),
@@ -162,38 +432,42 @@ class _Dock extends StatelessWidget {
   }
 }
 
-/// Also accept a conventional mouse wheel when the row is wider than its
-/// viewport. Leave horizontal trackpad gestures to the scrollable itself.
-class _HorizontalLane extends StatelessWidget {
-  const _HorizontalLane({required this.child});
+/// Scrolls the dock's icons on their own. Across a horizontal lane, also
+/// accept a conventional mouse wheel; leave horizontal trackpad gestures to
+/// the scrollable itself.
+class _Lane extends StatelessWidget {
+  const _Lane({required this.axis, required this.child});
+  final Axis axis;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Builder(
-      builder: (context) => Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerSignal: (event) {
-          if (event is! PointerScrollEvent ||
-              event.scrollDelta.dx != 0 ||
-              event.scrollDelta.dy == 0) {
-            return;
-          }
-          final position = Scrollable.of(context).position;
-          final delta = event.scrollDelta.dy;
-          if (delta > 0
-              ? position.extentAfter > 0
-              : position.extentBefore > 0) {
-            GestureBinding.instance.pointerSignalResolver.register(
-              event,
-              (_) => position.pointerScroll(delta),
-            );
-          }
-        },
-        child: child,
-      ),
-    ),
+    scrollDirection: axis,
+    child: axis == Axis.vertical
+        ? child
+        : Builder(
+            builder: (context) => Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerSignal: (event) {
+                if (event is! PointerScrollEvent ||
+                    event.scrollDelta.dx != 0 ||
+                    event.scrollDelta.dy == 0) {
+                  return;
+                }
+                final position = Scrollable.of(context).position;
+                final delta = event.scrollDelta.dy;
+                if (delta > 0
+                    ? position.extentAfter > 0
+                    : position.extentBefore > 0) {
+                  GestureBinding.instance.pointerSignalResolver.register(
+                    event,
+                    (_) => position.pointerScroll(delta),
+                  );
+                }
+              },
+              child: child,
+            ),
+          ),
   );
 }
 
@@ -202,20 +476,27 @@ class _DockIcon extends StatefulWidget {
     super.key,
     required this.shell,
     required this.app,
-    required this.compact,
+    required this.edge,
+    required this.icon,
+    required this.chip,
+    required this.thickness,
     this.window,
     this.multiple = false,
+    this.magnify = false,
   });
   final _DesktopState shell;
   final Application app;
   final DesktopWindow? window;
-  final bool compact, multiple;
+  final DockEdge edge;
+  final double icon, chip, thickness;
+  final bool multiple, magnify;
   @override
   State<_DockIcon> createState() => _DockIconState();
 }
 
 class _DockIconState extends State<_DockIcon> {
   bool _selected = false;
+  bool _hover = false;
   @override
   Widget build(BuildContext context) {
     final shell = widget.shell;
@@ -223,8 +504,9 @@ class _DockIconState extends State<_DockIcon> {
     final app = widget.app;
     final selected = window?.active ?? false;
     final colors = context.palette;
-    final chip = widget.compact ? 44.0 : 48.0;
-    final iconSize = widget.compact ? 34.0 : 40.0;
+    final chip = widget.chip;
+    final edge = widget.edge;
+    final vertical = edge.vertical;
     if (selected && !_selected) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Scrollable.ensureVisible(context, alignment: .5);
@@ -270,30 +552,36 @@ class _DockIconState extends State<_DockIcon> {
               ? 'Minimize'
               : 'Activate',
           child: SizedBox(
-            width: chip + 4,
-            height: DesktopStyle.dockHeight,
+            width: vertical ? widget.thickness : chip + 4,
+            height: vertical ? chip + 4 : widget.thickness,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                DesktopButton(
-                  width: chip,
-                  height: chip,
-                  radius: 13,
-                  background: selected ? colors.well : null,
-                  onPressed: press,
-                  // Android can expose a tooltip separately from the button
-                  // name. Keep this copy purely visual on every platform.
-                  child: ExcludeSemantics(
-                    child: FluffyTooltip(
-                      message: label,
-                      child: SizedBox.square(
-                        dimension: chip,
-                        child: Center(child: shell.icon(app.id, iconSize)),
+                _Magnify(
+                  enabled: widget.magnify,
+                  hover: _hover,
+                  onHover: (hover) => setState(() => _hover = hover),
+                  child: DesktopButton(
+                    width: chip,
+                    height: chip,
+                    radius: chip * .27,
+                    background: selected ? colors.well : null,
+                    onPressed: press,
+                    // Android can expose a tooltip separately from the button
+                    // name. Keep this copy purely visual on every platform.
+                    child: ExcludeSemantics(
+                      child: FluffyTooltip(
+                        message: label,
+                        child: SizedBox.square(
+                          dimension: chip,
+                          child: Center(child: shell.icon(app.id, widget.icon)),
+                        ),
                       ),
                     ),
                   ),
                 ),
-                if (widget.multiple && window != null)
+                // Below 24 points the window number would cover the icon.
+                if (widget.multiple && window != null && widget.icon >= 24)
                   Positioned(
                     top: 3,
                     right: 0,
@@ -321,14 +609,16 @@ class _DockIconState extends State<_DockIcon> {
                   ),
                 if (window != null)
                   Positioned(
-                    bottom: 2,
+                    bottom: edge == DockEdge.bottom ? 2 : null,
+                    left: edge == DockEdge.left ? 2 : null,
+                    right: edge == DockEdge.right ? 2 : null,
                     child: IgnorePointer(
                       child: AnimatedContainer(
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : DesktopStyle.motion,
-                        width: selected ? 14 : 4,
-                        height: 4,
+                        width: vertical ? 4 : (selected ? 14 : 4),
+                        height: vertical ? (selected ? 14 : 4) : 4,
                         decoration: BoxDecoration(
                           color: window.minimized
                               ? FluffyColors.transparent
@@ -355,9 +645,15 @@ class _DockIconState extends State<_DockIcon> {
 /// Opens the notification panel. Only the bell rebuilds as notifications
 /// arrive.
 class _Bell extends StatelessWidget {
-  const _Bell({required this.shell, required this.provider});
+  const _Bell({
+    required this.shell,
+    required this.provider,
+    required this.size,
+    required this.iconSize,
+  });
   final _DesktopState shell;
   final NotificationProvider provider;
+  final double size, iconSize;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -365,6 +661,8 @@ class _Bell extends StatelessWidget {
     builder: (context, _) {
       final colors = context.palette;
       final count = provider.notifications.length;
+      // On the strip the badge shrinks with the bell, to leave it readable.
+      final badge = size < 36 ? 13.0 : 17.0;
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -374,20 +672,20 @@ class _Bell extends StatelessWidget {
                 ? LucideIcons.bellOff
                 : LucideIcons.bell,
             onPressed: shell.toggleNotifications,
-            size: 40,
-            iconSize: 20,
-            radius: 12,
+            size: size,
+            iconSize: iconSize,
+            radius: math.min(12, size * .3),
             background: shell._notifications ? colors.selected : null,
           ),
           if (count > 0)
             Positioned(
-              top: 3,
-              right: 2,
+              top: size < 36 ? 1 : 3,
+              right: size < 36 ? 0 : 2,
               child: IgnorePointer(
                 child: Container(
-                  constraints: const BoxConstraints(minWidth: 17),
-                  height: 17,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  constraints: BoxConstraints(minWidth: badge),
+                  height: badge,
+                  padding: EdgeInsets.symmetric(horizontal: badge / 4),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: const Color(0xffd93a2f),
@@ -397,9 +695,9 @@ class _Bell extends StatelessWidget {
                   child: Text(
                     count > 9 ? '9+' : '$count',
                     semanticsLabel: '',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: FluffyColors.white,
-                      fontSize: 10,
+                      fontSize: badge < 17 ? 8 : 10,
                       height: 1,
                       fontWeight: FontWeight.w700,
                     ),
@@ -424,8 +722,11 @@ IconData _batteryIcon(BatteryStatus battery) => battery.charging
     : LucideIcons.batteryWarning;
 
 class _Battery extends StatelessWidget {
-  const _Battery({required this.status});
+  const _Battery({required this.status, this.iconOnly = false});
   final SystemStatus status;
+
+  /// Leaves the level to the tooltip, in a strip or down a side.
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -451,14 +752,15 @@ class _Battery extends StatelessWidget {
                   size: 19,
                   color: low ? context.palette.error : null,
                 ),
-                Text(
-                  '${battery.level} %',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                if (!iconOnly)
+                  Text(
+                    '${battery.level} %',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -469,8 +771,11 @@ class _Battery extends StatelessWidget {
 }
 
 class _Clock extends StatefulWidget {
-  const _Clock({required this.compact});
+  const _Clock({required this.compact, this.stacked = false});
   final bool compact;
+
+  /// Hours over minutes, to fit down the side of the screen.
+  final bool stacked;
 
   @override
   State<_Clock> createState() => _ClockState();
@@ -520,10 +825,17 @@ class _ClockState extends State<_Clock> {
             fit: BoxFit.scaleDown,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: widget.stacked
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.end,
               children: [
                 Text(
-                  _time(now, MediaQuery.alwaysUse24HourFormatOf(context)),
+                  _time(
+                    now,
+                    MediaQuery.alwaysUse24HourFormatOf(context),
+                    stacked: widget.stacked,
+                  ),
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -571,11 +883,13 @@ const _days = [
   'Sunday',
 ];
 
-String _time(DateTime now, bool twentyFour) {
+String _time(DateTime now, bool twentyFour, {bool stacked = false}) {
   final minute = '${now.minute}'.padLeft(2, '0');
-  if (twentyFour) return '${'${now.hour}'.padLeft(2, '0')}:$minute';
+  final gap = stacked ? '\n' : ':';
+  if (twentyFour) return '${'${now.hour}'.padLeft(2, '0')}$gap$minute';
   final hour = now.hour % 12;
-  return '${hour == 0 ? 12 : hour}:$minute ${now.hour < 12 ? 'AM' : 'PM'}';
+  final half = now.hour < 12 ? 'AM' : 'PM';
+  return '${hour == 0 ? 12 : hour}$gap$minute${stacked ? '\n' : ' '}$half';
 }
 
 String _shortDate(DateTime now) =>
@@ -583,3 +897,33 @@ String _shortDate(DateTime now) =>
 
 String _fullDate(DateTime now) =>
     '${_days[now.weekday - 1]}, ${_months[now.month - 1]} ${now.day}, ${now.year}';
+
+/// Enlarges a floating dock icon under the pointer, within the dock.
+class _Magnify extends StatelessWidget {
+  const _Magnify({
+    required this.enabled,
+    required this.hover,
+    required this.onHover,
+    required this.child,
+  });
+  final bool enabled, hover;
+  final ValueChanged<bool> onHover;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return child;
+    return MouseRegion(
+      onEnter: (_) => onHover(true),
+      onExit: (_) => onHover(false),
+      child: AnimatedScale(
+        scale: hover ? 1.2 : 1,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : DesktopStyle.motion,
+        curve: Curves.easeOutCubic,
+        child: child,
+      ),
+    );
+  }
+}

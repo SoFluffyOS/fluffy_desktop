@@ -159,13 +159,70 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         (v) => prefs.showClock = v,
       );
     }
+    yield row(
+      _Page.windows,
+      'When windows cover the dock ${DockBehavior.values.map((v) => v.label).join(' ')} auto hide taskbar',
+      _Choice(
+        title: 'When windows cover the dock',
+        values: DockBehavior.values,
+        label: (v) => v.label,
+        selected: prefs.dockBehavior,
+        onSelect: (v) => prefs.dockBehavior = v,
+      ),
+    );
     yield toggle(
       _Page.windows,
-      'Hide dock when maximized',
-      'auto hide taskbar',
-      LucideIcons.panelBottom,
-      prefs.hideDock,
-      (v) => prefs.hideDock = v,
+      'Only for the active window',
+      'dock cover focused',
+      LucideIcons.appWindow,
+      prefs.dockActiveOnly,
+      (v) => prefs.dockActiveOnly = v,
+    );
+    yield row(
+      _Page.windows,
+      'Dock edge position ${DockEdge.values.map((v) => v.label).join(' ')}',
+      _Choice(
+        title: 'Dock edge',
+        values: DockEdge.values,
+        label: (v) => v.label,
+        selected: prefs.dockEdge,
+        onSelect: (v) => prefs.dockEdge = v,
+      ),
+    );
+    yield row(
+      _Page.windows,
+      'Dock size icons bigger smaller',
+      _DockSize(prefs),
+    );
+    yield row(
+      _Page.windows,
+      'Docked icon size strip small',
+      _Choice(
+        title: 'Docked icon size',
+        values: DesktopPreferences.dockedSizes,
+        label: (v) => '${v.round()} px',
+        selected: prefs.dockedSize,
+        onSelect: (v) => prefs.dockedSize = v,
+      ),
+    );
+    yield row(
+      _Page.windows,
+      'Docked style strip length ${DockedStyle.values.map((v) => v.label).join(' ')}',
+      _Choice(
+        title: 'Docked style',
+        values: DockedStyle.values,
+        label: (v) => v.label,
+        selected: prefs.dockedStyle,
+        onSelect: (v) => prefs.dockedStyle = v,
+      ),
+    );
+    yield toggle(
+      _Page.windows,
+      'Magnify on hover',
+      'dock zoom enlarge icons',
+      LucideIcons.zoomIn,
+      prefs.dockMagnify,
+      (v) => prefs.dockMagnify = v,
     );
     if (widget.allowSnap) {
       yield toggle(

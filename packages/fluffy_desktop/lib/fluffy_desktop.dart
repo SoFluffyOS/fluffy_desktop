@@ -99,6 +99,10 @@ class FluffyDesktop extends StatefulWidget {
   State<FluffyDesktop> createState() => _DesktopState();
 }
 
+/// How the dock shows: floating clear of windows, attached to its edge as a
+/// slim strip, or hidden until the pointer reaches the edge.
+enum _DockMode { floating, docked, hidden }
+
 class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   final _focus = FocusNode(debugLabel: 'Desktop');
   final _workspace = GlobalKey(debugLabel: 'Window layer');
@@ -111,6 +115,18 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   bool _notifications = false;
   bool _reveal = false;
   bool _foreground = true;
+
+  // The dock: whether a window covers where it floats, decided when no
+  // window is being dragged or resized.
+  final _desk = GlobalKey(debugLabel: 'Desktop');
+  final _gestures = <Object>{};
+  final _watched = <DesktopWindow>{};
+  DesktopPreferences? _listened;
+  bool _covered = false;
+  bool _coverDue = false;
+  Timer? _uncover;
+  Rect? _floating;
+  Rect _area = Rect.zero;
   bool _interactive = true;
 
   DesktopController get controller => widget.controller;
@@ -133,9 +149,19 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   }
 
   bool get available => controller.access == Access.available;
-  bool get hideDock =>
-      preferences.hideDock &&
-      controller.active?.placement == Placement.maximized;
+  _DockMode get dockMode => switch (preferences.dockBehavior) {
+    DockBehavior.docked => _DockMode.docked,
+    DockBehavior.overlap => _DockMode.floating,
+    DockBehavior.shrink when _covered => _DockMode.docked,
+    DockBehavior.hide
+        when _covered && !_reveal && !_launcher && !_notifications =>
+      _DockMode.hidden,
+    _ => _DockMode.floating,
+  };
+
+  /// Whether the dock shows over windows that hide it, until dismissed.
+  bool get _revealed =>
+      preferences.dockBehavior == DockBehavior.hide && _covered && !_launcher;
 
   Widget icon(AppId id, double size) =>
       widget.iconBuilder?.call(id, size) ??
@@ -146,6 +172,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     controller.addListener(_onDesktopChange);
+    _listenPreferences();
+    _watchWindows();
     _lifecycle(WidgetsBinding.instance.lifecycleState);
     // Stop a newly mounted background host accepting input before first paint.
     _activity();
@@ -154,10 +182,16 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(FluffyDesktop oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _listenPreferences();
     if (oldWidget.controller != controller) {
       oldWidget.controller.removeListener(_onDesktopChange);
       oldWidget.controller.setSurfaceActivity(visible: false, focused: false);
       controller.addListener(_onDesktopChange);
+      for (final window in _watched) {
+        window.removeListener(_scheduleCover);
+      }
+      _watched.clear();
+      _watchWindows();
       _ready = false;
       _clearOverlays();
     }
@@ -167,6 +201,105 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       _activity();
       if (widget.visible) _focusActiveAfterBuild();
     }
+  }
+
+  void _listenPreferences() {
+    if (_listened == preferences) return;
+    _listened?.removeListener(_scheduleCover);
+    _listened = preferences..addListener(_scheduleCover);
+  }
+
+  void _watchWindows() {
+    final now = controller.windows.toSet();
+    // A closed window is disposed along with its listeners.
+    _watched.retainWhere(now.contains);
+    for (final window in now.difference(_watched)) {
+      window.addListener(_scheduleCover);
+    }
+    _watched.addAll(now);
+  }
+
+  void _gestureStarted(Object source) => _gestures.add(source);
+
+  void _gestureEnded(Object source) {
+    if (_gestures.remove(source)) _scheduleCover();
+  }
+
+  /// Where the floating dock is, in the desktop's coordinates.
+  void _measureDock(Rect rect) {
+    if (rect == _floating) return;
+    _floating = rect;
+    _scheduleCover();
+  }
+
+  /// Checks after this frame, once the dock and windows have laid out.
+  void _scheduleCover() {
+    if (_coverDue || !mounted) return;
+    _coverDue = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _coverDue = false;
+        _checkCover();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _checkCover() {
+    if (!mounted || _gestures.isNotEmpty) return;
+    final covered = _coveredNow();
+    if (covered == _covered) {
+      _uncover?.cancel();
+      _uncover = null;
+    } else if (covered) {
+      _uncover?.cancel();
+      _uncover = null;
+      setState(() => _covered = true);
+    } else {
+      // Wait a moment before floating again, so the dock never flickers.
+      _uncover ??= Timer(const Duration(milliseconds: 150), () {
+        _uncover = null;
+        if (mounted && _gestures.isEmpty && !_coveredNow()) {
+          setState(() {
+            _covered = false;
+            _reveal = false;
+          });
+        }
+      });
+    }
+  }
+
+  /// Whether a window overlaps the floating dock, or a maximized or snapped
+  /// window touches its edge.
+  bool _coveredNow() {
+    final dock = _floating;
+    final prefs = preferences;
+    if (dock == null ||
+        !available ||
+        (prefs.dockBehavior != DockBehavior.shrink &&
+            prefs.dockBehavior != DockBehavior.hide)) {
+      return false;
+    }
+    for (final window in controller.windows) {
+      if (window.minimized || (prefs.dockActiveOnly && !window.active)) {
+        continue;
+      }
+      final b = window.bounds;
+      final rect = Rect.fromLTWH(
+        _area.left + b.x,
+        _area.top + b.y,
+        b.width,
+        b.height,
+      );
+      if (rect.deflate(.5).overlaps(dock)) return true;
+      if (window.placement == Placement.floating) continue;
+      final touches = switch (prefs.dockEdge) {
+        DockEdge.bottom => rect.bottom >= _area.bottom - 1,
+        DockEdge.left => rect.left <= _area.left + 1,
+        DockEdge.right => rect.right >= _area.right - 1,
+      };
+      if (touches) return true;
+    }
+    return false;
   }
 
   void _setViewport(Size size) {
@@ -220,7 +353,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       setState(_clearOverlays);
       return;
     }
-    if (!hideDock) _reveal = false;
+    _watchWindows();
+    _scheduleCover();
     if (_drop.value case final drop?) {
       if (controller.getWindow(drop.window) == null) _drop.value = null;
     }
@@ -272,6 +406,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     controller.removeListener(_onDesktopChange);
     controller.setSurfaceActivity(visible: false, focused: false);
+    for (final window in _watched) {
+      window.removeListener(_scheduleCover);
+    }
+    _listened?.removeListener(_scheduleCover);
+    _uncover?.cancel();
     _focus.dispose();
     _drop.dispose();
     _owned?.dispose();

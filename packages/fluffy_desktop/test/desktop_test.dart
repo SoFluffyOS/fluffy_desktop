@@ -95,7 +95,13 @@ void main() {
       prefs.wallpaper = DesktopWallpaper.dusk;
       prefs.keymap.profile = ShortcutProfile.navigation;
       prefs.keymap.unbind(DesktopCommand.close);
-      prefs.hideDock = true;
+      prefs.dockBehavior = DockBehavior.hide;
+      prefs.dockEdge = DockEdge.left;
+      prefs.dockSize = 48;
+      prefs.dockedSize = 20;
+      prefs.dockedStyle = DockedStyle.full;
+      prefs.dockActiveOnly = true;
+      prefs.dockMagnify = true;
       prefs.restoreOnStart = true;
       prefs.pin(notes, pinned: false);
       final encoded = prefs.encode();
@@ -107,7 +113,13 @@ void main() {
       expect(loaded.wallpaper, DesktopWallpaper.dusk);
       expect(loaded.keymap.profile, ShortcutProfile.navigation);
       expect(loaded.keymap.binding(DesktopCommand.close), isNull);
-      expect(loaded.hideDock, isTrue);
+      expect(loaded.dockBehavior, DockBehavior.hide);
+      expect(loaded.dockEdge, DockEdge.left);
+      expect(loaded.dockSize, 48);
+      expect(loaded.dockedSize, 20);
+      expect(loaded.dockedStyle, DockedStyle.full);
+      expect(loaded.dockActiveOnly, isTrue);
+      expect(loaded.dockMagnify, isTrue);
       expect(loaded.restoreOnStart, isTrue);
       expect(loaded.isPinned(notes), isFalse);
       loaded.pin(notes, pinned: true);
@@ -246,16 +258,16 @@ void main() {
     await t.binding.setSurfaceSize(const Size(1440, 900));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await build(controller);
-    expect(controller.windows.first.bounds, const Bounds(16, 16, 696, 796));
-    expect(controller.active!.bounds, const Bounds(728, 16, 696, 796));
+    expect(controller.windows.first.bounds, const Bounds(16, 16, 696, 844));
+    expect(controller.active!.bounds, const Bounds(728, 16, 696, 844));
     await t.binding.setSurfaceSize(const Size(400, 800));
     await build(controller);
     expect(calls, [controller]);
     await build(other);
     expect(calls, [controller, other]);
-    expect(other.windows.single.bounds, const Bounds(8, 8, 384, 700));
+    expect(other.windows.single.bounds, const Bounds(8, 8, 384, 748));
     other.open(files);
-    expect(other.active!.bounds, const Bounds(8, 8, 384, 700));
+    expect(other.active!.bounds, const Bounds(8, 8, 384, 748));
   });
 
   testWidgets(
@@ -451,12 +463,12 @@ void main() {
   testWidgets('a mouse wheel can reach every dock icon in a crowded desktop', (
     t,
   ) async {
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < 40; i++) {
       controller.open(notes);
     }
     await start(t);
     final first = findTooltip('Notes · 1').hitTestable();
-    final last = findTooltip('Notes · 16').hitTestable();
+    final last = findTooltip('Notes · 40').hitTestable();
     expect(first, findsNothing);
     expect(last, findsOneWidget);
     await t.sendEventToBinding(
@@ -556,9 +568,9 @@ void main() {
   });
 
   testWidgets(
-    'hiding the dock gives maximized content the full viewport and a way back',
+    'a dock that hides gives windows the full viewport and a way back',
     (t) async {
-      prefs.hideDock = true;
+      prefs.dockBehavior = DockBehavior.hide;
       final id = controller.open(files)!;
       await start(t);
       controller.maximize(id);
@@ -577,9 +589,12 @@ void main() {
       await tap(t, findTooltip('Show dock'));
       expect(findTooltip('Launcher'), findsOneWidget);
       await tap(t, findTooltip('Hide dock'));
-      await tap(t, findTooltip('Restore'));
+      expect(findTooltip('Launcher'), findsNothing);
+      controller.minimize(id);
+      await settleDock(t);
       expect(findTooltip('Launcher'), findsOneWidget);
-      expect(controller.workArea.height, lessThan(600));
+      // The work area stays the same whether the dock shows or not.
+      expect(controller.workArea.height, 600);
     },
   );
 

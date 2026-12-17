@@ -147,10 +147,14 @@ void main() {
     expect(prefs.isPinned(docs), isFalse);
     await tap(t, find.text('Show clock'));
     await tap(t, find.text('Snap at screen edges'));
-    await tap(t, find.text('Hide dock when maximized'));
+    await tap(t, find.text('Hide until the pointer reaches the edge'));
+    await tap(t, find.text('Right'));
+    await tap(t, find.text('16 px'));
     expect(prefs.showClock, isFalse);
     expect(prefs.edgeSnap, isFalse);
-    expect(prefs.hideDock, isTrue);
+    expect(prefs.dockBehavior, DockBehavior.hide);
+    expect(prefs.dockEdge, DockEdge.right);
+    expect(prefs.dockedSize, 16);
     await tap(t, find.text('Save layout'));
     expect(find.text('Layout saved'), findsOneWidget);
     expect(LayoutRecord.decode(store.read()).single.app, docs);

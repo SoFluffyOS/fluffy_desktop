@@ -5,6 +5,46 @@ import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
 
+/// What the dock does when a window covers it.
+enum DockBehavior {
+  /// Attaches to its edge as a slim strip with smaller icons.
+  shrink('Shrink to the edge'),
+
+  /// Hides until the pointer reaches its edge.
+  hide('Hide until the pointer reaches the edge'),
+
+  /// Stays where it floats, and windows go over it.
+  overlap('Let windows go over it'),
+
+  /// Stays a slim strip on its edge, covered or not.
+  docked('Keep it docked');
+
+  const DockBehavior(this.label);
+  final String label;
+}
+
+/// The screen edge the dock sits on.
+enum DockEdge {
+  bottom('Bottom'),
+  left('Left'),
+  right('Right');
+
+  const DockEdge(this.label);
+  final String label;
+
+  /// Whether the dock runs down the side of the screen.
+  bool get vertical => this != bottom;
+}
+
+/// How long the strip is while the dock is attached to its edge.
+enum DockedStyle {
+  fit('Fit the icons'),
+  full('Full length of the edge');
+
+  const DockedStyle(this.label);
+  final String label;
+}
+
 /// Desktop appearance, dock and keymap preferences. A host can retain a
 /// snapshot through [encode]. No window content or layout data is included.
 class DesktopPreferences extends ChangeNotifier {
@@ -25,7 +65,13 @@ class DesktopPreferences extends ChangeNotifier {
   DesktopWallpaper _wallpaper;
   bool _restoreOnStart = false;
   bool _showClock = true;
-  bool _hideDock = false;
+  DockBehavior _dockBehavior = DockBehavior.shrink;
+  bool _dockActiveOnly = false;
+  DockEdge _dockEdge = DockEdge.bottom;
+  double _dockSize = 40;
+  double _dockedSize = 24;
+  DockedStyle _dockedStyle = DockedStyle.fit;
+  bool _dockMagnify = false;
   bool _edgeSnap = true;
   bool _reduceMotion = false;
   bool _translucent = true;
@@ -69,10 +115,65 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get hideDock => _hideDock;
-  set hideDock(bool value) {
-    if (value == _hideDock) return;
-    _hideDock = value;
+  /// The icon sizes the floating dock can take, in logical pixels.
+  static const dockSizes = (min: 32.0, max: 56.0);
+
+  /// The icon sizes the docked strip can take, in logical pixels.
+  static const dockedSizes = [16.0, 20.0, 24.0, 32.0];
+
+  /// What the dock does when a window covers it.
+  DockBehavior get dockBehavior => _dockBehavior;
+  set dockBehavior(DockBehavior value) {
+    if (value == _dockBehavior) return;
+    _dockBehavior = value;
+    notifyListeners();
+  }
+
+  /// Whether only the active window counts as covering the dock.
+  bool get dockActiveOnly => _dockActiveOnly;
+  set dockActiveOnly(bool value) {
+    if (value == _dockActiveOnly) return;
+    _dockActiveOnly = value;
+    notifyListeners();
+  }
+
+  DockEdge get dockEdge => _dockEdge;
+  set dockEdge(DockEdge value) {
+    if (value == _dockEdge) return;
+    _dockEdge = value;
+    notifyListeners();
+  }
+
+  /// The floating dock's icon size, within [dockSizes].
+  double get dockSize => _dockSize;
+  set dockSize(double value) {
+    if (!value.isFinite) return;
+    final next = value.clamp(dockSizes.min, dockSizes.max).roundToDouble();
+    if (next == _dockSize) return;
+    _dockSize = next;
+    notifyListeners();
+  }
+
+  /// The docked strip's icon size, one of [dockedSizes].
+  double get dockedSize => _dockedSize;
+  set dockedSize(double value) {
+    if (!dockedSizes.contains(value) || value == _dockedSize) return;
+    _dockedSize = value;
+    notifyListeners();
+  }
+
+  DockedStyle get dockedStyle => _dockedStyle;
+  set dockedStyle(DockedStyle value) {
+    if (value == _dockedStyle) return;
+    _dockedStyle = value;
+    notifyListeners();
+  }
+
+  /// Whether the floating dock enlarges the icon under the pointer.
+  bool get dockMagnify => _dockMagnify;
+  set dockMagnify(bool value) {
+    if (value == _dockMagnify) return;
+    _dockMagnify = value;
     notifyListeners();
   }
 
@@ -110,7 +211,15 @@ class DesktopPreferences extends ChangeNotifier {
     'wallpaper': wallpaper.name,
     'restore_on_start': restoreOnStart,
     'show_clock': showClock,
-    'hide_dock': hideDock,
+    'dock': {
+      'behavior': dockBehavior.name,
+      'active_only': dockActiveOnly,
+      'edge': dockEdge.name,
+      'size': dockSize,
+      'docked_size': dockedSize,
+      'docked_style': dockedStyle.name,
+      'magnify': dockMagnify,
+    },
     'edge_snap': edgeSnap,
     'reduce_motion': reduceMotion,
     'translucent': translucent,
@@ -126,7 +235,10 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['dark'] case bool dark) _dark = dark;
       if (json['restore_on_start'] case bool restore) _restoreOnStart = restore;
       if (json['show_clock'] case bool show) _showClock = show;
-      if (json['hide_dock'] case bool hide) _hideDock = hide;
+      // Before the dock had behaviors, one switch hid it under a maximized
+      // window.
+      if (json['hide_dock'] case true) _dockBehavior = DockBehavior.hide;
+      if (json['dock'] case Map dock) _restoreDock(dock);
       if (json['edge_snap'] case bool snap) _edgeSnap = snap;
       if (json['reduce_motion'] case bool reduce) _reduceMotion = reduce;
       if (json['translucent'] case bool glass) _translucent = glass;
@@ -148,6 +260,25 @@ class DesktopPreferences extends ChangeNotifier {
       keymap.restore(json['keymap']);
     } on FormatException {
       // A truncated host preference should not keep the desktop from opening.
+    }
+  }
+
+  void _restoreDock(Map dock) {
+    T? named<T extends Enum>(List<T> values, Object? name) =>
+        values.where((v) => v.name == name).firstOrNull;
+    _dockBehavior =
+        named(DockBehavior.values, dock['behavior']) ?? _dockBehavior;
+    _dockEdge = named(DockEdge.values, dock['edge']) ?? _dockEdge;
+    _dockedStyle =
+        named(DockedStyle.values, dock['docked_style']) ?? _dockedStyle;
+    if (dock['active_only'] case bool only) _dockActiveOnly = only;
+    if (dock['magnify'] case bool magnify) _dockMagnify = magnify;
+    if (dock['size'] case num size when size.isFinite) {
+      _dockSize = size.toDouble().clamp(dockSizes.min, dockSizes.max);
+    }
+    if (dock['docked_size'] case num size
+        when dockedSizes.contains(size.toDouble())) {
+      _dockedSize = size.toDouble();
     }
   }
 
