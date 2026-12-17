@@ -270,14 +270,6 @@ class _TabChipState extends State<_TabChip> {
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(9),
                     ),
-                    border: active
-                        ? Border(
-                            top: BorderSide(
-                              color: palette.primary.withValues(alpha: .7),
-                              width: 2,
-                            ),
-                          )
-                        : null,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -294,7 +286,9 @@ class _TabChipState extends State<_TabChip> {
                             ? LucideIcons.trash2
                             : LucideIcons.folder,
                         size: 14,
-                        color: active ? palette.primary : palette.secondaryText,
+                        color: active
+                            ? palette.onSurface
+                            : palette.secondaryText,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -304,9 +298,7 @@ class _TabChipState extends State<_TabChip> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: active
-                                ? FontWeight.w600
-                                : FontWeight.w500,
+                            fontWeight: FontWeight.w500,
                             color: active
                                 ? palette.onSurface
                                 : palette.secondaryText,
