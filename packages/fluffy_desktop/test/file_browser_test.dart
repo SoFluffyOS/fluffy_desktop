@@ -360,17 +360,55 @@ void main() {
     await mount(t, size: const Size(390, 760), density: FluffyDensity.touch);
     expect(find.bySemanticsLabel('1 tabs'), findsOneWidget);
     expect(find.text('Phone'), findsWidgets);
+    final at = t.getRect(item('Notes.txt'));
     await t.longPress(item('Notes.txt'));
     await t.pumpAndSettle();
     expect(find.text('1 selected'), findsOneWidget);
+    expect(t.getRect(item('Notes.txt')), at, reason: 'selecting moves nothing');
     await t.tap(item('Zebra.txt'));
     await t.pumpAndSettle();
     expect(find.text('2 selected'), findsOneWidget);
     await press(t, 'Clear selection');
     expect(find.text('2 selected'), findsNothing);
+    expect(t.getRect(item('Notes.txt')), at);
 
     await press(t, 'Places');
     expect(find.text('Laptop'), findsWidgets);
+  });
+
+  testWidgets('in a narrow window, clicking to select moves nothing', (
+    t,
+  ) async {
+    await mount(t, size: const Size(600, 700));
+    final at = t.getRect(item('Notes.txt'));
+    await click(t, item('Notes.txt'));
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(t.getRect(item('Notes.txt')), at);
+    await press(t, 'Clear selection');
+    expect(find.text('1 selected'), findsNothing);
+    expect(t.getRect(item('Notes.txt')), at);
+  });
+
+  testWidgets('the toolbar shows whole actions and keeps the rest in More', (
+    t,
+  ) async {
+    await mount(t, size: const Size(700, 700));
+    await click(t, item('Notes.txt'));
+    final lane = find.ancestor(
+      of: find.bySemanticsLabel('Open').first,
+      matching: find.byType(Scrollable),
+    );
+    final edge = t.getRect(lane.first).right;
+    final buttons = find.descendant(
+      of: lane.first,
+      matching: find.byType(DesktopButton),
+    );
+    expect(buttons, findsWidgets);
+    for (final button in buttons.evaluate()) {
+      final box = button.renderObject! as RenderBox;
+      final right = box.localToGlobal(box.size.bottomRight(Offset.zero)).dx;
+      expect(right, lessThanOrEqualTo(edge));
+    }
   });
 
   testWidgets('pins persist with the workspace', (t) async {

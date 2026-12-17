@@ -294,7 +294,8 @@ class _Toolbar extends StatelessWidget {
     final List<_Action> actions;
     if (!state.workspace.status(tab.source.id).ready) {
       actions = const [];
-    } else if (selected) {
+    } else if (selected && !compact) {
+      // On a phone the bar under the folder has the selection's actions.
       actions = state.itemActions(tab).where((a) => a.run != null).toList();
     } else if (tab.place.trash) {
       actions = state.folderActions(tab).take(1).toList();
@@ -315,48 +316,55 @@ class _Toolbar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              children: [
-                for (final action in actions)
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 2),
-                      child: DesktopButton(
-                        onPressed: action.run,
-                        tooltip: action.shortcut == null
-                            ? action.label
-                            : '${action.label} (${action.shortcut})',
-                        semanticLabel: action.label,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 6,
-                          children: [
-                            Icon(
-                              action.icon,
-                              size: 16,
-                              color: palette.secondaryText,
-                            ),
-                            if (!compact)
-                              Text(
-                                action.label,
-                                semanticsLabel: '',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: palette.onSurface,
-                                ),
+            child: LayoutBuilder(
+              builder: (context, box) => ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                children: [
+                  // A phone scrolls its icons; a desktop shows the actions
+                  // that fit whole, and the rest wait in More actions.
+                  for (final action
+                      in compact
+                          ? actions
+                          : _fitting(context, actions, box.maxWidth - 16))
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 2),
+                        child: DesktopButton(
+                          onPressed: action.run,
+                          tooltip: action.shortcut == null
+                              ? action.label
+                              : '${action.label} (${action.shortcut})',
+                          semanticLabel: action.label,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 6,
+                            children: [
+                              Icon(
+                                action.icon,
+                                size: 16,
+                                color: palette.secondaryText,
                               ),
-                          ],
+                              if (!compact)
+                                Text(
+                                  action.label,
+                                  semanticsLabel: '',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: palette.onSurface,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           if (selected && !compact)
@@ -497,53 +505,83 @@ class _SelectionBar extends StatelessWidget {
         .where((a) => quick.contains(a.label))
         .take(4)
         .toList();
+    final inset = MediaQuery.paddingOf(context).bottom;
+    Widget button(
+      String label,
+      IconData icon,
+      VoidCallback? run,
+      Color color,
+    ) => DesktopIconButton(
+      label: label,
+      icon: icon,
+      color: color,
+      size: _barHeight - 4,
+      iconSize: 18,
+      onPressed: run,
+    );
     return Container(
+      // The status bar's height, so selecting never moves the items.
+      height: _grown(context, _barHeight) + inset,
       decoration: BoxDecoration(
         color: palette.raised,
         border: Border(top: BorderSide(color: palette.hairline)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            DesktopIconButton(
-              label: 'Clear selection',
-              icon: LucideIcons.x,
-              color: palette.secondaryText,
-              onPressed: tab.clearSelection,
+      padding: EdgeInsets.fromLTRB(4, 0, 4, inset),
+      child: Row(
+        children: [
+          button(
+            'Clear selection',
+            LucideIcons.x,
+            tab.clearSelection,
+            palette.secondaryText,
+          ),
+          Expanded(
+            child: Text(
+              '${tab.selection.length} selected',
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            Expanded(
-              child: Text(
-                '${tab.selection.length} selected',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          for (final action in shown)
+            button(action.label, action.icon, action.run, palette.onSurface),
+          button('More actions', LucideIcons.ellipsis, () {
+            final box = context.findRenderObject()! as RenderBox;
+            unawaited(
+              state.showMenu(
+                box.localToGlobal(Offset(box.size.width - 40, 0)),
+                actions,
+                'Actions',
               ),
-            ),
-            for (final action in shown)
-              DesktopIconButton(
-                label: action.label,
-                icon: action.icon,
-                color: palette.onSurface,
-                onPressed: action.run,
-              ),
-            DesktopIconButton(
-              label: 'More actions',
-              icon: LucideIcons.ellipsis,
-              color: palette.onSurface,
-              onPressed: () {
-                final box = context.findRenderObject()! as RenderBox;
-                unawaited(
-                  state.showMenu(
-                    box.localToGlobal(Offset(box.size.width - 40, 0)),
-                    actions,
-                    'Actions',
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
+            );
+          }, palette.onSurface),
+        ],
       ),
     );
   }
+}
+
+/// The leading [actions] whose labelled buttons fit in [width].
+List<_Action> _fitting(
+  BuildContext context,
+  List<_Action> actions,
+  double width,
+) {
+  final style = DefaultTextStyle.of(context).style
+      .merge(const TextStyle(fontSize: 13));
+  final scaler = MediaQuery.textScalerOf(context);
+  final shown = <_Action>[];
+  var used = 0.0;
+  for (final action in actions) {
+    final label = TextPainter(
+      text: TextSpan(text: action.label, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    // Padding, icon, gap, label, and the space after the button.
+    used += 8 + 16 + 6 + label.width + 8 + 2;
+    label.dispose();
+    if (used > width) break;
+    shown.add(action);
+  }
+  return shown;
 }

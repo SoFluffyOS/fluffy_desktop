@@ -954,10 +954,8 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         else
           _TabStrip(state: this),
         _NavigationBar(state: this, tab: tab, compact: compact),
-        if (!compact || tab.selection.isEmpty)
-          _Toolbar(state: this, tab: tab, compact: compact)
-        else
-          const SizedBox.shrink(),
+        // The toolbar stays while selecting, so the items never move.
+        _Toolbar(state: this, tab: tab, compact: compact),
         Container(height: 1, color: palette.hairline),
         Expanded(
           child: showPreview && width >= 860

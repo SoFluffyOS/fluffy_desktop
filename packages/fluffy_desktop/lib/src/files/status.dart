@@ -47,9 +47,11 @@ class _StatusBar extends StatelessWidget {
         !tab.place.trash &&
         !tab.source.can(FileCapability.write) &&
         !tab.source.can(FileCapability.createFolder);
+    final inset = MediaQuery.paddingOf(context).bottom;
     return Container(
-      height: _grown(context, compact ? 36 : 28),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      // As tall as the selection bar that takes its place on a phone.
+      height: _grown(context, compact ? _barHeight : 28) + inset,
+      padding: EdgeInsets.fromLTRB(12, 0, 12, inset),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: palette.hairline)),
       ),
@@ -417,3 +419,7 @@ class _OperationsPanel extends StatelessWidget {
     );
   }
 }
+
+/// The height of the bar under the folder on a phone, with or without a
+/// selection.
+const _barHeight = 40.0;
