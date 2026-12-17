@@ -16,6 +16,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:panes/panes.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'file_workspace.dart';
@@ -74,9 +75,35 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   final _filterFocus = FocusNode(debugLabel: 'Filter folder');
   bool _filtering = false;
   bool _editingPath = false;
-  bool _sidebar = true;
+
+  /// The sidebar beside the folder: dragged narrower than its least width,
+  /// it hides, and Show sidebar brings it back at its last width.
+  final _panes = PaneController(
+    entries: const [
+      PaneEntry(
+        id: 'sidebar',
+        initialSize: PaneSizePixel(220),
+        minSize: PaneSizePixel(160),
+        maxSize: PaneSizePixel(360),
+        autoHide: true,
+      ),
+      PaneEntry(id: 'main', initialSize: PaneSizeFraction(1)),
+    ],
+  );
+
+  /// The folder and its preview.
+  final _previewPanes = PaneController(
+    entries: const [
+      PaneEntry(id: 'content', initialSize: PaneSizeFraction(1)),
+      PaneEntry(
+        id: 'preview',
+        initialSize: PaneSizePixel(340),
+        minSize: PaneSizePixel(240),
+        maxSize: PaneSizePixel(560),
+      ),
+    ],
+  );
   bool _drawer = false;
-  double _sidebarWidth = 220;
   bool _preview = false;
   late final _trees = _SidebarTrees(workspace);
   final _surface = _TabSurface();
@@ -138,6 +165,8 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     workspace.removeListener(_onWorkspace);
     _trees.dispose();
     _surface.dispose();
+    _panes.dispose();
+    _previewPanes.dispose();
     for (final tab in _tabs) {
       tab.dispose();
     }
@@ -831,25 +860,23 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                   ],
                 );
               }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_sidebar) ...[
-                    SizedBox(
-                      width: _sidebarWidth,
+              final folder = main;
+              return _splits(
+                palette,
+                MultiPane(
+                  direction: Axis.horizontal,
+                  controller: _panes,
+                  paneBuilder: (context, id, shown) => switch (id) {
+                    // A hidden pane stays built at no width: keep its state,
+                    // but out of reach of focus and screen readers.
+                    'sidebar' => Visibility(
+                      visible: shown > 0,
+                      maintainState: true,
                       child: _sidebarFor(tab, palette.sidebar),
                     ),
-                    _Splitter(
-                      onDrag: (dx) => setState(
-                        () => _sidebarWidth = (_sidebarWidth + dx).clamp(
-                          160,
-                          360,
-                        ),
-                      ),
-                    ),
-                  ],
-                  Expanded(child: main),
-                ],
+                    _ => folder,
+                  },
+                ),
               );
             },
           ),
@@ -857,6 +884,19 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       ),
     );
   }
+
+  /// Hairline splits that take the accent while dragged or focused.
+  Widget _splits(DesktopPalette palette, Widget child) => PaneTheme(
+    data: PaneThemeData(
+      resizerColor: palette.hairline,
+      resizerHoverColor: palette.primary.withValues(alpha: .6),
+      resizerFocusedColor: palette.primary,
+      resizerThickness: 1,
+      resizerHoverThickness: 2,
+      resizerHitTestThickness: 8,
+    ),
+    child: child,
+  );
 
   Widget _sidebarFor(_FileTab tab, Color background) {
     if (_trees.showHidden != tab.settings.showHidden) {
@@ -905,21 +945,21 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         Container(height: 1, color: palette.hairline),
         Expanded(
           child: showPreview && width >= 860
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: content),
-                    Container(width: 1, color: palette.hairline),
-                    SizedBox(
-                      width: math.min(360, width * .36),
-                      child: _PreviewPane(
+              ? _splits(
+                  palette,
+                  MultiPane(
+                    direction: Axis.horizontal,
+                    controller: _previewPanes,
+                    paneBuilder: (context, id, _) => switch (id) {
+                      'preview' => _PreviewPane(
                         item: tab.selected.single,
                         onClose: () => setState(() => _preview = false),
                         onOpen: _openItem,
                         onEditCopy: widget.onEditCopy,
                       ),
-                    ),
-                  ],
+                      _ => content,
+                    },
+                  ),
                 )
               : showPreview
               ? _PreviewPane(
@@ -954,27 +994,6 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       child: column,
     );
   }
-}
-
-class _Splitter extends StatelessWidget {
-  const _Splitter({required this.onDrag});
-
-  final ValueChanged<double> onDrag;
-
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-    cursor: SystemMouseCursors.resizeColumn,
-    child: GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
-      child: SizedBox(
-        width: 5,
-        child: Center(
-          child: Container(width: 1, color: context.palette.hairline),
-        ),
-      ),
-    ),
-  );
 }
 
 String _count(int n, [String noun = 'item']) =>

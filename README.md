@@ -23,7 +23,7 @@ Use the **Otter** button with the two arrows in the dock to switch to **Ferret**
 
 ## Workspace dependencies
 
-The package graph is acyclic. The table lists direct dependencies within the workspace. The UI is built on [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui), pinned at `packages/sofluffy_ui` from its `develop` branch. The [fluffy_file_tree](https://github.com/SoFluffyOS/fluffy_file_tree) package, which draws the folder tree in the Files sidebar, is pinned at `packages/fluffy_file_tree` from its `main` branch. Icons come from Lucide. The window manager uses the Flutter SDK directly.
+The package graph is acyclic. The table lists direct dependencies within the workspace. The UI is built on [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui), pinned at `packages/sofluffy_ui` from its `develop` branch. The [fluffy_file_tree](https://github.com/SoFluffyOS/fluffy_file_tree) package, which draws the folder tree in the Files sidebar, is pinned at `packages/fluffy_file_tree` from its `main` branch. Resizable splits come from [panes](https://pub.dev/packages/panes). Icons come from Lucide. The window manager uses the Flutter SDK directly.
 
 | Member | Workspace dependencies | Responsibility |
 | --- | --- | --- |

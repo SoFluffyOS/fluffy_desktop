@@ -18,6 +18,7 @@ dependencies:
     path: ../fluffy_file_tree
   fluffy_window_manager:
     path: ../fluffy_window_manager
+  panes: ^1.6.0
 dev_dependencies:
   fluffy_local_files:
     path: ../fluffy_local_files

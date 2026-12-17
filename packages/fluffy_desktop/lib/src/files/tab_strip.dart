@@ -190,14 +190,10 @@ class _TabStrip extends StatefulWidget {
 }
 
 class _TabStripState extends State<_TabStrip> with TickerProviderStateMixin {
-  static const _fade = 16.0;
-
   final _scroll = ScrollController();
   final _keys = <_FileTab, GlobalKey>{};
   final _ghostKey = GlobalKey(debugLabel: 'Dragged tab');
   _FileTab? _shown;
-  bool _fadeStart = false;
-  bool _fadeEnd = false;
 
   // While tabs move, the surface behind them follows every frame.
   late final _ticker = createTicker((_) => widget.state._surface.moved());
@@ -221,7 +217,7 @@ class _TabStripState extends State<_TabStrip> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_onScroll);
+    _scroll.addListener(widget.state._surface.moved);
   }
 
   @override
@@ -231,27 +227,6 @@ class _TabStripState extends State<_TabStrip> with TickerProviderStateMixin {
     _settle.dispose();
     _scroll.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    widget.state._surface.moved();
-    _updateFades();
-  }
-
-  /// Fades only an edge with tabs past it.
-  void _updateFades() {
-    if (!_scroll.hasClients || !mounted) {
-      return;
-    }
-    final position = _scroll.position;
-    final start = position.pixels > .5;
-    final end = position.pixels < position.maxScrollExtent - .5;
-    if (start != _fadeStart || end != _fadeEnd) {
-      setState(() {
-        _fadeStart = start;
-        _fadeEnd = end;
-      });
-    }
   }
 
   void _reveal(_FileTab tab) {
@@ -419,7 +394,6 @@ class _TabStripState extends State<_TabStrip> with TickerProviderStateMixin {
         return;
       }
       state._surface.moved();
-      _updateFades();
     });
     return Container(
       height: _grown(context, 40),
@@ -478,31 +452,8 @@ class _TabStripState extends State<_TabStrip> with TickerProviderStateMixin {
                     key: state._surface.viewportKey,
                     clipBehavior: Clip.hardEdge,
                     children: [
-                      Positioned.fill(
-                        child: _fadeStart || _fadeEnd
-                            ? ShaderMask(
-                                shaderCallback: (rect) {
-                                  final edge = math.min(
-                                    .5,
-                                    _fade / math.max(1, rect.width),
-                                  );
-                                  return LinearGradient(
-                                    colors: [
-                                      Color(
-                                        _fadeStart ? 0x00FFFFFF : 0xFFFFFFFF,
-                                      ),
-                                      const Color(0xFFFFFFFF),
-                                      const Color(0xFFFFFFFF),
-                                      Color(_fadeEnd ? 0x00FFFFFF : 0xFFFFFFFF),
-                                    ],
-                                    stops: [0, edge, 1 - edge, 1],
-                                  ).createShader(rect);
-                                },
-                                blendMode: BlendMode.dstIn,
-                                child: list,
-                              )
-                            : list,
-                      ),
+                      // Cut clean at the edges: no fade over a tab.
+                      Positioned.fill(child: list),
                       if (from != null)
                         Positioned(
                           left: _lefts[from] - _scroll.offset + _dx,
@@ -740,15 +691,7 @@ class _TabChipState extends State<_TabChip> {
                 ),
               ),
               if (widget.closable)
-                DesktopIconButton(
-                  label: 'Close tab',
-                  icon: LucideIcons.x,
-                  size: 24,
-                  color: _hover || active
-                      ? palette.onSurface
-                      : palette.secondaryText.withValues(alpha: .6),
-                  onPressed: () => widget.state._close(widget.tab),
-                ),
+                _TabClose(onClose: () => widget.state._close(widget.tab)),
             ],
           ),
         ),
@@ -831,6 +774,50 @@ class _TabChipState extends State<_TabChip> {
       builder: (context, _, _) => chip,
     );
     return widget.hidden ? Opacity(opacity: 0, child: target) : target;
+  }
+}
+
+/// A tab's close button: a small cross in a 24 point target, half strength
+/// until the pointer is on it. Its hover fill nests 2 points inside the
+/// tab's 8 point hover pill.
+class _TabClose extends StatelessWidget {
+  const _TabClose({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Tappable(
+      onTap: onClose,
+      semanticLabel: 'Close tab',
+      semanticButton: true,
+      enableHover: true,
+      enableAnimation: false,
+      enableFocusBorder: false,
+      builder: (context, state) {
+        final hover =
+            state == TappableState.hover || state == TappableState.pressed;
+        return Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(
+            color: hover ? palette.well : palette.well.withValues(alpha: 0),
+            shape: const RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(6)),
+            ),
+          ),
+          child: Icon(
+            LucideIcons.x,
+            size: 12,
+            color: hover
+                ? palette.onSurface
+                : palette.onSurface.withValues(alpha: .5),
+          ),
+        );
+      },
+    );
   }
 }
 

@@ -589,4 +589,37 @@ void main() {
       expect(item('Notes.txt'), findsOneWidget);
     });
   });
+
+  group('sidebar split', () {
+    Finder sidebar() => find.bySemanticsLabel('All files');
+
+    testWidgets('the sidebar hides and comes back', (t) async {
+      await mount(t);
+      expect(sidebar(), findsWidgets);
+      await press(t, 'Hide sidebar');
+      expect(sidebar(), findsNothing);
+      await press(t, 'Show sidebar');
+      expect(sidebar(), findsWidgets);
+    });
+
+    testWidgets('dragging the sidebar narrower than it goes hides it', (
+      t,
+    ) async {
+      await mount(t);
+      // The sidebar starts 220 points wide, the split just after it.
+      const split = 220.5;
+      final gesture = await t.startGesture(
+        Offset(split, 400),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(const Offset(-20, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(sidebar(), findsNothing);
+      expect(findTooltip('Show sidebar'), findsOneWidget);
+    });
+  });
 }

@@ -44,10 +44,15 @@ class _NavigationBar extends StatelessWidget {
       child: Row(
         children: [
           if (!compact)
-            button(
-              state._sidebar ? 'Hide sidebar' : 'Show sidebar',
-              LucideIcons.panelLeft,
-              () => state.update(() => state._sidebar = !state._sidebar),
+            ListenableBuilder(
+              listenable: state._panes,
+              builder: (context, _) => button(
+                state._panes.isVisible('sidebar')
+                    ? 'Hide sidebar'
+                    : 'Show sidebar',
+                LucideIcons.panelLeft,
+                () => state._panes.toggle('sidebar'),
+              ),
             ),
           button(
             'Back (Alt+Left)',
