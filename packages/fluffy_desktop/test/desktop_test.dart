@@ -390,9 +390,12 @@ void main() {
       expect(window.bounds.height, lessThan(rect.height));
       expect(
         apps.updates.last,
+        // The content's island, the gap in from the window's edges.
         Size(
-          window.bounds.width,
-          window.bounds.height - DesktopStyle.captionHeight,
+          window.bounds.width - DesktopLook.defaultSpacing * 2,
+          window.bounds.height -
+              DesktopStyle.captionHeight -
+              DesktopLook.defaultSpacing,
         ),
       );
       expect(editable.controller.selection, selection);

@@ -6,6 +6,7 @@ export 'src/appearance.dart';
 export 'src/buttons.dart';
 export 'src/controls.dart';
 export 'src/dialog.dart';
+export 'src/look.dart';
 export 'src/menu.dart';
 export 'src/text_area.dart';
 export 'src/wallpaper.dart';

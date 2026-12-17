@@ -512,6 +512,14 @@ class _FolderContentState extends State<_FolderContent> {
   // Double click.
   ResourceId? _lastClick;
   DateTime _lastClickAt = DateTime(0);
+  ResourceId? _lastTap;
+  DateTime _lastTapAt = DateTime(0);
+  ResourceId? _lastOpened;
+  DateTime _lastOpenedAt = DateTime(0);
+  Offset _downAt = Offset.zero;
+
+  /// Whether one click opens, from [FileOpenScope]; read each build.
+  bool _singleClick = false;
 
   final _columnWidths = <FileSort, double>{
     FileSort.modified: 150,
@@ -581,13 +589,14 @@ class _FolderContentState extends State<_FolderContent> {
       return;
     }
     if (event.buttons != kPrimaryMouseButton) return;
+    _downAt = event.position;
     final now = DateTime.now();
     final again =
         _lastClick == id &&
         now.difference(_lastClickAt) < const Duration(milliseconds: 450);
     _lastClick = id;
     _lastClickAt = now;
-    if (again && !toggle && !range) {
+    if (again && !toggle && !range && !_singleClick) {
       _lastClick = null;
       if (item != null) unawaited(browser._openItem(item));
       return;
@@ -597,9 +606,16 @@ class _FolderContentState extends State<_FolderContent> {
     tab.click(id, toggle: toggle, range: range);
   }
 
-  void _up(PointerUpEvent event, ResourceId id) {
+  void _up(PointerUpEvent event, ResourceId id, FileRef? item) {
     final keys = HardwareKeyboard.instance;
     if (event.kind == PointerDeviceKind.touch) return;
+    final plain =
+        !keys.isControlPressed && !keys.isShiftPressed && !keys.isMetaPressed;
+    final still = (event.position - _downAt).distance < kTouchSlop;
+    if (_singleClick && plain && still && _bandStart == null && item != null) {
+      _openOnce(id, item);
+      return;
+    }
     if (_bandStart == null &&
         tab.selection.contains(id) &&
         tab.selection.length > 1 &&
@@ -611,16 +627,46 @@ class _FolderContentState extends State<_FolderContent> {
     }
   }
 
+  /// Opens [item], unless the same click opened it a moment ago: a double
+  /// click where one click opens.
+  void _openOnce(ResourceId id, FileRef item) {
+    final now = DateTime.now();
+    if (_lastOpened == id &&
+        now.difference(_lastOpenedAt) < const Duration(milliseconds: 450)) {
+      return;
+    }
+    _lastOpened = id;
+    _lastOpenedAt = now;
+    unawaited(browser._openItem(item));
+  }
+
+  /// A finger: while selecting, a tap adds or removes. Otherwise, as in
+  /// Windows Explorer, a tap selects and a double tap opens, unless one
+  /// click opens.
   void _tapTouch(ResourceId id, FileRef? item) {
-    if (tab.selecting || tab.selection.isNotEmpty) {
+    if (tab.selecting || (_singleClick && tab.selection.isNotEmpty)) {
       tab.click(id, toggle: true);
       return;
     }
-    if (item != null) {
-      unawaited(browser._openItem(item));
-    } else {
-      tab.click(id);
+    if (_singleClick) {
+      if (item != null) {
+        unawaited(browser._openItem(item));
+      } else {
+        tab.click(id);
+      }
+      return;
     }
+    final now = DateTime.now();
+    final again =
+        _lastTap == id &&
+        now.difference(_lastTapAt) < const Duration(milliseconds: 450);
+    _lastTap = again ? null : id;
+    _lastTapAt = now;
+    if (again && item != null) {
+      unawaited(browser._openItem(item));
+      return;
+    }
+    tab.click(id);
   }
 
   void _longPress(ResourceId id) {
@@ -872,6 +918,7 @@ class _FolderContentState extends State<_FolderContent> {
   @override
   Widget build(BuildContext context) {
     _watchLoading();
+    _singleClick = FileOpenScope.singleClickOf(context);
     final message = _state();
     return LayoutBuilder(
       builder: (context, box) {
@@ -1130,7 +1177,7 @@ class _FolderContentState extends State<_FolderContent> {
     final keyboardFocus = tab.focus == id;
     Widget result = Listener(
       onPointerDown: (event) => _down(event, id, item),
-      onPointerUp: (event) => _up(event, id),
+      onPointerUp: (event) => _up(event, id, item),
       child: GestureDetector(
         onSecondaryTapUp: (details) => _menuFor(details.globalPosition),
         onTap: () {

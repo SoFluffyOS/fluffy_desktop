@@ -19,6 +19,7 @@ dependencies:
   fluffy_window_manager:
     path: ../fluffy_window_manager
   panes: ^1.6.0
+  liquid_glass_renderer: ^1.0.0-dev.3
 dev_dependencies:
   fluffy_local_files:
     path: ../fluffy_local_files

@@ -26,6 +26,12 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  /// A tap selects an item and a double tap opens it, as in Explorer.
+  Future<void> open(WidgetTester t, Finder finder) async {
+    await tap(t, finder);
+    await tap(t, finder);
+  }
+
   FluffyDesktop host(WidgetTester t) => t.widget(find.byType(FluffyDesktop));
 
   testWidgets('both hosts can also run as standalone desktop consumers', (
@@ -150,8 +156,8 @@ void main() {
       final desktop = host(t).controller;
       final original = desktop.active!;
       await t.enterText(find.byType(EditableText), 'Original note');
-      await tap(t, fileItem('Documents'));
-      await tap(t, fileItem('Ideas.txt'));
+      await open(t, fileItem('Documents'));
+      await open(t, fileItem('Ideas.txt'));
       await tap(t, find.text('Edit a copy'));
       final copy = desktop.active!;
       expect(copy.app.id, notes);
@@ -195,7 +201,7 @@ void main() {
       await tap(t, find.text('Fail viewer launch'));
       expect(find.text('Could not launch app'), findsOneWidget);
       final failed = desktop.active!;
-      await tap(t, fileItem('Downloads'));
+      await open(t, fileItem('Downloads'));
       expect(desktop.active, same(other));
       expect(fileItem('Trip notes.txt'), findsOneWidget);
       await tap(t, find.text('Retry'));

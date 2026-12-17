@@ -119,6 +119,7 @@ final class LocalSession extends DemoSession {
       case files:
         return WindowSurface(
           DesktopFileBrowser(workspace: fileWorkspace, onEditCopy: _editCopy),
+          islands: true,
         );
       case notes:
         final initial = _nextText;
@@ -294,7 +295,10 @@ final class PairedSession extends DemoSession {
   Future<WindowSurface> launch(AppId app, WindowId window) async {
     switch (app) {
       case files:
-        return WindowSurface(DesktopFileBrowser(workspace: fileWorkspace));
+        return WindowSurface(
+          DesktopFileBrowser(workspace: fileWorkspace),
+          islands: true,
+        );
       case viewer:
         if (_failViewer) {
           _failViewer = false;

@@ -75,6 +75,11 @@ class DesktopPreferences extends ChangeNotifier {
   bool _edgeSnap = true;
   bool _reduceMotion = false;
   bool _translucent = true;
+  bool _islands = true;
+  double _cornerRadius = DesktopLook.defaultRadius;
+  double _spacing = DesktopLook.defaultSpacing;
+  bool _glassWindows = true;
+  bool _singleClick = false;
 
   DesktopStyle get style =>
       DesktopStyle(dark: _dark, accent: _accent.color(_dark));
@@ -198,6 +203,54 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether windows lay out their parts as rounded islands.
+  bool get islands => _islands;
+  set islands(bool value) {
+    if (value == _islands) return;
+    _islands = value;
+    notifyListeners();
+  }
+
+  /// A window's corner radius, one of [DesktopLook.radii].
+  double get cornerRadius => _cornerRadius;
+  set cornerRadius(double value) {
+    if (value == _cornerRadius || !DesktopLook.radii.contains(value)) return;
+    _cornerRadius = value;
+    notifyListeners();
+  }
+
+  /// The gap between islands, one of [DesktopLook.spacings].
+  double get spacing => _spacing;
+  set spacing(double value) {
+    if (value == _spacing || !DesktopLook.spacings.contains(value)) return;
+    _spacing = value;
+    notifyListeners();
+  }
+
+  /// Whether windows show glass behind their title bars and islands.
+  bool get glassWindows => _glassWindows;
+  set glassWindows(bool value) {
+    if (value == _glassWindows) return;
+    _glassWindows = value;
+    notifyListeners();
+  }
+
+  /// Whether one click opens a file or folder, rather than two.
+  bool get singleClick => _singleClick;
+  set singleClick(bool value) {
+    if (value == _singleClick) return;
+    _singleClick = value;
+    notifyListeners();
+  }
+
+  /// How windows are shaped, from the settings above.
+  DesktopLook get look => DesktopLook(
+    islands: _islands,
+    radius: _cornerRadius,
+    spacing: _spacing,
+    glass: _glassWindows,
+  );
+
   bool isPinned(AppId id) => !_unpinned.contains(id);
   void pin(AppId id, {required bool pinned}) {
     final changed = pinned ? _unpinned.remove(id) : _unpinned.add(id);
@@ -223,6 +276,13 @@ class DesktopPreferences extends ChangeNotifier {
     'edge_snap': edgeSnap,
     'reduce_motion': reduceMotion,
     'translucent': translucent,
+    'look': {
+      'islands': islands,
+      'radius': cornerRadius,
+      'spacing': spacing,
+      'glass': glassWindows,
+    },
+    'single_click': singleClick,
     'unpinned': _unpinned.map((id) => id.value).toList(),
     'keymap': keymap.toJson(),
   });
@@ -242,6 +302,8 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['edge_snap'] case bool snap) _edgeSnap = snap;
       if (json['reduce_motion'] case bool reduce) _reduceMotion = reduce;
       if (json['translucent'] case bool glass) _translucent = glass;
+      if (json['look'] case Map look) _restoreLook(look);
+      if (json['single_click'] case bool single) _singleClick = single;
       _accent =
           DesktopAccent.values
               .where((v) => v.name == json['accent'])
@@ -260,6 +322,19 @@ class DesktopPreferences extends ChangeNotifier {
       keymap.restore(json['keymap']);
     } on FormatException {
       // A truncated host preference should not keep the desktop from opening.
+    }
+  }
+
+  void _restoreLook(Map look) {
+    if (look['islands'] case bool islands) _islands = islands;
+    if (look['glass'] case bool glass) _glassWindows = glass;
+    if (look['radius'] case num radius
+        when DesktopLook.radii.contains(radius.toDouble())) {
+      _cornerRadius = radius.toDouble();
+    }
+    if (look['spacing'] case num spacing
+        when DesktopLook.spacings.contains(spacing.toDouble())) {
+      _spacing = spacing.toDouble();
     }
   }
 

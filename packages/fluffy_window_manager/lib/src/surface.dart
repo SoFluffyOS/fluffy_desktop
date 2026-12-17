@@ -21,9 +21,16 @@ class WindowSurface {
     this.onFocus,
     this.onVisibility,
     this.onDispose,
+    this.islands = false,
   });
 
   final Widget content;
+
+  /// Whether [content] lays out its own rounded islands, as a file browser
+  /// does with its sidebar and folder. The window then gives it its whole
+  /// body. Otherwise, where the desktop uses islands, the window holds
+  /// [content] in one.
+  final bool islands;
 
   /// What the window shows, such as a document heading or a folder name.
   /// Content publishes it through [WindowSurface.maybeOf]. Empty means the

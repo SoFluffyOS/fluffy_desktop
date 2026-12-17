@@ -143,6 +143,44 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     );
     yield toggle(
       _Page.appearance,
+      'Glass windows',
+      'liquid glass transparent title bar blur',
+      LucideIcons.sparkles,
+      prefs.glassWindows,
+      (v) => prefs.glassWindows = v,
+    );
+    yield toggle(
+      _Page.appearance,
+      'Islands',
+      'rounded panels cards gaps layout',
+      LucideIcons.layoutDashboard,
+      prefs.islands,
+      (v) => prefs.islands = v,
+    );
+    yield row(
+      _Page.appearance,
+      'Corner radius rounded corners windows',
+      _Choice(
+        title: 'Corner radius',
+        values: DesktopLook.radii,
+        label: (v) => '${v.round()} px',
+        selected: prefs.cornerRadius,
+        onSelect: (v) => prefs.cornerRadius = v,
+      ),
+    );
+    yield row(
+      _Page.appearance,
+      'Spacing gap between islands padding',
+      _Choice(
+        title: 'Spacing',
+        values: DesktopLook.spacings,
+        label: (v) => '${v.round()} px',
+        selected: prefs.spacing,
+        onSelect: (v) => prefs.spacing = v,
+      ),
+    );
+    yield toggle(
+      _Page.appearance,
       'Reduce motion',
       'disable animations accessibility',
       LucideIcons.zapOff,
@@ -223,6 +261,14 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       LucideIcons.zoomIn,
       prefs.dockMagnify,
       (v) => prefs.dockMagnify = v,
+    );
+    yield toggle(
+      _Page.windows,
+      'Open files with one click',
+      'single click double click explorer folders tap',
+      LucideIcons.mousePointerClick,
+      prefs.singleClick,
+      (v) => prefs.singleClick = v,
     );
     if (widget.allowSnap) {
       yield toggle(

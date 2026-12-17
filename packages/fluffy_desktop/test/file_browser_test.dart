@@ -39,18 +39,26 @@ void main() {
     ValueChanged<String>? onEditCopy,
     FileOpener? onOpenFile,
     FluffyDensity density = FluffyDensity.pointer,
+    DesktopLook look = DesktopLook.plain,
+    bool singleClick = false,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
       DesktopApp(
-        home: FluffyDensityScope(
-          density: density,
-          child: DesktopFileBrowser(
-            workspace: workspace,
-            onEditCopy: onEditCopy,
-            onOpenFile: onOpenFile,
+        home: DesktopLookScope(
+          look: look,
+          child: FileOpenScope(
+            singleClick: singleClick,
+            child: FluffyDensityScope(
+              density: density,
+              child: DesktopFileBrowser(
+                workspace: workspace,
+                onEditCopy: onEditCopy,
+                onOpenFile: onOpenFile,
+              ),
+            ),
           ),
         ),
       ),
@@ -374,6 +382,40 @@ void main() {
 
     await press(t, 'Places');
     expect(find.text('Laptop'), findsWidgets);
+  });
+
+  testWidgets('with islands, the sidebar and the folder sit apart', (t) async {
+    await mount(t, look: const DesktopLook());
+    final islands = find.byType(DesktopIsland);
+    expect(islands, findsNWidgets(2));
+    final sidebar = t.getRect(islands.first);
+    final folder = t.getRect(islands.last);
+    expect(folder.left - sidebar.right, DesktopLook.defaultSpacing);
+    expect(sidebar.left, DesktopLook.defaultSpacing);
+  });
+
+  testWidgets('a tap selects and a double tap opens, as in Explorer', (
+    t,
+  ) async {
+    await mount(t);
+    await t.tap(item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsNothing, reason: 'one tap selects');
+    expect(find.textContaining('1 of'), findsOneWidget);
+    await t.tap(item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsOneWidget);
+  });
+
+  testWidgets('one click opens when set to', (t) async {
+    await mount(t, singleClick: true);
+    await click(t, item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsOneWidget);
+    await press(t, 'Back (Alt+Left)');
+    await t.tap(item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsOneWidget, reason: 'and one tap');
   });
 
   testWidgets('opening the filter moves nothing below it', (t) async {

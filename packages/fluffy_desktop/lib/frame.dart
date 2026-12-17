@@ -88,6 +88,11 @@ class _FrameState extends State<_Frame> {
         bounds.height,
       );
       final surface = window.surface;
+      final look = DesktopLook.of(context);
+      // Content that lays out its own islands takes the whole body; other
+      // content sits in one island, the gap in from the window's edges.
+      final island = look.islands && !(surface?.islands ?? false);
+      final inset = island ? look.spacing : 0.0;
       final ratio = MediaQuery.devicePixelRatioOf(context);
       if (surface?.onSize != null) {
         final flush = _finalResize;
@@ -95,14 +100,14 @@ class _FrameState extends State<_Frame> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && window.surface == surface) {
             surface!.resize(
-              Size(bounds.width, bounds.height - caption),
+              Size(bounds.width - inset * 2, bounds.height - caption - inset),
               ratio,
               finalSize: flush,
             );
           }
         });
       }
-      final corners = BorderRadius.circular(full ? 0 : DesktopStyle.radius);
+      final corners = BorderRadius.circular(full ? 0 : look.radius);
       final outline = window.active
           ? palette.primary.withValues(alpha: .42)
           : palette.hairline;
@@ -131,6 +136,7 @@ class _FrameState extends State<_Frame> {
                         corners: corners,
                         outline: outline,
                         active: window.active,
+                        glass: look.glass,
                         child: Column(
                           children: [
                             SizedBox(
@@ -164,17 +170,22 @@ class _FrameState extends State<_Frame> {
                               ),
                             ),
                             Expanded(
-                              child: RepaintBoundary(
-                                child: surface != null
-                                    ? WindowSurfaceScope(
-                                        surface: surface,
-                                        child: surface.content,
-                                      )
-                                    : _Pending(
-                                        window: window,
-                                        onRetry: () =>
-                                            controller.retry(window.id),
-                                      ),
+                              child: _Body(
+                                look: look,
+                                island: island,
+                                inset: inset,
+                                child: RepaintBoundary(
+                                  child: surface != null
+                                      ? WindowSurfaceScope(
+                                          surface: surface,
+                                          child: surface.content,
+                                        )
+                                      : _Pending(
+                                          window: window,
+                                          onRetry: () =>
+                                              controller.retry(window.id),
+                                        ),
+                                ),
                               ),
                             ),
                           ],
@@ -209,17 +220,21 @@ class _FrameState extends State<_Frame> {
   );
 }
 
-/// The window's surface, clipped to its rounded outline over a shadow.
+/// The window, clipped to its rounded outline over a shadow. Its title bar
+/// and the gaps between islands show the window's own fill: glass when
+/// [glass], else a solid shade.
 class _WindowBody extends StatelessWidget {
   const _WindowBody({
     required this.corners,
     required this.outline,
     required this.active,
+    required this.glass,
     required this.child,
   });
   final BorderRadius corners;
   final Color outline;
   final bool active;
+  final bool glass;
   final Widget child;
 
   @override
@@ -240,17 +255,64 @@ class _WindowBody extends StatelessWidget {
         borderRadius: corners,
         border: Border.all(color: outline),
       ),
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: corners,
         // Assistive taps bypass the pointer listener that activates a window.
         // Switch through the dock before exposing another set of controls.
         child: ExcludeSemantics(
           excluding: !active,
-          child: ColoredBox(color: context.palette.surface, child: child),
+          child: _fill(context, child),
         ),
       ),
     ),
   );
+
+  Widget _fill(BuildContext context, Widget child) {
+    final palette = context.palette;
+    final shade = active ? palette.titleBar : palette.sidebar;
+    if (!glass) return ColoredBox(color: shade, child: child);
+    return LiquidGlass.withOwnLayer(
+      settings: LiquidGlassSettings.ios27Regular(
+        brightness: palette.isDark ? Brightness.dark : Brightness.light,
+      ),
+      shape: LiquidRoundedSuperellipse(borderRadius: corners.topLeft.x),
+      // A tint of the shade keeps titles readable over a busy backdrop.
+      child: ColoredBox(
+        color: shade.withValues(alpha: shade.a * .55),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// A window's body below its title bar: in an island where the desktop
+/// uses them, unless the content lays out its own.
+class _Body extends StatelessWidget {
+  const _Body({
+    required this.look,
+    required this.island,
+    required this.inset,
+    required this.child,
+  });
+  final DesktopLook look;
+  final bool island;
+  final double inset;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = context.palette.surface;
+    // The content takes the whole body, or the whole island.
+    final content = SizedBox.expand(child: child);
+    if (island) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(inset, 0, inset, inset),
+        child: DesktopIsland(color: surface, child: content),
+      );
+    }
+    if (look.islands) return content;
+    return ColoredBox(color: surface, child: content);
+  }
 }
 
 class _Caption extends StatelessWidget {
@@ -290,10 +352,13 @@ class _Caption extends StatelessWidget {
       );
     }
 
+    // The window fills behind the title bar. With islands, the gap below
+    // it is the edge.
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: window.active ? palette.titleBar : palette.sidebar,
-        border: Border(bottom: BorderSide(color: palette.hairline)),
+        border: DesktopLook.of(context).islands
+            ? null
+            : Border(bottom: BorderSide(color: palette.hairline)),
       ),
       child: Row(
         children: [

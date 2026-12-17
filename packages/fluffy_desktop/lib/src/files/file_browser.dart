@@ -834,16 +834,22 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
         body: 'This desktop has no file sources.',
       );
     }
+    final look = DesktopLook.of(context);
+    // Islands of its own only where its window gives it the whole body.
+    final islands =
+        look.islands && (WindowSurface.maybeOf(context)?.islands ?? true);
     return Focus(
       focusNode: _focus,
       onKeyEvent: _key,
       child: DefaultTextStyle.merge(
         style: const TextStyle(fontWeight: FontWeight.w400),
         child: ColoredBox(
-          color: palette.surface,
+          // With islands, the window shows between them.
+          color: islands ? FluffyColors.transparent : palette.surface,
           child: LayoutBuilder(
             builder: (context, box) {
               final compact = box.maxWidth < 640;
+              final apart = islands && !compact;
               var main = _main(tab, compact, box.maxWidth);
               // A very short window scrolls the whole browser rather than
               // squeezing its bars.
@@ -854,6 +860,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                 );
               }
               if (compact) {
+                main = ColoredBox(color: palette.surface, child: main);
                 return Stack(
                   children: [
                     main,
@@ -875,9 +882,16 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                   ],
                 );
               }
-              final folder = main;
-              return _splits(
+              final folder = apart
+                  ? DesktopIsland(color: palette.surface, child: main)
+                  : main;
+              // The sidebar lets glass through, as on a Mac.
+              final shade = look.glass
+                  ? palette.sidebar.withValues(alpha: palette.sidebar.a * .6)
+                  : palette.sidebar;
+              final panes = _splits(
                 palette,
+                apart ? look.spacing : 0,
                 MultiPane(
                   direction: Axis.horizontal,
                   controller: _panes,
@@ -887,11 +901,26 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
                     'sidebar' => Visibility(
                       visible: shown > 0,
                       maintainState: true,
-                      child: _sidebarFor(tab, palette.sidebar),
+                      child: apart
+                          ? DesktopIsland(
+                              color: shade,
+                              child: _sidebarFor(tab, FluffyColors.transparent),
+                            )
+                          : _sidebarFor(tab, palette.sidebar),
                     ),
                     _ => folder,
                   },
                 ),
+              );
+              if (!apart) return panes;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  look.spacing,
+                  0,
+                  look.spacing,
+                  look.spacing,
+                ),
+                child: panes,
               );
             },
           ),
@@ -900,16 +929,17 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     );
   }
 
-  /// Hairline splits that light up along their length, brightest at the
-  /// pointer: faint on hover, full once pressed.
-  Widget _splits(DesktopPalette palette, Widget child) => PaneTheme(
+  /// Splits that light up along their length, brightest at the pointer:
+  /// faint on hover, full once pressed. A hairline, or with islands the
+  /// clear [gap] between them.
+  Widget _splits(DesktopPalette palette, double gap, Widget child) => PaneTheme(
     data: PaneThemeData(
-      resizerColor: palette.hairline,
+      resizerColor: gap > 0 ? FluffyColors.transparent : palette.hairline,
       resizerHoverColor: palette.primary,
       resizerFocusedColor: palette.primary,
-      resizerThickness: 1,
+      resizerThickness: gap > 0 ? gap : 1,
       resizerHoverEffect: ResizerHoverEffect.glow,
-      resizerHitTestThickness: 8,
+      resizerHitTestThickness: math.max(8, gap),
     ),
     child: child,
   );
@@ -961,6 +991,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
           child: showPreview && width >= 860
               ? _splits(
                   palette,
+                  0,
                   MultiPane(
                     direction: Axis.horizontal,
                     controller: _previewPanes,
@@ -1086,4 +1117,28 @@ String _problemText(FileProblem problem, {String? name, String? source}) {
 double _grown(BuildContext context, double base) {
   final scaled = MediaQuery.textScalerOf(context).scale(13);
   return base + math.max(0, scaled - 13);
+}
+
+/// Whether one click opens a file or folder in the [DesktopFileBrowser]s
+/// below. Without it, a click selects and a double click opens, as in
+/// Windows Explorer, for a mouse and a finger alike.
+class FileOpenScope extends InheritedWidget {
+  const FileOpenScope({
+    super.key,
+    required this.singleClick,
+    required super.child,
+  });
+
+  final bool singleClick;
+
+  /// Whether one click opens, for the browser at [context].
+  static bool singleClickOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<FileOpenScope>()
+          ?.singleClick ??
+      false;
+
+  @override
+  bool updateShouldNotify(FileOpenScope oldWidget) =>
+      singleClick != oldWidget.singleClick;
 }

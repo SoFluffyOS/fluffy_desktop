@@ -16,6 +16,12 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    // A tap selects an item and a double tap opens it, as in Explorer.
+    Future<void> open(Finder f) async {
+      await tap(f);
+      await tap(f);
+    }
+
     await t.enterText(find.byType(EditableText), 'Draft');
     await tap(findTooltip('Minimize'));
     await tap(findTooltip('Notes · 1'));
@@ -27,14 +33,14 @@ void main() {
     await tap(findTooltip('Open Files'));
     expect(editor.focusNode.hasFocus, isFalse);
     expect(t.testTextInput.isVisible, isFalse);
-    await tap(fileItem('Documents'));
+    await open(fileItem('Documents'));
     expect(fileItem('Ideas.txt'), findsOneWidget);
-    await tap(fileItem('Ideas.txt'));
+    await open(fileItem('Ideas.txt'));
     expect(find.textContaining('split view'), findsOneWidget);
     await tap(findTooltip('Switch to Ferret'));
     expect(find.textContaining('Simulated remote screen'), findsOneWidget);
     await tap(findTooltip('Open Paired files'));
-    await tap(fileItem('Downloads'));
+    await open(fileItem('Downloads'));
     expect(fileItem('Trip notes.txt'), findsOneWidget);
     await tap(findTooltip('Disconnect'));
     expect(find.text("Pixel 9 isn't connected anymore"), findsOneWidget);

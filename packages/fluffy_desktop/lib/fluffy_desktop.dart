@@ -11,9 +11,11 @@ import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'src/files/file_browser.dart' show FileOpenScope;
 import 'src/notifications.dart';
 import 'src/preferences.dart';
 
@@ -598,27 +600,36 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         ),
         child: FluffyTheme(
           data: theme,
-          child: FluffyDensityScope(
-            density: media.size.shortestSide < 540
-                ? FluffyDensity.compactTouch
-                : FluffyDensity.pointer,
-            child: Offstage(
-              offstage: !widget.visible,
-              child: TickerMode(
-                enabled: widget.visible,
-                child: ColoredBox(
-                  color: DesktopPalette(theme).surface,
-                  child: Focus(
-                    focusNode: _focus,
-                    autofocus: widget.visible,
-                    canRequestFocus: widget.visible,
-                    descendantsAreFocusable: widget.visible,
-                    onFocusChange: _onFocusChange,
-                    onKeyEvent: _key,
-                    child: ListenableBuilder(
-                      listenable: controller,
-                      builder: _backScope,
-                      child: _Workspace(shell: this),
+          child: DesktopLookScope(
+            // A phone's windows fill the screen, edge to edge.
+            look: preferences.look.copyWith(
+              islands: preferences.islands && media.size.shortestSide >= 540,
+            ),
+            child: FileOpenScope(
+              singleClick: preferences.singleClick,
+              child: FluffyDensityScope(
+                density: media.size.shortestSide < 540
+                    ? FluffyDensity.compactTouch
+                    : FluffyDensity.pointer,
+                child: Offstage(
+                  offstage: !widget.visible,
+                  child: TickerMode(
+                    enabled: widget.visible,
+                    child: ColoredBox(
+                      color: DesktopPalette(theme).surface,
+                      child: Focus(
+                        focusNode: _focus,
+                        autofocus: widget.visible,
+                        canRequestFocus: widget.visible,
+                        descendantsAreFocusable: widget.visible,
+                        onFocusChange: _onFocusChange,
+                        onKeyEvent: _key,
+                        child: ListenableBuilder(
+                          listenable: controller,
+                          builder: _backScope,
+                          child: _Workspace(shell: this),
+                        ),
+                      ),
                     ),
                   ),
                 ),
