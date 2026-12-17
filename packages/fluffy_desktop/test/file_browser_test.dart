@@ -333,11 +333,16 @@ void main() {
     await t.tap(find.text('Try again'));
     await t.pumpAndSettle();
     expect(item('Notes.txt'), findsOneWidget);
+    expect(find.textContaining(' items'), findsOneWidget);
+    expect(find.bySemanticsLabel('New folder'), findsWidgets);
 
     var asked = 0;
     workspace.setStatus(phone.id, SourceStatus.needsAccess(fix: () => asked++));
     await t.pumpAndSettle();
     expect(find.text('Phone needs your permission'), findsOneWidget);
+    // Nothing from the folder shows or can be changed meanwhile.
+    expect(find.textContaining(' items'), findsNothing);
+    expect(find.bySemanticsLabel('New folder'), findsNothing);
     await t.tap(find.text('Allow access').first);
     await t.pumpAndSettle();
     expect(asked, 1);

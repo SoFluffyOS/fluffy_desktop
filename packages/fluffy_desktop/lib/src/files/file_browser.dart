@@ -146,10 +146,11 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       if (place != null) _open(place, activate: true);
     }
     // A source that just became ready, such as after the user allowed
-    // access, reloads the tabs that showed why it was not.
+    // access, reloads its tabs; one that lost access clears them.
     for (final source in workspace.sources) {
       final ready = workspace.status(source.id).ready;
-      if (ready && _ready[source.id] == false) {
+      final was = _ready[source.id];
+      if (was != null && was != ready) {
         for (final tab in _tabs.where((t) => t.source.id == source.id)) {
           unawaited(tab.refresh());
         }

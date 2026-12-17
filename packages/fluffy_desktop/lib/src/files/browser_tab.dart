@@ -181,6 +181,15 @@ class _FileTab extends ChangeNotifier {
         if (generation != _generation) return;
         _trashed = items;
         _trail = const [];
+      } else if (!workspace.status(target.source.id).ready) {
+        // Nothing is listed until the user allows access; the browser
+        // reloads the tab once the source is ready.
+        final trail = await target.source.ancestors(target.folder);
+        if (generation != _generation) return;
+        _entries = null;
+        _arranged = _visible = const [];
+        _hidden = 0;
+        _trail = trail;
       } else {
         final results = await Future.wait([
           target.source.list(target.folder),

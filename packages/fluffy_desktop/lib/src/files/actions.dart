@@ -292,7 +292,9 @@ class _Toolbar extends StatelessWidget {
     final palette = context.palette;
     final selected = tab.selection.isNotEmpty;
     final List<_Action> actions;
-    if (selected) {
+    if (!state.workspace.status(tab.source.id).ready) {
+      actions = const [];
+    } else if (selected) {
       actions = state.itemActions(tab).where((a) => a.run != null).toList();
     } else if (tab.place.trash) {
       actions = state.folderActions(tab).take(1).toList();
