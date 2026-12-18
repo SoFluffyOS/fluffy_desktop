@@ -34,5 +34,7 @@ What a person can do on a Fluffy Desktop, and its default keys. Try each of thes
 | Previous or next desktop | Ctrl + Alt + Shift + Left or Right | Same |
 | Move the window to the previous or next desktop | Ctrl + Alt + Shift + Page Up or Page Down | Same |
 
+On a Mac, both profiles open the launcher with Option + Space, cycle windows with Option + Tab and Option + Shift + Tab, and open notifications with Control + Option + N.
+
 Hold the modifiers to keep cycling in a stable order. Release to switch or press Escape to cancel. OS or browser shortcuts can take precedence. Use the menus or assign a different chord if one is intercepted.
 

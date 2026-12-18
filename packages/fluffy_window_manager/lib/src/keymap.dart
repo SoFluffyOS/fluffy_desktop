@@ -35,8 +35,22 @@ enum DesktopCommand {
   final String letter, _navigation;
 
   String defaultBinding(ShortcutProfile profile) => DesktopKeymap.normalize(
-    profile == ShortcutProfile.standard ? letter : _navigation,
+    _onMac ?? (profile == ShortcutProfile.standard ? letter : _navigation),
   );
+
+  /// On a Mac the launcher and the switcher take Option, as Spotlight-like
+  /// launchers and switchers there do, in both profiles. Option + N types
+  /// the start of ñ, so notifications take Control + Option + N.
+  String? get _onMac {
+    if (defaultTargetPlatform != TargetPlatform.macOS) return null;
+    return switch (this) {
+      launcher => 'alt+space',
+      cycle => 'alt+tab',
+      previous => 'alt+shift+tab',
+      notifications => 'ctrl+alt+n',
+      _ => null,
+    };
+  }
 
   bool get isSnap => switch (this) {
     left || right || topLeft || topRight || bottomLeft || bottomRight => true,

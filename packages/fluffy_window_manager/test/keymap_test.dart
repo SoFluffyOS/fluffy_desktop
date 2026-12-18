@@ -157,6 +157,32 @@ void main() {
     });
   });
 
+  group('on a Mac by default', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.macOS);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('Option opens the launcher and cycles windows, and Control + '
+        'Option + N the notifications, in both profiles', () {
+      final mac = DesktopKeymap();
+      addTearDown(mac.dispose);
+      for (final profile in ShortcutProfile.values) {
+        mac.profile = profile;
+        expect(mac.lookup('alt+space'), DesktopCommand.launcher);
+        expect(mac.lookup('alt+tab'), DesktopCommand.cycle);
+        expect(mac.lookup('alt+shift+tab'), DesktopCommand.previous);
+        expect(mac.lookup('ctrl+alt+n'), DesktopCommand.notifications);
+        expect(mac.conflicts(), isEmpty);
+        for (final command in DesktopCommand.values) {
+          expect(
+            DesktopKeymap.reserved(command.defaultBinding(profile)),
+            isFalse,
+            reason: '$command in $profile',
+          );
+        }
+      }
+    });
+  });
+
   test('elsewhere Alt + Space and Tab stay the system\'s, and Ctrl + Alt '
       'with a letter types with AltGr', () {
     expect(keys.assign(DesktopCommand.launcher, 'alt+space'), isFalse);
