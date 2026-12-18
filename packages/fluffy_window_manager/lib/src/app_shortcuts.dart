@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -151,6 +152,10 @@ abstract final class KeyChords {
           .map((part) => _names[part] ?? part.toUpperCase())
           .join(compact ? '+' : ' + ');
 
+  /// Whether this runs on a Mac, where Option types characters and the
+  /// system keeps other keys than on Windows and Linux.
+  static bool get mac => defaultTargetPlatform == TargetPlatform.macOS;
+
   /// Whether [chord] is kept from app commands: typing, moving through a
   /// list, editing text and the system's own keys stay theirs.
   static bool reserved(String chord) {
@@ -158,6 +163,7 @@ abstract final class KeyChords {
     final key = parts.removeLast();
     final ctrl = parts.contains('ctrl');
     final alt = parts.contains('alt');
+    if (mac) return _reservedOnMac(key, ctrl: ctrl, alt: alt);
     final shift = parts.contains('shift');
     final types = key.length == 1;
     final function = RegExp(r'^f([1-9]|1[0-9]|2[0-4])$').hasMatch(key);
@@ -184,12 +190,37 @@ abstract final class KeyChords {
     };
   }
 
+  /// On a Mac, Option with a key types a character (Option + N starts an
+  /// ñ), and Control with Option types nothing, so Control + Option + a
+  /// letter is free. Option + Space and Option + Tab are free too: the
+  /// Mac's own are Command + Space and Command + Tab, which never reach
+  /// the desktop.
+  static bool _reservedOnMac(
+    String key, {
+    required bool ctrl,
+    required bool alt,
+  }) {
+    final types = key.length == 1;
+    final function = RegExp(r'^f([1-9]|1[0-9]|2[0-4])$').hasMatch(key);
+    if (!ctrl && !alt) {
+      if (types || _plain.contains(key)) return true;
+      return !(function ||
+          key == 'space' ||
+          key == 'backspace' ||
+          key == 'insert');
+    }
+    if (alt && !ctrl && types) return true;
+    if (ctrl && !alt && 'acvxyz'.contains(key) && types) return true;
+    return key == 'escape';
+  }
+
   /// Chords to choose from without a keyboard, for touch screens.
   static final List<String> choices = List.unmodifiable([
     for (final key in 'abcdefghijklmnopqrstuvwxyz0123456789'.split(''))
       if (!reserved('ctrl+$key')) 'ctrl+$key',
     for (final key in 'abcdefghijklmnopqrstuvwxyz'.split('')) 'ctrl+shift+$key',
-    for (final key in 'abcdefghijklmnopqrstuvwxyz'.split('')) 'alt+$key',
+    for (final key in 'abcdefghijklmnopqrstuvwxyz'.split(''))
+      if (!reserved('alt+$key')) 'alt+$key',
     for (final key in const ['left', 'right', 'up', 'down']) 'alt+$key',
     for (var n = 1; n <= 12; n++) 'f$n',
     'space',

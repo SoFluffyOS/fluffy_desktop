@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,4 +137,31 @@ void main() {
       expect(handled, [DesktopCommand.left, DesktopCommand.settings]);
     },
   );
+
+  group('on a Mac', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.macOS);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('Option + Space and Tab, and Control + Option with a letter, are '
+        'free; Option with a letter types', () {
+      expect(keys.assign(DesktopCommand.launcher, 'alt+space'), isTrue);
+      expect(keys.assign(DesktopCommand.cycle, 'alt+tab'), isTrue);
+      expect(keys.assign(DesktopCommand.topLeft, 'ctrl+alt+u'), isTrue);
+      expect(keys.lookup('Alt + Space'), DesktopCommand.launcher);
+      // Option + N starts an ñ.
+      expect(keys.assign(DesktopCommand.notifications, 'alt+n'), isFalse);
+      expect(KeyChords.reserved('alt+shift+n'), isTrue);
+      for (final kept in ['ctrl+c', 'ctrl+z', 'escape', 'a', 'left']) {
+        expect(KeyChords.reserved(kept), isTrue, reason: kept);
+      }
+    });
+  });
+
+  test('elsewhere Alt + Space and Tab stay the system\'s, and Ctrl + Alt '
+      'with a letter types with AltGr', () {
+    expect(keys.assign(DesktopCommand.launcher, 'alt+space'), isFalse);
+    expect(keys.assign(DesktopCommand.cycle, 'alt+tab'), isFalse);
+    expect(keys.assign(DesktopCommand.topLeft, 'ctrl+alt+u'), isFalse);
+    expect(KeyChords.reserved('alt+n'), isFalse);
+  });
 }
