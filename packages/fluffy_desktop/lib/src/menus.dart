@@ -78,7 +78,7 @@ Future<void> _showChoices(
                     item.shortcut == null ||
                     shell.shortcuts.binding(item.shortcut!) == null
                 ? null
-                : shell.shortcuts.label(item.shortcut!).replaceAll(' + ', '+'),
+                : shell.shortcuts.label(item.shortcut!)!.replaceAll(' + ', '+'),
             onSelected: item.run,
           ),
     ],
@@ -90,7 +90,7 @@ Future<void> _showChoices(
 _Item _pinChoice(_DesktopState shell, AppId app) {
   final pinned = shell.preferences.isPinned(app);
   return _choice(
-    pinned ? 'Unpin from dock' : 'Pin to dock',
+    pinned ? desktopL10n().dockUnpin : desktopL10n().dockPin,
     pinned ? LucideIcons.pinOff : LucideIcons.pin,
     () => shell.preferences.pin(app, pinned: !pinned),
   );
@@ -105,7 +105,7 @@ void _appMenu(
   unawaited(
     _showChoices(context, shell, point, app.title, [
       _choice(
-        app.multiple ? 'Open new window' : 'Open',
+        app.multiple ? desktopL10n().appOpenNewWindow : desktopL10n().appOpen,
         LucideIcons.externalLink,
         () => shell.launch(app.id),
       ),
@@ -136,25 +136,45 @@ void _windowMenu(
         _pinChoice(shell, app.id),
         if (app.multiple)
           _choice(
-            'Open new window',
+            desktopL10n().appOpenNewWindow,
             LucideIcons.externalLink,
             () => shell.launch(app.id),
           ),
         null,
       ],
       if (window.minimized || window.placement != Placement.floating)
-        action('Restore', LucideIcons.copy, DesktopCommand.restore),
+        action(
+          desktopL10n().windowRestore,
+          LucideIcons.copy,
+          DesktopCommand.restore,
+        ),
       if (!window.minimized)
-        action('Minimize', LucideIcons.minus, DesktopCommand.minimize),
+        action(
+          desktopL10n().windowMinimize,
+          LucideIcons.minus,
+          DesktopCommand.minimize,
+        ),
       if (window.placement != Placement.maximized)
-        action('Maximize', LucideIcons.square, DesktopCommand.maximize),
+        action(
+          desktopL10n().windowMaximize,
+          LucideIcons.square,
+          DesktopCommand.maximize,
+        ),
       if (shell.widget.allowSnap) ...[
         null,
-        action('Snap left', LucideIcons.panelLeft, DesktopCommand.left),
-        action('Snap right', LucideIcons.panelRight, DesktopCommand.right),
+        action(
+          desktopL10n().windowSnapLeft,
+          LucideIcons.panelLeft,
+          DesktopCommand.left,
+        ),
+        action(
+          desktopL10n().windowSnapRight,
+          LucideIcons.panelRight,
+          DesktopCommand.right,
+        ),
       ],
       null,
-      action('Close', LucideIcons.x, DesktopCommand.close),
+      action(desktopL10n().windowClose, LucideIcons.x, DesktopCommand.close),
     ]),
   );
 }
@@ -164,35 +184,37 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
   final controller = shell.controller;
   final visible = controller.windows.where((w) => !w.minimized).toList();
   unawaited(
-    _showChoices(context, shell, point, 'Desktop', [
+    _showChoices(context, shell, point, desktopL10n().desktop, [
       _choice(
-        'Show launcher',
+        desktopL10n().launcherShow,
         LucideIcons.search,
         shell.toggleLauncher,
         DesktopCommand.launcher,
       ),
       if (shell.widget.settingsId case final id?)
         _choice(
-          'Settings',
+          desktopL10n().desktopSettings,
           LucideIcons.settings,
           () => shell.launch(id),
           DesktopCommand.settings,
         ),
       if (shell.widget.style == null)
         _choice(
-          preferences.dark ? 'Use light theme' : 'Use dark theme',
+          preferences.dark
+              ? desktopL10n().desktopLightTheme
+              : desktopL10n().desktopDarkTheme,
           preferences.dark ? LucideIcons.sun : LucideIcons.moon,
           () => preferences.dark = !preferences.dark,
         ),
       if (shell.widget.allowSnap &&
           visible.length >= 2 &&
           controller.workArea.width >= 2 * Bounds.minimumWidth)
-        _choice('Arrange side by side', LucideIcons.columns2, () {
+        _choice(desktopL10n().desktopSideBySide, LucideIcons.columns2, () {
           controller.snap(visible[visible.length - 2].id, left: true);
           controller.snap(visible.last.id, left: false);
         }),
       if (visible.isNotEmpty)
-        _choice('Minimize all', LucideIcons.monitor, () {
+        _choice(desktopL10n().desktopMinimizeAll, LucideIcons.monitor, () {
           for (final window in visible) {
             controller.minimize(window.id);
           }

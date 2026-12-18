@@ -17,6 +17,7 @@ void main() {
       expect(current.length, DesktopCommand.values.length);
       for (final command in DesktopCommand.values) {
         expect(keys.lookup(keys.label(command)), command);
+        expect(keys.label(command), isNotNull);
         expect(DesktopKeymap.reserved(keys.binding(command)!), isFalse);
       }
     }
@@ -46,6 +47,7 @@ void main() {
     expect(keys.lookup('Ctrl + Alt + Left'), DesktopCommand.left);
     keys.unbind(DesktopCommand.left);
     expect(keys.lookup('ctrl+alt+left'), isNull);
+    expect(keys.label(DesktopCommand.left), isNull, reason: 'unassigned');
     keys.profile = ShortcutProfile.standard;
     expect(keys.lookup('B'), DesktopCommand.launcher);
     keys.reset();

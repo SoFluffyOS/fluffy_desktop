@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_file_tree/fluffy_file_tree.dart'
     show
         FileTreeChange,
@@ -15,10 +16,12 @@ import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:panes/panes.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import '../l10n.dart';
 import '../picture_wallpaper.dart';
 import 'file_workspace.dart';
 import 'shortcuts.dart';
@@ -459,13 +462,14 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     }
     if (!tab.source.can(FileCapability.restore)) {
       // The system trash keeps the items, but undo cannot bring them back.
+      final l10n = desktopL10n();
       final ok = await _confirm(
         context,
         title: items.length == 1
-            ? 'Move "${items.single.entry.name}" to the Recycle Bin?'
-            : 'Move ${items.length} items to the Recycle Bin?',
-        body: 'You can restore them from the Recycle Bin, but not with Undo.',
-        action: 'Move to Recycle Bin',
+            ? l10n.filesRecycleOneTitle(items.single.entry.name)
+            : l10n.filesRecycleManyTitle(items.length),
+        body: l10n.filesRecycleBody,
+        action: l10n.filesMoveToRecycleBin,
       );
       if (!ok) return;
     }
@@ -475,16 +479,17 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   Future<void> _deleteForever() async {
     final tab = this.tab;
     if (tab == null) return;
+    final l10n = desktopL10n();
     if (tab.place.trash) {
       final tickets = tab.selectedTrash;
       if (tickets.isEmpty) return;
       final ok = await _confirm(
         context,
         title: tickets.length == 1
-            ? 'Delete "${tickets.single.name}" for good?'
-            : 'Delete ${tickets.length} items for good?',
-        body: "This can't be undone.",
-        action: 'Delete',
+            ? l10n.filesDeleteOneTitle(tickets.single.name)
+            : l10n.filesDeleteManyTitle(tickets.length),
+        body: l10n.filesCantUndo,
+        action: l10n.filesDelete,
         destructive: true,
       );
       if (ok) _track(workspace.purge(tab.source, tickets));
@@ -495,10 +500,10 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     final ok = await _confirm(
       context,
       title: items.length == 1
-          ? 'Delete "${items.single.entry.name}" for good?'
-          : 'Delete ${items.length} items for good?',
-      body: "They won't go to the trash, and this can't be undone.",
-      action: 'Delete',
+          ? l10n.filesDeleteOneTitle(items.single.entry.name)
+          : l10n.filesDeleteManyTitle(items.length),
+      body: l10n.filesDeleteForeverBody,
+      action: l10n.filesDelete,
       destructive: true,
     );
     if (ok) _track(workspace.delete(items, from: tab.place.folder));
@@ -507,12 +512,12 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   Future<void> _emptyTrash() async {
     final tab = this.tab;
     if (tab == null || !tab.place.trash || tab.trashed.isEmpty) return;
+    final l10n = desktopL10n();
     final ok = await _confirm(
       context,
-      title: 'Empty the trash of ${tab.source.label}?',
-      body:
-          "${_count(tab.trashed.length)} will be deleted for good. This can't be undone.",
-      action: 'Empty trash',
+      title: l10n.filesEmptyTrashTitle(tab.source.label),
+      body: l10n.filesEmptyTrashBody(tab.trashed.length),
+      action: l10n.filesEmptyTrash,
       destructive: true,
     );
     if (ok) _track(workspace.purge(tab.source, tab.trashed));
@@ -533,9 +538,10 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       return;
     }
     final taken = {for (final e in tab.entries) e.name.toLowerCase()};
-    var name = 'New folder';
+    final l10n = desktopL10n();
+    var name = l10n.filesNewFolderName;
     for (var n = 2; taken.contains(name.toLowerCase()); n++) {
-      name = 'New folder ($n)';
+      name = l10n.filesNewFolderNumbered(n);
     }
     try {
       final folder = await workspace.createFolder(
@@ -591,10 +597,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     if (!workspace.canUndo) return;
     final problem = await workspace.undo();
     if (problem != null && mounted) {
-      _notice(
-        context,
-        "That change can't be undone anymore. ${_problemText(problem)}",
-      );
+      _notice(context, desktopL10n().filesUndoFailed(_problemText(problem)));
     }
   }
 
@@ -622,12 +625,14 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
       await for (final chunk in item.source.openRead(item.id)) {
         builder.add(chunk);
         if (builder.length > maxWallpaperBytes) {
-          if (mounted) _notice(context, '$name is too large for a wallpaper.');
+          if (mounted) {
+            _notice(context, desktopL10n().filesTooLargeForWallpaper(name));
+          }
           return;
         }
       }
       if (await pictures.use(builder.takeBytes()) || !mounted) return;
-      _notice(context, "$name can't be used as a wallpaper.");
+      _notice(context, desktopL10n().filesNotAWallpaper(name));
     } on Object catch (error) {
       if (mounted) {
         _notice(context, _problemText(FileProblem.from(error), name: name));
@@ -688,7 +693,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   /// [label] with [command]'s shortcut after it, for a tooltip.
   String _withShortcut(String label, AppShortcut command) =>
       switch (_shortcut(command)) {
-        final key? => '$label ($key)',
+        final key? => desktopL10n().withKeys(label, key),
         null => label,
       };
 
@@ -865,7 +870,7 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     final id = await tab.source.resolve(text);
     if (!mounted) return;
     if (id == null) {
-      _notice(context, "Couldn't find $text");
+      _notice(context, desktopL10n().filesNotFound(text));
       return;
     }
     try {
@@ -893,10 +898,10 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
     final tab = this.tab;
     final palette = context.palette;
     if (tab == null) {
-      return const _Message(
+      return _Message(
         icon: LucideIcons.hardDrive,
-        title: 'No files to show',
-        body: 'This desktop has no file sources.',
+        title: context.desktopL10n.filesNoSources,
+        body: context.desktopL10n.filesNoSourcesBody,
       );
     }
     final look = DesktopLook.of(context);
@@ -1127,11 +1132,10 @@ class _DesktopFileBrowserState extends State<DesktopFileBrowser> {
   }
 }
 
-String _count(int n, [String noun = 'item']) =>
-    n == 1 ? '1 $noun' : '$n ${noun}s';
-
+/// [bytes] in B, KB, MB, GB or TB, its number in the language's own form.
 String _size(int bytes) {
-  if (bytes < 1000) return '$bytes B';
+  final locale = FluffyL10n.current.toLanguageTag();
+  if (bytes < 1000) return '${NumberFormat('0', locale).format(bytes)} B';
   const units = ['KB', 'MB', 'GB', 'TB'];
   var value = bytes / 1000;
   var unit = 0;
@@ -1139,62 +1143,61 @@ String _size(int bytes) {
     value /= 1000;
     unit++;
   }
-  return '${value >= 100 ? value.round() : value.toStringAsFixed(1)} ${units[unit]}';
+  final number = NumberFormat(value >= 100 ? '0' : '0.0', locale);
+  return '${number.format(value)} ${units[unit]}';
 }
 
+/// When [time] was, short: today or yesterday with the time, the day and
+/// month this year, and the day, month and year before.
 String _date(DateTime? time, {DateTime? now}) {
   if (time == null) return '';
+  final l10n = desktopL10n();
+  final locale = FluffyL10n.current.toLanguageTag();
   final today = now ?? DateTime.now();
-  String two(int v) => v.toString().padLeft(2, '0');
-  final clock = '${two(time.hour)}:${two(time.minute)}';
+  final clock = DateFormat.Hm(locale).format(time);
   final day = DateTime(time.year, time.month, time.day);
   final diff = DateTime(
     today.year,
     today.month,
     today.day,
   ).difference(day).inDays;
-  if (diff == 0) return 'Today $clock';
-  if (diff == 1) return 'Yesterday $clock';
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  final month = months[time.month - 1];
+  if (diff == 0) return l10n.filesToday(clock);
+  if (diff == 1) return l10n.filesYesterday(clock);
   return time.year == today.year
-      ? '${time.day} $month $clock'
-      : '${time.day} $month ${time.year}';
+      ? DateFormat('d MMM', locale).add_Hm().format(time)
+      : DateFormat('d MMM y', locale).format(time);
 }
 
 /// The sentence for a problem. [name] is the item and [source] the place.
 String _problemText(FileProblem problem, {String? name, String? source}) {
-  final item = name == null ? 'This item' : '"$name"';
+  final l10n = desktopL10n();
   return switch (problem.kind) {
-    FileProblemKind.notFound => "$item doesn't exist anymore.",
+    FileProblemKind.notFound =>
+      name == null
+          ? l10n.filesProblemNotFoundItem
+          : l10n.filesProblemNotFound(name),
     FileProblemKind.exists =>
-      'An item named ${name == null ? 'like this' : '"$name"'} is already there.',
-    FileProblemKind.denied => "You don't have permission to do that here.",
+      name == null
+          ? l10n.filesProblemExistsItem
+          : l10n.filesProblemExists(name),
+    FileProblemKind.denied => l10n.filesProblemDenied,
     FileProblemKind.noSpace =>
-      "There isn't enough space${source == null ? '' : ' on $source'}.",
+      source == null
+          ? l10n.filesProblemNoSpace
+          : l10n.filesProblemNoSpaceOn(source),
     FileProblemKind.invalidName =>
       name == null
-          ? "That name can't be used."
-          : '"$name" can\'t be used as a name. Avoid \\ / : * ? " < > | and a dot or space at the end.',
-    FileProblemKind.busy => '$item is in use. Close it and try again.',
-    FileProblemKind.unsupported => "This place doesn't support that.",
+          ? l10n.filesProblemInvalidName
+          : l10n.filesProblemInvalidNameNamed(name),
+    FileProblemKind.busy =>
+      name == null ? l10n.filesProblemBusyItem : l10n.filesProblemBusy(name),
+    FileProblemKind.unsupported => l10n.filesProblemUnsupported,
     FileProblemKind.disconnected =>
-      "${source ?? 'The device'} isn't connected.",
-    FileProblemKind.cancelled => 'Stopped.',
-    FileProblemKind.failed => 'Something went wrong. Try again.',
+      source == null
+          ? l10n.filesProblemDisconnectedDevice
+          : l10n.filesProblemDisconnected(source),
+    FileProblemKind.cancelled => l10n.filesProblemCancelled,
+    FileProblemKind.failed => l10n.filesProblemFailed,
   };
 }
 

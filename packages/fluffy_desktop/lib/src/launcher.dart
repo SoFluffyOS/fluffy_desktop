@@ -124,7 +124,9 @@ class _LauncherState extends State<_Launcher> {
 
   Widget _chip(Application app, VoidCallback onPressed, {WindowId? window}) {
     final colors = context.palette;
-    final title = window == null ? app.title : '${app.title} · ${window.value}';
+    final title = window == null
+        ? app.title
+        : desktopL10n().windowNumbered(app.title, window.value);
     return DesktopButton(
       onPressed: onPressed,
       background: colors.well,
@@ -166,7 +168,9 @@ class _LauncherState extends State<_Launcher> {
       onLongPressStart: (details) => menu(details.globalPosition),
       child: Semantics(
         selected: selected,
-        hint: pinned ? 'Pinned to dock' : 'Not pinned',
+        hint: pinned
+            ? desktopL10n().launcherPinned
+            : desktopL10n().launcherNotPinned,
         child: DesktopButton(
           onPressed: () => shell.launch(app.id),
           width: double.infinity,
@@ -234,7 +238,7 @@ class _LauncherState extends State<_Launcher> {
                 DesktopSearch(
                   controller: _query,
                   focusNode: _search,
-                  hint: 'Search apps',
+                  hint: desktopL10n().launcherSearch,
                   onSubmitted: (_) => _submit(),
                   trailing: compact || binding == null
                       ? null
@@ -253,7 +257,7 @@ class _LauncherState extends State<_Launcher> {
                       if (_filter.isEmpty &&
                           running.isNotEmpty &&
                           box.maxHeight >= 260) ...[
-                        _heading('Open windows'),
+                        _heading(desktopL10n().launcherOpenWindows),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -268,7 +272,7 @@ class _LauncherState extends State<_Launcher> {
                         ),
                       ],
                       if (_filter.isEmpty && recent.isNotEmpty && !compact) ...[
-                        _heading('Recent'),
+                        _heading(desktopL10n().launcherRecent),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -283,14 +287,16 @@ class _LauncherState extends State<_Launcher> {
                           padding: const EdgeInsets.all(24),
                           child: Text(
                             _filter.isEmpty
-                                ? 'No apps available'
-                                : 'No matching apps',
+                                ? desktopL10n().launcherNoApps
+                                : desktopL10n().launcherNoMatches,
                             textAlign: TextAlign.center,
                           ),
                         )
                       else ...[
                         _heading(
-                          _filter.isEmpty ? 'All apps' : 'Search results',
+                          _filter.isEmpty
+                              ? desktopL10n().launcherAllApps
+                              : desktopL10n().launcherResults,
                         ),
                         Wrap(
                           spacing: 6,
@@ -317,7 +323,7 @@ class _LauncherState extends State<_Launcher> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Enter to open   ·   Esc to close',
+                        desktopL10n().launcherKeys,
                         style: TextStyle(
                           fontSize: 12,
                           color: colors.secondaryText,
@@ -325,7 +331,7 @@ class _LauncherState extends State<_Launcher> {
                       ),
                     ),
                     Text(
-                      '${apps.length} ${apps.length == 1 ? 'app' : 'apps'}',
+                      desktopL10n().launcherAppCount(apps.length),
                       style: TextStyle(
                         fontSize: 12,
                         color: colors.secondaryText,

@@ -72,3 +72,16 @@ The desktop follows Apple's design language: continuous corners, nested curves, 
 
 18. **Tooltips are a name and its keys**, like "Close (Ctrl+W)". Gestures and tricks go in the docs, not in tooltips.
 19. **Never build a sentence from pieces** (`'Delete ' + name + '?'`, or a plural made with `count == 1`). Use one message with arguments, so it can be translated.
+
+## Strings and languages
+
+Every string comes from a catalog. The design is [docs/design/l10n.md](docs/design/l10n.md).
+
+- Strings live in each package's `lib/l10n/arb/<name>_en.arb`, with `_vi.arb` beside it. After editing one, run `flutter gen-l10n` in that package and commit the generated code.
+- Read them with `context.desktopL10n` (or `context.designL10n`) in widgets, and `desktopL10n()` outside them.
+- Never type English into a widget. `test/strings_test.dart` fails on it, and on a translation missing a key or placeholder.
+- Never keep translated text in a model or a field built once. Keep an id or enum and look the text up when it shows; enum labels are getters.
+- Lower packages (`fluffy_desktop_core`, `fluffy_window_manager`, `fluffy_local_files`) hold no text a person reads; their labels live in `fluffy_desktop/lib/src/labels.dart`.
+- Every count is an ICU plural. Add a `@key` description when a word could be a verb or a noun, and for every placeholder.
+- Dates, numbers and lists go through `intl` with `FluffyL10n.current`, and `FluffyL10n.join`.
+- A new key gets its Vietnamese translation in the same change, following Ferret's word list.

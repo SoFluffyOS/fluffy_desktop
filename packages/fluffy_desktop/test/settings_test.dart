@@ -380,7 +380,7 @@ void main() {
       await tap(t, find.text('Navigation'));
       expect(find.text('A shortcut runs two commands'), findsOneWidget);
       expect(
-        find.text('Ctrl + Alt + Left: Snap left and Files: Filter this folder'),
+        find.text('Ctrl + Alt + Left: Snap left, Files: Filter this folder'),
         findsOneWidget,
       );
       await tap(t, find.text('Change'));

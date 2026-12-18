@@ -9,7 +9,7 @@ void main() {
     'wallpaper shader, typeface and license are available to a facade consumer',
     (tester) async {
       final asset = await rootBundle.load(
-        'packages/fluffy_design/fonts/InterLatin.ttf',
+        'packages/fluffy_design/fonts/Inter.ttf',
       );
       expect(asset.lengthInBytes, greaterThan(1000));
       final license = await rootBundle.loadString(

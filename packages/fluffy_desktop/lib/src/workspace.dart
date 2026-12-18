@@ -109,7 +109,7 @@ class _Workspace extends StatelessWidget {
             children: [
               Semantics(
                 container: true,
-                label: shell.available ? 'Desktop menu' : null,
+                label: shell.available ? desktopL10n().desktopMenu : null,
                 button: shell.available ? true : null,
                 onTap: shell.available
                     ? () {
@@ -185,7 +185,7 @@ class _Workspace extends StatelessWidget {
                 ModalBarrier(
                   dismissible: true,
                   onDismiss: shell.toggleLauncher,
-                  semanticsLabel: 'Close launcher',
+                  semanticsLabel: desktopL10n().launcherClose,
                   color: FluffyColors.black.withValues(alpha: .34),
                 ),
                 Positioned.fill(
@@ -199,7 +199,7 @@ class _Workspace extends StatelessWidget {
                 ModalBarrier(
                   dismissible: true,
                   onDismiss: shell.toggleNotifications,
-                  semanticsLabel: 'Close notifications',
+                  semanticsLabel: desktopL10n().notificationsClose,
                   color: FluffyColors.transparent,
                 ),
                 Positioned(
@@ -234,7 +234,9 @@ class _AccessCard extends StatelessWidget {
           const SizedBox(width: 12),
           Flexible(
             child: Text(
-              access == Access.denied ? 'Access denied' : 'Disconnected',
+              access == Access.denied
+                  ? desktopL10n().windowAccessDenied
+                  : desktopL10n().windowDisconnected,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
@@ -264,13 +266,13 @@ class _SnapPreview extends StatelessWidget {
         final bounds = const Bounds(0, 0, 0, 0).place(preview.target, area);
         final palette = context.palette;
         final label = switch (preview.target) {
-          Placement.left => 'Left half',
-          Placement.right => 'Right half',
-          Placement.topLeft => 'Top left',
-          Placement.topRight => 'Top right',
-          Placement.bottomLeft => 'Bottom left',
-          Placement.bottomRight => 'Bottom right',
-          _ => 'Maximize',
+          Placement.left => desktopL10n().snapLeftHalf,
+          Placement.right => desktopL10n().snapRightHalf,
+          Placement.topLeft => desktopL10n().snapTopLeft,
+          Placement.topRight => desktopL10n().snapTopRight,
+          Placement.bottomLeft => desktopL10n().snapBottomLeft,
+          Placement.bottomRight => desktopL10n().snapBottomRight,
+          _ => desktopL10n().windowMaximize,
         };
         final keys = shortcut(preview.target);
         return Stack(
@@ -335,7 +337,7 @@ class _RevealDock extends StatelessWidget {
       onEnter: (_) => shell._showDock(),
       child: DesktopButton(
         onPressed: shell._showDock,
-        tooltip: 'Show dock',
+        tooltip: desktopL10n().dockShow,
         width: vertical ? 18 : 100,
         height: vertical ? 100 : 18,
         child: Container(

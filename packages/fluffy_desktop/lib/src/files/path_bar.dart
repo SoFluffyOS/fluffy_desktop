@@ -34,13 +34,17 @@ class _NavigationBar extends StatelessWidget {
                 child: DesktopSearch(
                   controller: state._filter,
                   focusNode: state._filterFocus,
-                  hint: 'Filter ${tab.title}',
+                  hint: context.desktopL10n.filesFilterNamed(tab.title),
                   radius: 9,
                 ),
               ),
             ),
             const SizedBox(width: 4),
-            button('Close filter', LucideIcons.x, state._toggleFilter),
+            button(
+              context.desktopL10n.filesCloseFilter,
+              LucideIcons.x,
+              state._toggleFilter,
+            ),
           ],
         ),
       );
@@ -54,25 +58,34 @@ class _NavigationBar extends StatelessWidget {
               listenable: state._panes,
               builder: (context, _) => button(
                 state._panes.isVisible('sidebar')
-                    ? 'Hide sidebar'
-                    : 'Show sidebar',
+                    ? context.desktopL10n.filesHideSidebar
+                    : context.desktopL10n.filesShowSidebar,
                 LucideIcons.panelLeft,
                 () => state._panes.toggle('sidebar'),
               ),
             ),
           button(
-            state._withShortcut('Back', FileShortcuts.back),
+            state._withShortcut(
+              context.desktopL10n.filesBack,
+              FileShortcuts.back,
+            ),
             LucideIcons.arrowLeft,
             tab.canBack ? tab.back : null,
           ),
           if (!compact || tab.canForward)
             button(
-              state._withShortcut('Forward', FileShortcuts.forward),
+              state._withShortcut(
+                context.desktopL10n.filesForward,
+                FileShortcuts.forward,
+              ),
               LucideIcons.arrowRight,
               tab.canForward ? tab.forward : null,
             ),
           button(
-            state._withShortcut('Up one level', FileShortcuts.up),
+            state._withShortcut(
+              context.desktopL10n.filesUpOneLevel,
+              FileShortcuts.up,
+            ),
             LucideIcons.arrowUp,
             tab.canUp ? tab.up : null,
           ),
@@ -85,7 +98,10 @@ class _NavigationBar extends StatelessWidget {
           const SizedBox(width: 4),
           if (!tab.place.trash)
             button(
-              state._withShortcut('Filter this folder', FileShortcuts.filter),
+              state._withShortcut(
+                context.desktopL10n.filesFilterFolder,
+                FileShortcuts.filter,
+              ),
               LucideIcons.search,
               state._toggleFilter,
             ),
@@ -132,7 +148,7 @@ class _BreadcrumbsState extends State<_Breadcrumbs> {
     final parts = <Widget>[
       if (tab.place.trash)
         _Segment(
-          label: 'Trash',
+          label: context.desktopL10n.filesTrash,
           subtitle: tab.source.label,
           icon: LucideIcons.trash2,
           onTap: null,
@@ -184,7 +200,7 @@ class _BreadcrumbsState extends State<_Breadcrumbs> {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Semantics(
-            label: 'Location',
+            label: context.desktopL10n.filesLocation,
             container: true,
             child: ListView(
               controller: _scroll,
@@ -194,7 +210,7 @@ class _BreadcrumbsState extends State<_Breadcrumbs> {
                 if (editable)
                   Semantics(
                     button: true,
-                    label: 'Edit location',
+                    label: context.desktopL10n.filesEditLocation,
                     onTap: state._editPath,
                     child: const SizedBox(width: 40),
                   ),
@@ -275,7 +291,9 @@ class _SeparatorState extends State<_Separator> {
           ),
           child: DesktopButton(
             onPressed: () => setState(_portal.toggle),
-            semanticLabel: 'Folders in ${widget.folder.name}',
+            semanticLabel: context.desktopL10n.filesFoldersIn(
+              widget.folder.name,
+            ),
             background: open ? palette.selected : null,
             radius: _crumbRadius,
             width: _crumbHeight,
@@ -421,7 +439,7 @@ class _FolderPickerState extends State<_FolderPicker> {
     if (_error != null) {
       body = Padding(
         padding: const EdgeInsets.all(12),
-        child: Text("Couldn't list this folder", style: secondary),
+        child: Text(context.desktopL10n.filesCantList, style: secondary),
       );
     } else if (_folders == null) {
       body = const Padding(
@@ -432,7 +450,9 @@ class _FolderPickerState extends State<_FolderPicker> {
       body = Padding(
         padding: const EdgeInsets.all(12),
         child: Text(
-          _folders!.isEmpty ? 'No folders inside' : 'No matching folders',
+          _folders!.isEmpty
+              ? context.desktopL10n.filesNoFoldersInside
+              : context.desktopL10n.filesNoMatchingFolders,
           style: secondary,
         ),
       );
@@ -491,7 +511,7 @@ class _FolderPickerState extends State<_FolderPicker> {
     }
     return Semantics(
       container: true,
-      label: 'Folders in ${widget.folder.name}',
+      label: context.desktopL10n.filesFoldersIn(widget.folder.name),
       child: Focus(
         onKeyEvent: _onKey,
         child: Container(
@@ -520,7 +540,7 @@ class _FolderPickerState extends State<_FolderPicker> {
                 child: DesktopSearch(
                   controller: _filter,
                   focusNode: _focus,
-                  hint: 'Filter folders',
+                  hint: context.desktopL10n.filesFilterFolders,
                   radius: _innerRadius,
                 ),
               ),
@@ -684,7 +704,7 @@ class _PathFieldState extends State<_PathField> {
       child: InputText(
         controller: _controller,
         focusNode: _node,
-        hintText: 'Type a location',
+        hintText: context.desktopL10n.filesTypeLocation,
         textInputAction: TextInputAction.go,
         onSubmitted: (text) => unawaited(widget.state._submitPath(text)),
       ),

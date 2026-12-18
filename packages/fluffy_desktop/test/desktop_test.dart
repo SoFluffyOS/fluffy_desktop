@@ -103,6 +103,11 @@ void main() {
       prefs.indicator = 99;
       expect(prefs.indicator, 20);
       prefs.indicator = 14;
+      expect(prefs.language, 'system', reason: 'follows the system');
+      prefs.language = 'xx';
+      expect(prefs.language, 'system', reason: 'only shipped languages');
+      prefs.language = 'vi-VN';
+      expect(prefs.language, 'vi');
       prefs.dockedStyle = DockedStyle.full;
       prefs.dockActiveOnly = true;
       prefs.dockMagnify = true;
@@ -122,6 +127,7 @@ void main() {
       expect(loaded.dockSize, 48);
       expect(loaded.dockedSize, 20);
       expect(loaded.indicator, 14);
+      expect(loaded.language, 'vi');
       expect(loaded.dockedStyle, DockedStyle.full);
       expect(loaded.dockActiveOnly, isTrue);
       expect(loaded.dockMagnify, isTrue);

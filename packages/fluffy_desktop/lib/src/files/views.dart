@@ -102,20 +102,14 @@ class _DragFeedback extends StatelessWidget {
   }
 }
 
+/// What [entry] is, such as Folder or PDF document.
 String _kindLabel(FileEntry entry) {
-  if (entry.folder) return 'Folder';
+  final l10n = desktopL10n();
+  if (entry.folder) return l10n.filesKindFolder;
   final ext = entry.extension.toUpperCase();
-  final kind = switch (entry.kind) {
-    FileKind.text => 'text',
-    FileKind.code => 'source file',
-    FileKind.image => 'image',
-    FileKind.audio => 'audio',
-    FileKind.video => 'video',
-    FileKind.archive => 'archive',
-    FileKind.document => 'document',
-    _ => 'file',
-  };
-  return ext.isEmpty ? 'File' : '$ext $kind';
+  return ext.isEmpty
+      ? l10n.filesKindFile
+      : l10n.filesKindOf(entry.kind.name, ext);
 }
 
 IconData? _kindGlyph(FileKind kind) => switch (kind) {
@@ -677,7 +671,9 @@ class _FolderContentState extends State<_FolderContent> {
 
   void _menuFor(Offset position) {
     final actions = browser.itemActions(tab);
-    unawaited(browser.showMenu(position, actions, 'Item actions'));
+    unawaited(
+      browser.showMenu(position, actions, desktopL10n().filesItemActions),
+    );
   }
 
   // Selection box.
@@ -775,28 +771,27 @@ class _FolderContentState extends State<_FolderContent> {
   // States.
 
   Widget? _state() {
+    final l10n = context.desktopL10n;
     final status = browser.workspace.status(tab.source.id);
     if (!status.ready) {
       final access = status.state == SourceState.needsAccess;
       return _Message(
         icon: access ? LucideIcons.lock : LucideIcons.smartphone,
         title: access
-            ? '${tab.source.label} needs your permission'
-            : "${tab.source.label} isn't connected",
-        body: access
-            ? 'Allow access so Files can show and change the files here.'
-            : 'Reconnect to see its files again.',
+            ? l10n.filesNeedsPermission(tab.source.label)
+            : l10n.filesNotConnected(tab.source.label),
+        body: access ? l10n.filesAllowAccessHint : l10n.filesReconnectHint,
         actions: [
           if (status.fix != null)
             Button(
               variant: ButtonVariant.primary,
-              label: status.fixLabel ?? 'Fix',
+              label: status.fixLabel ?? l10n.filesFix,
               mainAxisSize: MainAxisSize.min,
               onPressed: status.fix,
             ),
           Button(
             variant: ButtonVariant.secondary,
-            label: 'Try again',
+            label: l10n.filesTryAgain,
             mainAxisSize: MainAxisSize.min,
             onPressed: () => unawaited(tab.refresh()),
           ),
@@ -808,28 +803,28 @@ class _FolderContentState extends State<_FolderContent> {
       final (icon, title, body) = switch (problem.kind) {
         FileProblemKind.denied => (
           LucideIcons.lock,
-          "You don't have permission to open this folder",
+          l10n.filesNoPermissionFolder,
           null,
         ),
         FileProblemKind.notFound => (
           LucideIcons.folder,
-          'This folder no longer exists',
-          'It may have been moved, renamed or deleted.',
+          l10n.filesFolderGone,
+          l10n.filesFolderGoneHint,
         ),
         FileProblemKind.disconnected => (
           LucideIcons.smartphone,
-          "${tab.source.label} isn't connected",
+          l10n.filesNotConnected(tab.source.label),
           null,
         ),
         FileProblemKind.unsupported => (
           LucideIcons.ban,
-          "This place can't be browsed",
+          l10n.filesCantBrowse,
           null,
         ),
         _ => (
           LucideIcons.circleAlert,
-          "Couldn't open this folder",
-          'Check that it is still available, then try again.',
+          l10n.filesCantOpenFolder,
+          l10n.filesCantOpenFolderHint,
         ),
       };
       return _Message(
@@ -840,7 +835,7 @@ class _FolderContentState extends State<_FolderContent> {
           if (tab.canBack)
             Button(
               variant: ButtonVariant.secondary,
-              label: 'Go back',
+              label: l10n.filesGoBack,
               mainAxisSize: MainAxisSize.min,
               onPressed: tab.back,
             ),
@@ -848,13 +843,13 @@ class _FolderContentState extends State<_FolderContent> {
               tab.place.folder != tab.source.root)
             Button(
               variant: ButtonVariant.secondary,
-              label: 'Go to ${tab.source.label}',
+              label: l10n.filesGoTo(tab.source.label),
               mainAxisSize: MainAxisSize.min,
               onPressed: () => browser._goFolder(tab.source, tab.source.root),
             ),
           Button(
             variant: ButtonVariant.primary,
-            label: 'Try again',
+            label: l10n.filesTryAgain,
             mainAxisSize: MainAxisSize.min,
             onPressed: () => unawaited(tab.refresh()),
           ),
@@ -867,29 +862,29 @@ class _FolderContentState extends State<_FolderContent> {
       );
     }
     if (tab.place.trash && tab.trashed.isEmpty) {
-      return const _Message(
+      return _Message(
         icon: LucideIcons.trash2,
-        title: 'The trash is empty',
-        body: 'Items you move to the trash stay here until you empty it.',
+        title: l10n.filesTrashEmpty,
+        body: l10n.filesTrashEmptyHint,
       );
     }
     if (!tab.place.trash && tab.entries.isEmpty) {
       if (tab.filter.isNotEmpty) {
         return _Message(
           icon: LucideIcons.search,
-          title: 'Nothing matches "${tab.filter}"',
+          title: l10n.filesNoMatches(tab.filter),
         );
       }
       final hidden = tab.hiddenCount;
       return _Message(
         icon: LucideIcons.folderOpen,
-        title: 'This folder is empty',
-        body: hidden > 0 ? '${_count(hidden, 'hidden item')} not shown.' : null,
+        title: l10n.filesFolderEmpty,
+        body: hidden > 0 ? l10n.filesHiddenNotShown(hidden) : null,
         actions: [
           if (tab.source.can(FileCapability.createFolder))
             Button(
               variant: ButtonVariant.secondary,
-              label: 'New folder',
+              label: l10n.filesNewFolder,
               mainAxisSize: MainAxisSize.min,
               onPressed: () => unawaited(browser._newFolder()),
             ),
@@ -903,7 +898,7 @@ class _FolderContentState extends State<_FolderContent> {
           if (hidden > 0)
             Button(
               variant: ButtonVariant.ghost,
-              label: 'Show hidden files',
+              label: l10n.filesShowHidden,
               mainAxisSize: MainAxisSize.min,
               onPressed: () => browser._applySettings(
                 tab.settings.copyWith(showHidden: true),
@@ -974,7 +969,7 @@ class _FolderContentState extends State<_FolderContent> {
                 browser.showMenu(
                   details.globalPosition,
                   browser.folderActions(tab),
-                  'Folder actions',
+                  context.desktopL10n.filesFolderActions,
                 ),
               );
             },
@@ -984,7 +979,7 @@ class _FolderContentState extends State<_FolderContent> {
                 browser.showMenu(
                   details.globalPosition,
                   browser.folderActions(tab),
-                  'Folder actions',
+                  context.desktopL10n.filesFolderActions,
                 ),
               );
             },
@@ -1053,6 +1048,7 @@ class _FolderContentState extends State<_FolderContent> {
 
   Widget _detailsHeader() {
     final palette = context.palette;
+    final l10n = context.desktopL10n;
     final settings = tab.settings;
     final trash = tab.place.trash;
     Widget column(String label, FileSort? sort, {double? width}) {
@@ -1069,7 +1065,9 @@ class _FolderContentState extends State<_FolderContent> {
                       ),
               ),
         semanticLabel: active
-            ? '$label, sorted ${settings.ascending ? 'ascending' : 'descending'}'
+            ? (settings.ascending
+                  ? context.desktopL10n.filesSortedAscending(label)
+                  : context.desktopL10n.filesSortedDescending(label))
             : label,
         radius: 4,
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1139,26 +1137,26 @@ class _FolderContentState extends State<_FolderContent> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: trash
             ? [
-                column('Name', null),
-                column('From', null, width: 220),
-                column('Deleted', null, width: 150),
+                column(l10n.filesName, null),
+                column(l10n.filesColumnFrom, null, width: 220),
+                column(l10n.filesColumnDeleted, null, width: 150),
               ]
             : [
-                column('Name', FileSort.name),
+                column(l10n.filesName, FileSort.name),
                 if (!widget.compact)
                   column(
-                    'Date modified',
+                    l10n.filesDateModified,
                     FileSort.modified,
                     width: _columnWidths[FileSort.modified],
                   ),
                 column(
-                  'Size',
+                  l10n.filesSize,
                   FileSort.size,
                   width: _columnWidths[FileSort.size],
                 ),
                 if (!widget.compact)
                   column(
-                    'Type',
+                    l10n.filesType,
                     FileSort.kind,
                     width: _columnWidths[FileSort.kind],
                   ),
@@ -1311,12 +1309,12 @@ class _FolderContentState extends State<_FolderContent> {
               ),
       ),
     );
-    final label = [
+    final label = FluffyL10n.join([
       entry.name,
       _kindLabel(entry),
       if (entry.size != null) _size(entry.size!),
-      if (cut) 'cut',
-    ].join(', ');
+      if (cut) desktopL10n().filesItemCut,
+    ]);
     tile = _interactive(
       id: entry.id,
       item: item,
@@ -1333,7 +1331,9 @@ class _FolderContentState extends State<_FolderContent> {
       data: _DraggedFiles(dragged),
       dragAnchorStrategy: pointerDragAnchorStrategy,
       feedback: _DragFeedback(
-        label: dragged.length == 1 ? entry.name : '${dragged.length} items',
+        label: dragged.length == 1
+            ? entry.name
+            : desktopL10n().filesItemCount(dragged.length),
         icon: entry.folder ? LucideIcons.folder : LucideIcons.file,
       ),
       onDragStarted: () {
@@ -1394,7 +1394,7 @@ class _FolderContentState extends State<_FolderContent> {
       id: id,
       item: null,
       child: tile,
-      label: '${ticket.name}, deleted from $from',
+      label: desktopL10n().filesTrashedFrom(ticket.name, from),
       selected: selected,
     );
   }
@@ -1524,7 +1524,7 @@ class _RenameFieldState extends State<_RenameField> {
           side: BorderSide(color: palette.primary),
         ),
         child: Semantics(
-          label: 'Name',
+          label: context.desktopL10n.filesName,
           textField: true,
           child: EditableText(
             controller: _controller,

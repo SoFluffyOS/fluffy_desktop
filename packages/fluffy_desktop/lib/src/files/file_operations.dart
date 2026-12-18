@@ -111,10 +111,31 @@ class FileOperation extends ChangeNotifier {
   }
 }
 
-class _Undo {
-  const _Undo(this.label, this.run);
+/// A change [FileWorkspaceOperations.undo] can reverse.
+enum FileUndo {
+  newFolder,
+  rename,
+  trash,
+  move,
+  copy;
 
-  final String label;
+  /// What undoing it says, such as Undo move, in the language on screen.
+  String get label {
+    final l10n = desktopL10n();
+    return switch (this) {
+      newFolder => l10n.filesUndoNewFolder,
+      rename => l10n.filesUndoRename,
+      trash => l10n.filesUndoTrash,
+      move => l10n.filesUndoMove,
+      copy => l10n.filesUndoCopy,
+    };
+  }
+}
+
+class _Undo {
+  const _Undo(this.kind, this.run);
+
+  final FileUndo kind;
   final Future<void> Function() run;
 }
 
@@ -122,8 +143,12 @@ class _Undo {
 extension FileWorkspaceOperations on FileWorkspace {
   bool get canUndo => _undo.isNotEmpty;
 
-  /// Describes what [undo] would reverse, such as "Undo move".
-  String? get undoLabel => _undo.lastOrNull?.label;
+  /// What [undo] would reverse.
+  FileUndo? get undoKind => _undo.lastOrNull?.kind;
+
+  /// Describes what [undo] would reverse, such as "Undo move", in the
+  /// language on screen.
+  String? get undoLabel => undoKind?.label;
 
   void clearFinished() {
     _operations.removeWhere((operation) => !operation.running);
@@ -144,8 +169,8 @@ extension FileWorkspaceOperations on FileWorkspace {
     }
   }
 
-  void _remember(String label, Future<void> Function() run) {
-    _undo.add(_Undo(label, run));
+  void _remember(FileUndo kind, Future<void> Function() run) {
+    _undo.add(_Undo(kind, run));
     if (_undo.length > 20) _undo.removeAt(0);
     _notify();
   }
@@ -157,7 +182,7 @@ extension FileWorkspaceOperations on FileWorkspace {
   ) async {
     final folder = await source.createFolder(parent, name);
     _changed(source.id, parent);
-    _remember('Undo new folder', () async {
+    _remember(FileUndo.newFolder, () async {
       if ((await source.list(folder.id)).isNotEmpty) {
         throw FileProblem(FileProblemKind.busy, folder.id);
       }
@@ -176,7 +201,7 @@ extension FileWorkspaceOperations on FileWorkspace {
     final renamed = await item.source.rename(item.id, name);
     final folder = from ?? item.source.root;
     _changed(item.source.id, folder);
-    _remember('Undo rename', () async {
+    _remember(FileUndo.rename, () async {
       await item.source.rename(renamed.id, old);
       _changed(item.source.id, folder);
     });
@@ -267,7 +292,7 @@ extension FileWorkspaceOperations on FileWorkspace {
           .where((t) => t.$1.can(FileCapability.restore))
           .toList();
       if (restorable.isNotEmpty) {
-        _remember('Undo move to trash', () async {
+        _remember(FileUndo.trash, () async {
           for (final (source, ticket) in restorable.reversed) {
             await source.restore(ticket);
             _changed(source.id, ticket.from);
@@ -451,7 +476,7 @@ extension FileWorkspaceOperations on FileWorkspace {
         if (created.isEmpty) return;
         final sameSource = created.every((c) => c.$3.source.id == target.id);
         if (move && sameSource && from != null) {
-          _remember('Undo move', () async {
+          _remember(FileUndo.move, () async {
             for (final (source, id, original, name) in created.reversed) {
               await source.move(id, from, name: name);
               _changed(original.source.id, from);
@@ -459,7 +484,7 @@ extension FileWorkspaceOperations on FileWorkspace {
             _changed(target.id, folder);
           });
         } else if (!move) {
-          _remember('Undo copy', () async {
+          _remember(FileUndo.copy, () async {
             for (final (source, id, _, _) in created.reversed) {
               if (source.can(FileCapability.trash)) {
                 await source.trash(id);

@@ -7,16 +7,20 @@ import 'dart:math' as math;
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'src/files/file_browser.dart' show FileOpenScope;
 import 'src/files/shortcuts.dart';
+import 'src/l10n.dart';
+import 'src/labels.dart';
 import 'src/notifications.dart';
 import 'src/picture_wallpaper.dart';
 import 'src/preferences.dart';
@@ -36,6 +40,8 @@ export 'src/picture_wallpaper.dart'
         maxWallpaperBytes,
         pictureSize;
 export 'src/preferences.dart';
+export 'src/l10n.dart' show desktopLocalizationsDelegates;
+export 'src/labels.dart';
 export 'src/settings/settings.dart';
 export 'src/files/file_browser.dart';
 export 'src/files/shortcuts.dart';
@@ -664,47 +670,49 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: preferences,
-    builder: (context, _) {
-      final media = MediaQuery.of(context);
-      return MediaQuery(
-        data: media.copyWith(
-          disableAnimations:
-              media.disableAnimations || preferences.reduceMotion,
-        ),
-        child: FluffyTheme(
-          data: theme,
-          child: DesktopLookScope(
-            look: preferences.look,
-            child: FileOpenScope(
-              singleClick: preferences.singleClick,
-              expandOnGo: preferences.expandOnGo,
-              child: KeymapScope(
-                keymap: shortcuts,
-                child: _withPictures(
-                  FluffyDensityScope(
-                    density: media.size.shortestSide < 540
-                        ? FluffyDensity.compactTouch
-                        : FluffyDensity.pointer,
-                    child: Offstage(
-                      offstage: !widget.visible,
-                      child: TickerMode(
-                        enabled: widget.visible,
-                        child: ColoredBox(
-                          color: DesktopPalette(theme).surface,
-                          child: Focus(
-                            focusNode: _focus,
-                            autofocus: widget.visible,
-                            canRequestFocus: widget.visible,
-                            descendantsAreFocusable: widget.visible,
-                            onFocusChange: _onFocusChange,
-                            onKeyEvent: _key,
-                            child: ListenableBuilder(
-                              listenable: controller,
-                              builder: _backScope,
-                              child: _Workspace(shell: this),
-                            ),
+  Widget build(BuildContext context) => Localizations.override(
+    context: context,
+    delegates: desktopLocalizationsDelegates,
+    child: ListenableBuilder(listenable: preferences, builder: _build),
+  );
+
+  Widget _build(BuildContext context, Widget? _) {
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(
+        disableAnimations: media.disableAnimations || preferences.reduceMotion,
+      ),
+      child: FluffyTheme(
+        data: theme,
+        child: DesktopLookScope(
+          look: preferences.look,
+          child: FileOpenScope(
+            singleClick: preferences.singleClick,
+            expandOnGo: preferences.expandOnGo,
+            child: KeymapScope(
+              keymap: shortcuts,
+              child: _withPictures(
+                FluffyDensityScope(
+                  density: media.size.shortestSide < 540
+                      ? FluffyDensity.compactTouch
+                      : FluffyDensity.pointer,
+                  child: Offstage(
+                    offstage: !widget.visible,
+                    child: TickerMode(
+                      enabled: widget.visible,
+                      child: ColoredBox(
+                        color: DesktopPalette(theme).surface,
+                        child: Focus(
+                          focusNode: _focus,
+                          autofocus: widget.visible,
+                          canRequestFocus: widget.visible,
+                          descendantsAreFocusable: widget.visible,
+                          onFocusChange: _onFocusChange,
+                          onKeyEvent: _key,
+                          child: ListenableBuilder(
+                            listenable: controller,
+                            builder: _backScope,
+                            child: _Workspace(shell: this),
                           ),
                         ),
                       ),
@@ -715,7 +723,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
             ),
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }

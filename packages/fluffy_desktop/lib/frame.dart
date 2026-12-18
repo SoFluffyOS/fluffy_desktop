@@ -405,33 +405,38 @@ class _Caption extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Builder(
-                      builder: (anchor) =>
-                          control('Window menu', LucideIcons.ellipsis, () {
-                            final box = anchor.findRenderObject();
-                            if (box is RenderBox) {
-                              _windowMenu(
-                                anchor,
-                                shell,
-                                window,
-                                box.localToGlobal(Offset(0, box.size.height)),
-                              );
-                            }
-                          }),
+                      builder: (anchor) => control(
+                        desktopL10n().windowMenu,
+                        LucideIcons.ellipsis,
+                        () {
+                          final box = anchor.findRenderObject();
+                          if (box is RenderBox) {
+                            _windowMenu(
+                              anchor,
+                              shell,
+                              window,
+                              box.localToGlobal(Offset(0, box.size.height)),
+                            );
+                          }
+                        },
+                      ),
                     ),
                     if (!compact) ...[
                       control(
-                        'Minimize',
+                        desktopL10n().windowMinimize,
                         LucideIcons.minus,
                         () => shell.controller.minimize(window.id),
                       ),
                       control(
-                        full ? 'Restore' : 'Maximize',
+                        full
+                            ? desktopL10n().windowRestore
+                            : desktopL10n().windowMaximize,
                         full ? LucideIcons.copy : LucideIcons.square,
                         expand,
                       ),
                     ],
                     control(
-                      'Close',
+                      desktopL10n().windowClose,
                       LucideIcons.x,
                       () => shell.controller.close(window.id),
                       close: true,
@@ -521,21 +526,21 @@ class _Pending extends StatelessWidget {
     if (error == null) {
       return Center(
         child: Semantics(
-          label: 'Opening ${window.app.title}',
+          label: desktopL10n().windowOpening(window.app.title),
           child: const FluffySpinner(size: 24),
         ),
       );
     }
     final (label, icon) = switch (error) {
       ResourceUnavailable(access: Access.denied) => (
-        'Access denied',
+        desktopL10n().windowAccessDenied,
         LucideIcons.lock,
       ),
       ResourceUnavailable(access: Access.disconnected) => (
-        'Disconnected',
+        desktopL10n().windowDisconnected,
         LucideIcons.unlink,
       ),
-      _ => ('Could not launch app', LucideIcons.circleAlert),
+      _ => (desktopL10n().windowLaunchFailed, LucideIcons.circleAlert),
     };
     return Center(
       child: SingleChildScrollView(
@@ -550,7 +555,7 @@ class _Pending extends StatelessWidget {
               variant: ButtonVariant.ghost,
               onPressed: onRetry,
               icon: const Icon(LucideIcons.refreshCw, size: 16),
-              label: 'Retry',
+              label: desktopL10n().retry,
             ),
           ],
         ),

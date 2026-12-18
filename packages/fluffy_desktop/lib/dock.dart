@@ -360,7 +360,7 @@ class _Dock extends StatelessWidget {
         // The launcher sits among the apps as one of them: a tile the
         // size of their icons, on a target the size of theirs.
         DesktopButton(
-          tooltip: 'Launcher',
+          tooltip: desktopL10n().dockLauncher,
           width: chip,
           height: chip,
           radius: radiusFor(chip),
@@ -417,7 +417,7 @@ class _Dock extends StatelessWidget {
       ],
       if (canHide)
         DesktopIconButton(
-          label: 'Hide dock',
+          label: desktopL10n().dockHide,
           icon: switch (edge) {
             DockEdge.bottom => LucideIcons.chevronDown,
             DockEdge.left => LucideIcons.chevronLeft,
@@ -575,8 +575,8 @@ class _DockIconState extends State<_DockIcon> {
     }
 
     final label = window == null
-        ? 'Open ${app.title}'
-        : '${app.title} · ${window.id.value}';
+        ? desktopL10n().appOpenNamed(app.title)
+        : desktopL10n().windowNumbered(app.title, window.id.value);
     // The button creates its own semantics node. Keep its name, status and
     // long-press menu on the same control for assistive technology.
     return MergeSemantics(
@@ -587,12 +587,12 @@ class _DockIconState extends State<_DockIcon> {
           label: label,
           selected: selected,
           hint: window == null
-              ? 'Launch'
+              ? desktopL10n().appLaunch
               : window.minimized
-              ? 'Restore'
+              ? desktopL10n().windowRestore
               : window.active && !shell._launcher
-              ? 'Minimize'
-              : 'Activate',
+              ? desktopL10n().windowMinimize
+              : desktopL10n().windowActivate,
           child: SizedBox(
             width: vertical ? widget.thickness : chip + 4,
             height: vertical ? chip + 4 : widget.thickness,
@@ -710,7 +710,9 @@ class _Bell extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           DesktopIconButton(
-            label: count == 0 ? 'Notifications' : 'Notifications, $count new',
+            label: count == 0
+                ? desktopL10n().notifications
+                : desktopL10n().notificationsNew(count),
             icon: provider.doNotDisturb ?? false
                 ? LucideIcons.bellOff
                 : LucideIcons.bell,
@@ -780,7 +782,7 @@ class _Battery extends StatelessWidget {
       final low = !battery.charging && battery.level < 15;
       return Semantics(
         container: true,
-        label: 'Battery ${battery.level} %, ${battery.description}',
+        label: desktopL10n().batteryLabel(battery.level, battery.description),
         excludeSemantics: true,
         child: FluffyTooltip(
           message: battery.description,
@@ -797,7 +799,7 @@ class _Battery extends StatelessWidget {
                 ),
                 if (!iconOnly)
                   Text(
-                    '${battery.level} %',
+                    desktopL10n().batteryLevel(battery.level),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -902,44 +904,21 @@ class _ClockState extends State<_Clock> {
   }
 }
 
-const _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const _days = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
 String _time(DateTime now, bool twentyFour, {bool stacked = false}) {
   final minute = '${now.minute}'.padLeft(2, '0');
   final gap = stacked ? '\n' : ':';
   if (twentyFour) return '${'${now.hour}'.padLeft(2, '0')}$gap$minute';
   final hour = now.hour % 12;
-  final half = now.hour < 12 ? 'AM' : 'PM';
+  // The language's own AM or PM, such as SA or CH in Vietnamese.
+  final half = DateFormat('a', FluffyL10n.current.toLanguageTag()).format(now);
   return '${hour == 0 ? 12 : hour}$gap$minute${stacked ? '\n' : ' '}$half';
 }
 
 String _shortDate(DateTime now) =>
-    '${_months[now.month - 1].substring(0, 3)} ${now.day}, ${now.year}';
+    DateFormat.yMMMd(FluffyL10n.current.toLanguageTag()).format(now);
 
 String _fullDate(DateTime now) =>
-    '${_days[now.weekday - 1]}, ${_months[now.month - 1]} ${now.day}, ${now.year}';
+    DateFormat.yMMMMEEEEd(FluffyL10n.current.toLanguageTag()).format(now);
 
 /// Enlarges a floating dock icon under the pointer, within the dock.
 class _Magnify extends StatelessWidget {

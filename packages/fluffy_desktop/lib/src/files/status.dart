@@ -13,12 +13,13 @@ class _StatusBar extends StatelessWidget {
   final bool compact;
 
   String _summary() {
+    final l10n = desktopL10n();
     if (tab.place.trash) {
       final selected = tab.selectedTrash;
       if (selected.isNotEmpty) {
-        return '${selected.length} of ${_count(tab.trashed.length)} selected';
+        return l10n.filesSelectedOf(tab.trashed.length, selected.length);
       }
-      return _count(tab.trashed.length);
+      return l10n.filesItemCount(tab.trashed.length);
     }
     final selected = tab.selected;
     if (selected.isNotEmpty) {
@@ -27,15 +28,15 @@ class _StatusBar extends StatelessWidget {
           .fold<int>(0, (sum, i) => sum + (i.entry.size ?? 0));
       final hasFiles = selected.any((i) => !i.entry.folder);
       return [
-        '${selected.length} of ${_count(tab.entries.length)} selected',
+        l10n.filesSelectedOf(tab.entries.length, selected.length),
         if (hasFiles) _size(bytes),
       ].join(' · ');
     }
     final hidden = tab.hiddenCount;
     return [
-      _count(tab.entries.length),
-      if (hidden > 0) '$hidden hidden',
-      if (tab.filter.isNotEmpty) 'filtered',
+      l10n.filesItemCount(tab.entries.length),
+      if (hidden > 0) l10n.filesHiddenCount(hidden),
+      if (tab.filter.isNotEmpty) l10n.filesFiltered,
     ].join(' · ');
   }
 
@@ -84,7 +85,7 @@ class _StatusBar extends StatelessWidget {
                     ),
                     Flexible(
                       child: Text(
-                        'Read only',
+                        context.desktopL10n.filesReadOnly,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -163,11 +164,12 @@ class _OperationsChipState extends State<_OperationsChip> {
     final failed = widget.operations.any(
       (o) => o.state == OperationState.failed,
     );
+    final l10n = context.desktopL10n;
     final label = running.isEmpty
-        ? (failed ? 'Some items failed' : 'Done')
+        ? (failed ? l10n.filesSomeFailed : l10n.filesOperationsDone)
         : running.length == 1
         ? _title(running.single)
-        : '${running.length} operations';
+        : l10n.filesOperationsCount(running.length);
     final progress = running.isEmpty
         ? null
         : running.map(_fraction).fold<double>(0, (a, b) => a + b) /
@@ -203,7 +205,7 @@ class _OperationsChipState extends State<_OperationsChip> {
         ),
         child: DesktopButton(
           onPressed: _portal.toggle,
-          semanticLabel: 'File operations: $label',
+          semanticLabel: l10n.filesOperationsStatus(label),
           radius: 6,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           child: Row(
@@ -249,24 +251,38 @@ double _fraction(FileOperation operation) {
   return operation.total == 0 ? 0 : operation.done / operation.total;
 }
 
+/// What [operation] does or did, such as Copying "Report.pdf" to Pixel 9.
 String _title(FileOperation operation) {
-  final what = operation.total == 1
-      ? '"${operation.names.single}"'
-      : _count(operation.total);
-  final to = operation.targetLabel == null
-      ? ''
-      : ' to ${operation.targetLabel}';
-  return switch ((operation.kind, operation.running)) {
-    (OperationKind.copy, true) => 'Copying $what$to',
-    (OperationKind.copy, false) => 'Copied $what$to',
-    (OperationKind.move, true) => 'Moving $what$to',
-    (OperationKind.move, false) => 'Moved $what$to',
-    (OperationKind.trash, true) => 'Moving $what to the trash',
-    (OperationKind.trash, false) => 'Moved $what to the trash',
-    (OperationKind.delete || OperationKind.purge, true) => 'Deleting $what',
-    (OperationKind.delete || OperationKind.purge, false) => 'Deleted $what',
-    (OperationKind.restore, true) => 'Restoring $what',
-    (OperationKind.restore, false) => 'Restored $what',
+  final l10n = desktopL10n();
+  final step = _step(operation);
+  final target = operation.targetLabel;
+  // Only copies and moves name where the items go.
+  final to =
+      target != null &&
+      (operation.kind == OperationKind.copy ||
+          operation.kind == OperationKind.move);
+  if (operation.total == 1) {
+    final name = operation.names.single;
+    return to
+        ? l10n.filesOperationOneTo(step, name, target)
+        : l10n.filesOperationOne(step, name);
+  }
+  return to
+      ? l10n.filesOperationManyTo(step, operation.total, target)
+      : l10n.filesOperationMany(step, operation.total);
+}
+
+/// What [operation] does, and whether it still runs, as the messages'
+/// select names it. Not shown.
+String _step(FileOperation operation) {
+  final running = operation.running;
+  return switch (operation.kind) {
+    OperationKind.copy => running ? 'copying' : 'copied',
+    OperationKind.move => running ? 'moving' : 'moved',
+    OperationKind.trash => running ? 'trashing' : 'trashed',
+    OperationKind.delete ||
+    OperationKind.purge => running ? 'deleting' : 'deleted',
+    OperationKind.restore => running ? 'restoring' : 'restored',
   };
 }
 
@@ -284,10 +300,11 @@ class _OperationsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.desktopL10n;
     final secondary = TextStyle(fontSize: 12, color: palette.secondaryText);
     return Semantics(
       container: true,
-      label: 'File operations',
+      label: l10n.filesOperations,
       child: Container(
         width: 340,
         constraints: const BoxConstraints(maxHeight: 360),
@@ -311,10 +328,10 @@ class _OperationsPanel extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 10, 8, 4),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Operations',
-                      style: TextStyle(
+                      l10n.filesOperationsHeading,
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -323,7 +340,7 @@ class _OperationsPanel extends StatelessWidget {
                   if (operations.any((o) => !o.running))
                     Button(
                       variant: ButtonVariant.ghost,
-                      label: 'Clear finished',
+                      label: l10n.filesClearFinished,
                       mainAxisSize: MainAxisSize.min,
                       onPressed: onClear,
                     ),
@@ -360,10 +377,16 @@ class _OperationsPanel extends StatelessWidget {
                                     ),
                                     Text(
                                       [
-                                        '${operation.done} of ${operation.total}',
+                                        l10n.filesProgressItems(
+                                          operation.done,
+                                          operation.total,
+                                        ),
                                         if (operation.totalBytes != null &&
                                             operation.totalBytes! > 0)
-                                          '${_size(operation.bytes)} of ${_size(operation.totalBytes!)}',
+                                          l10n.filesProgressBytes(
+                                            _size(operation.bytes),
+                                            _size(operation.totalBytes!),
+                                          ),
                                         if (operation.current != null)
                                           operation.current!,
                                       ].join(' · '),
@@ -375,10 +398,15 @@ class _OperationsPanel extends StatelessWidget {
                                     Text(
                                       switch (operation.state) {
                                         OperationState.cancelled =>
-                                          'Stopped after ${_count(operation.done)}',
+                                          l10n.filesStoppedAfter(
+                                            operation.done,
+                                          ),
                                         OperationState.failed =>
-                                          "${_count(operation.failures.length)} couldn't be ${_past(operation.kind)}",
-                                        _ => 'Finished',
+                                          l10n.filesFailedSome(
+                                            _kind(operation.kind),
+                                            operation.failures.length,
+                                          ),
+                                        _ => l10n.filesFinished,
                                       },
                                       style:
                                           operation.state ==
@@ -393,7 +421,7 @@ class _OperationsPanel extends StatelessWidget {
                             ),
                             if (operation.running)
                               DesktopIconButton(
-                                label: 'Stop',
+                                label: l10n.filesStop,
                                 icon: LucideIcons.x,
                                 color: palette.secondaryText,
                                 size: 28,
@@ -402,7 +430,7 @@ class _OperationsPanel extends StatelessWidget {
                             else if (operation.failures.isNotEmpty)
                               Button(
                                 variant: ButtonVariant.ghost,
-                                label: 'Details',
+                                label: l10n.filesShowDetails,
                                 mainAxisSize: MainAxisSize.min,
                                 onPressed: () => onFailures(operation),
                               ),

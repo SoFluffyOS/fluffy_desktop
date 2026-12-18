@@ -77,7 +77,7 @@ class _AccentPicker extends StatelessWidget {
   final DesktopPreferences preferences;
   @override
   Widget build(BuildContext context) => SettingsField(
-    title: 'Accent color',
+    title: context.desktopL10n.settingsAccentColor,
     child: Wrap(
       spacing: 5,
       runSpacing: 4,
@@ -119,7 +119,9 @@ class _WallpaperPicker extends StatefulWidget {
 
 class _WallpaperPickerState extends State<_WallpaperPicker> {
   bool _choosing = false;
-  String? _problem;
+
+  /// The picture just chosen couldn't be used.
+  bool _failed = false;
 
   DesktopPreferences get prefs => widget.preferences;
 
@@ -128,7 +130,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
     if (choose == null || _choosing) return;
     setState(() {
       _choosing = true;
-      _problem = null;
+      _failed = false;
     });
     bool? taken;
     try {
@@ -139,12 +141,12 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
     if (!mounted) return;
     setState(() {
       _choosing = false;
-      if (taken == false) _problem = "That picture can't be used.";
+      if (taken == false) _failed = true;
     });
   }
 
   void _showPicture(WallpaperScope pictures) {
-    setState(() => _problem = null);
+    setState(() => _failed = false);
     if (prefs.picture != null) {
       prefs.showPicture = true;
     } else {
@@ -158,8 +160,9 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
     final palette = context.palette;
     final picked = pictures != null && prefs.showPicture;
     final count = DesktopWallpaper.values.length + (pictures == null ? 0 : 1);
+    final l10n = context.desktopL10n;
     return SettingsField(
-      title: 'Wallpaper',
+      title: l10n.settingsWallpaper,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -180,7 +183,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
                       dark: prefs.dark,
                       selected: !picked && wallpaper == prefs.wallpaper,
                       onTap: () {
-                        setState(() => _problem = null);
+                        setState(() => _failed = false);
                         prefs.wallpaper = wallpaper;
                       },
                     ),
@@ -214,7 +217,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
                   ),
                 if (pictures.choose != null)
                   _SmallChoice(
-                    label: 'Choose another',
+                    label: l10n.settingsChooseAnother,
                     icon: LucideIcons.imageUp,
                     selected: false,
                     onTap: _choosing ? null : () => _choose(pictures),
@@ -222,13 +225,14 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
               ],
             ),
           ],
-          if (_problem ?? _hint(pictures) case final text?) ...[
+          if ((_failed ? l10n.settingsPictureUnusable : null) ?? _hint(pictures)
+              case final text?) ...[
             const SizedBox(height: 8),
             Text(
               text,
               style: TextStyle(
                 fontSize: 12,
-                color: _problem == null ? palette.secondaryText : palette.error,
+                color: _failed ? palette.error : palette.secondaryText,
               ),
             ),
           ],
@@ -241,7 +245,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
     if (pictures == null || pictures.choose != null || prefs.picture != null) {
       return null;
     }
-    return 'To use a picture, open it in Files and choose Set as wallpaper.';
+    return context.desktopL10n.settingsPictureHint;
   }
 }
 
@@ -271,7 +275,9 @@ class _PictureButton extends StatelessWidget {
     );
     return Semantics(
       selected: selected,
-      label: picture == null ? 'Choose a picture' : 'Picture',
+      label: picture == null
+          ? context.desktopL10n.settingsChoosePicture
+          : context.desktopL10n.settingsPicture,
       excludeSemantics: true,
       button: true,
       child: SizedBox(
@@ -327,7 +333,9 @@ class _PictureButton extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(
-                picture == null ? 'Picture…' : 'Picture',
+                picture == null
+                    ? context.desktopL10n.settingsPictureMore
+                    : context.desktopL10n.settingsPicture,
                 style: TextStyle(
                   fontSize: 12,
                   color: selected ? colors.primary : colors.secondaryText,
@@ -564,11 +572,11 @@ class _DockSize extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _SizeSlider(
-    title: 'Dock size',
+    title: context.desktopL10n.settingsDockSize,
     value: preferences.dockSize,
     range: DesktopPreferences.dockSizes,
     step: 4,
-    label: (v) => '${v.round()} px',
+    label: (v) => context.desktopL10n.pixels(v.round()),
     onChanged: (v) => preferences.dockSize = v,
   );
 }
@@ -581,12 +589,13 @@ class _IndicatorLength extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _SizeSlider(
-    title: 'Open app mark',
+    title: context.desktopL10n.settingsIndicator,
     value: preferences.indicator,
     range: DesktopPreferences.indicators,
     step: 2,
-    label: (v) =>
-        v <= DesktopPreferences.indicators.min ? 'Dot' : '${v.round()} px',
+    label: (v) => v <= DesktopPreferences.indicators.min
+        ? context.desktopL10n.settingsIndicatorDot
+        : context.desktopL10n.pixels(v.round()),
     onChanged: (v) => preferences.indicator = v,
   );
 }

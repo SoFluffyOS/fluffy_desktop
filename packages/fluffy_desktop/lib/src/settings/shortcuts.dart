@@ -6,7 +6,7 @@ class _ShortcutProfiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SettingsField(
-    title: 'Keymap profile',
+    title: context.desktopL10n.shortcutsProfile,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -25,8 +25,8 @@ class _ShortcutProfiles extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           keys.profile == ShortcutProfile.standard
-              ? 'Use letters and numbers. Select any command to edit it.'
-              : 'Use the arrow keys for snapping and Page Up or Page Down for switching.',
+              ? context.desktopL10n.shortcutsStandardHint
+              : context.desktopL10n.shortcutsNavigationHint,
           style: TextStyle(fontSize: 12, color: context.palette.secondaryText),
         ),
       ],
@@ -37,10 +37,10 @@ class _ShortcutProfiles extends StatelessWidget {
 /// What the recorder edits: one desktop or app command's shortcut.
 class _Binding {
   const _Binding({
-    required this.title,
+    required this._title,
     required this.current,
     required this.fallback,
-    required this.prompt,
+    this.app,
     required this.chordOf,
     required this.describe,
     required this.problem,
@@ -56,21 +56,12 @@ class _Binding {
 
   factory _Binding.desktop(DesktopKeymap keys, DesktopCommand command) =>
       _Binding(
-        title: command.label,
+        title: () => command.label,
         current: keys.binding(command),
         fallback: command.defaultBinding(keys.profile),
-        prompt: 'Press a shortcut with Ctrl or Alt, or a function key, or choose one below.',
         chordOf: DesktopKeymap.chord,
         describe: DesktopKeymap.describe,
-        problem: (chord) {
-          if (DesktopKeymap.reserved(chord)) {
-            return 'Reserved shortcut. Choose another combination.';
-          }
-          return switch (keys.owner(chord, except: command)) {
-            final other? => 'Already used by $other',
-            null => null,
-          };
-        },
+        problem: (chord) => keys.problem(command, chord),
         apply: (chord) {
           if (chord == null) {
             keys.unbind(command);
@@ -79,7 +70,7 @@ class _Binding {
           return keys.assign(command, chord);
         },
         choices: DesktopKeymap.choices,
-        ownerOf: (chord) => keys.owner(chord),
+        ownerOf: (chord) => keys.owner(chord)?.name,
         reserved: DesktopKeymap.reserved,
         release: keys.release,
       );
@@ -89,12 +80,12 @@ class _Binding {
     AppShortcuts app,
     AppShortcut command,
   ) => _Binding(
-    title: command.label,
+    title: () => command.label,
     current: keys.appBindings(command).firstOrNull,
     fallback: command.defaults.isEmpty
         ? null
         : KeyChords.normalize(command.defaults.first),
-    prompt: 'Press a shortcut or choose one below.',
+    app: app,
     chordOf: KeyChords.of,
     bindings: () => keys.appBindings(command),
     add: (chord) => keys.addApp(app, command, chord),
@@ -115,14 +106,19 @@ class _Binding {
     release: keys.release,
   );
 
-  final String title;
+  /// The command's name, looked up each time it shows.
+  final String Function() _title;
+  String get title => _title();
   final String? current, fallback;
-  final String prompt;
+
+  /// The app whose command is being edited, or null for a desktop
+  /// command.
+  final AppShortcuts? app;
   final String? Function(KeyEvent event) chordOf;
   final String Function(String chord) describe;
 
   /// Why a chord can't be used, or null when it can.
-  final String? Function(String chord) problem;
+  final ShortcutProblem? Function(String chord) problem;
 
   /// Sets the shortcut, or takes it away for null. False when refused.
   final bool Function(String? chord) apply;
@@ -159,7 +155,9 @@ class _ShortcutRow extends StatelessWidget {
     final colors = context.palette;
     final title = binding().title;
     return Semantics(
-      hint: custom ? 'Edit custom shortcut' : 'Edit shortcut',
+      hint: custom
+          ? context.desktopL10n.shortcutsEditCustom
+          : context.desktopL10n.shortcutsEdit,
       child: DesktopButton(
         onPressed: () => DialogCard.show<void>(
           context,
@@ -251,23 +249,24 @@ class _ResetShortcuts extends StatelessWidget {
     final selected = keys.profile;
     final reset = await DialogCard.show<bool>(
       context,
-      builder: (context) => DesktopDialog(
-        title: 'Reset shortcuts?',
-        actions: DialogActions(
-          cancel: DialogActions.button(
-            label: 'Cancel',
-            onPressed: () => Navigator.pop(context, false),
+      builder: (context) {
+        final l10n = context.desktopL10n;
+        return DesktopDialog(
+          title: l10n.shortcutsResetTitle,
+          actions: DialogActions(
+            cancel: DialogActions.button(
+              label: l10n.cancel,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            primary: DialogActions.button(
+              label: l10n.settingsReset,
+              isPrimary: true,
+              onPressed: () => Navigator.pop(context, true),
+            ),
           ),
-          primary: DialogActions.button(
-            label: 'Reset',
-            isPrimary: true,
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ),
-        child: Text(
-          'Remove your changes to the ${selected.label} profile and to app shortcuts. Other profiles keep their shortcuts.',
-        ),
-      ),
+          child: Text(l10n.shortcutsResetBody(selected.label)),
+        );
+      },
     );
     if (reset == true && context.mounted && selected == keys.profile) {
       keys.reset();
@@ -288,7 +287,7 @@ class _ResetShortcuts extends StatelessWidget {
             ? () => _confirm(context)
             : null,
         icon: const Icon(LucideIcons.rotateCcw, size: 16),
-        label: 'Reset shortcuts',
+        label: context.desktopL10n.shortcutsReset,
       ),
     ),
   );
@@ -304,7 +303,7 @@ class _Recorder extends StatefulWidget {
 class _RecorderState extends State<_Recorder> {
   _Binding get binding => widget.binding;
   late String? _pending = binding.current;
-  String? _error;
+  ShortcutProblem? _error;
   bool _changed = false;
 
   void _capture(String? candidate) {
@@ -391,6 +390,7 @@ class _RecorderState extends State<_Recorder> {
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
+    final l10n = context.desktopL10n;
     return Focus(
       autofocus: true,
       onKeyEvent: _record,
@@ -398,17 +398,17 @@ class _RecorderState extends State<_Recorder> {
         title: binding.title,
         actions: DialogActions(
           cancel: DialogActions.button(
-            label: 'Cancel',
+            label: l10n.cancel,
             onPressed: () => Navigator.pop(context),
           ),
           secondary: binding.add == null || _all.isEmpty
               ? null
               : DialogActions.button(
-                  label: 'Add',
+                  label: l10n.shortcutsAdd,
                   onPressed: _canAdd ? _add : null,
                 ),
           primary: DialogActions.button(
-            label: 'Apply',
+            label: l10n.shortcutsApply,
             isPrimary: true,
             onPressed: _changed ? _apply : null,
           ),
@@ -418,7 +418,11 @@ class _RecorderState extends State<_Recorder> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _all.isEmpty ? binding.prompt : 'Press a shortcut. Apply makes it the only one, Add keeps the others.',
+              _all.isNotEmpty
+                  ? l10n.shortcutsPromptMany
+                  : binding.app == null
+                  ? l10n.shortcutsPromptDesktop
+                  : l10n.shortcutsPromptApp,
               style: TextStyle(color: colors.secondaryText, fontSize: 13),
             ),
             if (binding.remove != null && _all.isNotEmpty) ...[
@@ -447,7 +451,7 @@ class _RecorderState extends State<_Recorder> {
               ),
               alignment: Alignment.center,
               child: _pending == null
-                  ? const Text('Unassigned')
+                  ? Text(l10n.shortcutsUnassigned)
                   : ShortcutCaps(binding.describe(_pending!)),
             ),
             if (_error != null)
@@ -459,7 +463,7 @@ class _RecorderState extends State<_Recorder> {
                       child: Semantics(
                         liveRegion: true,
                         child: Text(
-                          _error!,
+                          _error!.message(within: binding.app),
                           style: TextStyle(fontSize: 13, color: colors.error),
                         ),
                       ),
@@ -468,14 +472,14 @@ class _RecorderState extends State<_Recorder> {
                       Button(
                         variant: ButtonVariant.ghost,
                         onPressed: _moveHere,
-                        label: 'Move it here',
+                        label: l10n.shortcutsMoveHere,
                       ),
                   ],
                 ),
               ),
             const SizedBox(height: 8),
             DesktopMenuButton(
-              label: 'Choose shortcut',
+              label: l10n.shortcutsChoose,
               color: colors.primary,
               entries: () => [
                 for (final chord in binding.choices)
@@ -486,12 +490,12 @@ class _RecorderState extends State<_Recorder> {
                     onSelected: () => _capture(chord),
                   ),
               ],
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(LucideIcons.keyboard, size: 18),
-                  SizedBox(width: 8),
-                  Expanded(child: Text('Choose shortcut')),
-                  Icon(LucideIcons.chevronDown, size: 18),
+                  const Icon(LucideIcons.keyboard, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(l10n.shortcutsChoose)),
+                  const Icon(LucideIcons.chevronDown, size: 18),
                 ],
               ),
             ),
@@ -503,12 +507,12 @@ class _RecorderState extends State<_Recorder> {
                 Button(
                   variant: ButtonVariant.ghost,
                   onPressed: _pending == null ? null : () => _capture(null),
-                  label: 'Unassign',
+                  label: l10n.shortcutsUnassign,
                 ),
                 Button(
                   variant: ButtonVariant.ghost,
                   onPressed: () => _capture(binding.fallback),
-                  label: 'Use default',
+                  label: l10n.shortcutsUseDefault,
                 ),
               ],
             ),
@@ -540,7 +544,7 @@ class _HeldShortcut extends StatelessWidget {
         children: [
           ShortcutCaps(label),
           DesktopIconButton(
-            label: 'Remove $label',
+            label: context.desktopL10n.shortcutsRemove(label),
             icon: LucideIcons.x,
             size: 28,
             color: colors.secondaryText,
@@ -572,6 +576,7 @@ class _ShortcutConflicts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
+    final l10n = context.desktopL10n;
     return Semantics(
       container: true,
       liveRegion: true,
@@ -592,9 +597,7 @@ class _ShortcutConflicts extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    conflicts.length == 1
-                        ? 'A shortcut runs two commands'
-                        : '${conflicts.length} shortcuts run more than one command',
+                    l10n.shortcutsConflictsTitle(conflicts.length),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -610,8 +613,10 @@ class _ShortcutConflicts extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${KeyChords.describe(conflict.chord)}: '
-                        '${conflict.owners.join(' and ')}',
+                        l10n.shortcutsConflictLine(
+                          KeyChords.describe(conflict.chord),
+                          FluffyL10n.join(conflict.owners.map((o) => o.name)),
+                        ),
                         style: TextStyle(
                           fontSize: 13,
                           color: colors.secondaryText,
@@ -620,7 +625,7 @@ class _ShortcutConflicts extends StatelessWidget {
                     ),
                     Button(
                       variant: ButtonVariant.ghost,
-                      label: 'Change',
+                      label: l10n.shortcutsChange,
                       onPressed: () => DialogCard.show<void>(
                         context,
                         builder: (_) => _Recorder(binding: _change(conflict)),

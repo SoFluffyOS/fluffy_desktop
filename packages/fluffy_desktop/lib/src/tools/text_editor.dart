@@ -4,17 +4,22 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import '../l10n.dart';
+
 /// A private, in-memory draft. Give each open window its own editor.
 /// [initialText] is only read when the editor first mounts.
 class DesktopTextEditor extends StatefulWidget {
   const DesktopTextEditor({
     super.key,
     this.initialText = '',
-    this.title = 'Quick note',
+    this.title,
     this.onNew,
   });
   final String initialText;
-  final String title;
+
+  /// Names the draft in its toolbar. Defaults to Quick note, in the
+  /// language on screen.
+  final String? title;
   final VoidCallback? onNew;
 
   @override
@@ -75,7 +80,10 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     super.dispose();
   }
 
+  String get _title => widget.title ?? context.desktopL10n.editorQuickNote;
+
   Widget _toolbar(DesktopPalette colors, double width) {
+    final l10n = context.desktopL10n;
     Widget action(String label, IconData icon, VoidCallback? callback) =>
         DesktopIconButton(label: label, icon: icon, onPressed: callback);
 
@@ -96,7 +104,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
             ],
             Expanded(
               child: Text(
-                widget.title,
+                _title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -111,12 +119,12 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   action(
-                    'Undo',
+                    l10n.editorUndo,
                     LucideIcons.undo2,
                     state.canUndo ? _undo.undo : null,
                   ),
                   action(
-                    'Redo',
+                    l10n.editorRedo,
                     LucideIcons.redo2,
                     state.canRedo ? _undo.redo : null,
                   ),
@@ -124,14 +132,14 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
               ),
             ),
             DesktopMenuButton(
-              label: 'Text size',
+              label: l10n.editorTextSize,
               icon: LucideIcons.aLargeSmall,
               entries: () => [
-                for (final (size, name) in const [
-                  (14.0, 'Small'),
-                  (16.0, 'Default'),
-                  (19.0, 'Large'),
-                  (23.0, 'Extra large'),
+                for (final (size, name) in [
+                  (14.0, l10n.editorSizeSmall),
+                  (16.0, l10n.editorSizeDefault),
+                  (19.0, l10n.editorSizeLarge),
+                  (23.0, l10n.editorSizeExtraLarge),
                 ])
                   MenuEntry(
                     label: name,
@@ -141,7 +149,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
               ],
             ),
             if (widget.onNew != null)
-              action('New note', LucideIcons.plus, widget.onNew),
+              action(l10n.editorNewNote, LucideIcons.plus, widget.onNew),
           ],
         ),
       ),
@@ -153,10 +161,10 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     builder: (context, text, _) {
       final words = RegExp(r'\S+').allMatches(text).length;
       final letters = text.characters.length;
+      final l10n = context.desktopL10n;
       final stats = [
-        '$words ${words == 1 ? 'word' : 'words'}',
-        if (width >= 390)
-          '$letters ${letters == 1 ? 'character' : 'characters'}',
+        l10n.editorWords(words),
+        if (width >= 390) l10n.editorCharacters(letters),
       ];
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -180,9 +188,9 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
               ),
               Icon(LucideIcons.info, color: colors.secondaryText, size: 15),
               const SizedBox(width: 5),
-              const FluffyTooltip(
-                message: 'Closing this window clears the draft.',
-                child: Text('In memory'),
+              FluffyTooltip(
+                message: l10n.editorInMemoryHint,
+                child: Text(l10n.editorInMemory),
               ),
             ],
           ),
@@ -211,14 +219,14 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                   vertical: box.maxHeight < 145 ? 0 : 14,
                 ),
                 child: Semantics(
-                  label: widget.title,
+                  label: _title,
                   child: DesktopTextArea(
                     controller: _text,
                     focusNode: _focus,
                     undoController: _undo,
                     scrollController: _scroll,
                     expands: true,
-                    hint: 'Start writing…',
+                    hint: context.desktopL10n.editorHint,
                     style: TextStyle(fontSize: _fontSize, height: 1.55),
                   ),
                 ),

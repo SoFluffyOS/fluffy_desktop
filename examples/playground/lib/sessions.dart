@@ -61,6 +61,9 @@ sealed class DemoSession implements ApplicationProvider {
       controller: desktop,
       preferences: preferences,
       allowNotifications: true,
+      // Two sessions share one app root, which follows the system's
+      // language.
+      allowLanguage: false,
     ),
     islands: true,
   );

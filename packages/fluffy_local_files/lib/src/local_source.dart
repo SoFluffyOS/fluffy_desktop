@@ -14,7 +14,8 @@ import 'trash.dart';
 class LocalFileSource extends FileSource {
   LocalFileSource({
     required this.id,
-    required this.label,
+    required this._label,
+    this._labelOf,
     required String rootPath,
     this.kind = SourceKind.device,
     this.places = const [],
@@ -24,8 +25,14 @@ class LocalFileSource extends FileSource {
 
   @override
   final SourceId id;
+
+  final String _label;
+  final String Function()? _labelOf;
+
+  /// The source's name: [labelOf]'s answer when one was given, looked up
+  /// each time so a translated name follows the language, else `label`.
   @override
-  final String label;
+  String get label => _labelOf?.call() ?? _label;
   @override
   final SourceKind kind;
   @override

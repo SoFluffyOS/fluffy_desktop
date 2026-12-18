@@ -14,7 +14,7 @@ Future<bool> _confirm(
       maxWidth: 440,
       actions: DialogActions(
         cancel: DialogActions.button(
-          label: 'Cancel',
+          label: context.desktopL10n.cancel,
           onPressed: () => Navigator.pop(context, false),
         ),
         primary: DialogActions.button(
@@ -38,7 +38,7 @@ void _notice(BuildContext context, String message) {
         maxWidth: 420,
         actions: DialogActions(
           primary: DialogActions.button(
-            label: 'OK',
+            label: context.desktopL10n.ok,
             isPrimary: true,
             onPressed: () => Navigator.pop(context),
           ),
@@ -52,72 +52,74 @@ void _notice(BuildContext context, String message) {
   );
 }
 
-Future<void> _showFailures(
-  BuildContext context,
-  FileOperation operation,
-) => DialogCard.show<void>(
-  context,
-  builder: (context) => DesktopDialog(
-    title: operation.failures.length == operation.total
-        ? "Couldn't ${_verb(operation.kind)} ${operation.total == 1 ? '"${operation.names.single}"' : 'the items'}"
-        : "${_count(operation.failures.length)} couldn't be ${_past(operation.kind)}",
-    maxWidth: 480,
-    actions: DialogActions(
-      primary: DialogActions.button(
-        label: 'OK',
-        isPrimary: true,
-        onPressed: () => Navigator.pop(context),
-      ),
-    ),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 260),
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          for (final failure in operation.failures)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    failure.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+Future<void> _showFailures(BuildContext context, FileOperation operation) =>
+    DialogCard.show<void>(
+      context,
+      builder: (context) => DesktopDialog(
+        title: _failureTitle(operation),
+        maxWidth: 480,
+        actions: DialogActions(
+          primary: DialogActions.button(
+            label: context.desktopL10n.ok,
+            isPrimary: true,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 260),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final failure in operation.failures)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        failure.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        _problemText(
+                          failure.problem,
+                          name: failure.name,
+                          source: operation.targetLabel,
+                        ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.palette.secondaryText,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    _problemText(
-                      failure.problem,
-                      name: failure.name,
-                      source: operation.targetLabel,
-                    ),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.palette.secondaryText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
+                ),
+            ],
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
-String _verb(OperationKind kind) => switch (kind) {
+/// What went wrong with [operation], as a heading: the one item or all of
+/// them couldn't be handled, or some of them.
+String _failureTitle(FileOperation operation) {
+  final l10n = desktopL10n();
+  final kind = _kind(operation.kind);
+  if (operation.failures.length < operation.total) {
+    return l10n.filesFailedSome(kind, operation.failures.length);
+  }
+  return operation.total == 1
+      ? l10n.filesFailedOne(kind, operation.names.single)
+      : l10n.filesFailedAll(kind);
+}
+
+/// [kind] as the messages' select names it. Not shown.
+String _kind(OperationKind kind) => switch (kind) {
   OperationKind.copy => 'copy',
   OperationKind.move => 'move',
-  OperationKind.trash => 'move to the trash',
+  OperationKind.trash => 'trash',
   OperationKind.delete || OperationKind.purge => 'delete',
   OperationKind.restore => 'restore',
-};
-
-String _past(OperationKind kind) => switch (kind) {
-  OperationKind.copy => 'copied',
-  OperationKind.move => 'moved',
-  OperationKind.trash => 'moved to the trash',
-  OperationKind.delete || OperationKind.purge => 'deleted',
-  OperationKind.restore => 'restored',
 };
 
 Future<ConflictAnswer?> _askConflict(
@@ -216,10 +218,11 @@ class _ConflictDialogState extends State<_ConflictDialog> {
         incoming != null && there != null && incoming.isAfter(there);
     final thereNewer =
         incoming != null && there != null && there.isAfter(incoming);
+    final l10n = context.desktopL10n;
     return DesktopDialog(
       title: entry.folder && conflict.merge
-          ? 'A folder named "${entry.name}" is already here'
-          : 'An item named "${entry.name}" is already here',
+          ? l10n.filesConflictFolder(entry.name)
+          : l10n.filesConflictItem(entry.name),
       maxWidth: 500,
       actions: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,7 +230,7 @@ class _ConflictDialogState extends State<_ConflictDialog> {
         children: [
           DesktopButton(
             onPressed: () => setState(() => _forAll = !_forAll),
-            semanticLabel: 'Do this for all conflicts',
+            semanticLabel: l10n.filesConflictForAll,
             radius: 6,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Semantics(
@@ -256,10 +259,10 @@ class _ConflictDialogState extends State<_ConflictDialog> {
                           )
                         : null,
                   ),
-                  const Text(
-                    'Do this for all conflicts',
+                  Text(
+                    l10n.filesConflictForAll,
                     semanticsLabel: '',
-                    style: TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 13),
                   ),
                 ],
               ),
@@ -271,19 +274,19 @@ class _ConflictDialogState extends State<_ConflictDialog> {
             runSpacing: 8,
             children: [
               DialogActions.button(
-                label: 'Cancel',
+                label: l10n.cancel,
                 onPressed: () => Navigator.pop(context),
               ),
               DialogActions.button(
-                label: 'Skip',
+                label: l10n.filesSkip,
                 onPressed: () => _answer(ConflictChoice.skip),
               ),
               DialogActions.button(
-                label: 'Keep both',
+                label: l10n.filesKeepBoth,
                 onPressed: () => _answer(ConflictChoice.keepBoth),
               ),
               DialogActions.button(
-                label: conflict.merge ? 'Merge' : 'Replace',
+                label: conflict.merge ? l10n.filesMerge : l10n.filesReplace,
                 isPrimary: true,
                 onPressed: () => _answer(ConflictChoice.replace),
               ),
@@ -296,18 +299,21 @@ class _ConflictDialogState extends State<_ConflictDialog> {
         spacing: 10,
         children: [
           Text(
-            conflict.merge
-                ? 'Merging puts the items of both folders together. Files with the same name are asked about one by one.'
-                : 'Replacing moves the item that is there now to the trash when it can.',
+            conflict.merge ? l10n.filesMergeHint : l10n.filesReplaceHint,
             style: TextStyle(fontSize: 13, color: palette.secondaryText),
           ),
           if (existing != null)
             Row(
               spacing: 8,
               children: [
-                _side(incomingNewer ? 'Incoming · newer' : 'Incoming', entry),
                 _side(
-                  thereNewer ? 'Already here · newer' : 'Already here',
+                  incomingNewer ? l10n.filesIncomingNewer : l10n.filesIncoming,
+                  entry,
+                ),
+                _side(
+                  thereNewer
+                      ? l10n.filesAlreadyHereNewer
+                      : l10n.filesAlreadyHere,
                   existing,
                 ),
               ],

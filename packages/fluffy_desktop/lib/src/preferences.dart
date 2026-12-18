@@ -2,38 +2,47 @@ import 'dart:convert';
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show BoxFit;
 
 import 'files/shortcuts.dart';
+import 'l10n.dart';
 
 /// What the dock does when a window covers it.
 enum DockBehavior {
   /// Attaches to its edge as a slim strip with smaller icons.
-  shrink('Shrink to the edge'),
+  shrink,
 
   /// Hides until the pointer reaches its edge.
-  hide('Hide until the pointer reaches the edge'),
+  hide,
 
   /// Stays where it floats, and windows go over it.
-  overlap('Let windows go over it'),
+  overlap,
 
   /// Stays a slim strip on its edge, covered or not.
-  docked('Keep it docked');
+  docked;
 
-  const DockBehavior(this.label);
-  final String label;
+  String get label => switch (this) {
+    shrink => desktopL10n().prefsDockShrink,
+    hide => desktopL10n().prefsDockHide,
+    overlap => desktopL10n().prefsDockOverlap,
+    docked => desktopL10n().prefsDockDocked,
+  };
 }
 
 /// The screen edge the dock sits on.
 enum DockEdge {
-  bottom('Bottom'),
-  left('Left'),
-  right('Right');
+  bottom,
+  left,
+  right;
 
-  const DockEdge(this.label);
-  final String label;
+  String get label => switch (this) {
+    bottom => desktopL10n().prefsEdgeBottom,
+    left => desktopL10n().prefsEdgeLeft,
+    right => desktopL10n().prefsEdgeRight,
+  };
 
   /// Whether the dock runs down the side of the screen.
   bool get vertical => this != bottom;
@@ -41,24 +50,30 @@ enum DockEdge {
 
 /// How long the strip is while the dock is attached to its edge.
 enum DockedStyle {
-  fit('Fit the icons'),
-  full('Full length of the edge');
+  fit,
+  full;
 
-  const DockedStyle(this.label);
-  final String label;
+  String get label => switch (this) {
+    fit => desktopL10n().prefsDockedFit,
+    full => desktopL10n().prefsDockedFull,
+  };
 }
 
 /// How a picture wallpaper takes the screen.
 enum WallpaperFit {
   /// Covers the whole screen, cutting off what doesn't fit.
-  fill('Fill', BoxFit.cover),
+  fill(BoxFit.cover),
 
   /// Shows all of the picture, with the wallpaper's colors beside it.
-  fit('Fit', BoxFit.contain);
+  fit(BoxFit.contain);
 
-  const WallpaperFit(this.label, this.boxFit);
-  final String label;
+  const WallpaperFit(this.boxFit);
   final BoxFit boxFit;
+
+  String get label => switch (this) {
+    fill => desktopL10n().prefsWallpaperFill,
+    fit => desktopL10n().prefsWallpaperFit,
+  };
 }
 
 /// Desktop appearance, dock and keymap preferences. A host can retain a
@@ -117,6 +132,7 @@ class DesktopPreferences extends ChangeNotifier {
   bool _glassWindows = true;
   bool _singleClick = false;
   bool _expandOnGo = false;
+  String _language = FluffyL10n.system;
 
   DesktopStyle get style =>
       DesktopStyle(dark: _dark, accent: _accent.color(_dark));
@@ -325,6 +341,16 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The language the desktop shows: [FluffyL10n.system], or a tag from
+  /// [FluffyL10n.languages]. Anything else follows the system.
+  String get language => _language;
+  set language(String value) {
+    final tag = FluffyL10n.language(value)?.tag ?? FluffyL10n.system;
+    if (tag == _language) return;
+    _language = tag;
+    notifyListeners();
+  }
+
   /// Whether one click opens a file or folder, rather than two.
   bool get singleClick => _singleClick;
   set singleClick(bool value) {
@@ -383,6 +409,7 @@ class DesktopPreferences extends ChangeNotifier {
       'spacing': spacing,
       'glass': glassWindows,
     },
+    'language': language,
     'single_click': singleClick,
     'expand_on_go': expandOnGo,
     'unpinned': _unpinned.map((id) => id.value).toList(),
@@ -419,6 +446,9 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['translucent'] case bool glass) _translucent = glass;
       if (json['look'] case Map look) _restoreLook(look);
       if (json['picture'] case Map picture) _restorePicture(picture);
+      if (json['language'] case String tag) {
+        _language = FluffyL10n.language(tag)?.tag ?? FluffyL10n.system;
+      }
       if (json['single_click'] case bool single) _singleClick = single;
       if (json['expand_on_go'] case bool expand) _expandOnGo = expand;
       _accent =

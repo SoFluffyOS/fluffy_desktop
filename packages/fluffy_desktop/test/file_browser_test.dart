@@ -44,6 +44,7 @@ void main() {
     bool expandOnGo = false,
     Future<bool> Function(Uint8List bytes)? useWallpaper,
     DesktopKeymap? keymap,
+    String language = 'system',
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -66,6 +67,7 @@ void main() {
     }
     await t.pumpWidget(
       DesktopApp(
+        language: language,
         home: DesktopLookScope(
           look: look,
           child: FileOpenScope(
@@ -215,6 +217,29 @@ void main() {
     keymap.unbindApp(FileShortcuts.back);
     await settle(t);
     expect(findTooltip('Back'), findsOneWidget);
+  });
+
+  testWidgets('Files speaks the language on screen', (t) async {
+    phone.places = const [
+      FilePlace(
+        'Documents',
+        ResourceId('/Documents'),
+        icon: PlaceIcon.documents,
+      ),
+      FilePlace('DCIM', ResourceId('/Pictures'), icon: PlaceIcon.pictures),
+    ];
+    await mount(t, language: 'vi');
+    expect(find.text('Tài liệu'), findsOneWidget, reason: 'a known folder');
+    expect(find.text('DCIM'), findsOneWidget, reason: 'a name of its own');
+    expect(find.text('Thư mục mới'), findsOneWidget, reason: 'the toolbar');
+    expect(find.text('4 mục · 1 mục ẩn'), findsOneWidget);
+    expect(findTooltip('Quay lại (Alt+Left)'), findsOneWidget);
+    expect(item('Notes.txt'), findsOneWidget, reason: 'names stay');
+
+    await click(t, item('Notes.txt'));
+    expect(find.text('Đã chọn 1/4 mục · 23 B'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.delete]);
+    expect(find.text('Hoàn tác chuyển vào thùng rác'), findsOneWidget);
   });
 
   testWidgets('new folder and rename edit names in place', (t) async {
@@ -404,7 +429,7 @@ void main() {
 
   testWidgets('a phone width uses a tab button and touch selection', (t) async {
     await mount(t, size: const Size(390, 760), density: FluffyDensity.touch);
-    expect(find.bySemanticsLabel('1 tabs'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 tab'), findsOneWidget);
     expect(find.text('Phone'), findsWidgets);
     final at = t.getRect(item('Notes.txt'));
     await t.longPress(item('Notes.txt'));

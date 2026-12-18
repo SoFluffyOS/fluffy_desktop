@@ -79,7 +79,7 @@ class _FileTab extends ChangeNotifier {
   int get hiddenCount => settings.showHidden ? 0 : _hidden;
 
   String get title {
-    if (place.trash) return 'Trash';
+    if (place.trash) return desktopL10n().filesTrash;
     if (_trail.isNotEmpty) return _trail.last.name;
     return place.folder == source.root ? source.label : '…';
   }

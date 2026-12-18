@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:flutter/foundation.dart';
 
+import '../l10n.dart';
+
 part 'file_operations.dart';
 
 /// An item together with the source it belongs to.
@@ -55,15 +57,27 @@ class SourceStatus {
   const SourceStatus.ready()
     : state = SourceState.ready,
       fix = null,
-      fixLabel = null;
-  const SourceStatus.needsAccess({this.fix, this.fixLabel = 'Allow access'})
+      _fixLabel = null;
+
+  /// [fixLabel] names the button that runs [fix]; Allow access by default.
+  const SourceStatus.needsAccess({this.fix, this._fixLabel})
     : state = SourceState.needsAccess;
-  const SourceStatus.disconnected({this.fix, this.fixLabel = 'Reconnect'})
+
+  /// [fixLabel] names the button that runs [fix]; Reconnect by default.
+  const SourceStatus.disconnected({this.fix, this._fixLabel})
     : state = SourceState.disconnected;
 
   final SourceState state;
   final VoidCallback? fix;
-  final String? fixLabel;
+  final String? _fixLabel;
+
+  /// The host's name for [fix], or the desktop's own in the language on
+  /// screen. Null while the source is ready.
+  String? get fixLabel => switch (state) {
+    SourceState.ready => null,
+    SourceState.needsAccess => _fixLabel ?? desktopL10n().filesAllowAccess,
+    SourceState.disconnected => _fixLabel ?? desktopL10n().filesReconnect,
+  };
 
   bool get ready => state == SourceState.ready;
 }

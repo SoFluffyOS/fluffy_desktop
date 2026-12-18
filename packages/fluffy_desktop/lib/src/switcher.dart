@@ -58,7 +58,7 @@ class _Switcher extends StatelessWidget {
           color: const Color(0x42000000),
           dismissible: true,
           onDismiss: () => shell._endSwitch(cancel: true),
-          semanticsLabel: 'Cancel switching',
+          semanticsLabel: desktopL10n().switcherCancel,
         ),
         Center(
           child: Padding(
@@ -111,7 +111,7 @@ class _Switcher extends StatelessWidget {
 
 /// Hold Ctrl + Shift, press Y to move · E goes back · Release to switch.
 String _switchHint(DesktopKeymap keys) {
-  const fallback = 'Release to switch   ·   Esc to cancel';
+  final fallback = desktopL10n().switcherKeys;
   final next = keys.binding(DesktopCommand.cycle)?.split('+');
   final back = keys.binding(DesktopCommand.previous)?.split('+');
   if (next == null || next.length < 2) return fallback;
@@ -132,9 +132,9 @@ String _switchHint(DesktopKeymap keys) {
       ? describe([back.last])
       : describe(back);
   return [
-    'Hold ${describe(hold)}, press ${describe([next.last])} to move',
-    if (previous != null) '$previous goes back',
-    'Release to switch',
+    desktopL10n().switcherHold(describe(hold), describe([next.last])),
+    if (previous != null) desktopL10n().switcherBack(previous),
+    desktopL10n().switcherRelease,
   ].join('  ·  ');
 }
 
@@ -147,7 +147,7 @@ class _WindowName extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = window.app;
     final fallback = app.multiple
-        ? '${app.title} · Window ${window.id.value}'
+        ? desktopL10n().windowNumberedLong(app.title, window.id.value)
         : app.title;
     final title = window.surface?.title;
     Widget text(String value) => Text(
@@ -160,8 +160,11 @@ class _WindowName extends StatelessWidget {
     if (title == null) return text(fallback);
     return ValueListenableBuilder(
       valueListenable: title,
-      builder: (context, value, _) =>
-          text(value.trim().isEmpty ? fallback : '${app.title} — $value'),
+      builder: (context, value, _) => text(
+        value.trim().isEmpty
+            ? fallback
+            : desktopL10n().windowTitled(app.title, value),
+      ),
     );
   }
 }
@@ -189,7 +192,7 @@ class _SwitchTile extends StatelessWidget {
     }
     final palette = context.palette;
     final label = window.app.multiple
-        ? '${window.app.title} · ${window.id.value}'
+        ? desktopL10n().windowNumbered(window.app.title, window.id.value)
         : window.app.title;
     return Semantics(
       selected: selected,

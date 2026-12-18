@@ -3,10 +3,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
-const newTab = AppShortcut('files.newTab', 'New tab', ['ctrl+t', 'alt+t']);
-const rename = AppShortcut('files.rename', 'Rename', ['f2']);
-const filter = AppShortcut('files.filter', 'Filter', ['ctrl+f']);
-const files = AppShortcuts('Files', [newTab, rename, filter]);
+String _newTab() => 'New tab';
+String _rename() => 'Rename';
+String _filter() => 'Filter';
+String _files() => 'Files';
+String _notes() => 'Notes';
+String _renameNote() => 'Rename note';
+
+const newTab = AppShortcut('files.newTab', _newTab, ['ctrl+t', 'alt+t']);
+const rename = AppShortcut('files.rename', _rename, ['f2']);
+const filter = AppShortcut('files.filter', _filter, ['ctrl+f']);
+const files = AppShortcuts('files', _files, [newTab, rename, filter]);
 
 void main() {
   group('chords', () {
@@ -197,13 +204,13 @@ void main() {
     test('take a new chord only when nothing else has it', () {
       expect(
         keys.appProblem(files, rename, 'ctrl+f'),
-        'Already used by Filter',
+        const TakenChord(AppOwner(files, filter)),
       );
       expect(
         keys.appProblem(files, rename, keys.binding(DesktopCommand.close)!),
-        'Already used by Close window',
+        const TakenChord(DesktopOwner(DesktopCommand.close)),
       );
-      expect(keys.appProblem(files, rename, 'ctrl+c'), contains('Reserved'));
+      expect(keys.appProblem(files, rename, 'ctrl+c'), const ReservedChord());
       expect(keys.assignApp(files, rename, 'ctrl+f'), isFalse);
       expect(keys.assignApp(files, rename, 'ctrl+r'), isTrue);
       expect(keys.appBindings(rename), ['ctrl+r']);
@@ -214,8 +221,17 @@ void main() {
     test('a desktop command can\'t take an app\'s chord', () {
       keys.profile = ShortcutProfile.standard;
       expect(keys.assignApp(files, filter, 'ctrl+shift+l'), isFalse);
-      expect(keys.owner('ctrl+t'), 'Files: New tab');
+      expect(keys.owner('ctrl+t'), const AppOwner(files, newTab));
+      expect(keys.problem(DesktopCommand.close, 'ctrl+shift+a'), isNull);
       expect(keys.assignApp(files, filter, 'ctrl+shift+a'), isTrue);
+      expect(
+        keys.problem(DesktopCommand.close, 'ctrl+shift+a'),
+        const TakenChord(AppOwner(files, filter)),
+      );
+      expect(
+        keys.problem(DesktopCommand.close, 'ctrl+t'),
+        const ReservedChord(),
+      );
       expect(keys.assign(DesktopCommand.close, 'ctrl+shift+a'), isFalse);
       expect(keys.binding(DesktopCommand.close), isNot('ctrl+shift+a'));
     });
@@ -311,13 +327,16 @@ void main() {
       keys.profile = ShortcutProfile.navigation;
       final conflict = keys.conflicts().single;
       expect(conflict.chord, 'ctrl+alt+left');
-      expect(conflict.owners, ['Snap left', 'Files: Filter']);
+      expect(conflict.owners, [
+        const DesktopOwner(DesktopCommand.left),
+        const AppOwner(files, filter),
+      ]);
       expect(keys.conflicts(include: (c) => !c.isSnap), isEmpty);
 
       // Another app may use the same chord.
       keys.register(
-        const AppShortcuts('Notes', [
-          AppShortcut('notes.rename', 'Rename note', ['f2']),
+        const AppShortcuts('notes', _notes, [
+          AppShortcut('notes.rename', _renameNote, ['f2']),
         ]),
       );
       expect(keys.conflicts().map((c) => c.chord), ['ctrl+alt+left']);

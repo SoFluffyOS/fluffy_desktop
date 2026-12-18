@@ -2,18 +2,24 @@ import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('relative times stay short and never read as future', () {
+  test('ages stay short and never read as future', () {
     final now = DateTime(2026, 12, 17, 12);
-    String at(Duration ago) => relativeTime(now.subtract(ago), now);
-    expect(at(Duration.zero), 'now');
-    expect(at(const Duration(seconds: 59)), 'now');
-    expect(at(const Duration(minutes: -5)), 'now');
-    expect(at(const Duration(minutes: 2)), '2 min');
-    expect(at(const Duration(minutes: 59)), '59 min');
-    expect(at(const Duration(hours: 1)), '1 h');
-    expect(at(const Duration(hours: 23, minutes: 59)), '23 h');
-    expect(at(const Duration(hours: 30)), 'Yesterday');
-    expect(at(const Duration(days: 3)), '3 d');
+    NotificationAge at(Duration ago) => notificationAge(now.subtract(ago), now);
+    expect(at(Duration.zero), (unit: AgeUnit.now, amount: 0));
+    expect(at(const Duration(seconds: 59)), (unit: AgeUnit.now, amount: 0));
+    expect(at(const Duration(minutes: -5)), (unit: AgeUnit.now, amount: 0));
+    expect(at(const Duration(minutes: 2)), (unit: AgeUnit.minutes, amount: 2));
+    expect(at(const Duration(minutes: 59)), (
+      unit: AgeUnit.minutes,
+      amount: 59,
+    ));
+    expect(at(const Duration(hours: 1)), (unit: AgeUnit.hours, amount: 1));
+    expect(at(const Duration(hours: 23, minutes: 59)), (
+      unit: AgeUnit.hours,
+      amount: 23,
+    ));
+    expect(at(const Duration(hours: 30)), (unit: AgeUnit.yesterday, amount: 1));
+    expect(at(const Duration(days: 3)), (unit: AgeUnit.days, amount: 3));
   });
 
   test('a notification keeps an immutable copy of its lines and actions', () {
@@ -47,13 +53,11 @@ void main() {
     );
   });
 
-  test('battery wording follows the power source', () {
+  test('a battery charges from any source but itself', () {
     const usb = (level: 82, power: PowerSource.usb);
     const unplugged = (level: 40, power: PowerSource.battery);
     expect(usb.charging, isTrue);
-    expect(usb.description, 'Charging over USB');
     expect(unplugged.charging, isFalse);
-    expect(unplugged.description, 'On battery');
     expect(usb == (level: 82, power: PowerSource.usb), isTrue);
   });
 }

@@ -4,34 +4,31 @@ import 'package:flutter/services.dart';
 import 'app_shortcuts.dart';
 
 /// Standard keeps the desktop usable without a full-sized keyboard.
-/// Navigation adds the arrow cluster and the numeric layout grid.
-enum ShortcutProfile {
-  standard('Standard'),
-  navigation('Navigation');
+/// Navigation adds the arrow cluster and the numeric layout grid. The UI
+/// names them in the person's language.
+enum ShortcutProfile { standard, navigation }
 
-  const ShortcutProfile(this.label);
-  final String label;
-}
-
+/// The commands a desktop shortcut can run. The UI names them in the
+/// person's language.
 enum DesktopCommand {
-  launcher('Show launcher', 'L', 'ctrl+shift+space'),
-  notifications('Show notifications', 'O', 'O'),
-  cycle('Next window', 'Y', 'ctrl+alt+pagedown'),
-  previous('Previous window', 'E', 'ctrl+alt+pageup'),
-  close('Close window', 'K', 'K'),
-  minimize('Minimize window', '2', 'ctrl+alt+down'),
-  maximize('Toggle maximize', '8', 'ctrl+alt+up'),
-  restore('Restore window', '5', '5'),
-  left('Snap left', 'H', 'ctrl+alt+left'),
-  right('Snap right', 'M', 'ctrl+alt+right'),
-  topLeft('Snap top left', '7', '7'),
-  topRight('Snap top right', '9', '9'),
-  bottomLeft('Snap bottom left', '1', '1'),
-  bottomRight('Snap bottom right', '3', '3'),
-  settings('Open settings', 'ctrl+,', 'ctrl+,');
+  launcher('L', 'ctrl+shift+space'),
+  notifications('O', 'O'),
+  cycle('Y', 'ctrl+alt+pagedown'),
+  previous('E', 'ctrl+alt+pageup'),
+  close('K', 'K'),
+  minimize('2', 'ctrl+alt+down'),
+  maximize('8', 'ctrl+alt+up'),
+  restore('5', '5'),
+  left('H', 'ctrl+alt+left'),
+  right('M', 'ctrl+alt+right'),
+  topLeft('7', '7'),
+  topRight('9', '9'),
+  bottomLeft('1', '1'),
+  bottomRight('3', '3'),
+  settings('ctrl+,', 'ctrl+,');
 
-  const DesktopCommand(this.label, this.letter, this._navigation);
-  final String label, letter, _navigation;
+  const DesktopCommand(this.letter, this._navigation);
+  final String letter, _navigation;
 
   String defaultBinding(ShortcutProfile profile) => DesktopKeymap.normalize(
     profile == ShortcutProfile.standard ? letter : _navigation,
@@ -161,9 +158,12 @@ class DesktopKeymap extends ChangeNotifier {
       isCustom(command) ? _custom[command] : command.defaultBinding(profile);
   String letter(DesktopCommand command) =>
       binding(command)?.split('+').last.toUpperCase() ?? '';
-  String label(DesktopCommand command) {
+
+  /// [command]'s shortcut as a person reads it, such as `Ctrl + Shift + L`,
+  /// or null when it has none.
+  String? label(DesktopCommand command) {
     final key = binding(command);
-    return key == null ? 'Unassigned' : describe(key);
+    return key == null ? null : describe(key);
   }
 
   DesktopCommand? lookup(String? input) {
@@ -174,16 +174,27 @@ class DesktopKeymap extends ChangeNotifier {
         .firstOrNull;
   }
 
-  /// What else [chord] runs, named for a person, such as `Files: New tab`.
-  String? owner(String chord, {Object? except}) {
+  /// What else [chord] runs, leaving out [except]: a desktop command, or
+  /// an app's command such as Files' New tab.
+  ShortcutOwner? owner(String chord, {Object? except}) {
     final desktop = lookup(chord);
-    if (desktop != null && desktop != except) return desktop.label;
+    if (desktop != null && desktop != except) return DesktopOwner(desktop);
     final key = KeyChords.normalize(chord);
     for (final app in _apps) {
       final command = appCommand(app, key);
       if (command != null && command != except) {
-        return '${app.title}: ${command.label}';
+        return AppOwner(app, command);
       }
+    }
+    return null;
+  }
+
+  /// Why [chord] can't run [command], or null when it can.
+  ShortcutProblem? problem(DesktopCommand command, String chord) {
+    final key = normalize(chord);
+    if (reserved(key)) return const ReservedChord();
+    if (owner(key, except: command) case final other?) {
+      return TakenChord(other);
     }
     return null;
   }
@@ -192,8 +203,7 @@ class DesktopKeymap extends ChangeNotifier {
   /// previous shortcut live. A null override explicitly disables an action.
   bool assign(DesktopCommand command, String input) {
     final key = normalize(input);
-    if (reserved(key)) return false;
-    if (owner(key, except: command) != null) return false;
+    if (problem(command, key) != null) return false;
     if (key == binding(command)) return true;
     if (key == command.defaultBinding(profile)) {
       _custom.remove(command);
@@ -231,7 +241,7 @@ class DesktopKeymap extends ChangeNotifier {
   /// Lets [app]'s commands follow this keymap and show in Settings. An app
   /// registered already stays as it is.
   void register(AppShortcuts app) {
-    if (_apps.any((a) => a.title == app.title)) return;
+    if (_apps.any((a) => a.id == app.id)) return;
     _apps.add(app);
     notifyListeners();
   }
@@ -281,16 +291,18 @@ class DesktopKeymap extends ChangeNotifier {
   }
 
   /// Why [chord] can't run [command] of [app], or null when it can.
-  String? appProblem(AppShortcuts app, AppShortcut command, String chord) {
+  ShortcutProblem? appProblem(
+    AppShortcuts app,
+    AppShortcut command,
+    String chord,
+  ) {
     final key = KeyChords.normalize(chord);
-    if (KeyChords.reserved(key)) {
-      return 'Reserved shortcut. Choose another combination.';
-    }
+    if (KeyChords.reserved(key)) return const ReservedChord();
     final desktop = lookup(key);
-    if (desktop != null) return 'Already used by ${desktop.label}';
+    if (desktop != null) return TakenChord(DesktopOwner(desktop));
     final other = appCommand(app, key);
     if (other != null && other != command) {
-      return 'Already used by ${other.label}';
+      return TakenChord(AppOwner(app, other));
     }
     return null;
   }
@@ -362,8 +374,8 @@ class DesktopKeymap extends ChangeNotifier {
       final mine = desktop[chord] ?? const [];
       final theirs = apps[chord] ?? const [];
       if (mine.length + (theirs.isEmpty ? 0 : 1) > 1) return true;
-      final titles = theirs.map((pair) => pair.$1.title);
-      return titles.toSet().length < titles.length;
+      final ids = theirs.map((pair) => pair.$1.id);
+      return ids.toSet().length < ids.length;
     }
 
     return [
@@ -497,9 +509,73 @@ class KeyConflict {
   final List<DesktopCommand> desktop;
   final List<(AppShortcuts, AppShortcut)> apps;
 
-  /// Who has it, as a person reads them, such as `Files: Rename`.
-  List<String> get owners => [
-    for (final command in desktop) command.label,
-    for (final (app, command) in apps) '${app.title}: ${command.label}',
+  /// Who has it: the desktop's commands first, then the apps'.
+  List<ShortcutOwner> get owners => [
+    for (final command in desktop) DesktopOwner(command),
+    for (final (app, command) in apps) AppOwner(app, command),
   ];
+}
+
+/// A command that has a chord: the desktop's or an app's. The UI names it.
+@immutable
+sealed class ShortcutOwner {
+  const ShortcutOwner();
+}
+
+/// A desktop command, such as Snap left.
+final class DesktopOwner extends ShortcutOwner {
+  const DesktopOwner(this.command);
+  final DesktopCommand command;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DesktopOwner && other.command == command;
+
+  @override
+  int get hashCode => command.hashCode;
+}
+
+/// A command of a registered app, such as Files' New tab.
+final class AppOwner extends ShortcutOwner {
+  const AppOwner(this.app, this.command);
+  final AppShortcuts app;
+  final AppShortcut command;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppOwner &&
+      other.app.id == app.id &&
+      other.command.id == command.id;
+
+  @override
+  int get hashCode => Object.hash(app.id, command.id);
+}
+
+/// Why a chord can't be a command's shortcut. The UI words it.
+@immutable
+sealed class ShortcutProblem {
+  const ShortcutProblem();
+}
+
+/// The chord belongs to typing, editing or the system.
+final class ReservedChord extends ShortcutProblem {
+  const ReservedChord();
+
+  @override
+  bool operator ==(Object other) => other is ReservedChord;
+
+  @override
+  int get hashCode => (ReservedChord).hashCode;
+}
+
+/// Another command has the chord.
+final class TakenChord extends ShortcutProblem {
+  const TakenChord(this.owner);
+  final ShortcutOwner owner;
+
+  @override
+  bool operator ==(Object other) => other is TakenChord && other.owner == owner;
+
+  @override
+  int get hashCode => owner.hashCode;
 }

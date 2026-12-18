@@ -1,0 +1,2050 @@
+{
+  "@@locale": "en",
+  "appLaunch": "Launch",
+  "@appLaunch": {
+    "description": "Screen reader hint on a dock icon whose app has no window"
+  },
+  "appOpen": "Open",
+  "@appOpen": {
+    "description": "Menu item: open the app (verb)"
+  },
+  "appOpenNamed": "Open {app}",
+  "@appOpenNamed": {
+    "description": "Screen reader name of a dock icon for an app with no window",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Notes"
+      }
+    }
+  },
+  "appOpenNewWindow": "Open new window",
+  "windowNumbered": "{app} · {number}",
+  "@windowNumbered": {
+    "description": "An app and the number of one of its windows, when it has several",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "windowNumberedLong": "{app} · Window {number}",
+  "@windowNumberedLong": {
+    "description": "The window switcher names one of an app's several windows",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "windowTitled": "{app} — {title}",
+  "@windowTitled": {
+    "description": "The window switcher: an app and the title of what its window shows",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "windowActivate": "Activate",
+  "@windowActivate": {
+    "description": "Screen reader hint: bring this window to the front"
+  },
+  "windowRestore": "Restore",
+  "@windowRestore": {
+    "description": "Bring a minimized or maximized window back to its size"
+  },
+  "windowMinimize": "Minimize",
+  "windowMaximize": "Maximize",
+  "windowClose": "Close",
+  "@windowClose": {
+    "description": "Close a window (verb)"
+  },
+  "windowMenu": "Window menu",
+  "windowSnapLeft": "Snap left",
+  "windowSnapRight": "Snap right",
+  "windowOpening": "Opening {app}",
+  "@windowOpening": {
+    "description": "Screen reader text while an app starts in its window",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Notes"
+      }
+    }
+  },
+  "windowAccessDenied": "Access denied",
+  "windowDisconnected": "Disconnected",
+  "windowLaunchFailed": "Could not launch app",
+  "retry": "Retry",
+  "snapLeftHalf": "Left half",
+  "@snapLeftHalf": {
+    "description": "Where a dragged window will snap"
+  },
+  "snapRightHalf": "Right half",
+  "@snapRightHalf": {
+    "description": "Where a dragged window will snap"
+  },
+  "snapTopLeft": "Top left",
+  "@snapTopLeft": {
+    "description": "Where a dragged window will snap"
+  },
+  "snapTopRight": "Top right",
+  "@snapTopRight": {
+    "description": "Where a dragged window will snap"
+  },
+  "snapBottomLeft": "Bottom left",
+  "@snapBottomLeft": {
+    "description": "Where a dragged window will snap"
+  },
+  "snapBottomRight": "Bottom right",
+  "@snapBottomRight": {
+    "description": "Where a dragged window will snap"
+  },
+  "dockLauncher": "Launcher",
+  "@dockLauncher": {
+    "description": "Tooltip of the dock button that opens the list of apps"
+  },
+  "dockHide": "Hide dock",
+  "dockShow": "Show dock",
+  "dockPin": "Pin to dock",
+  "dockUnpin": "Unpin from dock",
+  "notifications": "Notifications",
+  "notificationsNew": "{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}",
+  "@notificationsNew": {
+    "description": "Name of the dock's bell with unread notifications",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsClose": "Close notifications",
+  "notificationsClearAll": "Clear all",
+  "@notificationsClearAll": {
+    "description": "Removes every notification"
+  },
+  "notificationsOpenHere": "Select a notification to open its app here",
+  "notificationsEmpty": "No notifications",
+  "notificationsEmptyHint": "New ones appear here.",
+  "notificationDismiss": "Dismiss",
+  "@notificationDismiss": {
+    "description": "Removes one notification"
+  },
+  "notificationReplyTo": "Reply to {app}",
+  "@notificationReplyTo": {
+    "description": "Text field for replying to a message notification",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Notes"
+      }
+    }
+  },
+  "notificationSend": "Send",
+  "@notificationSend": {
+    "description": "Sends a reply (verb)"
+  },
+  "doNotDisturb": "Do Not Disturb",
+  "doNotDisturbSilencing": "Silencing {device}",
+  "@doNotDisturbSilencing": {
+    "description": "Do Not Disturb is on for another device",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Pixel 7"
+      }
+    }
+  },
+  "doNotDisturbOn": "On",
+  "@doNotDisturbOn": {
+    "description": "Do Not Disturb is on"
+  },
+  "doNotDisturbOffOn": "Off on {device}",
+  "@doNotDisturbOffOn": {
+    "description": "Do Not Disturb is off for another device",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Pixel 7"
+      }
+    }
+  },
+  "doNotDisturbOff": "Off",
+  "@doNotDisturbOff": {
+    "description": "Do Not Disturb is off"
+  },
+  "battery": "Battery",
+  "batteryLevel": "{level} %",
+  "@batteryLevel": {
+    "description": "Battery charge in percent",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "batteryLabel": "Battery {level} %, {state}",
+  "@batteryLabel": {
+    "description": "For screen readers: charge, then what the battery is doing, such as charging",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String",
+        "example": "Charging"
+      }
+    }
+  },
+  "launcherSearch": "Search apps",
+  "launcherShow": "Show launcher",
+  "launcherClose": "Close launcher",
+  "launcherPinned": "Pinned to dock",
+  "launcherNotPinned": "Not pinned",
+  "launcherOpenWindows": "Open windows",
+  "@launcherOpenWindows": {
+    "description": "Heading: windows that are open now (adjective)"
+  },
+  "launcherRecent": "Recent",
+  "@launcherRecent": {
+    "description": "Heading: apps used lately"
+  },
+  "launcherNoApps": "No apps available",
+  "launcherNoMatches": "No matching apps",
+  "launcherAllApps": "All apps",
+  "launcherResults": "Search results",
+  "launcherKeys": "Enter to open   ·   Esc to close",
+  "@launcherKeys": {
+    "description": "Keyboard hint at the launcher's foot; Enter and Esc are key names"
+  },
+  "launcherAppCount": "{count, plural, =1{1 app} other{{count} apps}}",
+  "@launcherAppCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "switcherCancel": "Cancel switching",
+  "switcherKeys": "Release to switch   ·   Esc to cancel",
+  "@switcherKeys": {
+    "description": "Window switcher hint; Esc is a key name"
+  },
+  "switcherHold": "Hold {keys}, press {key} to move",
+  "@switcherHold": {
+    "description": "Window switcher hint",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl + Shift"
+      },
+      "key": {
+        "type": "String",
+        "example": "Y"
+      }
+    }
+  },
+  "switcherBack": "{keys} goes back",
+  "@switcherBack": {
+    "description": "Window switcher hint",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "E"
+      }
+    }
+  },
+  "switcherRelease": "Release to switch",
+  "desktop": "Desktop",
+  "@desktop": {
+    "description": "Title of the menu on the wallpaper"
+  },
+  "desktopMenu": "Desktop menu",
+  "desktopSettings": "Settings",
+  "desktopLightTheme": "Use light theme",
+  "desktopDarkTheme": "Use dark theme",
+  "desktopSideBySide": "Arrange side by side",
+  "desktopMinimizeAll": "Minimize all",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "System",
+  "@settingsLanguageSystem": {
+    "description": "Language choice: use the system's language"
+  },
+  "withKeys": "{name} ({keys})",
+  "@withKeys": {
+    "description": "A tooltip: a command's name, then its keyboard shortcut",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rename"
+      },
+      "keys": {
+        "type": "String",
+        "example": "F2"
+      }
+    }
+  },
+  "pixels": "{value} px",
+  "@pixels": {
+    "description": "A size in screen points",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "batteryOnBattery": "On battery",
+  "@batteryOnBattery": {
+    "description": "The device runs on its battery, not plugged in"
+  },
+  "batteryCharging": "Charging",
+  "batteryChargingUsb": "Charging over USB",
+  "batteryChargingWireless": "Charging wirelessly",
+  "notificationAgeNow": "now",
+  "@notificationAgeNow": {
+    "description": "A notification arrived less than a minute ago; shown small beside it"
+  },
+  "notificationAgeMinutes": "{count, plural, =1{1 min} other{{count} min}}",
+  "@notificationAgeMinutes": {
+    "description": "How long ago a notification arrived, short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationAgeHours": "{count, plural, =1{1 h} other{{count} h}}",
+  "@notificationAgeHours": {
+    "description": "How long ago a notification arrived, short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationAgeYesterday": "Yesterday",
+  "@notificationAgeYesterday": {
+    "description": "A notification arrived yesterday"
+  },
+  "notificationAgeDays": "{count, plural, =1{1 d} other{{count} d}}",
+  "@notificationAgeDays": {
+    "description": "How long ago a notification arrived, in days, short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shortcutsProfileStandard": "Standard",
+  "@shortcutsProfileStandard": {
+    "description": "A set of keyboard shortcuts that needs no arrow keys"
+  },
+  "shortcutsProfileNavigation": "Navigation",
+  "@shortcutsProfileNavigation": {
+    "description": "A set of keyboard shortcuts that uses the arrow keys and Page Up/Down"
+  },
+  "shortcutsShowLauncher": "Show launcher",
+  "@shortcutsShowLauncher": {
+    "description": "A desktop command"
+  },
+  "shortcutsShowNotifications": "Show notifications",
+  "@shortcutsShowNotifications": {
+    "description": "A desktop command"
+  },
+  "shortcutsNextWindow": "Next window",
+  "@shortcutsNextWindow": {
+    "description": "A desktop command: switch to the next window"
+  },
+  "shortcutsPreviousWindow": "Previous window",
+  "@shortcutsPreviousWindow": {
+    "description": "A desktop command: switch to the previous window"
+  },
+  "shortcutsCloseWindow": "Close window",
+  "@shortcutsCloseWindow": {
+    "description": "A desktop command"
+  },
+  "shortcutsMinimizeWindow": "Minimize window",
+  "@shortcutsMinimizeWindow": {
+    "description": "A desktop command"
+  },
+  "shortcutsToggleMaximize": "Toggle maximize",
+  "@shortcutsToggleMaximize": {
+    "description": "A desktop command: maximize the window, or bring it back to its size"
+  },
+  "shortcutsRestoreWindow": "Restore window",
+  "@shortcutsRestoreWindow": {
+    "description": "A desktop command: bring a window back to its size"
+  },
+  "shortcutsSnapLeft": "Snap left",
+  "@shortcutsSnapLeft": {
+    "description": "A desktop command: the window takes the left half"
+  },
+  "shortcutsSnapRight": "Snap right",
+  "@shortcutsSnapRight": {
+    "description": "A desktop command: the window takes the right half"
+  },
+  "shortcutsSnapTopLeft": "Snap top left",
+  "@shortcutsSnapTopLeft": {
+    "description": "A desktop command: the window takes the top left quarter"
+  },
+  "shortcutsSnapTopRight": "Snap top right",
+  "@shortcutsSnapTopRight": {
+    "description": "A desktop command"
+  },
+  "shortcutsSnapBottomLeft": "Snap bottom left",
+  "@shortcutsSnapBottomLeft": {
+    "description": "A desktop command"
+  },
+  "shortcutsSnapBottomRight": "Snap bottom right",
+  "@shortcutsSnapBottomRight": {
+    "description": "A desktop command"
+  },
+  "shortcutsOpenSettings": "Open settings",
+  "@shortcutsOpenSettings": {
+    "description": "A desktop command"
+  },
+  "shortcutsUnassigned": "Unassigned",
+  "@shortcutsUnassigned": {
+    "description": "A command has no keyboard shortcut"
+  },
+  "shortcutsReserved": "Reserved shortcut. Choose another combination.",
+  "shortcutsTakenBy": "Already used by {command}",
+  "@shortcutsTakenBy": {
+    "description": "Another command has the shortcut just pressed",
+    "placeholders": {
+      "command": {
+        "type": "String",
+        "example": "Close window"
+      }
+    }
+  },
+  "shortcutsAppCommand": "{app}: {command}",
+  "@shortcutsAppCommand": {
+    "description": "An app's command, named with its app",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Files"
+      },
+      "command": {
+        "type": "String",
+        "example": "New tab"
+      }
+    }
+  },
+  "prefsDockShrink": "Shrink to the edge",
+  "@prefsDockShrink": {
+    "description": "What the dock does when a window covers it"
+  },
+  "prefsDockHide": "Hide until the pointer reaches the edge",
+  "@prefsDockHide": {
+    "description": "What the dock does when a window covers it"
+  },
+  "prefsDockOverlap": "Let windows go over it",
+  "@prefsDockOverlap": {
+    "description": "What the dock does when a window covers it"
+  },
+  "prefsDockDocked": "Keep it docked",
+  "@prefsDockDocked": {
+    "description": "What the dock does when a window covers it: stay a slim strip on its edge"
+  },
+  "prefsEdgeBottom": "Bottom",
+  "@prefsEdgeBottom": {
+    "description": "The screen edge the dock sits on"
+  },
+  "prefsEdgeLeft": "Left",
+  "@prefsEdgeLeft": {
+    "description": "The screen edge the dock sits on"
+  },
+  "prefsEdgeRight": "Right",
+  "@prefsEdgeRight": {
+    "description": "The screen edge the dock sits on"
+  },
+  "prefsDockedFit": "Fit the icons",
+  "@prefsDockedFit": {
+    "description": "How long the dock's strip is while attached to its edge"
+  },
+  "prefsDockedFull": "Full length of the edge",
+  "@prefsDockedFull": {
+    "description": "How long the dock's strip is while attached to its edge"
+  },
+  "prefsWallpaperFill": "Fill",
+  "@prefsWallpaperFill": {
+    "description": "A picture wallpaper covers the whole screen, cut off where it doesn't fit"
+  },
+  "prefsWallpaperFit": "Fit",
+  "@prefsWallpaperFit": {
+    "description": "A picture wallpaper shows whole, with colour beside it"
+  },
+  "filesTitle": "Files",
+  "@filesTitle": {
+    "description": "The file manager app's name"
+  },
+  "filesNewTab": "New tab",
+  "@filesNewTab": {
+    "description": "Command: open a new tab"
+  },
+  "filesCloseTab": "Close tab",
+  "@filesCloseTab": {
+    "description": "Command"
+  },
+  "filesReopenTab": "Reopen closed tab",
+  "@filesReopenTab": {
+    "description": "Command"
+  },
+  "filesNextTab": "Next tab",
+  "@filesNextTab": {
+    "description": "Command: go to the next tab"
+  },
+  "filesPreviousTab": "Previous tab",
+  "@filesPreviousTab": {
+    "description": "Command: go to the previous tab"
+  },
+  "filesOpenFolderInNewTab": "Open folder in new tab",
+  "@filesOpenFolderInNewTab": {
+    "description": "Command"
+  },
+  "filesFilterFolder": "Filter this folder",
+  "@filesFilterFolder": {
+    "description": "Command: show only the items whose names match what you type"
+  },
+  "filesTypeLocation": "Type a location",
+  "@filesTypeLocation": {
+    "description": "Command: type a folder's path to go there"
+  },
+  "filesBack": "Back",
+  "@filesBack": {
+    "description": "Go to the folder shown before"
+  },
+  "filesForward": "Forward",
+  "@filesForward": {
+    "description": "Go to the folder shown after, once you went back"
+  },
+  "filesUpOneLevel": "Up one level",
+  "@filesUpOneLevel": {
+    "description": "Go to the folder that holds this one"
+  },
+  "filesOpen": "Open",
+  "@filesOpen": {
+    "description": "Action on a file or folder (verb)"
+  },
+  "filesOpenInNewTab": "{count, plural, =1{Open in new tab} other{Open in new tabs}}",
+  "@filesOpenInNewTab": {
+    "description": "Action: open the selected folders, each in a tab of its own",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesPreview": "Preview",
+  "@filesPreview": {
+    "description": "Action: show the file's contents beside the list (verb)"
+  },
+  "filesSetAsWallpaper": "Set as wallpaper",
+  "@filesSetAsWallpaper": {
+    "description": "Action on a picture"
+  },
+  "filesCut": "Cut",
+  "@filesCut": {
+    "description": "Action: copy the items and remove them once they're pasted (verb)"
+  },
+  "filesCopy": "Copy",
+  "@filesCopy": {
+    "description": "Action (verb)"
+  },
+  "filesPaste": "Paste",
+  "@filesPaste": {
+    "description": "Action (verb)"
+  },
+  "filesPasteNamed": "Paste \"{name}\"",
+  "@filesPasteNamed": {
+    "description": "Action: paste the one item copied",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesPasteCount": "{count, plural, =1{Paste 1 item} other{Paste {count} items}}",
+  "@filesPasteCount": {
+    "description": "Action: paste the items copied",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesPasteIntoFolder": "Paste into folder",
+  "@filesPasteIntoFolder": {
+    "description": "Action on a folder"
+  },
+  "filesRename": "Rename",
+  "@filesRename": {
+    "description": "Action (verb)"
+  },
+  "filesMoveToTrash": "Move to trash",
+  "@filesMoveToTrash": {
+    "description": "Action"
+  },
+  "filesMoveToRecycleBin": "Move to Recycle Bin",
+  "@filesMoveToRecycleBin": {
+    "description": "Action: move to the Windows Recycle Bin, which Undo can't reach"
+  },
+  "filesDeletePermanently": "Delete permanently",
+  "@filesDeletePermanently": {
+    "description": "Action"
+  },
+  "filesDelete": "Delete",
+  "@filesDelete": {
+    "description": "Button that deletes for good (verb)"
+  },
+  "filesPinToSidebar": "Pin to sidebar",
+  "@filesPinToSidebar": {
+    "description": "Action on a folder"
+  },
+  "filesUnpinFromSidebar": "Unpin from sidebar",
+  "@filesUnpinFromSidebar": {
+    "description": "Action on a folder"
+  },
+  "filesCopyPath": "Copy path",
+  "@filesCopyPath": {
+    "description": "Action: copy where the item is on disk, such as C:\\Users\\Mai\\Report.pdf"
+  },
+  "filesRestore": "Restore",
+  "@filesRestore": {
+    "description": "Action: put an item from the trash back where it was (verb)"
+  },
+  "filesEmptyTrash": "Empty trash",
+  "@filesEmptyTrash": {
+    "description": "Action: delete everything in the trash for good"
+  },
+  "filesRefresh": "Refresh",
+  "@filesRefresh": {
+    "description": "Action: read the folder again (verb)"
+  },
+  "filesNewFolder": "New folder",
+  "@filesNewFolder": {
+    "description": "Action: make a folder"
+  },
+  "filesNewFolderName": "New folder",
+  "@filesNewFolderName": {
+    "description": "The name a new folder gets before you rename it"
+  },
+  "filesNewFolderNumbered": "New folder ({number})",
+  "@filesNewFolderNumbered": {
+    "description": "The name a new folder gets when New folder is taken",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "filesUndo": "Undo",
+  "@filesUndo": {
+    "description": "Action (verb)"
+  },
+  "filesUndoNewFolder": "Undo new folder",
+  "@filesUndoNewFolder": {
+    "description": "Action: take back the folder just made"
+  },
+  "filesUndoRename": "Undo rename",
+  "@filesUndoRename": {
+    "description": "Action"
+  },
+  "filesUndoTrash": "Undo move to trash",
+  "@filesUndoTrash": {
+    "description": "Action"
+  },
+  "filesUndoMove": "Undo move",
+  "@filesUndoMove": {
+    "description": "Action"
+  },
+  "filesUndoCopy": "Undo copy",
+  "@filesUndoCopy": {
+    "description": "Action"
+  },
+  "filesUndoFailed": "That change can't be undone anymore. {problem}",
+  "@filesUndoFailed": {
+    "description": "Undo failed; the second sentence says why",
+    "placeholders": {
+      "problem": {
+        "type": "String",
+        "example": "You don't have permission to do that here."
+      }
+    }
+  },
+  "filesSelectAll": "Select all",
+  "@filesSelectAll": {
+    "description": "Action"
+  },
+  "filesViewList": "List",
+  "@filesViewList": {
+    "description": "A way to show a folder: one item per line"
+  },
+  "filesViewGrid": "Grid",
+  "@filesViewGrid": {
+    "description": "A way to show a folder: large icons in rows"
+  },
+  "filesViewDetails": "Details",
+  "@filesViewDetails": {
+    "description": "A way to show a folder: a table with size and date"
+  },
+  "filesSortByName": "Sort by name",
+  "filesSortByModified": "Sort by date modified",
+  "filesSortBySize": "Sort by size",
+  "filesSortByType": "Sort by type",
+  "filesShowHidden": "Show hidden files",
+  "@filesShowHidden": {
+    "description": "Action"
+  },
+  "filesHideHidden": "Hide hidden files",
+  "@filesHideHidden": {
+    "description": "Action"
+  },
+  "filesMoreActions": "More actions",
+  "filesActions": "Actions",
+  "@filesActions": {
+    "description": "Name of the menu of actions on the selected items"
+  },
+  "filesSort": "Sort",
+  "@filesSort": {
+    "description": "Name of the menu that orders a folder's items"
+  },
+  "filesView": "View",
+  "@filesView": {
+    "description": "Name of the menu that picks how a folder shows (noun)"
+  },
+  "filesMenuValue": "{menu}: {value}",
+  "@filesMenuValue": {
+    "description": "For screen readers: a menu button and what it has chosen",
+    "placeholders": {
+      "menu": {
+        "type": "String",
+        "example": "Sort"
+      },
+      "value": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "filesName": "Name",
+  "@filesName": {
+    "description": "An item's name; a column heading"
+  },
+  "filesDateModified": "Date modified",
+  "@filesDateModified": {
+    "description": "When an item last changed; a column heading"
+  },
+  "filesSize": "Size",
+  "@filesSize": {
+    "description": "An item's size; a column heading"
+  },
+  "filesType": "Type",
+  "@filesType": {
+    "description": "An item's kind, such as Image; a column heading (noun)"
+  },
+  "filesClearSelection": "Clear selection",
+  "filesSelected": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "@filesSelected": {
+    "description": "How many items are selected",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesAllowAccess": "Allow access",
+  "@filesAllowAccess": {
+    "description": "Button: let Files read a place it needs permission for"
+  },
+  "filesReconnect": "Reconnect",
+  "@filesReconnect": {
+    "description": "Button: connect to a device again"
+  },
+  "filesRecycleOneTitle": "Move \"{name}\" to the Recycle Bin?",
+  "@filesRecycleOneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesRecycleManyTitle": "{count, plural, =1{Move 1 item to the Recycle Bin?} other{Move {count} items to the Recycle Bin?}}",
+  "@filesRecycleManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesRecycleBody": "You can restore them from the Recycle Bin, but not with Undo.",
+  "filesDeleteOneTitle": "Delete \"{name}\" for good?",
+  "@filesDeleteOneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesDeleteManyTitle": "{count, plural, =1{Delete 1 item for good?} other{Delete {count} items for good?}}",
+  "@filesDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesCantUndo": "This can't be undone.",
+  "filesDeleteForeverBody": "They won't go to the trash, and this can't be undone.",
+  "filesEmptyTrashTitle": "Empty the trash of {place}?",
+  "@filesEmptyTrashTitle": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesEmptyTrashBody": "{count, plural, =1{1 item will be deleted for good. This can't be undone.} other{{count} items will be deleted for good. This can't be undone.}}",
+  "@filesEmptyTrashBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesTooLargeForWallpaper": "{name} is too large for a wallpaper.",
+  "@filesTooLargeForWallpaper": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Beach.jpg"
+      }
+    }
+  },
+  "filesNotAWallpaper": "{name} can't be used as a wallpaper.",
+  "@filesNotAWallpaper": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Beach.jpg"
+      }
+    }
+  },
+  "filesNotFound": "Couldn't find {location}",
+  "@filesNotFound": {
+    "description": "A location typed into the path bar doesn't exist",
+    "placeholders": {
+      "location": {
+        "type": "String",
+        "example": "C:\\Users\\Mai\\Old"
+      }
+    }
+  },
+  "filesNoSources": "No files to show",
+  "filesNoSourcesBody": "This desktop has no file sources.",
+  "filesToday": "Today {time}",
+  "@filesToday": {
+    "description": "When an item changed",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:30"
+      }
+    }
+  },
+  "filesYesterday": "Yesterday {time}",
+  "@filesYesterday": {
+    "description": "When an item changed",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:30"
+      }
+    }
+  },
+  "filesProblemNotFound": "\"{name}\" doesn't exist anymore.",
+  "@filesProblemNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesProblemNotFoundItem": "This item doesn't exist anymore.",
+  "filesProblemExists": "An item named \"{name}\" is already there.",
+  "@filesProblemExists": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesProblemExistsItem": "An item named like this is already there.",
+  "filesProblemDenied": "You don't have permission to do that here.",
+  "filesProblemNoSpace": "There isn't enough space.",
+  "filesProblemNoSpaceOn": "There isn't enough space on {place}.",
+  "@filesProblemNoSpaceOn": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesProblemInvalidName": "That name can't be used.",
+  "filesProblemInvalidNameNamed": "\"{name}\" can't be used as a name. Avoid \\ / : * ? \" < > | and a dot or space at the end.",
+  "@filesProblemInvalidNameNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "a:b"
+      }
+    }
+  },
+  "filesProblemBusy": "\"{name}\" is in use. Close it and try again.",
+  "@filesProblemBusy": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesProblemBusyItem": "This item is in use. Close it and try again.",
+  "filesProblemUnsupported": "This place doesn't support that.",
+  "filesProblemDisconnected": "{place} isn't connected.",
+  "@filesProblemDisconnected": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesProblemDisconnectedDevice": "The device isn't connected.",
+  "filesProblemCancelled": "Stopped.",
+  "@filesProblemCancelled": {
+    "description": "A file operation was stopped"
+  },
+  "filesProblemFailed": "Something went wrong. Try again.",
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button that closes a dialog and changes nothing"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Button that closes a notice"
+  },
+  "filesFailedOne": "{kind, select, copy{Couldn't copy \"{name}\"} move{Couldn't move \"{name}\"} trash{Couldn't move \"{name}\" to the trash} delete{Couldn't delete \"{name}\"} restore{Couldn't restore \"{name}\"} other{Couldn't finish with \"{name}\"}}",
+  "@filesFailedOne": {
+    "description": "Heading when the one item of a file operation failed. kind is what was being done",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "copy"
+      },
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesFailedAll": "{kind, select, copy{Couldn't copy the items} move{Couldn't move the items} trash{Couldn't move the items to the trash} delete{Couldn't delete the items} restore{Couldn't restore the items} other{Couldn't finish with the items}}",
+  "@filesFailedAll": {
+    "description": "Heading when every item of a file operation failed",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "move"
+      }
+    }
+  },
+  "filesFailedSome": "{kind, select, copy{{count, plural, =1{1 item couldn't be copied} other{{count} items couldn't be copied}}} move{{count, plural, =1{1 item couldn't be moved} other{{count} items couldn't be moved}}} trash{{count, plural, =1{1 item couldn't be moved to the trash} other{{count} items couldn't be moved to the trash}}} delete{{count, plural, =1{1 item couldn't be deleted} other{{count} items couldn't be deleted}}} restore{{count, plural, =1{1 item couldn't be restored} other{{count} items couldn't be restored}}} other{{count, plural, =1{1 item failed} other{{count} items failed}}}}",
+  "@filesFailedSome": {
+    "description": "Heading when some items of a file operation failed",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "copy"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesConflictFolder": "A folder named \"{name}\" is already here",
+  "@filesConflictFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Photos"
+      }
+    }
+  },
+  "filesConflictItem": "An item named \"{name}\" is already here",
+  "@filesConflictItem": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesConflictForAll": "Do this for all conflicts",
+  "filesSkip": "Skip",
+  "@filesSkip": {
+    "description": "Button: leave this item out (verb)"
+  },
+  "filesKeepBoth": "Keep both",
+  "@filesKeepBoth": {
+    "description": "Button: keep the item there and the new one under another name"
+  },
+  "filesMerge": "Merge",
+  "@filesMerge": {
+    "description": "Button: put the items of two folders together (verb)"
+  },
+  "filesReplace": "Replace",
+  "@filesReplace": {
+    "description": "Button (verb)"
+  },
+  "filesMergeHint": "Merging puts the items of both folders together. Files with the same name are asked about one by one.",
+  "filesReplaceHint": "Replacing moves the item that is there now to the trash when it can.",
+  "filesIncoming": "Incoming",
+  "@filesIncoming": {
+    "description": "The item being copied or moved here"
+  },
+  "filesIncomingNewer": "Incoming · newer",
+  "@filesIncomingNewer": {
+    "description": "The item being copied or moved here, which changed more lately"
+  },
+  "filesAlreadyHere": "Already here",
+  "@filesAlreadyHere": {
+    "description": "The item with the same name that is here now"
+  },
+  "filesAlreadyHereNewer": "Already here · newer",
+  "@filesAlreadyHereNewer": {
+    "description": "The item with the same name that is here now, which changed more lately"
+  },
+  "filesOperationOne": "{step, select, copying{Copying \"{name}\"} copied{Copied \"{name}\"} moving{Moving \"{name}\"} moved{Moved \"{name}\"} trashing{Moving \"{name}\" to the trash} trashed{Moved \"{name}\" to the trash} deleting{Deleting \"{name}\"} deleted{Deleted \"{name}\"} restoring{Restoring \"{name}\"} restored{Restored \"{name}\"} other{\"{name}\"}}",
+  "@filesOperationOne": {
+    "description": "A file operation in the status bar. step is what it does and whether it still runs",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "copying"
+      },
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesOperationOneTo": "{step, select, copying{Copying \"{name}\" to {target}} copied{Copied \"{name}\" to {target}} moving{Moving \"{name}\" to {target}} moved{Moved \"{name}\" to {target}} other{\"{name}\" → {target}}}",
+  "@filesOperationOneTo": {
+    "description": "A copy or move in the status bar. step is what it does and whether it still runs; target is where the items go",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "copying"
+      },
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      },
+      "target": {
+        "type": "String",
+        "example": "Pixel 9 › Download"
+      }
+    }
+  },
+  "filesOperationMany": "{step, select, copying{{count, plural, =1{Copying 1 item} other{Copying {count} items}}} copied{{count, plural, =1{Copied 1 item} other{Copied {count} items}}} moving{{count, plural, =1{Moving 1 item} other{Moving {count} items}}} moved{{count, plural, =1{Moved 1 item} other{Moved {count} items}}} trashing{{count, plural, =1{Moving 1 item to the trash} other{Moving {count} items to the trash}}} trashed{{count, plural, =1{Moved 1 item to the trash} other{Moved {count} items to the trash}}} deleting{{count, plural, =1{Deleting 1 item} other{Deleting {count} items}}} deleted{{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}} restoring{{count, plural, =1{Restoring 1 item} other{Restoring {count} items}}} restored{{count, plural, =1{Restored 1 item} other{Restored {count} items}}} other{{count, plural, =1{1 item} other{{count} items}}}}",
+  "@filesOperationMany": {
+    "description": "A file operation in the status bar. step is what it does and whether it still runs",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "moving"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesOperationManyTo": "{step, select, copying{{count, plural, =1{Copying 1 item to {target}} other{Copying {count} items to {target}}}} copied{{count, plural, =1{Copied 1 item to {target}} other{Copied {count} items to {target}}}} moving{{count, plural, =1{Moving 1 item to {target}} other{Moving {count} items to {target}}}} moved{{count, plural, =1{Moved 1 item to {target}} other{Moved {count} items to {target}}}} other{{count, plural, =1{1 item} other{{count} items}}}}",
+  "@filesOperationManyTo": {
+    "description": "A copy or move in the status bar. step is what it does and whether it still runs; target is where the items go",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "moving"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String",
+        "example": "Pixel 9 › Download"
+      }
+    }
+  },
+  "filesSelectedOf": "{count, plural, =1{{selected} of 1 item selected} other{{selected} of {count} items selected}}",
+  "@filesSelectedOf": {
+    "description": "Status bar: how many of the folder's items are selected",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "selected": {
+        "type": "int"
+      }
+    }
+  },
+  "filesItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@filesItemCount": {
+    "description": "How many items a folder holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesHiddenCount": "{count, plural, =1{1 hidden} other{{count} hidden}}",
+  "@filesHiddenCount": {
+    "description": "Status bar: how many hidden items the folder has",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFiltered": "filtered",
+  "@filesFiltered": {
+    "description": "Status bar: the folder shows only items matching a filter"
+  },
+  "filesReadOnly": "Read only",
+  "@filesReadOnly": {
+    "description": "Status bar: you can't change this place"
+  },
+  "filesSomeFailed": "Some items failed",
+  "filesOperationsDone": "Done",
+  "@filesOperationsDone": {
+    "description": "Every file operation has finished"
+  },
+  "filesOperationsCount": "{count, plural, =1{1 operation} other{{count} operations}}",
+  "@filesOperationsCount": {
+    "description": "How many file operations are running",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesOperationsStatus": "File operations: {status}",
+  "@filesOperationsStatus": {
+    "description": "For screen readers: the status bar's operations button",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Done"
+      }
+    }
+  },
+  "filesOperations": "File operations",
+  "filesOperationsHeading": "Operations",
+  "@filesOperationsHeading": {
+    "description": "Heading of the list of file operations"
+  },
+  "filesClearFinished": "Clear finished",
+  "@filesClearFinished": {
+    "description": "Button: remove finished operations from the list"
+  },
+  "filesProgressItems": "{done} of {total}",
+  "@filesProgressItems": {
+    "description": "How many items an operation has handled so far",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filesProgressBytes": "{done} of {total}",
+  "@filesProgressBytes": {
+    "description": "How much an operation has copied so far, such as 2.1 MB of 8 MB",
+    "placeholders": {
+      "done": {
+        "type": "String",
+        "example": "2.1 MB"
+      },
+      "total": {
+        "type": "String",
+        "example": "8.0 MB"
+      }
+    }
+  },
+  "filesStoppedAfter": "{count, plural, =1{Stopped after 1 item} other{Stopped after {count} items}}",
+  "@filesStoppedAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFinished": "Finished",
+  "@filesFinished": {
+    "description": "A file operation has finished"
+  },
+  "filesStop": "Stop",
+  "@filesStop": {
+    "description": "Button: stop a file operation (verb)"
+  },
+  "filesShowDetails": "Details",
+  "@filesShowDetails": {
+    "description": "Button: show which items failed and why"
+  },
+  "filesKindFolder": "Folder",
+  "@filesKindFolder": {
+    "description": "An item's type"
+  },
+  "filesKindFile": "File",
+  "@filesKindFile": {
+    "description": "An item's type, when it has no extension"
+  },
+  "filesKindOf": "{kind, select, text{{ext} text} code{{ext} source file} image{{ext} image} audio{{ext} audio} video{{ext} video} archive{{ext} archive} document{{ext} document} other{{ext} file}}",
+  "@filesKindOf": {
+    "description": "An item's type: its extension in capitals and what kind of file it is",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "document"
+      },
+      "ext": {
+        "type": "String",
+        "example": "PDF"
+      }
+    }
+  },
+  "filesItemActions": "Item actions",
+  "@filesItemActions": {
+    "description": "Name of the menu of an item's actions"
+  },
+  "filesFolderActions": "Folder actions",
+  "@filesFolderActions": {
+    "description": "Name of the menu of the folder's actions"
+  },
+  "filesNeedsPermission": "{place} needs your permission",
+  "@filesNeedsPermission": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Phone storage"
+      }
+    }
+  },
+  "filesNotConnected": "{place} isn't connected",
+  "@filesNotConnected": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesAllowAccessHint": "Allow access so Files can show and change the files here.",
+  "filesReconnectHint": "Reconnect to see its files again.",
+  "filesFix": "Fix",
+  "@filesFix": {
+    "description": "Button that fixes why a place can't be shown (verb)"
+  },
+  "filesTryAgain": "Try again",
+  "filesNoPermissionFolder": "You don't have permission to open this folder",
+  "filesFolderGone": "This folder no longer exists",
+  "filesFolderGoneHint": "It may have been moved, renamed or deleted.",
+  "filesCantBrowse": "This place can't be browsed",
+  "filesCantOpenFolder": "Couldn't open this folder",
+  "filesCantOpenFolderHint": "Check that it is still available, then try again.",
+  "filesGoBack": "Go back",
+  "filesGoTo": "Go to {place}",
+  "@filesGoTo": {
+    "description": "Button: show the top folder of a place",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesTrashEmpty": "The trash is empty",
+  "filesTrashEmptyHint": "Items you move to the trash stay here until you empty it.",
+  "filesNoMatches": "Nothing matches \"{filter}\"",
+  "@filesNoMatches": {
+    "placeholders": {
+      "filter": {
+        "type": "String",
+        "example": "report"
+      }
+    }
+  },
+  "filesFolderEmpty": "This folder is empty",
+  "filesHiddenNotShown": "{count, plural, =1{1 hidden item not shown.} other{{count} hidden items not shown.}}",
+  "@filesHiddenNotShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSortedAscending": "{column}, sorted ascending",
+  "@filesSortedAscending": {
+    "description": "For screen readers: the column the folder is sorted by",
+    "placeholders": {
+      "column": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "filesSortedDescending": "{column}, sorted descending",
+  "@filesSortedDescending": {
+    "description": "For screen readers: the column the folder is sorted by",
+    "placeholders": {
+      "column": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "filesColumnFrom": "From",
+  "@filesColumnFrom": {
+    "description": "Trash column heading: the folder an item was deleted from"
+  },
+  "filesColumnDeleted": "Deleted",
+  "@filesColumnDeleted": {
+    "description": "Trash column heading: when an item was deleted"
+  },
+  "filesItemCut": "cut",
+  "@filesItemCut": {
+    "description": "For screen readers: the item was cut and moves once pasted (adjective)"
+  },
+  "filesTrashedFrom": "{name}, deleted from {place}",
+  "@filesTrashedFrom": {
+    "description": "For screen readers: an item in the trash",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      },
+      "place": {
+        "type": "String",
+        "example": "Documents"
+      }
+    }
+  },
+  "filesTrash": "Trash",
+  "@filesTrash": {
+    "description": "The place deleted items wait in (noun)"
+  },
+  "filesFilterNamed": "Filter {folder}",
+  "@filesFilterNamed": {
+    "description": "Hint in the filter field: show only matching items of this folder",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "Documents"
+      }
+    }
+  },
+  "filesCloseFilter": "Close filter",
+  "filesHideSidebar": "Hide sidebar",
+  "filesShowSidebar": "Show sidebar",
+  "filesLocation": "Location",
+  "@filesLocation": {
+    "description": "For screen readers: the path bar, the folder shown and those above it"
+  },
+  "filesEditLocation": "Edit location",
+  "@filesEditLocation": {
+    "description": "For screen readers: type a folder's path instead"
+  },
+  "filesFoldersIn": "Folders in {folder}",
+  "@filesFoldersIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "Documents"
+      }
+    }
+  },
+  "filesCantList": "Couldn't list this folder",
+  "filesNoFoldersInside": "No folders inside",
+  "filesNoMatchingFolders": "No matching folders",
+  "filesFilterFolders": "Filter folders",
+  "@filesFilterFolders": {
+    "description": "Hint in a field that narrows a list of folders"
+  },
+  "filesTabIn": "{title} — {parent}",
+  "@filesTabIn": {
+    "description": "A tab's title with the folder or place around it, when two tabs share a name",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Photos"
+      },
+      "parent": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesCloseOtherTabs": "Close others",
+  "@filesCloseOtherTabs": {
+    "description": "Tab menu: close every other tab"
+  },
+  "filesCloseTabsRight": "Close tabs to the right",
+  "filesCloseAllTabs": "Close all",
+  "@filesCloseAllTabs": {
+    "description": "Tab menu: close every tab"
+  },
+  "filesCloseThisTab": "Close this tab",
+  "filesTab": "Tab",
+  "@filesTab": {
+    "description": "Name of a tab's menu (noun)"
+  },
+  "filesTabs": "Tabs",
+  "@filesTabs": {
+    "description": "Button and menu listing the open tabs (noun)"
+  },
+  "filesTabCount": "{count, plural, =1{1 tab} other{{count} tabs}}",
+  "@filesTabCount": {
+    "description": "For screen readers: how many tabs are open",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesTabPosition": "{title}, tab {number} of {total}",
+  "@filesTabPosition": {
+    "description": "For screen readers: a tab and where it sits",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Documents"
+      },
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filesPlaces": "Places",
+  "@filesPlaces": {
+    "description": "The sidebar's list of drives, folders and devices"
+  },
+  "filesPreviewOf": "Preview of {name}",
+  "@filesPreviewOf": {
+    "description": "For screen readers: the preview pane (noun)",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesClosePreview": "Close preview",
+  "filesModifiedAt": "Modified {date}",
+  "@filesModifiedAt": {
+    "description": "When the file last changed",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Today 14:30"
+      }
+    }
+  },
+  "filesShowingFirst": "Showing the first {size}.",
+  "@filesShowingFirst": {
+    "description": "The preview shows only the start of a long text file",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "256 KB"
+      }
+    }
+  },
+  "filesEditCopy": "Edit a copy",
+  "@filesEditCopy": {
+    "description": "Button: open the text in an editor, leaving the file as it is"
+  },
+  "filesCantPreview": "Can't preview this file",
+  "filesCantShowImage": "This image can't be shown",
+  "filesPlaceHome": "Home",
+  "@filesPlaceHome": {
+    "description": "The person's own folder, in the sidebar"
+  },
+  "filesPlaceDesktop": "Desktop",
+  "@filesPlaceDesktop": {
+    "description": "The Desktop folder, in the sidebar"
+  },
+  "filesPlaceDocuments": "Documents",
+  "@filesPlaceDocuments": {
+    "description": "The Documents folder, in the sidebar"
+  },
+  "filesPlaceDownloads": "Downloads",
+  "@filesPlaceDownloads": {
+    "description": "The Downloads folder, in the sidebar"
+  },
+  "filesPlacePictures": "Pictures",
+  "@filesPlacePictures": {
+    "description": "The Pictures folder, in the sidebar"
+  },
+  "filesPlaceMusic": "Music",
+  "@filesPlaceMusic": {
+    "description": "The Music folder, in the sidebar"
+  },
+  "filesPlaceVideos": "Videos",
+  "@filesPlaceVideos": {
+    "description": "The Videos folder, in the sidebar"
+  },
+  "filesPlace": "Place",
+  "@filesPlace": {
+    "description": "Name of the menu of a sidebar place (noun)"
+  },
+  "filesMoveUp": "Move up",
+  "@filesMoveUp": {
+    "description": "Move a pinned folder higher in the list"
+  },
+  "filesSectionCollapsed": "{title}, collapsed",
+  "@filesSectionCollapsed": {
+    "description": "For screen readers: a sidebar section whose places are hidden",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Pinned"
+      }
+    }
+  },
+  "filesSectionExpanded": "{title}, expanded",
+  "@filesSectionExpanded": {
+    "description": "For screen readers: a sidebar section whose places show",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Pinned"
+      }
+    }
+  },
+  "filesClosePlaces": "Close places",
+  "filesPinned": "Pinned",
+  "@filesPinned": {
+    "description": "Sidebar heading: folders you pinned"
+  },
+  "filesNeedsPermissionLong": "{place} needs your permission before Files can show it.",
+  "@filesNeedsPermissionLong": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Phone storage"
+      }
+    }
+  },
+  "filesAllFiles": "All files",
+  "@filesAllFiles": {
+    "description": "A place's top folder, in the sidebar"
+  },
+  "filesCantOpenRetry": "Couldn't open this folder. Try again",
+  "@filesCantOpenRetry": {
+    "description": "For screen readers: a button that tries again"
+  },
+  "filesCantOpenShort": "Couldn't open",
+  "@filesCantOpenShort": {
+    "description": "Beside a sidebar folder that failed to open"
+  },
+  "editorQuickNote": "Quick note",
+  "@editorQuickNote": {
+    "description": "The text editor's name for a new draft"
+  },
+  "editorUndo": "Undo",
+  "@editorUndo": {
+    "description": "Button (verb)"
+  },
+  "editorRedo": "Redo",
+  "@editorRedo": {
+    "description": "Button (verb)"
+  },
+  "editorTextSize": "Text size",
+  "editorSizeSmall": "Small",
+  "@editorSizeSmall": {
+    "description": "A text size"
+  },
+  "editorSizeDefault": "Default",
+  "@editorSizeDefault": {
+    "description": "A text size"
+  },
+  "editorSizeLarge": "Large",
+  "@editorSizeLarge": {
+    "description": "A text size"
+  },
+  "editorSizeExtraLarge": "Extra large",
+  "@editorSizeExtraLarge": {
+    "description": "A text size"
+  },
+  "editorNewNote": "New note",
+  "@editorNewNote": {
+    "description": "Button: open another draft"
+  },
+  "editorWords": "{count, plural, =1{1 word} other{{count} words}}",
+  "@editorWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorCharacters": "{count, plural, =1{1 character} other{{count} characters}}",
+  "@editorCharacters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorInMemory": "In memory",
+  "@editorInMemory": {
+    "description": "The draft isn't saved to a file"
+  },
+  "editorInMemoryHint": "Closing this window clears the draft.",
+  "editorHint": "Start writing…",
+  "@editorHint": {
+    "description": "Hint in the empty editor"
+  },
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "A Settings page"
+  },
+  "settingsDockWindows": "Dock & windows",
+  "@settingsDockWindows": {
+    "description": "A Settings page"
+  },
+  "settingsShortcuts": "Shortcuts",
+  "@settingsShortcuts": {
+    "description": "A Settings page: keyboard shortcuts"
+  },
+  "settingsLanguageKeywords": "translate",
+  "@settingsLanguageKeywords": {
+    "description": "Extra words, separated by spaces, that find the Language setting in a search"
+  },
+  "settingsModifiedKeyword": "modified",
+  "@settingsModifiedKeyword": {
+    "description": "A search word that finds every setting you changed"
+  },
+  "settingsDarkTheme": "Dark theme",
+  "settingsDarkThemeKeywords": "light mode color",
+  "@settingsDarkThemeKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsAccentColor": "Accent color",
+  "@settingsAccentColor": {
+    "description": "The colour of buttons, selection and highlights"
+  },
+  "settingsAccentColorKeywords": "highlight",
+  "@settingsAccentColorKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsWallpaper": "Wallpaper",
+  "settingsWallpaperKeywords": "background picture photo image custom fill fit",
+  "@settingsWallpaperKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsTransparency": "Transparency",
+  "@settingsTransparency": {
+    "description": "Setting: panels let the wallpaper show through, blurred"
+  },
+  "settingsTransparencyKeywords": "blur frosted glass",
+  "@settingsTransparencyKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsGlassWindows": "Glass windows",
+  "@settingsGlassWindows": {
+    "description": "Setting: windows look like liquid glass"
+  },
+  "settingsGlassWindowsKeywords": "liquid glass transparent title bar blur",
+  "@settingsGlassWindowsKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsIslands": "Islands",
+  "@settingsIslands": {
+    "description": "Setting: a window's parts sit apart as rounded panels with gaps between"
+  },
+  "settingsIslandsKeywords": "rounded panels cards gaps layout",
+  "@settingsIslandsKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsCornerRadius": "Corner radius",
+  "@settingsCornerRadius": {
+    "description": "How round windows' corners are"
+  },
+  "settingsCornerRadiusKeywords": "rounded corners windows",
+  "@settingsCornerRadiusKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsSpacing": "Spacing",
+  "@settingsSpacing": {
+    "description": "The gap between a window's panels"
+  },
+  "settingsSpacingKeywords": "gap between islands padding",
+  "@settingsSpacingKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionKeywords": "disable animations accessibility",
+  "@settingsReduceMotionKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsShowClock": "Show clock",
+  "settingsShowClockKeywords": "date time",
+  "@settingsShowClockKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDockBehavior": "When windows cover the dock",
+  "settingsDockBehaviorKeywords": "auto hide taskbar",
+  "@settingsDockBehaviorKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDockActiveOnly": "Only for the active window",
+  "@settingsDockActiveOnly": {
+    "description": "Setting: only the window in front makes the dock move aside"
+  },
+  "settingsDockActiveOnlyKeywords": "dock cover focused",
+  "@settingsDockActiveOnlyKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDockEdge": "Dock edge",
+  "@settingsDockEdge": {
+    "description": "The screen edge the dock sits on"
+  },
+  "settingsDockEdgeKeywords": "position",
+  "@settingsDockEdgeKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDockSize": "Dock size",
+  "settingsDockSizeKeywords": "icons bigger smaller",
+  "@settingsDockSizeKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsIndicator": "Open app mark",
+  "@settingsIndicator": {
+    "description": "The dot or bar under the icon of an app with a window"
+  },
+  "settingsIndicatorKeywords": "indicator dot bar running active app width length",
+  "@settingsIndicatorKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsIndicatorDot": "Dot",
+  "@settingsIndicatorDot": {
+    "description": "The open app mark at its shortest: a dot"
+  },
+  "settingsDockedSize": "Docked icon size",
+  "@settingsDockedSize": {
+    "description": "Icon size while the dock is a slim strip on its edge"
+  },
+  "settingsDockedSizeKeywords": "strip small",
+  "@settingsDockedSizeKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDockedStyle": "Docked style",
+  "@settingsDockedStyle": {
+    "description": "How the dock looks while it is a slim strip on its edge"
+  },
+  "settingsDockedStyleKeywords": "strip length",
+  "@settingsDockedStyleKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsMagnify": "Magnify on hover",
+  "@settingsMagnify": {
+    "description": "Setting: dock icons grow under the pointer"
+  },
+  "settingsMagnifyKeywords": "dock zoom enlarge icons",
+  "@settingsMagnifyKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsSingleClick": "Open files with one click",
+  "settingsSingleClickKeywords": "single click double click explorer folders tap",
+  "@settingsSingleClickKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsExpandOnGo": "Open folders in the sidebar as you go",
+  "@settingsExpandOnGo": {
+    "description": "Setting: going to a folder also opens it in the Files sidebar's tree"
+  },
+  "settingsExpandOnGoKeywords": "expand tree sidebar folders click navigate",
+  "@settingsExpandOnGoKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsEdgeSnap": "Snap at screen edges",
+  "@settingsEdgeSnap": {
+    "description": "Setting: a window dragged to an edge or corner fills that half or quarter"
+  },
+  "settingsEdgeSnapKeywords": "tile drag corners",
+  "@settingsEdgeSnapKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsLayout": "Layout",
+  "@settingsLayout": {
+    "description": "Where the windows are (noun)"
+  },
+  "settingsLayoutKeywords": "save restore window positions",
+  "@settingsLayoutKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsRestoreOnStart": "Open saved layout at startup",
+  "settingsRestoreOnStartKeywords": "restore on start resume",
+  "@settingsRestoreOnStartKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsPinnedApps": "Pinned apps",
+  "@settingsPinnedApps": {
+    "description": "The apps that stay in the dock"
+  },
+  "settingsPinnedAppsKeywords": "pin unpin taskbar",
+  "@settingsPinnedAppsKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsChooseSection": "Choose section",
+  "@settingsChooseSection": {
+    "description": "Menu of Settings pages, on a narrow window"
+  },
+  "settingsSearch": "Search settings",
+  "@settingsSearch": {
+    "description": "Hint in the Settings search field"
+  },
+  "settingsNoMatches": "No matching settings",
+  "settingsResults": "{count, plural, =1{1 result} other{{count} results}}",
+  "@settingsResults": {
+    "description": "How many settings a search found",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsModifiedTooltip": "Modified · Select to reset",
+  "@settingsModifiedTooltip": {
+    "description": "Tooltip of the mark beside a changed setting"
+  },
+  "settingsResetToDefault": "Reset {setting} to default",
+  "@settingsResetToDefault": {
+    "description": "For screen readers: the mark beside a changed setting",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Dark theme"
+      }
+    }
+  },
+  "settingsReset": "Reset",
+  "@settingsReset": {
+    "description": "Button that puts back the defaults (verb)"
+  },
+  "settingsResetPage": "Reset {page}",
+  "@settingsResetPage": {
+    "description": "Button that puts back the defaults of a Settings page",
+    "placeholders": {
+      "page": {
+        "type": "String",
+        "example": "Appearance"
+      }
+    }
+  },
+  "settingsResetPageTitle": "Reset {page}?",
+  "@settingsResetPageTitle": {
+    "placeholders": {
+      "page": {
+        "type": "String",
+        "example": "Appearance"
+      }
+    }
+  },
+  "settingsResetPageOne": "Put back the default for {setting}.",
+  "@settingsResetPageOne": {
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Dark theme"
+      }
+    }
+  },
+  "settingsResetPageMany": "{count, plural, =1{Put back the default for the setting you changed on this page.} other{Put back the defaults for the {count} settings you changed on this page.}}",
+  "@settingsResetPageMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLayoutSaved": "Layout saved",
+  "settingsLayoutNotSaved": "Could not save layout",
+  "settingsLayoutRestored": "Layout restored",
+  "settingsLayoutNotRestored": "Could not restore layout",
+  "settingsLayoutUnreadable": "Could not read layout. Select Restore layout to retry.",
+  "settingsWindowLayout": "Window layout",
+  "settingsLayoutHint": "Save open apps and window positions. Drafts stay in memory.",
+  "settingsSaveLayout": "Save layout",
+  "settingsRestoreLayout": "Restore layout",
+  "settingsPictureUnusable": "That picture can't be used.",
+  "settingsChooseAnother": "Choose another",
+  "@settingsChooseAnother": {
+    "description": "Button: pick another picture for the wallpaper"
+  },
+  "settingsPictureHint": "To use a picture, open it in Files and choose Set as wallpaper.",
+  "settingsChoosePicture": "Choose a picture",
+  "settingsPicture": "Picture",
+  "@settingsPicture": {
+    "description": "The wallpaper choice that shows your own picture"
+  },
+  "settingsPictureMore": "Picture…",
+  "@settingsPictureMore": {
+    "description": "The wallpaper choice that asks for a picture first"
+  },
+  "shortcutsConflicts": "Conflicts",
+  "@shortcutsConflicts": {
+    "description": "Shortcuts that more than one command has (noun)"
+  },
+  "shortcutsConflictsKeywords": "shortcuts keyboard keymap conflict conflicts",
+  "@shortcutsConflictsKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "shortcutsKeyboard": "Keyboard",
+  "shortcutsKeyboardKeywords": "keymap profile standard navigation preset",
+  "@shortcutsKeyboardKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "shortcutsCommandKeywords": "keyboard keymap",
+  "@shortcutsCommandKeywords": {
+    "description": "Extra words, separated by spaces, that find every command's shortcut in a search"
+  },
+  "shortcutsCustomKeyword": "custom",
+  "@shortcutsCustomKeyword": {
+    "description": "A search word that finds every shortcut you changed"
+  },
+  "shortcutsReset": "Reset shortcuts",
+  "shortcutsResetKeywords": "keyboard keymap defaults",
+  "@shortcutsResetKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "shortcutsProfile": "Keymap profile",
+  "@shortcutsProfile": {
+    "description": "Which set of keyboard shortcuts the desktop uses"
+  },
+  "shortcutsStandardHint": "Use letters and numbers. Select any command to edit it.",
+  "shortcutsNavigationHint": "Use the arrow keys for snapping and Page Up or Page Down for switching.",
+  "@shortcutsNavigationHint": {
+    "description": "Page Up and Page Down are key names"
+  },
+  "shortcutsPromptDesktop": "Press a shortcut with Ctrl or Alt, or a function key, or choose one below.",
+  "@shortcutsPromptDesktop": {
+    "description": "Ctrl and Alt are key names"
+  },
+  "shortcutsPromptApp": "Press a shortcut or choose one below.",
+  "shortcutsPromptMany": "Press a shortcut. Apply makes it the only one, Add keeps the others.",
+  "@shortcutsPromptMany": {
+    "description": "Apply and Add are the dialog's buttons"
+  },
+  "shortcutsEditCustom": "Edit custom shortcut",
+  "@shortcutsEditCustom": {
+    "description": "For screen readers: a shortcut you changed"
+  },
+  "shortcutsEdit": "Edit shortcut",
+  "@shortcutsEdit": {
+    "description": "For screen readers"
+  },
+  "shortcutsResetTitle": "Reset shortcuts?",
+  "shortcutsResetBody": "Remove your changes to the {profile} profile and to app shortcuts. Other profiles keep their shortcuts.",
+  "@shortcutsResetBody": {
+    "placeholders": {
+      "profile": {
+        "type": "String",
+        "example": "Standard"
+      }
+    }
+  },
+  "shortcutsAdd": "Add",
+  "@shortcutsAdd": {
+    "description": "Button: add the shortcut beside the others (verb)"
+  },
+  "shortcutsApply": "Apply",
+  "@shortcutsApply": {
+    "description": "Button: make it the shortcut (verb)"
+  },
+  "shortcutsMoveHere": "Move it here",
+  "@shortcutsMoveHere": {
+    "description": "Button: take the shortcut from the other command"
+  },
+  "shortcutsChoose": "Choose shortcut",
+  "shortcutsUnassign": "Unassign",
+  "@shortcutsUnassign": {
+    "description": "Button: leave the command without a shortcut (verb)"
+  },
+  "shortcutsUseDefault": "Use default",
+  "shortcutsRemove": "Remove {keys}",
+  "@shortcutsRemove": {
+    "description": "Button that takes one shortcut away from a command",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl + T"
+      }
+    }
+  },
+  "shortcutsConflictsTitle": "{count, plural, =1{A shortcut runs two commands} other{{count} shortcuts run more than one command}}",
+  "@shortcutsConflictsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shortcutsConflictLine": "{keys}: {commands}",
+  "@shortcutsConflictLine": {
+    "description": "A shortcut, then the commands that have it",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl + Alt + Left"
+      },
+      "commands": {
+        "type": "String",
+        "example": "Snap left, Files: Filter"
+      }
+    }
+  },
+  "shortcutsChange": "Change",
+  "@shortcutsChange": {
+    "description": "Button: change one of the conflicting shortcuts (verb)"
+  },
+  "notificationSendFailed": "Couldn't send. Try again.",
+  "@notificationSendFailed": {
+    "description": "A reply to a notification failed to send"
+  }
+}

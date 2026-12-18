@@ -10,9 +10,12 @@ List<String> _tabTitles(List<_FileTab> tabs) {
   return [
     for (var i = 0; i < tabs.length; i++)
       if ((counts[titles[i]] ?? 0) > 1 && tabs[i].trail.length > 1)
-        '${titles[i]} — ${tabs[i].trail[tabs[i].trail.length - 2].name}'
+        desktopL10n().filesTabIn(
+          titles[i],
+          tabs[i].trail[tabs[i].trail.length - 2].name,
+        )
       else if ((counts[titles[i]] ?? 0) > 1 && tabs[i].place.trash)
-        '${titles[i]} — ${tabs[i].source.label}'
+        desktopL10n().filesTabIn(titles[i], tabs[i].source.label)
       else
         titles[i],
   ];
@@ -467,7 +470,10 @@ class _TabStripState extends State<_TabStrip> with TickerProviderStateMixin {
                 ),
               ),
               DesktopIconButton(
-                label: state._withShortcut('New tab', FileShortcuts.newTab),
+                label: state._withShortcut(
+                  context.desktopL10n.filesNewTab,
+                  FileShortcuts.newTab,
+                ),
                 icon: LucideIcons.plus,
                 color: palette.secondaryText,
                 size: 30,
@@ -546,27 +552,37 @@ class _TabChipState extends State<_TabChip> {
     final tabs = state._tabs;
     final current = tab.current;
     final path = current == null ? null : tab.source.pathOf(current.id);
+    final l10n = desktopL10n();
     unawaited(
       state.showMenu(position, [
         _Action(
-          'Close',
+          _Do.tab,
+          l10n.filesCloseTab,
           LucideIcons.x,
           () => state._close(tab),
           shortcut: state._shortcut(FileShortcuts.closeTab),
         ),
         _Action(
-          'Close others',
+          _Do.tab,
+          l10n.filesCloseOtherTabs,
           LucideIcons.x,
           tabs.length > 1 ? () => state._closeOthers(tab) : null,
         ),
         _Action(
-          'Close tabs to the right',
+          _Do.tab,
+          l10n.filesCloseTabsRight,
           LucideIcons.x,
           widget.index < tabs.length - 1 ? () => state._closeRight(tab) : null,
         ),
-        _Action('Close all', LucideIcons.x, state._closeAll),
         _Action(
-          'Reopen closed tab',
+          _Do.tab,
+          l10n.filesCloseAllTabs,
+          LucideIcons.x,
+          state._closeAll,
+        ),
+        _Action(
+          _Do.tab,
+          l10n.filesReopenTab,
           LucideIcons.undo2,
           state._closed.isEmpty ? null : state._reopen,
           shortcut: state._shortcut(FileShortcuts.reopenTab),
@@ -574,20 +590,22 @@ class _TabChipState extends State<_TabChip> {
         ),
         if (current != null && tab.trail.length > 1)
           _Action(
+            _Do.pin,
             state.workspace.isPinned(tab.source.id, current.id)
-                ? 'Unpin from sidebar'
-                : 'Pin to sidebar',
+                ? l10n.filesUnpinFromSidebar
+                : l10n.filesPinToSidebar,
             LucideIcons.pin,
             () => state._togglePin(current),
             group: true,
           ),
         if (path != null)
           _Action(
-            'Copy path',
+            _Do.copyPath,
+            l10n.filesCopyPath,
             LucideIcons.link,
             () => state._copyPath(current!),
           ),
-      ], 'Tab'),
+      ], l10n.filesTab),
     );
   }
 
@@ -728,8 +746,11 @@ class _TabChipState extends State<_TabChip> {
           child: Semantics(
             selected: widget.active,
             button: true,
-            label:
-                '${widget.title}, tab ${widget.index + 1} of ${state._tabs.length}',
+            label: context.desktopL10n.filesTabPosition(
+              widget.title,
+              widget.index + 1,
+              state._tabs.length,
+            ),
             excludeSemantics: true,
             onTap: () => state._select(widget.index),
             child: FluffyTooltip(
@@ -790,7 +811,7 @@ class _TabClose extends StatelessWidget {
     final palette = context.palette;
     return Tappable(
       onTap: onClose,
-      semanticLabel: 'Close tab',
+      semanticLabel: context.desktopL10n.filesCloseTab,
       semanticButton: true,
       enableHover: true,
       enableAnimation: false,
@@ -841,7 +862,7 @@ class _CompactBar extends StatelessWidget {
       child: Row(
         children: [
           DesktopIconButton(
-            label: 'Places',
+            label: context.desktopL10n.filesPlaces,
             icon: LucideIcons.panelLeft,
             color: palette.onSurface,
             onPressed: () => state.update(() => state._drawer = true),
@@ -855,8 +876,8 @@ class _CompactBar extends StatelessWidget {
             ),
           ),
           DesktopButton(
-            tooltip: 'Tabs',
-            semanticLabel: '${tabs.length} tabs',
+            tooltip: context.desktopL10n.filesTabs,
+            semanticLabel: context.desktopL10n.filesTabCount(tabs.length),
             padding: const EdgeInsets.all(8),
             onPressed: () {
               final box = context.findRenderObject()! as RenderBox;
@@ -866,7 +887,7 @@ class _CompactBar extends StatelessWidget {
                   position: box.localToGlobal(
                     Offset(box.size.width - 200, box.size.height),
                   ),
-                  label: 'Tabs',
+                  label: context.desktopL10n.filesTabs,
                   entries: [
                     for (var i = 0; i < tabs.length; i++)
                       MenuEntry(
@@ -877,19 +898,19 @@ class _CompactBar extends StatelessWidget {
                         onSelected: () => state._select(i),
                       ),
                     MenuEntry(
-                      label: 'New tab',
+                      label: context.desktopL10n.filesNewTab,
                       icon: LucideIcons.plus,
                       startsGroup: true,
                       onSelected: () => state._open(tab.place),
                     ),
                     MenuEntry(
-                      label: 'Close this tab',
+                      label: context.desktopL10n.filesCloseThisTab,
                       icon: LucideIcons.x,
                       onSelected: () => state._close(tab),
                     ),
                     if (state._closed.isNotEmpty)
                       MenuEntry(
-                        label: 'Reopen closed tab',
+                        label: context.desktopL10n.filesReopenTab,
                         icon: LucideIcons.undo2,
                         onSelected: state._reopen,
                       ),

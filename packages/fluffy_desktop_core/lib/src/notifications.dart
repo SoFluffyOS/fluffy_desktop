@@ -71,24 +71,35 @@ enum PowerSource { battery, charger, usb, wireless }
 /// [level] is a percentage from 0 to 100.
 typedef BatteryStatus = ({int level, PowerSource power});
 
-extension BatteryDescription on BatteryStatus {
+extension BatteryCharging on BatteryStatus {
   bool get charging => power != PowerSource.battery;
-
-  String get description => switch (power) {
-    PowerSource.battery => 'On battery',
-    PowerSource.charger => 'Charging',
-    PowerSource.usb => 'Charging over USB',
-    PowerSource.wireless => 'Charging wirelessly',
-  };
 }
 
-/// Short relative times for a notification list: now, 4 min, 2 h, Yesterday
-/// and 3 d. A time in the future reads as now.
-String relativeTime(DateTime time, DateTime now) {
+/// How long ago a notification arrived, in the unit a short list shows it
+/// in. The UI words it in the person's language.
+enum AgeUnit {
+  /// Under a minute ago, or in the future. [NotificationAge.amount] is 0.
+  now,
+  minutes,
+  hours,
+
+  /// The day before. [NotificationAge.amount] is 1.
+  yesterday,
+  days,
+}
+
+/// [amount] of [unit]s, such as 4 minutes.
+typedef NotificationAge = ({AgeUnit unit, int amount});
+
+/// The age of something from [time] at [now] for a notification list: now,
+/// minutes, hours, yesterday, then days. A time in the future is now.
+NotificationAge notificationAge(DateTime time, DateTime now) {
   final elapsed = now.difference(time);
-  if (elapsed.inMinutes < 1) return 'now';
-  if (elapsed.inHours < 1) return '${elapsed.inMinutes} min';
-  if (elapsed.inDays < 1) return '${elapsed.inHours} h';
-  if (elapsed.inDays < 2) return 'Yesterday';
-  return '${elapsed.inDays} d';
+  if (elapsed.inMinutes < 1) return (unit: AgeUnit.now, amount: 0);
+  if (elapsed.inHours < 1) {
+    return (unit: AgeUnit.minutes, amount: elapsed.inMinutes);
+  }
+  if (elapsed.inDays < 1) return (unit: AgeUnit.hours, amount: elapsed.inHours);
+  if (elapsed.inDays < 2) return (unit: AgeUnit.yesterday, amount: 1);
+  return (unit: AgeUnit.days, amount: elapsed.inDays);
 }

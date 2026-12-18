@@ -24,6 +24,27 @@ IconData _placeIcon(PlaceIcon icon) => switch (icon) {
   PlaceIcon.app => LucideIcons.folder,
 };
 
+/// The sidebar's name for [place]. A known folder that keeps its usual
+/// English name on disk shows in the language on screen; one the system
+/// named itself, such as a translated XDG folder or DCIM, keeps its name.
+String _placeLabel(FilePlace place) {
+  final l10n = desktopL10n();
+  final (names, label) = switch (place.icon) {
+    PlaceIcon.home => (const {'Home'}, l10n.filesPlaceHome),
+    PlaceIcon.desktop => (const {'Desktop'}, l10n.filesPlaceDesktop),
+    PlaceIcon.documents => (const {'Documents'}, l10n.filesPlaceDocuments),
+    PlaceIcon.downloads => (
+      const {'Downloads', 'Download'},
+      l10n.filesPlaceDownloads,
+    ),
+    PlaceIcon.pictures => (const {'Pictures'}, l10n.filesPlacePictures),
+    PlaceIcon.music => (const {'Music'}, l10n.filesPlaceMusic),
+    PlaceIcon.videos => (const {'Videos', 'Movies'}, l10n.filesPlaceVideos),
+    _ => (const <String>{}, place.label),
+  };
+  return names.contains(place.label) ? label : place.label;
+}
+
 /// Pinned folders, then each source with its places and trash.
 class _Sidebar extends StatefulWidget {
   const _Sidebar({
@@ -56,32 +77,33 @@ class _SidebarState extends State<_Sidebar> {
   void _menu(Offset position, _Place place, {FilePin? pin}) {
     final workspace = widget.workspace;
     final path = place.source.pathOf(place.folder);
+    final l10n = context.desktopL10n;
     unawaited(
       showDesktopMenu(
         context,
         position: position,
-        label: 'Place',
+        label: l10n.filesPlace,
         entries: [
           MenuEntry(
-            label: 'Open',
+            label: l10n.filesOpen,
             icon: LucideIcons.folderOpen,
             onSelected: () => widget.onGo(place),
           ),
           MenuEntry(
-            label: 'Open in new tab',
+            label: l10n.filesOpenInNewTab(1),
             icon: LucideIcons.squarePlus,
             onSelected: () => widget.onOpenInTab(place),
           ),
           if (pin != null) ...[
             MenuEntry(
-              label: 'Unpin from sidebar',
+              label: l10n.filesUnpinFromSidebar,
               icon: LucideIcons.pinOff,
               startsGroup: true,
               onSelected: () => workspace.unpin(pin.source, pin.id),
             ),
             if (workspace.pins.indexOf(pin) > 0)
               MenuEntry(
-                label: 'Move up',
+                label: l10n.filesMoveUp,
                 icon: LucideIcons.arrowUp,
                 onSelected: () {
                   final index = workspace.pins.indexOf(pin);
@@ -91,7 +113,7 @@ class _SidebarState extends State<_Sidebar> {
           ],
           if (path != null && !place.trash)
             MenuEntry(
-              label: 'Copy path',
+              label: l10n.filesCopyPath,
               icon: LucideIcons.link,
               startsGroup: pin == null,
               onSelected: () =>
@@ -114,7 +136,9 @@ class _SidebarState extends State<_Sidebar> {
               onPressed: () => setState(
                 () => collapsed ? _collapsed.remove(key) : _collapsed.add(key),
               ),
-              semanticLabel: '$title, ${collapsed ? 'collapsed' : 'expanded'}',
+              semanticLabel: collapsed
+                  ? context.desktopL10n.filesSectionCollapsed(title)
+                  : context.desktopL10n.filesSectionExpanded(title),
               radius: 6,
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: Row(
@@ -185,14 +209,17 @@ class _SidebarState extends State<_Sidebar> {
         () => Row(
           children: [
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Places',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                context.desktopL10n.filesPlaces,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             DesktopIconButton(
-              label: 'Close places',
+              label: context.desktopL10n.filesClosePlaces,
               icon: LucideIcons.x,
               color: palette.secondaryText,
               onPressed: widget.onClose,
@@ -201,7 +228,13 @@ class _SidebarState extends State<_Sidebar> {
         ),
     ];
     if (pins.isNotEmpty) {
-      rows.add(() => _header('pinned', 'Pinned', icon: LucideIcons.pin));
+      rows.add(
+        () => _header(
+          'pinned',
+          context.desktopL10n.filesPinned,
+          icon: LucideIcons.pin,
+        ),
+      );
       if (!_collapsed.contains('pinned')) {
         for (final (pin, source) in pins) {
           _addPlace(
@@ -237,14 +270,16 @@ class _SidebarState extends State<_Sidebar> {
             children: [
               Text(
                 status.state == SourceState.needsAccess
-                    ? '${source.label} needs your permission before Files can show it.'
-                    : "${source.label} isn't connected.",
+                    ? context.desktopL10n.filesNeedsPermissionLong(source.label)
+                    : context.desktopL10n.filesProblemDisconnected(
+                        source.label,
+                      ),
                 style: TextStyle(fontSize: 12, color: palette.secondaryText),
               ),
               if (status.fix != null)
                 Button(
                   variant: ButtonVariant.secondary,
-                  label: status.fixLabel ?? 'Fix',
+                  label: status.fixLabel ?? context.desktopL10n.filesFix,
                   mainAxisSize: MainAxisSize.min,
                   onPressed: status.fix,
                 ),
@@ -258,7 +293,7 @@ class _SidebarState extends State<_Sidebar> {
     _addPlace(
       rows,
       section,
-      label: 'All files',
+      label: desktopL10n().filesAllFiles,
       icon: _sourceIcon(source),
       place: _Place(source, source.root),
     );
@@ -266,7 +301,7 @@ class _SidebarState extends State<_Sidebar> {
       _addPlace(
         rows,
         section,
-        label: place.label,
+        label: _placeLabel(place),
         icon: _placeIcon(place.icon),
         place: _Place(source, place.id),
       );
@@ -276,7 +311,7 @@ class _SidebarState extends State<_Sidebar> {
       rows.add(
         () => _PlaceRow(
           key: ValueKey('$section\u0000trash'),
-          label: 'Trash',
+          label: context.desktopL10n.filesTrash,
           icon: LucideIcons.trash2,
           place: trash,
           current: widget.current,
@@ -400,11 +435,11 @@ class _TreeProblem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
       child: DesktopButton(
         onPressed: onRetry,
-        semanticLabel: "Couldn't open this folder. Try again",
+        semanticLabel: context.desktopL10n.filesCantOpenRetry,
         radius: 8,
         padding: EdgeInsets.fromLTRB(_PlaceRow.indent(depth) + 24, 7, 10, 7),
         child: Text(
-          "Couldn't open this folder",
+          context.desktopL10n.filesCantOpenFolder,
           semanticsLabel: '',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -605,7 +640,7 @@ class _PlaceRowState extends State<_PlaceRow> {
                   if (widget.problem) ...[
                     const SizedBox(width: 6),
                     Text(
-                      "Couldn't open",
+                      context.desktopL10n.filesCantOpenShort,
                       semanticsLabel: '',
                       style: TextStyle(fontSize: 11, color: palette.error),
                     ),

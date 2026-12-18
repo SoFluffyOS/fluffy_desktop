@@ -113,9 +113,10 @@ class _PreviewPaneState extends State<_PreviewPane> {
     final secondary = TextStyle(fontSize: 12, color: palette.secondaryText);
     final text = _text;
     final edit = widget.onEditCopy;
+    final l10n = context.desktopL10n;
     return Semantics(
       container: true,
-      label: 'Preview of ${entry.name}',
+      label: l10n.filesPreviewOf(entry.name),
       // Over glass the island behind shows through; a second fill would
       // make the preview more solid than the folder beside it.
       child: ColoredBox(
@@ -143,7 +144,7 @@ class _PreviewPaneState extends State<_PreviewPane> {
                     ),
                   ),
                   DesktopIconButton(
-                    label: 'Close preview',
+                    label: l10n.filesClosePreview,
                     icon: LucideIcons.x,
                     color: palette.secondaryText,
                     size: 30,
@@ -169,10 +170,13 @@ class _PreviewPaneState extends State<_PreviewPane> {
                     style: secondary,
                   ),
                   if (entry.modified != null)
-                    Text('Modified ${_date(entry.modified)}', style: secondary),
+                    Text(
+                      l10n.filesModifiedAt(_date(entry.modified)),
+                      style: secondary,
+                    ),
                   if (_truncated)
                     Text(
-                      'Showing the first ${_size(_textLimit)}.',
+                      l10n.filesShowingFirst(_size(_textLimit)),
                       style: secondary,
                     ),
                   const SizedBox(height: 6),
@@ -182,7 +186,7 @@ class _PreviewPaneState extends State<_PreviewPane> {
                     children: [
                       Button(
                         variant: ButtonVariant.secondary,
-                        label: 'Open',
+                        label: l10n.filesOpen,
                         icon: const Icon(LucideIcons.externalLink, size: 16),
                         mainAxisSize: MainAxisSize.min,
                         onPressed: () => unawaited(widget.onOpen(widget.item)),
@@ -190,7 +194,7 @@ class _PreviewPaneState extends State<_PreviewPane> {
                       if (edit != null && text != null && !_truncated)
                         Button(
                           variant: ButtonVariant.secondary,
-                          label: 'Edit a copy',
+                          label: l10n.filesEditCopy,
                           icon: const Icon(LucideIcons.pencil, size: 16),
                           mainAxisSize: MainAxisSize.min,
                           onPressed: () => edit(text),
@@ -212,7 +216,7 @@ class _PreviewPaneState extends State<_PreviewPane> {
     if (problem != null) {
       return _Message(
         icon: LucideIcons.circleAlert,
-        title: "Can't preview this file",
+        title: desktopL10n().filesCantPreview,
         body: _problemText(problem, name: entry.name),
       );
     }
@@ -246,9 +250,9 @@ class _PreviewPaneState extends State<_PreviewPane> {
         child: Image.memory(
           image,
           fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => const _Message(
+          errorBuilder: (context, _, _) => _Message(
             icon: LucideIcons.image,
-            title: "This image can't be shown",
+            title: context.desktopL10n.filesCantShowImage,
           ),
         ),
       );

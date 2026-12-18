@@ -7,12 +7,17 @@ import 'keymap.dart';
 /// Settings. Chords are written like `ctrl+shift+t`, `alt+left` or `f2`.
 @immutable
 class AppShortcut {
-  const AppShortcut(this.id, this.label, this.defaults);
+  const AppShortcut(this.id, this._label, this.defaults);
 
   /// Unique across all apps, such as `files.newTab`. Saved bindings use it.
   final String id;
 
-  final String label;
+  /// Looks up the command's name each time it shows, so it follows the
+  /// app's language. A static function, so the shortcut can be const.
+  final String Function() _label;
+
+  /// The command's name in the language on screen, such as New tab.
+  String get label => _label();
 
   /// The chords that run it out of the box, the first one shown. Empty
   /// leaves it unassigned.
@@ -22,9 +27,18 @@ class AppShortcut {
 /// The rebindable commands of one app, listed under [title] in Settings.
 @immutable
 class AppShortcuts {
-  const AppShortcuts(this.title, this.commands);
+  const AppShortcuts(this.id, this._title, this.commands);
 
-  final String title;
+  /// Unique across apps, such as `files`. Registering tells apps apart by
+  /// it.
+  final String id;
+
+  /// Looks up the app's name each time it shows, so it follows the app's
+  /// language.
+  final String Function() _title;
+
+  /// The app's name in the language on screen, such as Files.
+  String get title => _title();
   final List<AppShortcut> commands;
 }
 

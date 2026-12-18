@@ -39,6 +39,19 @@ void main() {
 
   tearDown(() => sandbox.delete(recursive: true));
 
+  test('a looked-up label follows each change of name', () {
+    var name = 'Home';
+    final named = LocalFileSource(
+      id: const SourceId('home'),
+      label: 'Home',
+      labelOf: () => name,
+      rootPath: home,
+    );
+    expect(source.label, 'Home');
+    name = 'Thư mục nhà';
+    expect(named.label, 'Thư mục nhà');
+  });
+
   test('lists entries with metadata and marks hidden files', () async {
     final entries = await source.list(source.root);
     expect(entries.map((e) => e.name), unorderedEquals(['Notes', 'photo.JPG']));

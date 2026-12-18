@@ -1,9 +1,41 @@
 part of 'file_browser.dart';
 
+/// What an action does, so the toolbar and bars pick actions by it rather
+/// than by their words.
+enum _Do {
+  open,
+  openInTab,
+  preview,
+  wallpaper,
+  cut,
+  copy,
+  pasteInto,
+  rename,
+  trash,
+  deleteForever,
+  pin,
+  copyPath,
+  restore,
+  emptyTrash,
+  refresh,
+  newFolder,
+  paste,
+  undo,
+  selectAll,
+  view,
+  sort,
+  hidden,
+
+  /// A tab's own menu, never picked by its id.
+  tab,
+}
+
 /// One entry of the action table. The toolbar, menus, the touch selection
-/// bar and the shortcuts all read the same entries.
+/// bar and the shortcuts all read the same entries. It's built each time
+/// one shows, so its label is in the language on screen.
 class _Action {
   const _Action(
+    this.id,
     this.label,
     this.icon,
     this.run, {
@@ -11,6 +43,7 @@ class _Action {
     this.group = false,
   });
 
+  final _Do id;
   final String label;
   final IconData icon;
 
@@ -42,36 +75,42 @@ extension _Actions on _DesktopFileBrowserState {
     final pinned = one != null && workspace.isPinned(source.id, one.id);
     final readable =
         source.can(FileCapability.read) || source.can(FileCapability.copy);
+    final l10n = desktopL10n();
     return [
       if (one != null)
         _Action(
-          'Open',
+          _Do.open,
+          l10n.filesOpen,
           one.entry.folder ? LucideIcons.folderOpen : LucideIcons.externalLink,
           () => unawaited(_openItem(one)),
           shortcut: 'Enter',
         ),
       if (folders)
         _Action(
-          items.length == 1 ? 'Open in new tab' : 'Open in new tabs',
+          _Do.openInTab,
+          l10n.filesOpenInNewTab(items.length),
           LucideIcons.squarePlus,
           () => items.forEach(_openInTab),
           shortcut: _shortcut(FileShortcuts.openInTab),
         ),
       if (one != null && !one.entry.folder && source.can(FileCapability.read))
         _Action(
-          'Preview',
+          _Do.preview,
+          l10n.filesPreview,
           LucideIcons.eye,
           () => update(() => _preview = true),
           shortcut: _shortcut(FileShortcuts.preview),
         ),
       if (one != null && _canBeWallpaper(one))
         _Action(
-          'Set as wallpaper',
+          _Do.wallpaper,
+          l10n.filesSetAsWallpaper,
           LucideIcons.wallpaper,
           () => unawaited(_setWallpaper(one)),
         ),
       _Action(
-        'Cut',
+        _Do.cut,
+        l10n.filesCut,
         LucideIcons.scissors,
         _DesktopFileBrowserState._canRemove(source)
             ? () => _copy(cut: true)
@@ -80,20 +119,23 @@ extension _Actions on _DesktopFileBrowserState {
         group: true,
       ),
       _Action(
-        'Copy',
+        _Do.copy,
+        l10n.filesCopy,
         LucideIcons.copy,
         readable ? _copy : null,
         shortcut: 'Ctrl+C',
       ),
       if (one != null && one.entry.folder && _canPasteInto(source))
         _Action(
-          'Paste into folder',
+          _Do.pasteInto,
+          l10n.filesPasteIntoFolder,
           LucideIcons.clipboardPaste,
           () => _paste(one),
         ),
       if (source.can(FileCapability.rename))
         _Action(
-          'Rename',
+          _Do.rename,
+          l10n.filesRename,
           LucideIcons.pencil,
           one == null ? null : _rename,
           shortcut: _shortcut(FileShortcuts.rename),
@@ -101,16 +143,18 @@ extension _Actions on _DesktopFileBrowserState {
         ),
       if (source.can(FileCapability.trash))
         _Action(
+          _Do.trash,
           source.can(FileCapability.restore)
-              ? 'Move to trash'
-              : 'Move to Recycle Bin',
+              ? l10n.filesMoveToTrash
+              : l10n.filesMoveToRecycleBin,
           LucideIcons.trash2,
           () => unawaited(_trash()),
           shortcut: 'Delete',
         ),
       if (source.can(FileCapability.delete))
         _Action(
-          'Delete permanently',
+          _Do.deleteForever,
+          l10n.filesDeletePermanently,
           LucideIcons.ban,
           () => unawaited(_deleteForever()),
           shortcut: 'Shift+Delete',
@@ -120,14 +164,16 @@ extension _Actions on _DesktopFileBrowserState {
         ),
       if (one != null && one.entry.folder)
         _Action(
-          pinned ? 'Unpin from sidebar' : 'Pin to sidebar',
+          _Do.pin,
+          pinned ? l10n.filesUnpinFromSidebar : l10n.filesPinToSidebar,
           pinned ? LucideIcons.pinOff : LucideIcons.pin,
           () => _togglePin(one),
           group: true,
         ),
       if (one != null && source.can(FileCapability.paths))
         _Action(
-          'Copy path',
+          _Do.copyPath,
+          l10n.filesCopyPath,
           LucideIcons.link,
           () => _copyPath(one),
           group: !(one.entry.folder),
@@ -138,10 +184,17 @@ extension _Actions on _DesktopFileBrowserState {
   List<_Action> trashItemActions(_FileTab tab) {
     final tickets = tab.selectedTrash;
     if (tickets.isEmpty) return const [];
+    final l10n = desktopL10n();
     return [
-      _Action('Restore', LucideIcons.archiveRestore, _restore),
       _Action(
-        'Delete permanently',
+        _Do.restore,
+        l10n.filesRestore,
+        LucideIcons.archiveRestore,
+        _restore,
+      ),
+      _Action(
+        _Do.deleteForever,
+        l10n.filesDeletePermanently,
         LucideIcons.ban,
         () => unawaited(_deleteForever()),
         shortcut: 'Delete',
@@ -150,24 +203,28 @@ extension _Actions on _DesktopFileBrowserState {
   }
 
   String _pasteLabel() {
+    final l10n = desktopL10n();
     final clip = workspace.clipboard;
-    if (clip == null) return 'Paste';
+    if (clip == null) return l10n.filesPaste;
     return clip.items.length == 1
-        ? 'Paste "${clip.items.single.entry.name}"'
-        : 'Paste ${clip.items.length} items';
+        ? l10n.filesPasteNamed(clip.items.single.entry.name)
+        : l10n.filesPasteCount(clip.items.length);
   }
 
   /// Actions for the folder itself, from its empty space.
   List<_Action> folderActions(_FileTab tab) {
+    final l10n = desktopL10n();
     if (tab.place.trash) {
       return [
         _Action(
-          'Empty trash',
+          _Do.emptyTrash,
+          l10n.filesEmptyTrash,
           LucideIcons.trash2,
           tab.trashed.isEmpty ? null : () => unawaited(_emptyTrash()),
         ),
         _Action(
-          'Refresh',
+          _Do.refresh,
+          l10n.filesRefresh,
           LucideIcons.refreshCw,
           () => unawaited(tab.refresh()),
           shortcut: _shortcut(FileShortcuts.refresh),
@@ -182,13 +239,15 @@ extension _Actions on _DesktopFileBrowserState {
     return [
       if (source.can(FileCapability.createFolder))
         _Action(
-          'New folder',
+          _Do.newFolder,
+          l10n.filesNewFolder,
           LucideIcons.folderPlus,
           () => unawaited(_newFolder()),
           shortcut: _shortcut(FileShortcuts.newFolder),
         ),
       if (_canPasteInto(source))
         _Action(
+          _Do.paste,
           _pasteLabel(),
           LucideIcons.clipboardPaste,
           _paste,
@@ -196,35 +255,39 @@ extension _Actions on _DesktopFileBrowserState {
         ),
       if (workspace.canUndo)
         _Action(
-          workspace.undoLabel ?? 'Undo',
+          _Do.undo,
+          workspace.undoLabel ?? l10n.filesUndo,
           LucideIcons.undo2,
           () => unawaited(_undo()),
           shortcut: 'Ctrl+Z',
         ),
       _Action(
-        'Select all',
+        _Do.selectAll,
+        l10n.filesSelectAll,
         LucideIcons.squareCheck,
         tab.entries.isEmpty ? null : tab.selectAll,
         shortcut: 'Ctrl+A',
       ),
-      for (final (view, label, icon) in const [
-        (FileView.list, 'List', LucideIcons.list),
-        (FileView.grid, 'Grid', LucideIcons.layoutGrid),
-        (FileView.details, 'Details', LucideIcons.table),
+      for (final (view, label, icon) in [
+        (FileView.list, l10n.filesViewList, LucideIcons.list),
+        (FileView.grid, l10n.filesViewGrid, LucideIcons.layoutGrid),
+        (FileView.details, l10n.filesViewDetails, LucideIcons.table),
       ])
         _Action(
+          _Do.view,
           label,
           settings.view == view ? LucideIcons.check : icon,
           () => _applySettings(settings.copyWith(view: view)),
           group: view == FileView.list,
         ),
-      for (final (sort, label) in const [
-        (FileSort.name, 'Sort by name'),
-        (FileSort.modified, 'Sort by date modified'),
-        (FileSort.size, 'Sort by size'),
-        (FileSort.kind, 'Sort by type'),
+      for (final (sort, label) in [
+        (FileSort.name, l10n.filesSortByName),
+        (FileSort.modified, l10n.filesSortByModified),
+        (FileSort.size, l10n.filesSortBySize),
+        (FileSort.kind, l10n.filesSortByType),
       ])
         _Action(
+          _Do.sort,
           label,
           settings.sort == sort
               ? (settings.ascending
@@ -242,7 +305,8 @@ extension _Actions on _DesktopFileBrowserState {
           group: sort == FileSort.name,
         ),
       _Action(
-        settings.showHidden ? 'Hide hidden files' : 'Show hidden files',
+        _Do.hidden,
+        settings.showHidden ? l10n.filesHideHidden : l10n.filesShowHidden,
         settings.showHidden ? LucideIcons.eyeOff : LucideIcons.eye,
         () =>
             _applySettings(settings.copyWith(showHidden: !settings.showHidden)),
@@ -251,14 +315,21 @@ extension _Actions on _DesktopFileBrowserState {
       ),
       if (current != null && tab.trail.length > 1)
         _Action(
-          pinned ? 'Unpin from sidebar' : 'Pin to sidebar',
+          _Do.pin,
+          pinned ? l10n.filesUnpinFromSidebar : l10n.filesPinToSidebar,
           pinned ? LucideIcons.pinOff : LucideIcons.pin,
           () => _togglePin(current),
         ),
       if (current != null && source.can(FileCapability.paths))
-        _Action('Copy path', LucideIcons.link, () => _copyPath(current)),
+        _Action(
+          _Do.copyPath,
+          l10n.filesCopyPath,
+          LucideIcons.link,
+          () => _copyPath(current),
+        ),
       _Action(
-        'Refresh',
+        _Do.refresh,
+        l10n.filesRefresh,
         LucideIcons.refreshCw,
         () => unawaited(tab.refresh()),
         shortcut: _shortcut(FileShortcuts.refresh),
@@ -296,6 +367,7 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.desktopL10n;
     final selected = tab.selection.isNotEmpty;
     final List<_Action> actions;
     if (!state.workspace.status(tab.source.id).ready) {
@@ -311,9 +383,7 @@ class _Toolbar extends StatelessWidget {
           .where(
             (a) =>
                 a.run != null &&
-                (a.label == 'New folder' ||
-                    a.label.startsWith('Paste') ||
-                    a.label.startsWith('Undo')),
+                const {_Do.newFolder, _Do.paste, _Do.undo}.contains(a.id),
           )
           .toList();
     }
@@ -338,9 +408,10 @@ class _Toolbar extends StatelessWidget {
                         padding: const EdgeInsets.only(right: 2),
                         child: DesktopButton(
                           onPressed: action.run,
-                          tooltip: action.shortcut == null
-                              ? action.label
-                              : '${action.label} (${action.shortcut})',
+                          tooltip: switch (action.shortcut) {
+                            final keys? => l10n.withKeys(action.label, keys),
+                            null => action.label,
+                          },
                           semanticLabel: action.label,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -377,7 +448,7 @@ class _Toolbar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: DesktopIconButton(
-                label: 'More actions',
+                label: l10n.filesMoreActions,
                 icon: LucideIcons.ellipsis,
                 color: palette.secondaryText,
                 size: 32,
@@ -389,7 +460,7 @@ class _Toolbar extends StatelessWidget {
                         Offset(box.size.width - 40, box.size.height),
                       ),
                       state.itemActions(tab),
-                      'Actions',
+                      l10n.filesActions,
                     ),
                   );
                 },
@@ -398,26 +469,26 @@ class _Toolbar extends StatelessWidget {
           if (!tab.place.trash) ...[
             _menuButton(
               context,
-              tooltip: 'Sort',
+              tooltip: l10n.filesSort,
               icon: tab.settings.ascending
                   ? LucideIcons.arrowDownAZ
                   : LucideIcons.arrowUpAZ,
               text: compact
                   ? null
                   : switch (tab.settings.sort) {
-                      FileSort.name => 'Name',
-                      FileSort.modified => 'Date modified',
-                      FileSort.size => 'Size',
-                      FileSort.kind => 'Type',
+                      FileSort.name => l10n.filesName,
+                      FileSort.modified => l10n.filesDateModified,
+                      FileSort.size => l10n.filesSize,
+                      FileSort.kind => l10n.filesType,
                     },
               actions: () => state
                   .folderActions(tab)
-                  .where((a) => a.label.startsWith('Sort by'))
+                  .where((a) => a.id == _Do.sort)
                   .toList(),
             ),
             _menuButton(
               context,
-              tooltip: 'View',
+              tooltip: l10n.filesView,
               icon: switch (tab.settings.view) {
                 FileView.list => LucideIcons.list,
                 FileView.grid => LucideIcons.layoutGrid,
@@ -426,10 +497,8 @@ class _Toolbar extends StatelessWidget {
               actions: () {
                 final all = state.folderActions(tab);
                 return [
-                  ...all.where(
-                    (a) => const {'List', 'Grid', 'Details'}.contains(a.label),
-                  ),
-                  ...all.where((a) => a.label.endsWith('hidden files')),
+                  ...all.where((a) => a.id == _Do.view),
+                  ...all.where((a) => a.id == _Do.hidden),
                 ];
               },
             ),
@@ -451,7 +520,9 @@ class _Toolbar extends StatelessWidget {
     return Builder(
       builder: (context) => DesktopButton(
         tooltip: tooltip,
-        semanticLabel: text == null ? tooltip : '$tooltip: $text',
+        semanticLabel: text == null
+            ? tooltip
+            : context.desktopL10n.filesMenuValue(tooltip, text),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         onPressed: () {
           final box = context.findRenderObject()! as RenderBox;
@@ -496,21 +567,18 @@ class _SelectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.desktopL10n;
     final actions = state.itemActions(tab).where((a) => a.run != null).toList();
     const quick = {
-      'Cut',
-      'Copy',
-      'Rename',
-      'Move to trash',
-      'Move to Recycle Bin',
-      'Restore',
-      'Delete permanently',
-      'Open',
+      _Do.cut,
+      _Do.copy,
+      _Do.rename,
+      _Do.trash,
+      _Do.restore,
+      _Do.deleteForever,
+      _Do.open,
     };
-    final shown = actions
-        .where((a) => quick.contains(a.label))
-        .take(4)
-        .toList();
+    final shown = actions.where((a) => quick.contains(a.id)).take(4).toList();
     final inset = MediaQuery.paddingOf(context).bottom;
     Widget button(
       String label,
@@ -536,26 +604,26 @@ class _SelectionBar extends StatelessWidget {
       child: Row(
         children: [
           button(
-            'Clear selection',
+            l10n.filesClearSelection,
             LucideIcons.x,
             tab.clearSelection,
             palette.secondaryText,
           ),
           Expanded(
             child: Text(
-              '${tab.selection.length} selected',
+              l10n.filesSelected(tab.selection.length),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
           for (final action in shown)
             button(action.label, action.icon, action.run, palette.onSurface),
-          button('More actions', LucideIcons.ellipsis, () {
+          button(l10n.filesMoreActions, LucideIcons.ellipsis, () {
             final box = context.findRenderObject()! as RenderBox;
             unawaited(
               state.showMenu(
                 box.localToGlobal(Offset(box.size.width - 40, 0)),
                 actions,
-                'Actions',
+                l10n.filesActions,
               ),
             );
           }, palette.onSurface),
