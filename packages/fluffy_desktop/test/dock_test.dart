@@ -188,31 +188,25 @@ void main() {
       expect(dock(t).height, 48, reason: 'touch targets stay 40 points');
     });
 
-    testWidgets('targets nest in the dock\'s corners, with even space around '
-        'them', (t) async {
-      double launcherRadius() => t
-          .widget<DesktopIconButton>(
-            find.ancestor(
-              of: findTooltip('Launcher'),
-              matching: find.byType(DesktopIconButton),
-            ),
-          )
-          .radius;
+    testWidgets('targets wrap their tiles, with even space around them', (
+      t,
+    ) async {
+      final launcher = find.ancestor(
+        of: findTooltip('Launcher'),
+        matching: find.byType(DesktopButton),
+      );
+      double launcherRadius() => t.widget<DesktopButton>(launcher.first).radius;
       await start(t);
-      // Floating: the window radius (20) less the space around (6).
+      // Floating: the 40 point tile's radius plus the 4 points around it.
       expect(dock(t).height, 60);
-      expect(launcherRadius(), 20 - 6 - 2);
+      expect(launcherRadius(), closeTo(40 * .27 + 4, .001));
       prefs.dockBehavior = DockBehavior.docked;
       await settleDock(t);
-      // The strip: the island radius (12) less its even 4 point padding.
+      // The strip: the 24 point tile's radius plus the 4 points around it,
+      // with the same 4 points between the target and the strip's edges.
       expect(dock(t).height, 40);
-      expect(launcherRadius(), 12 - 4);
-      final button = t.getRect(
-        find.ancestor(
-          of: findTooltip('Launcher'),
-          matching: find.byType(DesktopIconButton),
-        ),
-      );
+      expect(launcherRadius(), closeTo(24 * .27 + 4, .001));
+      final button = t.getRect(launcher.first);
       expect(button.top - dock(t).top, 4);
       expect(dock(t).bottom - button.bottom, 4);
     });

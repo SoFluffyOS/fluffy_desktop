@@ -233,19 +233,10 @@ class _Dock extends StatelessWidget {
   /// side.
   double get pad => (thickness - chip) / 2;
 
-  /// The corner radius of a target [size] across: the dock's own, less the
-  /// space around the target, so the curves nest as on Apple's platforms.
-  /// A square strip keeps rounded targets.
-  double radiusFor(double size) {
-    final outer = [
-      shape.topLeft.x,
-      shape.topRight.x,
-      shape.bottomLeft.x,
-      shape.bottomRight.x,
-    ].reduce(math.max);
-    final nested = outer - pad - (chip - size) / 2;
-    return nested >= 4 ? nested : size * .27;
-  }
+  /// The corner radius of a target [size] across. Its highlight wraps the
+  /// icon tile inside it: the tile's radius plus the space around it, so
+  /// the two curves stay parallel, as on Apple's platforms.
+  double radiusFor(double size) => icon * .27 + math.max(0, size - icon) / 2;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _build);
@@ -349,8 +340,6 @@ class _Dock extends StatelessWidget {
           );
     final notifications = shell.available ? shell.widget.notifications : null;
     final system = shell.widget.system;
-    // The floating dock's buttons sit a little inside its icons.
-    final control = docked ? chip : chip - 4;
     final status = [
       if (notifications != null)
         _Bell(
@@ -368,14 +357,27 @@ class _Dock extends StatelessWidget {
     final minimum = compact ? 290.0 : 420.0;
     final children = [
       if (shell.available)
-        DesktopIconButton(
-          label: 'Launcher',
-          icon: shell._launcher ? LucideIcons.x : LucideIcons.search,
+        // The launcher sits among the apps as one of them: a tile the
+        // size of their icons, on a target the size of theirs.
+        DesktopButton(
+          tooltip: 'Launcher',
+          width: chip,
+          height: chip,
+          radius: radiusFor(chip),
+          background: shell._launcher ? colors.selected : null,
           onPressed: shell.toggleLauncher,
-          size: control,
-          iconSize: math.max(14, icon * .55),
-          radius: radiusFor(control),
-          background: shell._launcher ? colors.selected : colors.well,
+          child: Container(
+            width: icon,
+            height: icon,
+            decoration: BoxDecoration(
+              color: colors.well,
+              borderRadius: BorderRadius.circular(icon * .27),
+            ),
+            child: Icon(
+              shell._launcher ? LucideIcons.x : LucideIcons.search,
+              size: math.max(14, icon * .55),
+            ),
+          ),
         ),
       if (pinned.isNotEmpty || running.isNotEmpty) ...[
         divider,
