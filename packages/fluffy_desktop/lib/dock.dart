@@ -545,6 +545,8 @@ class _DockIconState extends State<_DockIcon> {
     final selected = window?.active ?? false;
     final colors = context.palette;
     final chip = widget.chip;
+    // Open apps have a dot. The active one's can grow into a bar.
+    final length = selected ? shell.preferences.indicator : 4.0;
     final edge = widget.edge;
     final vertical = edge.vertical;
     if (selected && !_selected) {
@@ -657,8 +659,8 @@ class _DockIconState extends State<_DockIcon> {
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : DesktopStyle.motion,
-                        width: vertical ? 4 : (selected ? 14 : 4),
-                        height: vertical ? (selected ? 14 : 4) : 4,
+                        width: vertical ? 4 : length,
+                        height: vertical ? length : 4,
                         decoration: BoxDecoration(
                           color: window.minimized
                               ? FluffyColors.transparent

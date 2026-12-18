@@ -105,6 +105,7 @@ class DesktopPreferences extends ChangeNotifier {
   DockEdge _dockEdge = DockEdge.bottom;
   double _dockSize = 40;
   double _dockedSize = 24;
+  double _indicator = indicators.min;
   DockedStyle _dockedStyle = DockedStyle.fit;
   bool _dockMagnify = false;
   bool _edgeSnap = true;
@@ -200,6 +201,10 @@ class DesktopPreferences extends ChangeNotifier {
   /// The icon sizes the docked strip can take, in logical pixels.
   static const dockedSizes = [16.0, 20.0, 24.0, 32.0];
 
+  /// The lengths the active app's mark in the dock can take, from a dot to
+  /// a bar, in logical pixels.
+  static const indicators = (min: 4.0, max: 20.0);
+
   /// What the dock does when a window covers it.
   DockBehavior get dockBehavior => _dockBehavior;
   set dockBehavior(DockBehavior value) {
@@ -238,6 +243,17 @@ class DesktopPreferences extends ChangeNotifier {
   set dockedSize(double value) {
     if (!dockedSizes.contains(value) || value == _dockedSize) return;
     _dockedSize = value;
+    notifyListeners();
+  }
+
+  /// How long the active app's mark under its dock icon is, within
+  /// [indicators]. The smallest is a dot, as other open apps have.
+  double get indicator => _indicator;
+  set indicator(double value) {
+    if (!value.isFinite) return;
+    final next = value.clamp(indicators.min, indicators.max).roundToDouble();
+    if (next == _indicator) return;
+    _indicator = next;
     notifyListeners();
   }
 
@@ -354,6 +370,7 @@ class DesktopPreferences extends ChangeNotifier {
       'edge': dockEdge.name,
       'size': dockSize,
       'docked_size': dockedSize,
+      'indicator': indicator,
       'docked_style': dockedStyle.name,
       'magnify': dockMagnify,
     },
@@ -467,6 +484,12 @@ class DesktopPreferences extends ChangeNotifier {
     if (dock['docked_size'] case num size
         when dockedSizes.contains(size.toDouble())) {
       _dockedSize = size.toDouble();
+    }
+    if (dock['indicator'] case num length when length.isFinite) {
+      _indicator = length
+          .toDouble()
+          .clamp(indicators.min, indicators.max)
+          .roundToDouble();
     }
   }
 

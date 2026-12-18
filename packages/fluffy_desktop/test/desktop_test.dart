@@ -99,6 +99,10 @@ void main() {
       prefs.dockEdge = DockEdge.left;
       prefs.dockSize = 48;
       prefs.dockedSize = 20;
+      expect(prefs.indicator, 4, reason: 'a dot by default');
+      prefs.indicator = 99;
+      expect(prefs.indicator, 20);
+      prefs.indicator = 14;
       prefs.dockedStyle = DockedStyle.full;
       prefs.dockActiveOnly = true;
       prefs.dockMagnify = true;
@@ -117,6 +121,7 @@ void main() {
       expect(loaded.dockEdge, DockEdge.left);
       expect(loaded.dockSize, 48);
       expect(loaded.dockedSize, 20);
+      expect(loaded.indicator, 14);
       expect(loaded.dockedStyle, DockedStyle.full);
       expect(loaded.dockActiveOnly, isTrue);
       expect(loaded.dockMagnify, isTrue);

@@ -390,6 +390,14 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       modified: prefs.dockSize != initial.dockSize,
       reset: () => prefs.dockSize = initial.dockSize,
     );
+    yield row(
+      windows,
+      'Open app mark',
+      'indicator dot bar running active app width length',
+      _IndicatorLength(prefs),
+      modified: prefs.indicator != initial.indicator,
+      reset: () => prefs.indicator = initial.indicator,
+    );
     yield choice(
       windows,
       'Docked icon size',

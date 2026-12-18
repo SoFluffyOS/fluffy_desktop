@@ -563,40 +563,83 @@ class _DockSize extends StatelessWidget {
   final DesktopPreferences preferences;
 
   @override
-  Widget build(BuildContext context) {
-    const range = DesktopPreferences.dockSizes;
-    return SettingsField(
-      title: 'Dock size',
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              label: 'Dock size',
-              value: '${preferences.dockSize.round()} px',
-              child: FluffySlider(
-                value: preferences.dockSize,
-                min: range.min,
-                max: range.max,
-                divisions: ((range.max - range.min) / 4).round(),
-                onChanged: (v) => preferences.dockSize = v,
-              ),
+  Widget build(BuildContext context) => _SizeSlider(
+    title: 'Dock size',
+    value: preferences.dockSize,
+    range: DesktopPreferences.dockSizes,
+    step: 4,
+    label: (v) => '${v.round()} px',
+    onChanged: (v) => preferences.dockSize = v,
+  );
+}
+
+/// How long the active app's mark under its dock icon is: a dot, or a bar
+/// up to 20 points.
+class _IndicatorLength extends StatelessWidget {
+  const _IndicatorLength(this.preferences);
+  final DesktopPreferences preferences;
+
+  @override
+  Widget build(BuildContext context) => _SizeSlider(
+    title: 'Open app mark',
+    value: preferences.indicator,
+    range: DesktopPreferences.indicators,
+    step: 2,
+    label: (v) =>
+        v <= DesktopPreferences.indicators.min ? 'Dot' : '${v.round()} px',
+    onChanged: (v) => preferences.indicator = v,
+  );
+}
+
+/// A slider over [range] in [step]s, with its value written beside it.
+class _SizeSlider extends StatelessWidget {
+  const _SizeSlider({
+    required this.title,
+    required this.value,
+    required this.range,
+    required this.step,
+    required this.label,
+    required this.onChanged,
+  });
+
+  final String title;
+  final double value, step;
+  final ({double min, double max}) range;
+  final String Function(double) label;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SettingsField(
+    title: title,
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            label: title,
+            value: label(value),
+            child: FluffySlider(
+              value: value,
+              min: range.min,
+              max: range.max,
+              divisions: ((range.max - range.min) / step).round(),
+              onChanged: onChanged,
             ),
           ),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 44,
-            child: Text(
-              '${preferences.dockSize.round()} px',
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 13,
-                color: context.palette.secondaryText,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 44,
+          child: Text(
+            label(value),
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: 13,
+              color: context.palette.secondaryText,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }

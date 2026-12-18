@@ -172,6 +172,30 @@ void main() {
       expect(dock(t), const Rect.fromLTWH(0, 560, 800, 40));
     });
 
+    testWidgets('open apps have dots, and the active one\'s can grow', (
+      t,
+    ) async {
+      final first = controller.open(files)!;
+      final second = controller.open(notes)!;
+      await start(t);
+      Size mark(WindowId id) {
+        final icon = find.byKey(ObjectKey(controller.getWindow(id)));
+        final box = find.descendant(
+          of: icon,
+          matching: find.byType(AnimatedContainer),
+        );
+        return t.getSize(box.last);
+      }
+
+      expect(controller.active!.id, second);
+      expect(mark(second), const Size(4, 4));
+      expect(mark(first), const Size(4, 4));
+      prefs.indicator = 16;
+      await t.pumpAndSettle();
+      expect(mark(second), const Size(16, 4));
+      expect(mark(first), const Size(4, 4));
+    });
+
     testWidgets('docked icon sizes set the strip, and a finger gets 40', (
       t,
     ) async {
