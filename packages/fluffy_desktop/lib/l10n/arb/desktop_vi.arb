@@ -456,5 +456,10 @@
   "shortcutsConflictsTitle": "{count, plural, other{{count} phím tắt đang dùng cho nhiều lệnh}}",
   "shortcutsConflictLine": "{keys}: {commands}",
   "shortcutsChange": "Đổi",
-  "notificationSendFailed": "Không gửi được. Hãy thử lại."
+  "notificationSendFailed": "Không gửi được. Hãy thử lại.",
+  "filesDriveLocal": "Ổ đĩa cục bộ",
+  "filesDriveUsb": "Ổ USB",
+  "filesDriveNetwork": "Ổ mạng",
+  "filesDriveDisc": "Ổ đĩa quang",
+  "filesDriveLetter": "{name} ({letter}:)"
 }

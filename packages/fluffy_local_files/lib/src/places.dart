@@ -5,7 +5,20 @@ import 'package:ffi/ffi.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
 
-typedef LocalVolume = ({String path, String label, SourceKind kind});
+/// A drive or mounted volume. [label] is the volume's own name, or an
+/// English stand-in when it has none; then [unnamed] says what kind of
+/// drive it is, so a host can name it in its own language. [letter] is the
+/// Windows drive letter.
+typedef LocalVolume = ({
+  String path,
+  String label,
+  SourceKind kind,
+  DriveType? unnamed,
+  String? letter,
+});
+
+/// What kind of drive a volume without a name of its own is.
+enum DriveType { disk, usb, network, disc }
 
 /// Finds the usual folders and drives of the machine the host runs on.
 abstract final class LocalPlaces {
@@ -103,16 +116,23 @@ abstract final class LocalPlaces {
         final name = _volumeName(kernel, native);
         // An empty card reader or disc drive has no volume to browse.
         if (name == null && (type == _removable || type == _disc)) continue;
-        final (fallback, kind) = switch (type) {
-          _fixed || _ramDisk => ('Local disk', SourceKind.device),
-          _removable => ('USB drive', SourceKind.removable),
-          _network => ('Network drive', SourceKind.remote),
-          _disc => ('Disc drive', SourceKind.removable),
-          _ => (null, SourceKind.device),
+        final (fallback, drive, kind) = switch (type) {
+          _fixed ||
+          _ramDisk => ('Local disk', DriveType.disk, SourceKind.device),
+          _removable => ('USB drive', DriveType.usb, SourceKind.removable),
+          _network => ('Network drive', DriveType.network, SourceKind.remote),
+          _disc => ('Disc drive', DriveType.disc, SourceKind.removable),
+          _ => (null, null, SourceKind.device),
         };
         if (fallback == null) continue;
-        final label = name == null || name.isEmpty ? fallback : name;
-        result.add((path: root, label: '$label ($letter:)', kind: kind));
+        final named = name != null && name.isNotEmpty;
+        result.add((
+          path: root,
+          label: '${named ? name : fallback} ($letter:)',
+          kind: kind,
+          unnamed: named ? null : drive,
+          letter: letter,
+        ));
       } finally {
         malloc.free(native);
       }
@@ -183,6 +203,8 @@ abstract final class LocalPlaces {
       result.add((
         path: path,
         label: p.basename(path),
+        unnamed: null,
+        letter: null,
         kind: SourceKind.removable,
       ));
     }

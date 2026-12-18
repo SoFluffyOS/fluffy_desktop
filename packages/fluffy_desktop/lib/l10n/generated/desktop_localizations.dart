@@ -2833,6 +2833,36 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t send. Try again.'**
   String get notificationSendFailed;
+
+  /// Name in Files of a computer's own drive that has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Local disk'**
+  String get filesDriveLocal;
+
+  /// Name in Files of a USB drive or memory card that has no name
+  ///
+  /// In en, this message translates to:
+  /// **'USB drive'**
+  String get filesDriveUsb;
+
+  /// Name in Files of a network drive that has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Network drive'**
+  String get filesDriveNetwork;
+
+  /// Name in Files of a CD or DVD drive that has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Disc drive'**
+  String get filesDriveDisc;
+
+  /// A drive's name followed by its Windows drive letter, such as Local disk (C:)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({letter}:)'**
+  String filesDriveLetter(String name, String letter);
 }
 
 class _DesktopLocalizationsDelegate

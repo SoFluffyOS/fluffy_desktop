@@ -1886,4 +1886,21 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
 
   @override
   String get notificationSendFailed => 'Không gửi được. Hãy thử lại.';
+
+  @override
+  String get filesDriveLocal => 'Ổ đĩa cục bộ';
+
+  @override
+  String get filesDriveUsb => 'Ổ USB';
+
+  @override
+  String get filesDriveNetwork => 'Ổ mạng';
+
+  @override
+  String get filesDriveDisc => 'Ổ đĩa quang';
+
+  @override
+  String filesDriveLetter(String name, String letter) {
+    return '$name ($letter:)';
+  }
 }

@@ -2046,5 +2046,15 @@
   "notificationSendFailed": "Couldn't send. Try again.",
   "@notificationSendFailed": {
     "description": "A reply to a notification failed to send"
-  }
+  },
+  "filesDriveLocal": "Local disk",
+  "@filesDriveLocal": {"description": "Name in Files of a computer's own drive that has no name"},
+  "filesDriveUsb": "USB drive",
+  "@filesDriveUsb": {"description": "Name in Files of a USB drive or memory card that has no name"},
+  "filesDriveNetwork": "Network drive",
+  "@filesDriveNetwork": {"description": "Name in Files of a network drive that has no name"},
+  "filesDriveDisc": "Disc drive",
+  "@filesDriveDisc": {"description": "Name in Files of a CD or DVD drive that has no name"},
+  "filesDriveLetter": "{name} ({letter}:)",
+  "@filesDriveLetter": {"description": "A drive's name followed by its Windows drive letter, such as Local disk (C:)", "placeholders": {"name": {"type": "String"}, "letter": {"type": "String", "example": "C"}}}
 }

@@ -1937,4 +1937,21 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
 
   @override
   String get notificationSendFailed => 'Couldn\'t send. Try again.';
+
+  @override
+  String get filesDriveLocal => 'Local disk';
+
+  @override
+  String get filesDriveUsb => 'USB drive';
+
+  @override
+  String get filesDriveNetwork => 'Network drive';
+
+  @override
+  String get filesDriveDisc => 'Disc drive';
+
+  @override
+  String filesDriveLetter(String name, String letter) {
+    return '$name ($letter:)';
+  }
 }
