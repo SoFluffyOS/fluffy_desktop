@@ -600,6 +600,46 @@ void main() {
     expect(findTooltip('Open Notes'), findsOneWidget);
   });
 
+  testWidgets('an app that starts out of the dock shows there while open '
+      'or once pinned', (t) async {
+    const editor = AppId('editor');
+    apps.applications = [
+      ...apps.applications,
+      const Application(editor, 'Editor', pinnedByDefault: false),
+    ];
+    await start(t);
+    expect(findTooltip('Open Editor'), findsNothing);
+    final id = controller.open(editor)!;
+    await t.pumpAndSettle();
+    expect(findTooltip('Editor · 1'), findsOneWidget);
+    controller.close(id);
+    await t.pumpAndSettle();
+    expect(findTooltip('Editor · 1'), findsNothing);
+    expect(findTooltip('Open Editor'), findsNothing);
+
+    await tap(t, findTooltip('Launcher'));
+    await t.longPress(find.text('Editor').last);
+    await t.pumpAndSettle();
+    await tap(t, find.text('Pin to dock'));
+    expect(prefs.isPinned(editor, byDefault: false), isTrue);
+    expect(prefs.isPinned(notes), isTrue, reason: 'others keep theirs');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(findTooltip('Open Editor'), findsOneWidget);
+
+    final copy = DesktopPreferences(snapshot: prefs.encode());
+    expect(copy.isPinned(editor, byDefault: false), isTrue);
+    copy
+      ..pin(editor, pinned: false)
+      ..dispose();
+    prefs.apply('{"version":1}');
+    expect(
+      prefs.isPinned(editor, byDefault: false),
+      isTrue,
+      reason: 'a snapshot without pins keeps them',
+    );
+  });
+
   testWidgets(
     'a dock that hides gives windows the full viewport and a way back',
     (t) async {

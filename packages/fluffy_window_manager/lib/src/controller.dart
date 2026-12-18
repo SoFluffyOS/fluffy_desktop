@@ -467,7 +467,10 @@ class DesktopController extends ChangeNotifier {
     } catch (_) {
       return null;
     }
-    final supported = provider.applications.map((app) => app.id).toSet();
+    final supported = {
+      for (final app in provider.applications)
+        if (app.restorable) app.id,
+    };
     return LayoutRecord.decode(snapshot)
         .where((record) => supported.contains(record.app))
         .toList(growable: false);

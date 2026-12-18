@@ -7,6 +7,7 @@ import 'support.dart';
 
 const docs = AppId('docs');
 const preferences = AppId('prefs');
+const program = AppId('program');
 
 class UnreliableStore extends MemoryLayoutStore {
   bool readable = true;
@@ -30,6 +31,7 @@ class Catalog implements ApplicationProvider {
   Iterable<Application> get applications => const [
     Application(docs, 'Docs'),
     Application(preferences, 'Preferences'),
+    Application(program, 'Installed program', pinnedByDefault: false),
   ];
 
   @override
@@ -125,6 +127,19 @@ void main() {
     adapter.writable = true;
     await tap(t, find.text('Save layout'));
     expect(find.text('Layout saved'), findsOneWidget);
+  });
+
+  testWidgets('apps that start out of the dock list among pins only once '
+      'pinned', (t) async {
+    await mount(t);
+    await tap(t, find.text('Dock & windows'));
+    expect(find.text('Docs'), findsOneWidget);
+    expect(find.text('Installed program'), findsNothing);
+    prefs.pin(program, pinned: true);
+    await t.pumpAndSettle();
+    expect(find.text('Installed program'), findsOneWidget);
+    await tap(t, find.text('Installed program'));
+    expect(prefs.isPinned(program, byDefault: false), isFalse);
   });
 
   testWidgets('appearance, dock, layout and pins update the same instance', (

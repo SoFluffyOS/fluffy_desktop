@@ -107,6 +107,9 @@ class DesktopPreferences extends ChangeNotifier {
 
   final keymap = DesktopKeymap();
   final _unpinned = <AppId>{};
+
+  /// Apps pinned that start out of the dock.
+  final _pinned = <AppId>{};
   bool _dark;
   DesktopAccent _accent;
   DesktopWallpaper _wallpaper;
@@ -376,9 +379,15 @@ class DesktopPreferences extends ChangeNotifier {
     glass: _glassWindows,
   );
 
-  bool isPinned(AppId id) => !_unpinned.contains(id);
+  /// Whether the app [id] is in the dock: as it starts ([byDefault], from
+  /// [Application.pinnedByDefault]), unless the person pinned or unpinned
+  /// it.
+  bool isPinned(AppId id, {bool byDefault = true}) =>
+      byDefault ? !_unpinned.contains(id) : _pinned.contains(id);
   void pin(AppId id, {required bool pinned}) {
-    final changed = pinned ? _unpinned.remove(id) : _unpinned.add(id);
+    final changed = pinned
+        ? _unpinned.remove(id) | _pinned.add(id)
+        : _unpinned.add(id) | _pinned.remove(id);
     if (changed) notifyListeners();
   }
 
@@ -413,6 +422,7 @@ class DesktopPreferences extends ChangeNotifier {
     'single_click': singleClick,
     'expand_on_go': expandOnGo,
     'unpinned': _unpinned.map((id) => id.value).toList(),
+    'pinned': _pinned.map((id) => id.value).toList(),
     'keymap': keymap.toJson(),
   });
 
@@ -420,11 +430,15 @@ class DesktopPreferences extends ChangeNotifier {
   /// for preferences another part of the host saved meanwhile. Settings
   /// [snapshot] lacks keep their values.
   void apply(String snapshot) {
-    final unpinned = Set.of(_unpinned);
+    final unpinned = Set.of(_unpinned), pinned = Set.of(_pinned);
     _unpinned.clear();
+    _pinned.clear();
     _restore(snapshot);
     if (_unpinned.isEmpty && !snapshot.contains('"unpinned"')) {
       _unpinned.addAll(unpinned);
+    }
+    if (_pinned.isEmpty && !snapshot.contains('"pinned"')) {
+      _pinned.addAll(pinned);
     }
     notifyListeners();
   }
@@ -463,6 +477,11 @@ class DesktopPreferences extends ChangeNotifier {
           _wallpaper;
       if (json['unpinned'] case List items) {
         _unpinned.addAll(
+          items.whereType<String>().where((id) => id.isNotEmpty).map(AppId.new),
+        );
+      }
+      if (json['pinned'] case List items) {
+        _pinned.addAll(
           items.whereType<String>().where((id) => id.isNotEmpty).map(AppId.new),
         );
       }

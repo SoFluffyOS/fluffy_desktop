@@ -260,11 +260,15 @@ class _Dock extends StatelessWidget {
       group.sort((a, b) => a.id.value.compareTo(b.id.value));
     }
     final pinned = applications
-        .where((a) => shell.preferences.isPinned(a.id))
+        .where(
+          (a) => shell.preferences.isPinned(a.id, byDefault: a.pinnedByDefault),
+        )
         .toList();
     final running = applications
         .where(
-          (a) => !shell.preferences.isPinned(a.id) && windows.containsKey(a.id),
+          (a) =>
+              !shell.preferences.isPinned(a.id, byDefault: a.pinnedByDefault) &&
+              windows.containsKey(a.id),
         )
         .toList();
     _DockIcon tile(Application app, [DesktopWindow? window]) => _DockIcon(

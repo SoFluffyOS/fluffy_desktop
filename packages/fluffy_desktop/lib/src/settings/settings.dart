@@ -551,19 +551,28 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         (v) => prefs.restoreOnStart = v,
       );
     }
-    final apps = widget.controller.provider.applications.toList();
+    bool pinned(Application app) =>
+        prefs.isPinned(app.id, byDefault: app.pinnedByDefault);
+    // Apps that start out of the dock show here once pinned, so a host's
+    // dozens of installed programs don't crowd the row.
+    final apps = [
+      for (final app in widget.controller.provider.applications)
+        if (app.pinnedByDefault || pinned(app)) app,
+    ];
     if (apps.isNotEmpty) {
-      final unpinned = apps.where((app) => !prefs.isPinned(app.id)).toList();
+      final changed = apps
+          .where((app) => pinned(app) != app.pinnedByDefault)
+          .toList();
       yield row(
         windows,
         (l) => l.settingsPinnedApps,
         (l) => l.settingsPinnedAppsKeywords,
         extra: apps.map((app) => app.title).join(' '),
         _PinnedApps(apps: apps, prefs: prefs),
-        modified: unpinned.isNotEmpty,
+        modified: changed.isNotEmpty,
         reset: () {
-          for (final app in unpinned) {
-            prefs.pin(app.id, pinned: true);
+          for (final app in changed) {
+            prefs.pin(app.id, pinned: app.pinnedByDefault);
           }
         },
       );
@@ -1197,8 +1206,11 @@ class _PinnedApps extends StatelessWidget {
         for (final app in apps)
           ChoicePill(
             label: app.title,
-            selected: prefs.isPinned(app.id),
-            onPressed: () => prefs.pin(app.id, pinned: !prefs.isPinned(app.id)),
+            selected: prefs.isPinned(app.id, byDefault: app.pinnedByDefault),
+            onPressed: () => prefs.pin(
+              app.id,
+              pinned: !prefs.isPinned(app.id, byDefault: app.pinnedByDefault),
+            ),
           ),
       ],
     ),

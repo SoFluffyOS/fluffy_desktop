@@ -152,7 +152,10 @@ class _LauncherState extends State<_Launcher> {
   Widget _icon(Application app, int index) {
     final colors = context.palette;
     final selected = index == _index;
-    final pinned = shell.preferences.isPinned(app.id);
+    final pinned = shell.preferences.isPinned(
+      app.id,
+      byDefault: app.pinnedByDefault,
+    );
     if (selected && _index > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _index == index) {

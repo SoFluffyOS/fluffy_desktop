@@ -87,12 +87,15 @@ Future<void> _showChoices(
   );
 }
 
-_Item _pinChoice(_DesktopState shell, AppId app) {
-  final pinned = shell.preferences.isPinned(app);
+_Item _pinChoice(_DesktopState shell, Application app) {
+  final pinned = shell.preferences.isPinned(
+    app.id,
+    byDefault: app.pinnedByDefault,
+  );
   return _choice(
     pinned ? desktopL10n().dockUnpin : desktopL10n().dockPin,
     pinned ? LucideIcons.pinOff : LucideIcons.pin,
-    () => shell.preferences.pin(app, pinned: !pinned),
+    () => shell.preferences.pin(app.id, pinned: !pinned),
   );
 }
 
@@ -109,7 +112,7 @@ void _appMenu(
         LucideIcons.externalLink,
         () => shell.launch(app.id),
       ),
-      _pinChoice(shell, app.id),
+      _pinChoice(shell, app),
     ]),
   );
 }
@@ -133,7 +136,7 @@ void _windowMenu(
   unawaited(
     _showChoices(context, shell, point, app.title, [
       if (dock) ...[
-        _pinChoice(shell, app.id),
+        _pinChoice(shell, app),
         if (app.multiple)
           _choice(
             desktopL10n().appOpenNewWindow,

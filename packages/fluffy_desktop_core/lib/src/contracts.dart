@@ -15,6 +15,8 @@ class Application {
     this.id,
     this._title, {
     this.multiple = false,
+    this.pinnedByDefault = true,
+    this.restorable = true,
     this._titleOf,
   });
 
@@ -27,6 +29,15 @@ class Application {
 
   /// When false, launching this app again brings its existing window forward.
   final bool multiple;
+
+  /// Whether the app sits in the dock until the person unpins it. Apps a
+  /// host lists by the dozen, such as installed programs, start out of the
+  /// dock and show there only while open, or once pinned.
+  final bool pinnedByDefault;
+
+  /// Whether a saved layout reopens the app's windows. A program whose
+  /// windows it opens itself, one per window it shows, isn't restored.
+  final bool restorable;
 }
 
 enum WindowEventType { opened, ready, failed, closed }

@@ -11,6 +11,7 @@ class Provider implements ApplicationProvider {
   Iterable<Application> get applications => const [
     Application(AppId('a'), 'A'),
     Application(AppId('b'), 'B', multiple: true),
+    Application(AppId('p'), 'Program', multiple: true, restorable: false),
   ];
   @override
   Future<WindowSurface> launch(AppId app, WindowId window) => pending.future;
@@ -46,6 +47,19 @@ void main() {
     expect(c.active!.bounds.width, 320);
     expect(c.active!.bounds.x, 0);
     expect(c.windows.last.minimized, isTrue);
+  });
+  testWidgets('a saved layout leaves out windows that aren\'t restored', (
+    t,
+  ) async {
+    final store = Store();
+    final c = DesktopController(Provider(), store: store);
+    addTearDown(c.dispose);
+    c
+      ..open(const AppId('b'))
+      ..open(const AppId('p'))
+      ..saveLayout();
+    expect(store.content, contains('"p"'));
+    expect(c.readLayout()!.map((r) => r.app), [const AppId('b')]);
   });
   for (final disconnect in [true, false]) {
     testWidgets(
