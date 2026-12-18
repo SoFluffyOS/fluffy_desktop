@@ -345,6 +345,13 @@ class _Dock extends StatelessWidget {
     final notifications = shell.available ? shell.widget.notifications : null;
     final system = shell.widget.system;
     final status = [
+      if (shell.available && shell.controller.desktops > 1)
+        _DesktopsButton(
+          shell: shell,
+          size: docked ? chip : chip - 8,
+          iconSize: math.max(14, icon / 2),
+          radius: radiusFor(docked ? chip : chip - 8),
+        ),
       if (notifications != null)
         _Bell(
           shell: shell,

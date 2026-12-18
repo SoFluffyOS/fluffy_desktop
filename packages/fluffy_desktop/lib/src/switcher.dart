@@ -18,7 +18,7 @@ class _SwitchOrder {
 
   bool validFor(DesktopController controller) {
     final ids = controller.windows
-        .where((w) => !w.minimized)
+        .where((w) => w.shown)
         .map((w) => w.id)
         .toSet();
     return ids.length == order.length && ids.containsAll(order);
@@ -26,9 +26,7 @@ class _SwitchOrder {
 
   WindowId? advance(DesktopController controller, bool backwards) {
     if (!open) {
-      final live = controller.windows.reversed
-          .where((w) => !w.minimized)
-          .toList();
+      final live = controller.windows.reversed.where((w) => w.shown).toList();
       if (live.length < 2) return null;
       order = [for (final window in live) window.id];
     }

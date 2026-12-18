@@ -275,6 +275,32 @@
   "desktopDarkTheme": "Use dark theme",
   "desktopSideBySide": "Arrange side by side",
   "desktopMinimizeAll": "Minimize all",
+  "desktopNumber": "Desktop {number}",
+  "@desktopNumber": {
+    "description": "The name of a virtual desktop",
+    "placeholders": {"number": {"type": "int", "description": "A virtual desktop's number, from 1"}}
+  },
+  "desktopPosition": "Desktop {number} of {total}",
+  "@desktopPosition": {
+    "description": "Which virtual desktop shows, for the dock's desktop button and screen readers",
+    "placeholders": {
+      "number": {"type": "int", "description": "The desktop's number, from 1"},
+      "total": {"type": "int", "description": "How many desktops there are"}
+    }
+  },
+  "desktopNew": "New desktop",
+  "@desktopNew": {"description": "Adds a virtual desktop and goes to it"},
+  "desktopClose": "Close desktop {number}",
+  "@desktopClose": {
+    "description": "Removes a virtual desktop; its windows move to another one",
+    "placeholders": {"number": {"type": "int", "description": "A virtual desktop's number, from 1"}}
+  },
+  "windowMoveToDesktop": "Move to desktop {number}",
+  "@windowMoveToDesktop": {
+    "description": "Window menu: puts the window on another virtual desktop",
+    "placeholders": {"number": {"type": "int", "description": "A virtual desktop's number, from 1"}}
+  },
+  "windowMoveToNewDesktop": "Move to a new desktop",
   "settingsLanguage": "Language",
   "settingsLanguageSystem": "System",
   "@settingsLanguageSystem": {
@@ -413,6 +439,14 @@
   "@shortcutsOpenSettings": {
     "description": "A desktop command"
   },
+  "shortcutsPreviousDesktop": "Previous desktop",
+  "@shortcutsPreviousDesktop": {"description": "A desktop command: show the virtual desktop before this one"},
+  "shortcutsNextDesktop": "Next desktop",
+  "@shortcutsNextDesktop": {"description": "A desktop command: show the virtual desktop after this one"},
+  "shortcutsMoveToPreviousDesktop": "Move window to previous desktop",
+  "@shortcutsMoveToPreviousDesktop": {"description": "A desktop command"},
+  "shortcutsMoveToNextDesktop": "Move window to next desktop",
+  "@shortcutsMoveToNextDesktop": {"description": "A desktop command"},
   "shortcutsUnassigned": "Unassigned",
   "@shortcutsUnassigned": {
     "description": "A command has no keyboard shortcut"

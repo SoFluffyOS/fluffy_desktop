@@ -51,6 +51,7 @@ export 'src/tools/text_editor.dart';
 
 part 'dock.dart';
 part 'frame.dart';
+part 'src/desktops.dart';
 part 'src/launcher.dart';
 part 'src/menus.dart';
 part 'src/notification_panel.dart';
@@ -161,6 +162,13 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   Rect _area = Rect.zero;
   bool _interactive = true;
 
+  /// The virtual desktop last shown, to tell a switch from other changes.
+  int _desktopShown = 0;
+
+  /// The latest switch between desktops, which the window layer slides in
+  /// and a badge names.
+  final _desktopSwitch = ValueNotifier<_DesktopSwitch?>(null);
+
   DesktopController get controller => widget.controller;
 
   /// Commands the host asks for through the controller.
@@ -207,6 +215,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     controller.addListener(_onDesktopChange);
+    _desktopShown = controller.desktop;
     // A keymap the host made itself learns Files' commands here.
     widget.keymap?.register(FileShortcuts.all);
     _listenPreferences();
@@ -233,6 +242,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       }
       _watched.clear();
       _watchWindows();
+      _desktopShown = controller.desktop;
+      _desktopSwitch.value = null;
       _ready = false;
       _clearOverlays();
     }
@@ -321,7 +332,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       return false;
     }
     for (final window in controller.windows) {
-      if (window.minimized || (prefs.dockActiveOnly && !window.active)) {
+      // Windows of other desktops never cover it.
+      if (!window.shown || (prefs.dockActiveOnly && !window.active)) {
         continue;
       }
       final b = window.bounds;
@@ -396,6 +408,17 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     }
     _watchWindows();
     _scheduleCover();
+    final desktop = controller.desktop;
+    if (desktop != _desktopShown) {
+      _desktopSwitch.value = (
+        number: desktop + 1,
+        count: controller.desktops,
+        // The windows come in from the side the desktop is on.
+        from: desktop > _desktopShown ? 1 : -1,
+        serial: (_desktopSwitch.value?.serial ?? 0) + 1,
+      );
+      _desktopShown = desktop;
+    }
     if (_drop.value case final drop?) {
       if (controller.getWindow(drop.window) == null) _drop.value = null;
     }
@@ -455,6 +478,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _uncover?.cancel();
     _focus.dispose();
     _drop.dispose();
+    _desktopSwitch.dispose();
     _owned?.dispose();
     super.dispose();
   }
@@ -508,6 +532,24 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     )) {
       launch(notification.app);
     }
+  }
+
+  /// Shows virtual desktop [index]. False when there is none.
+  bool showDesktop(int index) {
+    if (!available) return false;
+    if (_switcher.open) _endSwitch();
+    return controller.showDesktop(index);
+  }
+
+  /// Moves [id] to virtual desktop [index], one past the last making a new
+  /// one, and with [follow] goes there.
+  bool moveToDesktop(WindowId id, int index, {bool follow = false}) =>
+      available && controller.moveToDesktop(id, index, follow: follow);
+
+  /// Adds a virtual desktop and goes to it.
+  void newDesktop() {
+    if (!available) return;
+    if (controller.addDesktop() case final index?) showDesktop(index);
   }
 
   void launch(AppId id) {
@@ -607,7 +649,16 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       launch(settings);
       return true;
     }
+    final here = controller.desktop;
+    if (action == DesktopCommand.previousDesktop) return showDesktop(here - 1);
+    if (action == DesktopCommand.nextDesktop) return showDesktop(here + 1);
     final active = controller.active;
+    if (action == DesktopCommand.moveToPreviousDesktop ||
+        action == DesktopCommand.moveToNextDesktop) {
+      if (active == null) return false;
+      final step = action == DesktopCommand.moveToNextDesktop ? 1 : -1;
+      return moveToDesktop(active.id, here + step, follow: true);
+    }
     if (active == null || (action.isSnap && !widget.allowSnap)) {
       return false;
     }

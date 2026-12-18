@@ -273,6 +273,32 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get desktopMinimizeAll => 'Minimize all';
 
   @override
+  String desktopNumber(int number) {
+    return 'Desktop $number';
+  }
+
+  @override
+  String desktopPosition(int number, int total) {
+    return 'Desktop $number of $total';
+  }
+
+  @override
+  String get desktopNew => 'New desktop';
+
+  @override
+  String desktopClose(int number) {
+    return 'Close desktop $number';
+  }
+
+  @override
+  String windowMoveToDesktop(int number) {
+    return 'Move to desktop $number';
+  }
+
+  @override
+  String get windowMoveToNewDesktop => 'Move to a new desktop';
+
+  @override
   String get settingsLanguage => 'Language';
 
   @override
@@ -389,6 +415,19 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
 
   @override
   String get shortcutsOpenSettings => 'Open settings';
+
+  @override
+  String get shortcutsPreviousDesktop => 'Previous desktop';
+
+  @override
+  String get shortcutsNextDesktop => 'Next desktop';
+
+  @override
+  String get shortcutsMoveToPreviousDesktop =>
+      'Move window to previous desktop';
+
+  @override
+  String get shortcutsMoveToNextDesktop => 'Move window to next desktop';
 
   @override
   String get shortcutsUnassigned => 'Unassigned';

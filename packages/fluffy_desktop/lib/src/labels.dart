@@ -35,6 +35,11 @@ extension DesktopCommandLabel on DesktopCommand {
       DesktopCommand.bottomLeft => l10n.shortcutsSnapBottomLeft,
       DesktopCommand.bottomRight => l10n.shortcutsSnapBottomRight,
       DesktopCommand.settings => l10n.shortcutsOpenSettings,
+      DesktopCommand.previousDesktop => l10n.shortcutsPreviousDesktop,
+      DesktopCommand.nextDesktop => l10n.shortcutsNextDesktop,
+      DesktopCommand.moveToPreviousDesktop =>
+        l10n.shortcutsMoveToPreviousDesktop,
+      DesktopCommand.moveToNextDesktop => l10n.shortcutsMoveToNextDesktop,
     };
   }
 }

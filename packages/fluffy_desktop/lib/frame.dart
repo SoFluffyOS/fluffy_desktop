@@ -240,14 +240,14 @@ class _FrameState extends State<_Frame> {
       width: bounds.width,
       height: bounds.height,
       child: Offstage(
-        offstage: window.minimized,
+        offstage: !window.shown,
         child: TickerMode(
-          enabled: !window.minimized,
+          enabled: window.shown,
           child: FocusScope(
             node: window.focus,
             autofocus: window.active,
-            canRequestFocus: !window.minimized,
-            descendantsAreFocusable: !window.minimized,
+            canRequestFocus: window.shown,
+            descendantsAreFocusable: window.shown,
             descendantsAreTraversable: window.active,
             child: Listener(
               onPointerDown: _activate,

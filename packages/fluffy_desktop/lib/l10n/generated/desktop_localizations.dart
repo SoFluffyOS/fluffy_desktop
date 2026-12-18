@@ -542,6 +542,42 @@ abstract class DesktopLocalizations {
   /// **'Minimize all'**
   String get desktopMinimizeAll;
 
+  /// The name of a virtual desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop {number}'**
+  String desktopNumber(int number);
+
+  /// Which virtual desktop shows, for the dock's desktop button and screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop {number} of {total}'**
+  String desktopPosition(int number, int total);
+
+  /// Adds a virtual desktop and goes to it
+  ///
+  /// In en, this message translates to:
+  /// **'New desktop'**
+  String get desktopNew;
+
+  /// Removes a virtual desktop; its windows move to another one
+  ///
+  /// In en, this message translates to:
+  /// **'Close desktop {number}'**
+  String desktopClose(int number);
+
+  /// Window menu: puts the window on another virtual desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Move to desktop {number}'**
+  String windowMoveToDesktop(int number);
+
+  /// No description provided for @windowMoveToNewDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a new desktop'**
+  String get windowMoveToNewDesktop;
+
   /// No description provided for @settingsLanguage.
   ///
   /// In en, this message translates to:
@@ -721,6 +757,30 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get shortcutsOpenSettings;
+
+  /// A desktop command: show the virtual desktop before this one
+  ///
+  /// In en, this message translates to:
+  /// **'Previous desktop'**
+  String get shortcutsPreviousDesktop;
+
+  /// A desktop command: show the virtual desktop after this one
+  ///
+  /// In en, this message translates to:
+  /// **'Next desktop'**
+  String get shortcutsNextDesktop;
+
+  /// A desktop command
+  ///
+  /// In en, this message translates to:
+  /// **'Move window to previous desktop'**
+  String get shortcutsMoveToPreviousDesktop;
+
+  /// A desktop command
+  ///
+  /// In en, this message translates to:
+  /// **'Move window to next desktop'**
+  String get shortcutsMoveToNextDesktop;
 
   /// A command has no keyboard shortcut
   ///

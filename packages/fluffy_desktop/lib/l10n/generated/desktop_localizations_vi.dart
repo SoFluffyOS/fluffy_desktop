@@ -271,6 +271,32 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get desktopMinimizeAll => 'Thu nhỏ tất cả';
 
   @override
+  String desktopNumber(int number) {
+    return 'Màn hình nền $number';
+  }
+
+  @override
+  String desktopPosition(int number, int total) {
+    return 'Màn hình nền $number/$total';
+  }
+
+  @override
+  String get desktopNew => 'Màn hình nền mới';
+
+  @override
+  String desktopClose(int number) {
+    return 'Đóng màn hình nền $number';
+  }
+
+  @override
+  String windowMoveToDesktop(int number) {
+    return 'Chuyển sang màn hình nền $number';
+  }
+
+  @override
+  String get windowMoveToNewDesktop => 'Chuyển sang màn hình nền mới';
+
+  @override
   String get settingsLanguage => 'Ngôn ngữ';
 
   @override
@@ -384,6 +410,20 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
 
   @override
   String get shortcutsOpenSettings => 'Mở Cài đặt';
+
+  @override
+  String get shortcutsPreviousDesktop => 'Màn hình nền trước';
+
+  @override
+  String get shortcutsNextDesktop => 'Màn hình nền sau';
+
+  @override
+  String get shortcutsMoveToPreviousDesktop =>
+      'Chuyển cửa sổ sang màn hình nền trước';
+
+  @override
+  String get shortcutsMoveToNextDesktop =>
+      'Chuyển cửa sổ sang màn hình nền sau';
 
   @override
   String get shortcutsUnassigned => 'Chưa gán';

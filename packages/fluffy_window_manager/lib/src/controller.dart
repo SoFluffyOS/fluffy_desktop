@@ -26,6 +26,9 @@ class DesktopWindow extends ChangeNotifier {
   /// gaps in.
   WorkArea? _normal;
   bool _active = false;
+
+  /// The controller's current virtual desktop.
+  int _current = 0;
   WindowSurface? _surface;
   Object? _failure;
   int _generation = 0;
@@ -34,6 +37,16 @@ class DesktopWindow extends ChangeNotifier {
   WindowSurface? get surface => _surface;
   Object? get failure => _failure;
   bool get minimized => _record.minimized;
+
+  /// The virtual desktop the window is on, from 0.
+  int get desktop => _record.desktop;
+
+  /// Whether the window is on the desktop showing now.
+  bool get onCurrentDesktop => _record.desktop == _current;
+
+  /// Whether the window can be seen: on the current desktop and not
+  /// minimized. A window on another desktop acts as a minimized one.
+  bool get shown => !minimized && onCurrentDesktop;
   bool get active => _active;
   Placement get placement => _record.placement;
   Bounds get bounds => _record.bounds.place(placement, _area, normal: _normal);
@@ -45,7 +58,7 @@ class DesktopWindow extends ChangeNotifier {
 
   void _update(LayoutRecord next) {
     _record = next;
-    if (!minimized && !focus.canRequestFocus) {
+    if (shown && !focus.canRequestFocus) {
       focus.canRequestFocus = true;
     }
     _change();
@@ -95,12 +108,23 @@ class DesktopController extends ChangeNotifier {
   bool _visible = true;
   bool _focused = true;
   bool _disposed = false;
+  int _desktop = 0;
+  int _desktops = 1;
 
-  /// Ordered from back to front, including minimized windows.
+  /// Ordered from back to front, including minimized windows and those on
+  /// other desktops.
   List<DesktopWindow> get windows => List.unmodifiable(_windows);
   List<AppId> get recentApps => List.unmodifiable(_recent);
+
+  /// The front window of the current desktop that isn't minimized.
   DesktopWindow? get active =>
-      _windows.reversed.where((w) => !w.minimized).firstOrNull;
+      _windows.reversed.where((w) => w.shown).firstOrNull;
+
+  /// The virtual desktop showing, from 0.
+  int get desktop => _desktop;
+
+  /// How many virtual desktops there are, at least one.
+  int get desktops => _desktops;
   DesktopWindow? getWindow(WindowId id) =>
       _windows.where((w) => w.id == id).firstOrNull;
   WorkArea get workArea => _area;
@@ -139,7 +163,7 @@ class DesktopController extends ChangeNotifier {
 
   void _updateActivity(DesktopWindow window) {
     window.surface?.setActivity(
-      visible: _visible && !window.minimized,
+      visible: _visible && window.shown,
       focused: _focused && window.active,
     );
   }
@@ -175,10 +199,92 @@ class DesktopController extends ChangeNotifier {
       activate(existing.id);
       return existing.id;
     }
-    final window = _create(app, layout);
+    final window = _create(app, layout, desktop: _desktop);
     _sync();
     _start(window);
     return window.id;
+  }
+
+  /// Shows virtual desktop [index], and its front window. False when there
+  /// is no such desktop.
+  bool showDesktop(int index) {
+    if (_disposed || index < 0 || index >= _desktops) return false;
+    if (index == _desktop) return true;
+    _setDesktop(index);
+    _sync();
+    return true;
+  }
+
+  void _setDesktop(int index) {
+    _desktop = index;
+    for (final window in _windows) {
+      final was = window.onCurrentDesktop;
+      window._current = index;
+      if (window.onCurrentDesktop == was) continue;
+      // Its frame turns focusable when it rebuilds; the active window
+      // takes focus before that.
+      if (window.shown) window.focus.canRequestFocus = true;
+      window._change();
+    }
+  }
+
+  /// Adds a virtual desktop at the end and returns its index, or null at
+  /// [LayoutRecord.maxDesktops]. The current desktop stays.
+  int? addDesktop() {
+    if (_disposed || _desktops >= LayoutRecord.maxDesktops) return null;
+    _desktops++;
+    notifyListeners();
+    return _desktops - 1;
+  }
+
+  /// Closes virtual desktop [index]. Its windows join the desktop before
+  /// it, or the next one for the first; nothing closes. The last desktop
+  /// stays.
+  void closeDesktop(int index) {
+    if (_disposed || _desktops <= 1 || index < 0 || index >= _desktops) {
+      return;
+    }
+    final into = index == 0 ? 0 : index - 1;
+    for (final window in _windows) {
+      final at = window.desktop;
+      if (at == index) {
+        window._update(window.record.onDesktop(into));
+      } else if (at > index) {
+        window._update(window.record.onDesktop(at - 1));
+      }
+    }
+    _desktops--;
+    _setDesktop(
+      _desktop > index || (_desktop == index && index > 0)
+          ? _desktop - 1
+          : _desktop,
+    );
+    // Windows on the current desktop may have moved without its index
+    // changing.
+    for (final window in _windows) {
+      window._change();
+    }
+    _sync();
+  }
+
+  /// Moves [id] to virtual desktop [index]; one past the last adds a
+  /// desktop. With [follow], that desktop shows and the window is active.
+  /// False when it can't move there.
+  bool moveToDesktop(WindowId id, int index, {bool follow = false}) {
+    final window = getWindow(id);
+    if (window == null || index < 0) return false;
+    if (index == _desktops && addDesktop() == null) return false;
+    if (index >= _desktops) return false;
+    if (index != window.desktop) {
+      window._update(window.record.onDesktop(index));
+    }
+    if (follow) {
+      _setDesktop(index);
+      activate(id);
+    } else {
+      _sync();
+    }
+    return true;
   }
 
   /// Start a new workspace once the first usable viewport is known. A wide
@@ -227,7 +333,11 @@ class DesktopController extends ChangeNotifier {
     }
   }
 
-  DesktopWindow _create(Application app, LayoutRecord? layout) {
+  DesktopWindow _create(
+    Application app,
+    LayoutRecord? layout, {
+    required int desktop,
+  }) {
     final offset = (_windows.length % 5) * 32.0;
     final normal = _launchArea ?? _area;
     int? slot;
@@ -249,6 +359,7 @@ class DesktopController extends ChangeNotifier {
       layout?.minimized ?? false,
       slot: slot,
       beforeMaximize: layout?.beforeMaximize ?? Placement.floating,
+      desktop: desktop,
     );
     final taken = {
       for (final other in _windows)
@@ -258,13 +369,10 @@ class DesktopController extends ChangeNotifier {
     while (taken.contains(number)) {
       number++;
     }
-    final window = DesktopWindow._(
-      WindowId(++_sequence),
-      app,
-      record,
-      _area,
-      number,
-    ).._normal = _launchArea;
+    final window =
+        DesktopWindow._(WindowId(++_sequence), app, record, _area, number)
+          .._normal = _launchArea
+          .._current = _desktop;
     _windows.add(window);
     return window;
   }
@@ -332,9 +440,12 @@ class DesktopController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Brings [id] to the front, from another desktop too: that desktop
+  /// shows.
   void activate(WindowId id) {
     final window = getWindow(id);
     if (window == null) return;
+    if (!window.onCurrentDesktop) _setDesktop(window.desktop);
     if (window.minimized) window._update(window.record.withVisibility(true));
     if (_windows.last != window) {
       _windows.remove(window);
@@ -343,9 +454,10 @@ class DesktopController extends ChangeNotifier {
     _sync();
   }
 
-  /// Cycle through visible windows in stacking order.
+  /// Cycle through the current desktop's visible windows in stacking
+  /// order.
   void cycle() {
-    final next = _windows.where((w) => !w.minimized).firstOrNull;
+    final next = _windows.where((w) => w.shown).firstOrNull;
     if (next != null) activate(next.id);
   }
 
@@ -517,7 +629,13 @@ class DesktopController extends ChangeNotifier {
     final target = to ?? store;
     if (_disposed || access != Access.available || target == null) return false;
     try {
-      target.write(LayoutRecord.encode(_windows.map((w) => w.record)));
+      target.write(
+        LayoutRecord.encode(
+          _windows.map((w) => w.record),
+          desktops: _desktops,
+          current: _desktop,
+        ),
+      );
       return true;
     } catch (_) {
       return false;
@@ -526,8 +644,14 @@ class DesktopController extends ChangeNotifier {
 
   /// A null result means the adapter failed and a retry may help. An empty
   /// list means there are no supported windows to restore.
-  List<LayoutRecord>? readLayout({LayoutStore? from}) {
-    if (_disposed || access != Access.available) return const [];
+  List<LayoutRecord>? readLayout({LayoutStore? from}) => _read(from)?.records;
+
+  ({List<LayoutRecord> records, int desktops, int current})? _read(
+    LayoutStore? from,
+  ) {
+    if (_disposed || access != Access.available) {
+      return (records: const [], desktops: 1, current: 0);
+    }
     final String? snapshot;
     try {
       snapshot = (from ?? store)?.read();
@@ -538,16 +662,29 @@ class DesktopController extends ChangeNotifier {
       for (final app in provider.applications)
         if (app.restorable) app.id,
     };
-    return LayoutRecord.decode(snapshot)
-        .where((record) => supported.contains(record.app))
-        .toList(growable: false);
+    final desktops = LayoutRecord.decodeDesktops(snapshot);
+    return (
+      records: LayoutRecord.decode(snapshot)
+          .where((record) => supported.contains(record.app))
+          .toList(growable: false),
+      desktops: desktops.count,
+      current: desktops.current,
+    );
   }
 
   /// Merge the saved layout with living instances. Existing drafts keep their
   /// own geometry even after z-order changes. Extra windows are never closed.
   bool restoreLayout({LayoutStore? from}) {
-    final records = readLayout(from: from);
-    if (records == null || records.isEmpty) return false;
+    final layout = _read(from);
+    if (layout == null || layout.records.isEmpty) return false;
+    final records = layout.records;
+    // Desktops never shrink under living windows.
+    _desktops = [
+      layout.desktops,
+      _desktops,
+      for (final record in records) record.desktop + 1,
+    ].reduce((a, b) => a > b ? a : b).clamp(1, LayoutRecord.maxDesktops);
+    _setDesktop(layout.current.clamp(0, _desktops - 1));
     final remaining = [..._windows];
     final created = <DesktopWindow>[];
     final seenSingletons = <AppId>{};
@@ -566,7 +703,7 @@ class DesktopController extends ChangeNotifier {
           )
           .firstOrNull;
       if (current == null) {
-        created.add(_create(app, record));
+        created.add(_create(app, record, desktop: record.desktop));
         continue;
       }
       remaining.remove(current);
@@ -580,6 +717,7 @@ class DesktopController extends ChangeNotifier {
           record.minimized,
           slot: current.record.slot,
           beforeMaximize: record.beforeMaximize,
+          desktop: record.desktop,
         ),
       );
     }

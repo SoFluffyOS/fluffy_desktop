@@ -13,7 +13,11 @@ class LayoutRecord {
     this.minimized, {
     this.slot,
     this.beforeMaximize = Placement.floating,
+    this.desktop = 0,
   });
+
+  /// How many desktops a layout can have.
+  static const maxDesktops = 9;
 
   final AppId app;
   final Bounds bounds;
@@ -25,6 +29,9 @@ class LayoutRecord {
   /// This ordinal carries no process, resource, window or device identity.
   final int? slot;
 
+  /// The virtual desktop the window is on, from 0.
+  final int desktop;
+
   LayoutRecord withBounds(Bounds normal) => LayoutRecord(
     app,
     normal,
@@ -32,6 +39,7 @@ class LayoutRecord {
     minimized,
     slot: slot,
     beforeMaximize: beforeMaximize,
+    desktop: desktop,
   );
 
   LayoutRecord withVisibility(bool visible) => LayoutRecord(
@@ -41,6 +49,18 @@ class LayoutRecord {
     !visible,
     slot: slot,
     beforeMaximize: beforeMaximize,
+    desktop: desktop,
+  );
+
+  /// The same window on virtual desktop [index].
+  LayoutRecord onDesktop(int index) => LayoutRecord(
+    app,
+    bounds,
+    placement,
+    minimized,
+    slot: slot,
+    beforeMaximize: beforeMaximize,
+    desktop: index,
   );
 
   LayoutRecord place(Placement mode) {
@@ -56,6 +76,7 @@ class LayoutRecord {
       false,
       slot: slot,
       beforeMaximize: previous,
+      desktop: desktop,
     );
   }
 
@@ -67,8 +88,15 @@ class LayoutRecord {
     return place(Placement.floating);
   }
 
-  static String encode(Iterable<LayoutRecord> records) => jsonEncode({
+  /// [desktops] and [current] tell how many virtual desktops there are
+  /// and which one shows; one desktop leaves them out.
+  static String encode(
+    Iterable<LayoutRecord> records, {
+    int desktops = 1,
+    int current = 0,
+  }) => jsonEncode({
     'version': 1,
+    if (desktops > 1) ...{'desktops': desktops, 'desktop': current},
     'windows': [
       for (final r in records)
         {
@@ -77,6 +105,7 @@ class LayoutRecord {
           'mode': r.placement.name,
           'minimized': r.minimized,
           if (r.slot != null) 'slot': r.slot,
+          if (r.desktop != 0) 'desktop': r.desktop,
           if (r.placement == Placement.maximized &&
               r.beforeMaximize != Placement.floating)
             'previous': r.beforeMaximize.name,
@@ -106,6 +135,30 @@ class LayoutRecord {
     return result;
   }
 
+  /// How many virtual desktops [source] has and which one showed, at
+  /// least one and at most [maxDesktops].
+  static ({int count, int current}) decodeDesktops(String? source) {
+    const one = (count: 1, current: 0);
+    if (source == null || source.length > 1024 * 1024) return one;
+    try {
+      if (jsonDecode(source)
+          case {'version': 1} && final Map<String, Object?> map) {
+        final count = switch (map['desktops']) {
+          final int n when n >= 1 && n <= maxDesktops => n,
+          _ => 1,
+        };
+        final current = switch (map['desktop']) {
+          final int n when n >= 0 && n < count => n,
+          _ => 0,
+        };
+        return (count: count, current: current);
+      }
+    } on FormatException {
+      return one;
+    }
+    return one;
+  }
+
   static LayoutRecord? _parse(Object? item) {
     if (item case {
       'app': String app,
@@ -127,6 +180,10 @@ class LayoutRecord {
       if (slot != null && (slot is! int || slot < 0 || slot > 0x7fffffff)) {
         return null;
       }
+      final desktop = item['desktop'] ?? 0;
+      if (desktop is! int || desktop < 0 || desktop >= maxDesktops) {
+        return null;
+      }
       final previous = Placement.values
           .where((p) => p.name == item['previous'] && p != Placement.maximized)
           .firstOrNull;
@@ -137,6 +194,7 @@ class LayoutRecord {
         hidden,
         slot: slot as int?,
         beforeMaximize: previous ?? Placement.floating,
+        desktop: desktop,
       );
     }
     return null;

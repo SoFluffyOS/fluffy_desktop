@@ -133,4 +133,55 @@ void main() {
       }
     }
   });
+
+  test('a window keeps its desktop through every change, and the layout '
+      'keeps the desktops', () {
+    const record = LayoutRecord(
+      AppId('notes'),
+      Bounds(10, 20, 400, 300),
+      Placement.floating,
+      false,
+      desktop: 2,
+    );
+    expect(record.withBounds(const Bounds(0, 0, 500, 300)).desktop, 2);
+    expect(record.withVisibility(false).desktop, 2);
+    expect(record.place(Placement.maximized).desktop, 2);
+    expect(record.place(Placement.maximized).restore().desktop, 2);
+    expect(record.onDesktop(0).desktop, 0);
+
+    final text = LayoutRecord.encode(
+      [record, record.onDesktop(0)],
+      desktops: 3,
+      current: 1,
+    );
+    expect(LayoutRecord.decode(text).map((r) => r.desktop), [2, 0]);
+    expect(LayoutRecord.decodeDesktops(text), (count: 3, current: 1));
+
+    // One desktop writes what older versions wrote.
+    final plain = LayoutRecord.encode([record.onDesktop(0)]);
+    expect(plain, isNot(contains('desktop')));
+    expect(LayoutRecord.decodeDesktops(plain), (count: 1, current: 0));
+    expect(LayoutRecord.decodeDesktops(null), (count: 1, current: 0));
+
+    // Out of range values fall back, and a bad desktop skips its window.
+    expect(
+      LayoutRecord.decodeDesktops(
+        '{"version":1,"desktops":40,"desktop":7,"windows":[]}',
+      ),
+      (count: 1, current: 0),
+    );
+    expect(
+      LayoutRecord.decodeDesktops(
+        '{"version":1,"desktops":2,"desktop":5,"windows":[]}',
+      ),
+      (count: 2, current: 0),
+    );
+    expect(
+      LayoutRecord.decode(
+        '{"version":1,"windows":[{"app":"a","bounds":[0,0,9,9],'
+        '"mode":"floating","minimized":false,"desktop":9}]}',
+      ),
+      isEmpty,
+    );
+  });
 }

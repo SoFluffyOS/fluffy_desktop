@@ -158,27 +158,38 @@ class _Workspace extends StatelessWidget {
                   key: shell._workspace,
                   child: ExcludeFocus(
                     excluding: shell._launcher || shell._notifications,
-                    child: Stack(
-                      children: [
-                        for (final window in controller.windows)
-                          _Frame(
-                            key: ObjectKey(window),
-                            window: window,
-                            shell: shell,
-                          ),
-                        Positioned.fill(
-                          child: _SnapPreview(
-                            drop: shell._drop,
-                            area: (
-                              width: viewport.width,
-                              height: viewport.height,
+                    child: _DesktopSlide(
+                      switches: shell._desktopSwitch,
+                      child: Stack(
+                        children: [
+                          for (final window in controller.windows)
+                            _Frame(
+                              key: ObjectKey(window),
+                              window: window,
+                              shell: shell,
                             ),
-                            shortcut: shell.snapShortcut,
+                          Positioned.fill(
+                            child: _SnapPreview(
+                              drop: shell._drop,
+                              area: (
+                                width: viewport.width,
+                                height: viewport.height,
+                              ),
+                              shortcut: shell.snapShortcut,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+                ),
+              ),
+              Positioned(
+                top: area.top + 16,
+                left: area.left,
+                width: area.width,
+                child: Center(
+                  child: _DesktopBadge(switches: shell._desktopSwitch),
                 ),
               ),
               if (shell._launcher && shell.available) ...[

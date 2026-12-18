@@ -177,6 +177,20 @@ void _windowMenu(
         ),
       ],
       null,
+      for (var index = 0; index < controller.desktops; index++)
+        if (index != window.desktop)
+          _choice(
+            desktopL10n().windowMoveToDesktop(index + 1),
+            LucideIcons.monitorUp,
+            () => shell.moveToDesktop(window.id, index),
+          ),
+      if (controller.desktops < LayoutRecord.maxDesktops)
+        _choice(
+          desktopL10n().windowMoveToNewDesktop,
+          LucideIcons.squarePlus,
+          () => shell.moveToDesktop(window.id, controller.desktops),
+        ),
+      null,
       action(desktopL10n().windowClose, LucideIcons.x, DesktopCommand.close),
     ]),
   );
@@ -185,7 +199,7 @@ void _windowMenu(
 void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
   final preferences = shell.preferences;
   final controller = shell.controller;
-  final visible = controller.windows.where((w) => !w.minimized).toList();
+  final visible = controller.windows.where((w) => w.shown).toList();
   unawaited(
     _showChoices(context, shell, point, desktopL10n().desktop, [
       _choice(
@@ -222,6 +236,56 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
             controller.minimize(window.id);
           }
         }),
+      null,
+      ..._desktopChoices(shell),
     ]),
+  );
+}
+
+/// Adding a virtual desktop and closing this one.
+List<_Item> _desktopChoices(_DesktopState shell) {
+  final controller = shell.controller;
+  final here = controller.desktop;
+  return [
+    if (controller.desktops < LayoutRecord.maxDesktops)
+      _choice(
+        desktopL10n().desktopNew,
+        LucideIcons.squarePlus,
+        shell.newDesktop,
+      ),
+    if (controller.desktops > 1)
+      _choice(
+        desktopL10n().desktopClose(here + 1),
+        LucideIcons.monitorX,
+        () => controller.closeDesktop(here),
+      ),
+  ];
+}
+
+/// The virtual desktops, to go to one, then adding and closing them.
+void _desktopsMenu(BuildContext context, _DesktopState shell, Offset point) {
+  final controller = shell.controller;
+  unawaited(
+    _showChoices(
+      context,
+      shell,
+      point,
+      desktopL10n().desktopPosition(
+        controller.desktop + 1,
+        controller.desktops,
+      ),
+      [
+        for (var index = 0; index < controller.desktops; index++)
+          _choice(
+            desktopL10n().desktopNumber(index + 1),
+            index == controller.desktop
+                ? LucideIcons.check
+                : LucideIcons.monitor,
+            () => shell.showDesktop(index),
+          ),
+        null,
+        ..._desktopChoices(shell),
+      ],
+    ),
   );
 }

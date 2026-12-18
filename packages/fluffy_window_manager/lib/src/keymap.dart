@@ -25,7 +25,11 @@ enum DesktopCommand {
   topRight('9', '9'),
   bottomLeft('1', '1'),
   bottomRight('3', '3'),
-  settings('ctrl+,', 'ctrl+,');
+  settings('ctrl+,', 'ctrl+,'),
+  previousDesktop('ctrl+alt+shift+left', 'ctrl+alt+shift+left'),
+  nextDesktop('ctrl+alt+shift+right', 'ctrl+alt+shift+right'),
+  moveToPreviousDesktop('ctrl+alt+shift+pageup', 'ctrl+alt+shift+pageup'),
+  moveToNextDesktop('ctrl+alt+shift+pagedown', 'ctrl+alt+shift+pagedown');
 
   const DesktopCommand(this.letter, this._navigation);
   final String letter, _navigation;
@@ -57,8 +61,7 @@ class DesktopKeymap extends ChangeNotifier {
       'down',
       'pageup',
       'pagedown',
-    ])
-      'ctrl+alt+$key',
+    ]) ...['ctrl+alt+$key', 'ctrl+alt+shift+$key'],
     'ctrl+,',
     // Function keys type nothing, so they work alone too.
     for (var n = 1; n <= 12; n++) ...[
