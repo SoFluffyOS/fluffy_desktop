@@ -6,6 +6,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'appearance.dart';
 import 'corners.dart';
+import 'l10n.dart';
 import 'buttons.dart';
 
 /// Frost only the clipped foreground, leaving the rest of the desktop untouched.
@@ -212,7 +213,7 @@ class DesktopSearch extends StatelessWidget {
             ? Semantics(
                 container: true,
                 child: DesktopIconButton(
-                  label: 'Clear search',
+                  label: context.designL10n.searchClear,
                   icon: LucideIcons.circleX,
                   size: 28,
                   iconSize: 16,

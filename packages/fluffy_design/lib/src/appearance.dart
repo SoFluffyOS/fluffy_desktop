@@ -1,17 +1,27 @@
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'l10n.dart';
+
 /// A host can use one of these accent pairs or pass its own seed to DesktopStyle.
 enum DesktopAccent {
-  blue('Blue', Color(0xff0062cc), Color(0xff65aeff)),
-  mint('Mint', Color(0xff00695c), Color(0xff65decb)),
-  violet('Violet', Color(0xff6045bd), Color(0xffb5a3ff)),
-  coral('Coral', Color(0xffad3641), Color(0xffff958d)),
-  honey('Honey', Color(0xff895200), Color(0xffffbc52));
+  blue(Color(0xff0062cc), Color(0xff65aeff)),
+  mint(Color(0xff00695c), Color(0xff65decb)),
+  violet(Color(0xff6045bd), Color(0xffb5a3ff)),
+  coral(Color(0xffad3641), Color(0xffff958d)),
+  honey(Color(0xff895200), Color(0xffffbc52));
 
-  const DesktopAccent(this.label, this.light, this.dark);
-  final String label;
+  const DesktopAccent(this.light, this.dark);
   final Color light, dark;
+
+  /// The accent's name in the language on screen.
+  String get label => switch (this) {
+    blue => designL10n().accentBlue,
+    mint => designL10n().accentMint,
+    violet => designL10n().accentViolet,
+    coral => designL10n().accentCoral,
+    honey => designL10n().accentHoney,
+  };
 
   Color color(bool isDark) => isDark ? dark : light;
 }

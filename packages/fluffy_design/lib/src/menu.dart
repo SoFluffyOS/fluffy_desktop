@@ -5,6 +5,7 @@ import 'package:sofluffy_ui/base_components/menu_overlay.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'buttons.dart';
+import 'l10n.dart';
 
 /// Opens the kit's menu card at [position], a global offset, as a route.
 /// The route holds the keyboard until the menu closes, then gives it back,
@@ -94,7 +95,7 @@ class _MenuRoute extends PopupRoute<void> {
   @override
   bool get barrierDismissible => true;
   @override
-  String get barrierLabel => 'Close menu';
+  String get barrierLabel => designL10n().menuClose;
   @override
   Duration get transitionDuration => Duration.zero;
 

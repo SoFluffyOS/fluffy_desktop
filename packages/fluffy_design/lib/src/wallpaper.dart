@@ -4,14 +4,22 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-enum DesktopWallpaper {
-  aurora('Aurora', Color(0xff090e28), Color(0xff344ba6), Color(0xff633e9e)),
-  shore('Shore', Color(0xff061526), Color(0xff097f82), Color(0xff356597)),
-  dusk('Dusk', Color(0xff211724), Color(0xffac5a26), Color(0xff5e3255));
+import 'l10n.dart';
 
-  const DesktopWallpaper(this.label, this.base, this.glow, this.tint);
-  final String label;
+enum DesktopWallpaper {
+  aurora(Color(0xff090e28), Color(0xff344ba6), Color(0xff633e9e)),
+  shore(Color(0xff061526), Color(0xff097f82), Color(0xff356597)),
+  dusk(Color(0xff211724), Color(0xffac5a26), Color(0xff5e3255));
+
+  const DesktopWallpaper(this.base, this.glow, this.tint);
   final Color base, glow, tint;
+
+  /// The wallpaper's name in the language on screen.
+  String get label => switch (this) {
+    aurora => designL10n().wallpaperAurora,
+    shore => designL10n().wallpaperShore,
+    dusk => designL10n().wallpaperDusk,
+  };
 
   /// Lightweight preview, also used while compiling the fragment program.
   Gradient preview(bool dark) {

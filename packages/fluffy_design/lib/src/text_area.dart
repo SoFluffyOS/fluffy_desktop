@@ -8,6 +8,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'appearance.dart';
 import 'buttons.dart';
 import 'corners.dart';
+import 'l10n.dart';
 
 /// Undecorated, multi-line text for an editor or a selectable preview.
 ///
@@ -163,16 +164,16 @@ class _TextMenu extends StatelessWidget {
   static String _label(ContextMenuButtonItem item) =>
       item.label ??
       switch (item.type) {
-        ContextMenuButtonType.cut => 'Cut',
-        ContextMenuButtonType.copy => 'Copy',
-        ContextMenuButtonType.paste => 'Paste',
-        ContextMenuButtonType.selectAll => 'Select all',
-        ContextMenuButtonType.delete => 'Delete',
-        ContextMenuButtonType.lookUp => 'Look up',
-        ContextMenuButtonType.searchWeb => 'Search web',
-        ContextMenuButtonType.share => 'Share',
-        ContextMenuButtonType.liveTextInput => 'Scan text',
-        ContextMenuButtonType.custom => 'Action',
+        ContextMenuButtonType.cut => designL10n().textCut,
+        ContextMenuButtonType.copy => designL10n().textCopy,
+        ContextMenuButtonType.paste => designL10n().textPaste,
+        ContextMenuButtonType.selectAll => designL10n().textSelectAll,
+        ContextMenuButtonType.delete => designL10n().textDelete,
+        ContextMenuButtonType.lookUp => designL10n().textLookUp,
+        ContextMenuButtonType.searchWeb => designL10n().textSearchWeb,
+        ContextMenuButtonType.share => designL10n().textShare,
+        ContextMenuButtonType.liveTextInput => designL10n().textScan,
+        ContextMenuButtonType.custom => designL10n().textAction,
       };
 
   @override

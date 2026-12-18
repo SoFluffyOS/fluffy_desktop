@@ -5,6 +5,11 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 dependencies:
+  fluffy_l10n:
+    path: ../fluffy_l10n
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   lucide_icons_flutter: ^4.0.3
   sofluffy_ui:
     path: ../sofluffy_ui
@@ -15,6 +20,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
+  generate: true
   assets:
     - fonts/OFL.txt
   shaders:
@@ -22,4 +28,4 @@ flutter:
   fonts:
     - family: Inter
       fonts:
-        - asset: fonts/InterLatin.ttf
+        - asset: fonts/Inter.ttf
