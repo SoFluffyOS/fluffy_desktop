@@ -1,8 +1,24 @@
-part of '../fluffy_desktop.dart';
+import 'dart:math' as math;
 
-class _LauncherPanel extends StatelessWidget {
-  const _LauncherPanel({required this.shell});
-  final _DesktopState shell;
+import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+import 'l10n.dart';
+
+/// The launcher's frame: a glass panel in the middle of the desktop, at
+/// most 680 by 620 points, that takes the keyboard. [child] is usually an
+/// [AppLauncher], or the host's own.
+class LauncherPanel extends StatelessWidget {
+  const LauncherPanel({super.key, required this.child, this.glass = true});
+
+  final Widget child;
+
+  /// Whether the panel is frosted glass, or solid.
+  final bool glass;
+
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
@@ -11,28 +27,83 @@ class _LauncherPanel extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 680, maxHeight: 620),
         child: GlassPanel(
           radius: DesktopLook.of(context).radius,
-          blur: shell.preferences.translucent,
-          child: FocusScope(
-            autofocus: true,
-            child:
-                shell.widget.launcherBuilder?.call(context, shell.launch) ??
-                _Launcher(shell: shell),
-          ),
+          blur: glass,
+          child: FocusScope(autofocus: true, child: child),
         ),
       ),
     ),
   );
 }
 
-class _Launcher extends StatefulWidget {
-  const _Launcher({required this.shell});
-  final _DesktopState shell;
-  @override
-  State<_Launcher> createState() => _LauncherState();
+/// A window that's open, as the launcher lists it, with the host's own id
+/// of type [T].
+@immutable
+class LauncherWindow<T> {
+  const LauncherWindow({
+    required this.id,
+    required this.app,
+    required this.label,
+  });
+
+  final T id;
+  final Application app;
+
+  /// Its name in the list, such as "Notes 2".
+  final String label;
 }
 
-class _LauncherState extends State<_Launcher> {
-  _DesktopState get shell => widget.shell;
+/// Search-first: type to filter the apps, Enter opens the first match,
+/// and the arrow keys move through them. Without a search it also lists
+/// the open [windows] and the [recent] apps that aren't open. [T] is the
+/// host's type of window id.
+class AppLauncher<T> extends StatefulWidget {
+  const AppLauncher({
+    super.key,
+    required this.apps,
+    required this.appIcon,
+    required this.onLaunch,
+    this.windows = const [],
+    this.recent = const [],
+    this.onSelectWindow,
+    this.isPinned,
+    this.onAppMenu,
+    this.shortcut,
+  });
+
+  /// Every app; the ones that aren't listed stay out.
+  final List<Application> apps;
+
+  /// The open windows, newest first.
+  final List<LauncherWindow<T>> windows;
+
+  /// Apps opened lately, newest first.
+  final List<AppId> recent;
+
+  /// An app's icon at a size in points.
+  final Widget Function(AppId app, double size) appIcon;
+
+  /// Called with the app to open.
+  final ValueChanged<AppId> onLaunch;
+
+  /// Called with the open window to bring forward.
+  final ValueChanged<T>? onSelectWindow;
+
+  /// Whether an app is pinned, read to screen readers; null leaves it out.
+  final bool Function(Application app)? isPinned;
+
+  /// Opens an app's menu at a point on screen, on a right-click or a long
+  /// press.
+  final void Function(BuildContext context, Application app, Offset point)?
+  onAppMenu;
+
+  /// The keys that open the launcher, in words, such as "Ctrl + Space".
+  final String? shortcut;
+
+  @override
+  State<AppLauncher<T>> createState() => _LauncherState<T>();
+}
+
+class _LauncherState<T> extends State<AppLauncher<T>> {
   final _query = TextEditingController();
   final _scroll = ScrollController();
   late final FocusNode _search;
@@ -40,7 +111,7 @@ class _LauncherState extends State<_Launcher> {
   int _index = 0;
   int _columns = 1;
   List<Application> get _matches =>
-      shell.controller.provider.applications
+      widget.apps
           .where(
             (app) => app.listed && app.title.toLowerCase().contains(_filter),
           )
@@ -76,10 +147,10 @@ class _LauncherState extends State<_Launcher> {
   }
 
   void _submit() {
-    if (!mounted || !shell._launcher) return;
+    if (!mounted) return;
     final matches = _matches;
     if (matches.isNotEmpty) {
-      shell.launch(matches[_index.clamp(0, matches.length - 1)].id);
+      widget.onLaunch(matches[_index.clamp(0, matches.length - 1)].id);
     }
   }
 
@@ -124,11 +195,9 @@ class _LauncherState extends State<_Launcher> {
     ),
   );
 
-  Widget _chip(Application app, VoidCallback onPressed, {int? number}) {
+  Widget _chip(Application app, VoidCallback onPressed, {String? label}) {
     final colors = context.palette;
-    final title = number == null
-        ? app.title
-        : desktopL10n().windowNumbered(app.title, number);
+    final title = label ?? app.title;
     return DesktopButton(
       onPressed: onPressed,
       background: colors.well,
@@ -137,7 +206,7 @@ class _LauncherState extends State<_Launcher> {
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          shell.icon(app.id, 26),
+          widget.appIcon(app.id, 26),
           Flexible(
             child: Text(
               title,
@@ -154,10 +223,7 @@ class _LauncherState extends State<_Launcher> {
   Widget _icon(Application app, int index) {
     final colors = context.palette;
     final selected = index == _index;
-    final pinned = shell.preferences.isPinned(
-      app.id,
-      byDefault: app.pinnedByDefault,
-    );
+    final pinned = widget.isPinned?.call(app);
     if (selected && _index > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _index == index) {
@@ -166,18 +232,20 @@ class _LauncherState extends State<_Launcher> {
         }
       });
     }
-    void menu(Offset point) => _appMenu(context, shell, app, point);
+    void menu(Offset point) => widget.onAppMenu?.call(context, app, point);
     return GestureDetector(
       key: selected ? _highlight : ValueKey(app.id.value),
       onSecondaryTapUp: (details) => menu(details.globalPosition),
       onLongPressStart: (details) => menu(details.globalPosition),
       child: Semantics(
         selected: selected,
-        hint: pinned
-            ? desktopL10n().launcherPinned
-            : desktopL10n().launcherNotPinned,
+        hint: switch (pinned) {
+          null => null,
+          true => shellL10n().launcherPinned,
+          false => shellL10n().launcherNotPinned,
+        },
         child: DesktopButton(
-          onPressed: () => shell.launch(app.id),
+          onPressed: () => widget.onLaunch(app.id),
           width: double.infinity,
           height: double.infinity,
           radius: 13,
@@ -192,7 +260,7 @@ class _LauncherState extends State<_Launcher> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              shell.icon(app.id, 44),
+              widget.appIcon(app.id, 44),
               const SizedBox(height: 6),
               Flexible(
                 child: Text(
@@ -217,15 +285,15 @@ class _LauncherState extends State<_Launcher> {
   @override
   Widget build(BuildContext context) {
     final apps = _matches;
-    final running = shell.controller.windows.reversed.toList();
-    final recent = shell.controller.recentApps
+    final running = widget.windows;
+    final recent = widget.recent
         .where((id) => !running.any((w) => w.app.id == id))
         .map((id) => apps.where((app) => app.id == id).firstOrNull)
         .whereType<Application>()
         .take(4)
         .toList();
     final colors = context.palette;
-    final binding = shell.shortcuts.binding(DesktopCommand.launcher);
+    final binding = widget.shortcut;
     return LayoutBuilder(
       builder: (context, box) {
         final compact = box.maxWidth < 480 || box.maxHeight < 300;
@@ -243,13 +311,13 @@ class _LauncherState extends State<_Launcher> {
                 DesktopSearch(
                   controller: _query,
                   focusNode: _search,
-                  hint: desktopL10n().launcherSearch,
+                  hint: shellL10n().launcherSearch,
                   onSubmitted: (_) => _submit(),
                   trailing: compact || binding == null
                       ? null
                       : Padding(
                           padding: const EdgeInsets.all(12),
-                          child: ShortcutCaps(DesktopKeymap.describe(binding)),
+                          child: ShortcutCaps(binding),
                         ),
                 ),
               Flexible(
@@ -262,7 +330,7 @@ class _LauncherState extends State<_Launcher> {
                       if (_filter.isEmpty &&
                           running.isNotEmpty &&
                           box.maxHeight >= 260) ...[
-                        _heading(desktopL10n().launcherOpenWindows),
+                        _heading(shellL10n().launcherOpenWindows),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -270,20 +338,20 @@ class _LauncherState extends State<_Launcher> {
                             for (final window in running)
                               _chip(
                                 window.app,
-                                () => shell.selectWindow(window.id),
-                                number: window.number,
+                                () => widget.onSelectWindow?.call(window.id),
+                                label: window.label,
                               ),
                           ],
                         ),
                       ],
                       if (_filter.isEmpty && recent.isNotEmpty && !compact) ...[
-                        _heading(desktopL10n().launcherRecent),
+                        _heading(shellL10n().launcherRecent),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
                             for (final app in recent)
-                              _chip(app, () => shell.launch(app.id)),
+                              _chip(app, () => widget.onLaunch(app.id)),
                           ],
                         ),
                       ],
@@ -292,16 +360,16 @@ class _LauncherState extends State<_Launcher> {
                           padding: const EdgeInsets.all(24),
                           child: Text(
                             _filter.isEmpty
-                                ? desktopL10n().launcherNoApps
-                                : desktopL10n().launcherNoMatches,
+                                ? shellL10n().launcherNoApps
+                                : shellL10n().launcherNoMatches,
                             textAlign: TextAlign.center,
                           ),
                         )
                       else ...[
                         _heading(
                           _filter.isEmpty
-                              ? desktopL10n().launcherAllApps
-                              : desktopL10n().launcherResults,
+                              ? shellL10n().launcherAllApps
+                              : shellL10n().launcherResults,
                         ),
                         Wrap(
                           spacing: 6,
@@ -328,7 +396,7 @@ class _LauncherState extends State<_Launcher> {
                   children: [
                     Expanded(
                       child: Text(
-                        desktopL10n().launcherKeys,
+                        shellL10n().launcherKeys,
                         style: TextStyle(
                           fontSize: 12,
                           color: colors.secondaryText,
@@ -336,7 +404,7 @@ class _LauncherState extends State<_Launcher> {
                       ),
                     ),
                     Text(
-                      desktopL10n().launcherAppCount(apps.length),
+                      shellL10n().launcherAppCount(apps.length),
                       style: TextStyle(
                         fontSize: 12,
                         color: colors.secondaryText,

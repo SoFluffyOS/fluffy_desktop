@@ -51,7 +51,6 @@ export 'src/tools/text_editor.dart';
 part 'dock.dart';
 part 'frame.dart';
 part 'src/desktops.dart';
-part 'src/launcher.dart';
 part 'src/menus.dart';
 part 'src/switcher.dart';
 part 'src/workspace.dart';

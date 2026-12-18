@@ -122,4 +122,45 @@ class ShellLocalizationsEn extends ShellLocalizations {
 
   @override
   String get notificationSendFailed => 'Couldn\'t send. Try again.';
+
+  @override
+  String get launcherSearch => 'Search apps';
+
+  @override
+  String get launcherPinned => 'Pinned to dock';
+
+  @override
+  String get launcherNotPinned => 'Not pinned';
+
+  @override
+  String get launcherOpenWindows => 'Open windows';
+
+  @override
+  String get launcherRecent => 'Recent';
+
+  @override
+  String get launcherNoApps => 'No apps available';
+
+  @override
+  String get launcherNoMatches => 'No matching apps';
+
+  @override
+  String get launcherAllApps => 'All apps';
+
+  @override
+  String get launcherResults => 'Search results';
+
+  @override
+  String get launcherKeys => 'Enter to open   ·   Esc to close';
+
+  @override
+  String launcherAppCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
 }

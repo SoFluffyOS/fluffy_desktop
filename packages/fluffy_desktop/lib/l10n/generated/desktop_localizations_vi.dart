@@ -128,50 +128,10 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   }
 
   @override
-  String get launcherSearch => 'Tìm ứng dụng';
-
-  @override
   String get launcherShow => 'Mở trình khởi chạy';
 
   @override
   String get launcherClose => 'Đóng trình khởi chạy';
-
-  @override
-  String get launcherPinned => 'Đã ghim vào dock';
-
-  @override
-  String get launcherNotPinned => 'Chưa ghim';
-
-  @override
-  String get launcherOpenWindows => 'Cửa sổ đang mở';
-
-  @override
-  String get launcherRecent => 'Gần đây';
-
-  @override
-  String get launcherNoApps => 'Không có ứng dụng nào';
-
-  @override
-  String get launcherNoMatches => 'Không có ứng dụng phù hợp';
-
-  @override
-  String get launcherAllApps => 'Tất cả ứng dụng';
-
-  @override
-  String get launcherResults => 'Kết quả tìm kiếm';
-
-  @override
-  String get launcherKeys => 'Enter để mở   ·   Esc để đóng';
-
-  @override
-  String launcherAppCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ứng dụng',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get switcherKeys => 'Thả phím để chuyển   ·   Esc để hủy';

@@ -289,3 +289,44 @@ void _desktopsMenu(BuildContext context, _DesktopState shell, Offset point) {
     ),
   );
 }
+
+/// The launcher in its panel: the host's own, or the shell's, fed from the
+/// desktop's apps and windows.
+Widget _launcherPanel(BuildContext context, _DesktopState shell) {
+  final binding = shell.shortcuts.binding(DesktopCommand.launcher);
+  void launch(AppId app) {
+    // The panel may still show while it closes.
+    if (shell._launcher) shell.launch(app);
+  }
+
+  return LauncherPanel(
+    glass: shell.preferences.translucent,
+    child:
+        shell.widget.launcherBuilder?.call(context, shell.launch) ??
+        AppLauncher<WindowId>(
+          apps: shell.controller.provider.applications.toList(),
+          windows: [
+            for (final window in shell.controller.windows.reversed)
+              LauncherWindow(
+                id: window.id,
+                app: window.app,
+                label: desktopL10n().windowNumbered(
+                  window.app.title,
+                  window.number,
+                ),
+              ),
+          ],
+          recent: shell.controller.recentApps.toList(),
+          appIcon: shell.icon,
+          onLaunch: launch,
+          onSelectWindow: shell.selectWindow,
+          isPinned: (app) => shell.preferences.isPinned(
+            app.id,
+            byDefault: app.pinnedByDefault,
+          ),
+          onAppMenu: (context, app, point) =>
+              _appMenu(context, shell, app, point),
+          shortcut: binding == null ? null : DesktopKeymap.describe(binding),
+        ),
+  );
+}

@@ -203,7 +203,7 @@ class _Workspace extends StatelessWidget {
                   left: clear.left,
                   right: clear.right,
                   bottom: clear.bottom,
-                  child: _LauncherPanel(shell: shell),
+                  child: _launcherPanel(context, shell),
                 ),
               ],
               if (shell._notifications && shell.canNotify) ...[

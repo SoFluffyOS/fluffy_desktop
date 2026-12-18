@@ -256,6 +256,72 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t send. Try again.'**
   String get notificationSendFailed;
+
+  /// No description provided for @launcherSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps'**
+  String get launcherSearch;
+
+  /// No description provided for @launcherPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned to dock'**
+  String get launcherPinned;
+
+  /// No description provided for @launcherNotPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not pinned'**
+  String get launcherNotPinned;
+
+  /// Heading: windows that are open now (adjective)
+  ///
+  /// In en, this message translates to:
+  /// **'Open windows'**
+  String get launcherOpenWindows;
+
+  /// Heading: apps used lately
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get launcherRecent;
+
+  /// No description provided for @launcherNoApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps available'**
+  String get launcherNoApps;
+
+  /// No description provided for @launcherNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching apps'**
+  String get launcherNoMatches;
+
+  /// No description provided for @launcherAllApps.
+  ///
+  /// In en, this message translates to:
+  /// **'All apps'**
+  String get launcherAllApps;
+
+  /// No description provided for @launcherResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Search results'**
+  String get launcherResults;
+
+  /// Keyboard hint at the launcher's foot; Enter and Esc are key names
+  ///
+  /// In en, this message translates to:
+  /// **'Enter to open   ·   Esc to close'**
+  String get launcherKeys;
+
+  /// No description provided for @launcherAppCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app} other{{count} apps}}'**
+  String launcherAppCount(int count);
 }
 
 class _ShellLocalizationsDelegate

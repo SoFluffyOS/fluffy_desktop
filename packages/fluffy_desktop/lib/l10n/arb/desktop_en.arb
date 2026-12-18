@@ -140,35 +140,8 @@
       }
     }
   },
-  "launcherSearch": "Search apps",
   "launcherShow": "Show launcher",
   "launcherClose": "Close launcher",
-  "launcherPinned": "Pinned to dock",
-  "launcherNotPinned": "Not pinned",
-  "launcherOpenWindows": "Open windows",
-  "@launcherOpenWindows": {
-    "description": "Heading: windows that are open now (adjective)"
-  },
-  "launcherRecent": "Recent",
-  "@launcherRecent": {
-    "description": "Heading: apps used lately"
-  },
-  "launcherNoApps": "No apps available",
-  "launcherNoMatches": "No matching apps",
-  "launcherAllApps": "All apps",
-  "launcherResults": "Search results",
-  "launcherKeys": "Enter to open   ·   Esc to close",
-  "@launcherKeys": {
-    "description": "Keyboard hint at the launcher's foot; Enter and Esc are key names"
-  },
-  "launcherAppCount": "{count, plural, =1{1 app} other{{count} apps}}",
-  "@launcherAppCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "switcherKeys": "Release to switch   ·   Esc to cancel",
   "@switcherKeys": {
     "description": "Window switcher hint; Esc is a key name"
