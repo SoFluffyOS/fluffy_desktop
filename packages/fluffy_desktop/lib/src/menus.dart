@@ -112,7 +112,7 @@ void _appMenu(
         LucideIcons.externalLink,
         () => shell.launch(app.id),
       ),
-      _pinChoice(shell, app),
+      if (app.listed) _pinChoice(shell, app),
     ]),
   );
 }
@@ -135,8 +135,8 @@ void _windowMenu(
 
   unawaited(
     _showChoices(context, shell, point, app.title, [
-      if (dock) ...[
-        _pinChoice(shell, app),
+      if (dock && (app.listed || app.multiple)) ...[
+        if (app.listed) _pinChoice(shell, app),
         if (app.multiple)
           _choice(
             desktopL10n().appOpenNewWindow,

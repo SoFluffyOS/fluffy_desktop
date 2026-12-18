@@ -41,7 +41,9 @@ class _LauncherState extends State<_Launcher> {
   int _columns = 1;
   List<Application> get _matches =>
       shell.controller.provider.applications
-          .where((app) => app.title.toLowerCase().contains(_filter))
+          .where(
+            (app) => app.listed && app.title.toLowerCase().contains(_filter),
+          )
           .toList()
         ..sort((a, b) => a.title.compareTo(b.title));
 

@@ -17,6 +17,7 @@ class Application {
     this.multiple = false,
     this.pinnedByDefault = true,
     this.restorable = true,
+    this.listed = true,
     this._titleOf,
   });
 
@@ -38,6 +39,12 @@ class Application {
   /// Whether a saved layout reopens the app's windows. A program whose
   /// windows it opens itself, one per window it shows, isn't restored.
   final bool restorable;
+
+  /// Whether the launcher lists the app, and the dock offers to pin it.
+  /// An app that only stands for windows the host didn't start from the
+  /// launcher, such as a program's dialog, isn't listed: it shows in the
+  /// dock while its windows are open.
+  final bool listed;
 }
 
 enum WindowEventType { opened, ready, failed, closed }

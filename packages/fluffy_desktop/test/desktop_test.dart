@@ -640,6 +640,38 @@ void main() {
     );
   });
 
+  testWidgets('an unlisted app shows in the dock while open, but not in '
+      'the launcher, and offers no pin', (t) async {
+    const dialog = AppId('dialog');
+    apps.applications = [
+      ...apps.applications,
+      const Application(
+        dialog,
+        'Dialog',
+        pinnedByDefault: false,
+        listed: false,
+      ),
+    ];
+    await start(t);
+    final id = controller.open(dialog)!;
+    await t.pumpAndSettle();
+    expect(findTooltip('Dialog · 1'), findsOneWidget);
+
+    await t.longPress(findTooltip('Dialog · 1'));
+    await t.pumpAndSettle();
+    expect(find.text('Minimize'), findsOneWidget);
+    expect(find.text('Pin to dock'), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+
+    controller.close(id);
+    await t.pumpAndSettle();
+    expect(findTooltip('Dialog · 1'), findsNothing);
+    await tap(t, findTooltip('Launcher'));
+    expect(find.text('Notes'), findsWidgets);
+    expect(find.text('Dialog'), findsNothing);
+  });
+
   testWidgets(
     'a dock that hides gives windows the full viewport and a way back',
     (t) async {
