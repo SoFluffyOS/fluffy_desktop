@@ -438,7 +438,7 @@ class _Caption extends StatelessWidget {
                     control(
                       desktopL10n().windowClose,
                       LucideIcons.x,
-                      () => shell.controller.close(window.id),
+                      () => shell.controller.requestClose(window.id),
                       close: true,
                     ),
                   ],

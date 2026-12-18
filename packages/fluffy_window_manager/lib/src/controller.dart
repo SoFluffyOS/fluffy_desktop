@@ -334,6 +334,16 @@ class DesktopController extends ChangeNotifier {
     _sync();
   }
 
+  /// The person asks to close [id]. Its surface may keep it open with
+  /// [WindowSurface.onCloseRequest] until its provider calls [close].
+  void requestClose(WindowId id) {
+    final window = getWindow(id);
+    if (window == null) return;
+    if (window.surface?.onCloseRequest?.call() == false) return;
+    close(id);
+  }
+
+  /// Closes [id] at once.
   void close(WindowId id) {
     final window = getWindow(id);
     if (window == null) return;

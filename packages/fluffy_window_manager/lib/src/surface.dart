@@ -21,6 +21,7 @@ class WindowSurface {
     this.onFocus,
     this.onVisibility,
     this.onDispose,
+    this.onCloseRequest,
     this.islands = false,
   });
 
@@ -46,6 +47,12 @@ class WindowSurface {
   final void Function(Size logicalSize, double pixelRatio)? onSize;
   final ValueChanged<bool>? onFocus, onVisibility;
   final VoidCallback? onDispose;
+
+  /// Asked when the person closes the window, from its title bar, menu or
+  /// shortcut. Returning false keeps it open, as a program that asks about
+  /// unsaved work first does; its provider closes it later with
+  /// `DesktopController.close`.
+  final bool Function()? onCloseRequest;
 
   static const _interval = Duration(milliseconds: 80);
   Timer? _timer;

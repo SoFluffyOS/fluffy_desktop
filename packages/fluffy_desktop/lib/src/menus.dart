@@ -18,7 +18,7 @@ void _windowAction(
     case DesktopCommand.restore:
       controller.restore(id);
     case DesktopCommand.close:
-      controller.close(id);
+      controller.requestClose(id);
     case DesktopCommand.left:
       controller.snap(id, left: true);
     case DesktopCommand.right:

@@ -76,6 +76,31 @@ void main() {
       },
     );
   }
+  testWidgets('a surface can keep its window open when asked to close', (
+    t,
+  ) async {
+    final provider = Provider(), c = DesktopController(provider);
+    addTearDown(c.dispose);
+    final id = c.open(const AppId('a'))!;
+    var asked = 0;
+    var agree = false;
+    provider.pending.complete(
+      WindowSurface(
+        const SizedBox(),
+        onCloseRequest: () {
+          asked++;
+          return agree;
+        },
+      ),
+    );
+    await t.pump();
+    c.requestClose(id);
+    expect((asked, c.windows.length), (1, 1));
+    agree = true;
+    c.requestClose(id);
+    expect(asked, 2);
+    expect(c.windows, isEmpty);
+  });
   testWidgets('focus fallback and restore preserve floating bounds', (t) async {
     final c = DesktopController(Provider());
     addTearDown(c.dispose);
