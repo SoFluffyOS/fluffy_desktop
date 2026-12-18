@@ -34,6 +34,10 @@ class DesktopWindow extends ChangeNotifier {
   Bounds get bounds => _record.bounds.place(placement, _area, normal: _normal);
   LayoutRecord get record => _record;
 
+  /// False while the window's content has one size only, as a dialog
+  /// that can't be resized: it floats, and isn't maximized or snapped.
+  bool get resizable => _surface?.fixedSize.value == null;
+
   void _update(LayoutRecord next) {
     _record = next;
     if (!minimized && !focus.canRequestFocus) {
@@ -461,6 +465,7 @@ class DesktopController extends ChangeNotifier {
   void place(WindowId id, Placement mode) {
     final window = getWindow(id);
     if (window == null) return;
+    if (mode != Placement.floating && !window.resizable) return;
     window._update(window.record.place(mode));
     activate(id);
   }

@@ -1,4 +1,5 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -140,6 +141,19 @@ void main() {
     expect(window.bounds, after, reason: 'no resize handles');
     expect(findTooltip('Maximize'), findsNothing);
     expect(findTooltip('Minimize'), findsOneWidget);
+    // It isn't maximized or snapped by shortcut or menu either.
+    controller
+      ..maximize(window.id)
+      ..snap(window.id, left: true);
+    await t.pumpAndSettle();
+    expect(window.placement, Placement.floating);
+    await t.tap(findTooltip('Window menu'));
+    await t.pumpAndSettle();
+    expect(find.text('Minimize'), findsOneWidget);
+    expect(find.text('Maximize'), findsNothing);
+    expect(find.text('Snap left'), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
 
     surface.fixedSize.value = null;
     await t.pumpAndSettle();

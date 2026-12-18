@@ -157,13 +157,13 @@ void _windowMenu(
           LucideIcons.minus,
           DesktopCommand.minimize,
         ),
-      if (window.placement != Placement.maximized)
+      if (window.placement != Placement.maximized && window.resizable)
         action(
           desktopL10n().windowMaximize,
           LucideIcons.square,
           DesktopCommand.maximize,
         ),
-      if (shell.widget.allowSnap) ...[
+      if (shell.widget.allowSnap && window.resizable) ...[
         null,
         action(
           desktopL10n().windowSnapLeft,

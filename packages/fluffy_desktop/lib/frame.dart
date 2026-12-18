@@ -36,7 +36,11 @@ class _FrameState extends State<_Frame> {
       fraction: _fraction,
       captionY: _captionY,
     );
-    if (!shell.widget.allowSnap || !shell.preferences.edgeSnap) return;
+    if (!shell.widget.allowSnap ||
+        !shell.preferences.edgeSnap ||
+        !window.resizable) {
+      return;
+    }
     final target = Placement.target(local.dx, local.dy, controller.workArea);
     shell._drop.value = target == null
         ? null
@@ -493,7 +497,7 @@ class _Caption extends StatelessWidget {
     final compact = width < (touch ? 242 : 210);
     // Content of one size can't fill the screen, so it offers no maximize;
     // a maximized window can still be restored.
-    final grows = full || window.surface?.fixedSize.value == null;
+    final grows = full || window.resizable;
     final buttons = compact ? 2 : (grows ? 4 : 3);
     void expand() =>
         _windowAction(shell.controller, window, DesktopCommand.maximize);
