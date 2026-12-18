@@ -898,9 +898,9 @@ class _MarkedState extends State<_Marked> {
                       12,
                     ),
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: roundedDecoration(
+                        BorderRadius.circular(2),
                         color: colors.primary,
-                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
@@ -976,10 +976,10 @@ class _SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.palette;
     return Container(
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(13),
         color: colors.sidebar,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: colors.hairline),
+        side: BorderSide(color: colors.hairline),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

@@ -7,6 +7,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'appearance.dart';
 import 'buttons.dart';
+import 'corners.dart';
 
 /// Undecorated, multi-line text for an editor or a selectable preview.
 ///
@@ -194,11 +195,11 @@ class _TextMenu extends StatelessWidget {
     ];
     final card = TextFieldTapRegion(
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: roundedDecoration(
+          Spacing.r12,
           color: palette.raised,
-          borderRadius: Spacing.r12,
-          border: Border.all(color: palette.hairline),
-          boxShadow: const [
+          side: BorderSide(color: palette.hairline),
+          shadows: const [
             BoxShadow(
               color: FluffyColors.shadow,
               blurRadius: 24,
@@ -288,13 +289,13 @@ class _SelectionHandles extends TextSelectionControls
         child: SizedBox.square(
           dimension: _size,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: const BorderRadius.only(
+            decoration: roundedDecoration(
+              const BorderRadius.only(
                 topRight: round,
                 bottomLeft: round,
                 bottomRight: round,
               ),
+              color: color,
             ),
           ),
         ),

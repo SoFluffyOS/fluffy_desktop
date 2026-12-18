@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'appearance.dart';
+import 'corners.dart';
 import 'buttons.dart';
 
 /// Frost only the clipped foreground, leaving the rest of the desktop untouched.
@@ -28,9 +29,9 @@ class GlassPanel extends StatelessWidget {
     final palette = context.palette;
     final shape = borderRadius ?? BorderRadius.circular(radius);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: shape,
-        boxShadow: [
+      decoration: roundedDecoration(
+        shape,
+        shadows: [
           BoxShadow(
             color: FluffyColors.black.withValues(
               alpha: palette.isDark ? 0.27 : .15,
@@ -40,7 +41,7 @@ class GlassPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: shape,
         child: BackdropFilter(
           enabled: blur,
@@ -50,9 +51,9 @@ class GlassPanel extends StatelessWidget {
           ),
           child: DecoratedBox(
             position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: shape,
-              border: Border.all(
+            decoration: roundedDecoration(
+              shape,
+              side: BorderSide(
                 color: palette.onSurface.withValues(
                   alpha: palette.isDark ? 0.16 : .1,
                 ),
@@ -84,9 +85,9 @@ class AppTile extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          borderRadius: shape,
-          boxShadow: [
+        decoration: roundedDecoration(
+          shape,
+          shadows: [
             BoxShadow(
               color: FluffyColors.black.withValues(alpha: .14),
               offset: Offset(0, size * .04),
@@ -103,9 +104,9 @@ class AppTile extends StatelessWidget {
             ],
           ),
         ),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: shape,
-          border: Border.all(
+        foregroundDecoration: roundedDecoration(
+          shape,
+          side: BorderSide(
             color: FluffyColors.white.withValues(alpha: .2),
             width: .7,
           ),
@@ -124,10 +125,10 @@ class KeyCap extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.palette;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(6),
         color: colors.well,
-        border: Border.all(color: colors.hairline),
-        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(color: colors.hairline),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),

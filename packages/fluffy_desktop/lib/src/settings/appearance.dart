@@ -265,7 +265,7 @@ class _PictureButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.palette;
     final picture = pictures.picture;
-    final border = Border.all(
+    final border = BorderSide(
       color: selected ? colors.primary : colors.hairline,
       width: selected ? 2 : 1,
     );
@@ -284,12 +284,12 @@ class _PictureButton extends StatelessWidget {
               Container(
                 height: width * .59,
                 clipBehavior: Clip.antiAlias,
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(9),
-                  border: border,
+                foregroundDecoration: roundedDecoration(
+                  BorderRadius.circular(9),
+                  side: border,
                 ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(9),
+                decoration: roundedDecoration(
+                  BorderRadius.circular(9),
                   color: colors.well,
                 ),
                 child: Stack(
@@ -461,10 +461,10 @@ class _WallpaperButton extends StatelessWidget {
             children: [
               Container(
                 height: width * .59,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(9),
+                decoration: roundedDecoration(
+                  BorderRadius.circular(9),
                   gradient: wallpaper.preview(dark),
-                  border: Border.all(
+                  side: BorderSide(
                     color: selected ? colors.primary : colors.hairline,
                     width: selected ? 2 : 1,
                   ),

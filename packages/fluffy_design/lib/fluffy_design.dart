@@ -5,6 +5,7 @@ export 'src/app.dart';
 export 'src/appearance.dart';
 export 'src/buttons.dart';
 export 'src/controls.dart';
+export 'src/corners.dart';
 export 'src/dialog.dart';
 export 'src/look.dart';
 export 'src/menu.dart';

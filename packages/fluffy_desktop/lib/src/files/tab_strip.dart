@@ -901,9 +901,9 @@ class _CompactBar extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 26),
               height: 26,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                border: Border.all(color: palette.onSurface, width: 1.6),
-                borderRadius: BorderRadius.circular(7),
+              decoration: roundedDecoration(
+                BorderRadius.circular(7),
+                side: BorderSide(color: palette.onSurface, width: 1.6),
               ),
               child: Text(
                 '${tabs.length}',

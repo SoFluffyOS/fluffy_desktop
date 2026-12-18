@@ -369,9 +369,9 @@ class _Dock extends StatelessWidget {
           child: Container(
             width: icon,
             height: icon,
-            decoration: BoxDecoration(
+            decoration: roundedDecoration(
+              BorderRadius.circular(icon * .27),
               color: colors.well,
-              borderRadius: BorderRadius.circular(icon * .27),
             ),
             child: Icon(
               shell._launcher ? LucideIcons.x : LucideIcons.search,
@@ -633,10 +633,10 @@ class _DockIconState extends State<_DockIcon> {
                           horizontal: 4,
                           vertical: 1,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: roundedDecoration(
+                          BorderRadius.circular(6),
                           color: colors.raised,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: colors.hairline),
+                          side: BorderSide(color: colors.hairline),
                         ),
                         child: Text(
                           '${window.id.value}',
@@ -661,16 +661,16 @@ class _DockIconState extends State<_DockIcon> {
                             : DesktopStyle.motion,
                         width: vertical ? 4 : length,
                         height: vertical ? length : 4,
-                        decoration: BoxDecoration(
+                        decoration: roundedDecoration(
+                          BorderRadius.circular(4),
                           color: window.minimized
                               ? FluffyColors.transparent
                               : selected
                               ? colors.primary
                               : colors.onSurface,
-                          border: window.minimized
-                              ? Border.all(color: colors.secondaryText)
-                              : null,
-                          borderRadius: BorderRadius.circular(4),
+                          side: window.minimized
+                              ? BorderSide(color: colors.secondaryText)
+                              : BorderSide.none,
                         ),
                       ),
                     ),
@@ -730,10 +730,10 @@ class _Bell extends StatelessWidget {
                   height: badge,
                   padding: EdgeInsets.symmetric(horizontal: badge / 4),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                  decoration: roundedDecoration(
+                    BorderRadius.circular(9),
                     color: const Color(0xffd93a2f),
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: colors.surface, width: 1.5),
+                    side: BorderSide(color: colors.surface, width: 1.5),
                   ),
                   child: Text(
                     count > 9 ? '9+' : '$count',

@@ -282,10 +282,10 @@ class _SnapPreview extends StatelessWidget {
               height: bounds.height,
               child: Container(
                 margin: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
+                decoration: roundedDecoration(
+                  BorderRadius.circular(14),
                   color: palette.primary.withValues(alpha: .1),
-                  border: Border.all(color: palette.primary, width: 2),
-                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(color: palette.primary, width: 2),
                 ),
                 alignment: Alignment.topCenter,
                 padding: const EdgeInsets.all(18),
@@ -341,9 +341,9 @@ class _RevealDock extends StatelessWidget {
         child: Container(
           width: vertical ? 5 : 55,
           height: vertical ? 55 : 5,
-          decoration: BoxDecoration(
+          decoration: roundedDecoration(
+            BorderRadius.circular(6),
             color: context.palette.onSurface.withValues(alpha: .5),
-            borderRadius: BorderRadius.circular(6),
           ),
         ),
       ),

@@ -239,9 +239,9 @@ class _WindowBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: corners,
-      boxShadow: [
+    decoration: roundedDecoration(
+      corners,
+      shadows: [
         BoxShadow(
           color: FluffyColors.black.withValues(alpha: active ? .34 : .18),
           blurRadius: active ? 32 : 12,
@@ -251,10 +251,7 @@ class _WindowBody extends StatelessWidget {
     ),
     child: DecoratedBox(
       position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        borderRadius: corners,
-        border: Border.all(color: outline),
-      ),
+      decoration: roundedDecoration(corners, side: BorderSide(color: outline)),
       child: ClipRSuperellipse(
         borderRadius: corners,
         // Assistive taps bypass the pointer listener that activates a window.

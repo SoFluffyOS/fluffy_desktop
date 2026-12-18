@@ -129,8 +129,10 @@ void main() {
       if (widget is! Container) return false;
       // Drawn over the face, so the ring adds no size.
       final decoration = widget.foregroundDecoration;
-      return decoration is BoxDecoration &&
-          decoration.border == Border.all(color: primary, width: 2);
+      return decoration is ShapeDecoration &&
+          decoration.shape is RoundedSuperellipseBorder &&
+          (decoration.shape as RoundedSuperellipseBorder).side ==
+              BorderSide(color: primary, width: 2);
     });
     expect(ring, findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

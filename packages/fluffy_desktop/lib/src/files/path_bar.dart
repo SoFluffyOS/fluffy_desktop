@@ -174,13 +174,13 @@ class _BreadcrumbsState extends State<_Breadcrumbs> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           height: _grown(context, 34),
-          decoration: BoxDecoration(
-            // Plain text at rest; the field shows through on hover, where a
-            // click edits the path.
+          // Plain text at rest; the field shows through on hover, where a
+          // click edits the path.
+          decoration: roundedDecoration(
+            BorderRadius.circular(9),
             color: editable && _hover
                 ? palette.well
                 : palette.well.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(9),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Semantics(

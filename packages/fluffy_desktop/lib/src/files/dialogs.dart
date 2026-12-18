@@ -165,9 +165,9 @@ class _ConflictDialogState extends State<_ConflictDialog> {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
+        decoration: roundedDecoration(
+          BorderRadius.circular(10),
           color: palette.well,
-          borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           spacing: 10,
@@ -238,10 +238,10 @@ class _ConflictDialogState extends State<_ConflictDialog> {
                   Container(
                     width: 18,
                     height: 18,
-                    decoration: BoxDecoration(
+                    decoration: roundedDecoration(
+                      BorderRadius.circular(4),
                       color: _forAll ? palette.primary : null,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
+                      side: BorderSide(
                         color: _forAll
                             ? palette.primary
                             : palette.secondaryText,

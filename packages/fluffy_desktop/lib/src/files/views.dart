@@ -72,10 +72,10 @@ class _DragFeedback extends StatelessWidget {
     final palette = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(8),
         color: palette.raised,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: const [
+        shadows: const [
           BoxShadow(
             color: Color(0x40000000),
             blurRadius: 12,
@@ -206,8 +206,8 @@ class _ItemArt extends CustomPainter {
         ..lineTo(3, 47)
         ..close();
       canvas.drawPath(back, paint..color = const Color(0xffd77920));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
+      canvas.drawRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
           const Rect.fromLTWH(7, 22, 50, 22),
           const Radius.circular(3),
         ),
@@ -218,8 +218,8 @@ class _ItemArt extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: [Color(0xffffdf93), Color(0xfff5a13b)],
       ).createShader(const Rect.fromLTWH(0, 6, 64, 52));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
+      canvas.drawRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
           const Rect.fromLTWH(2, 25, 60, 30),
           const Radius.circular(5),
         ),
@@ -342,7 +342,7 @@ class _ThumbnailState extends State<_Thumbnail> {
       return _ItemIcon(entry: widget.item.entry, size: widget.size);
     }
     final ratio = MediaQuery.devicePixelRatioOf(context);
-    return ClipRRect(
+    return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(6),
       child: Image.memory(
         bytes,
@@ -1200,9 +1200,9 @@ class _FolderContentState extends State<_FolderContent> {
     if (keyboardFocus && !selected) {
       result = DecoratedBox(
         position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
+        decoration: roundedDecoration(
+          BorderRadius.circular(8),
+          side: BorderSide(
             color: context.palette.primary.withValues(alpha: .6),
           ),
         ),
@@ -1258,9 +1258,9 @@ class _FolderContentState extends State<_FolderContent> {
       padding: grid
           ? const EdgeInsets.fromLTRB(6, 8, 6, 4)
           : const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(grid ? 10 : 6),
         color: selected ? palette.selected : null,
-        borderRadius: BorderRadius.circular(grid ? 10 : 6),
       ),
       child: Opacity(
         opacity: cut || entry.hidden ? .5 : 1,
@@ -1358,9 +1358,9 @@ class _FolderContentState extends State<_FolderContent> {
     final tile = Container(
       margin: const EdgeInsets.all(1),
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(6),
         color: selected ? palette.selected : null,
-        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [
@@ -1439,11 +1439,11 @@ class _FolderDropState extends State<_FolderDrop> {
     },
     builder: (context, _, _) => DecoratedBox(
       position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: _hover
-            ? Border.all(color: context.palette.primary, width: 2)
-            : null,
+      decoration: roundedDecoration(
+        BorderRadius.circular(8),
+        side: _hover
+            ? BorderSide(color: context.palette.primary, width: 2)
+            : BorderSide.none,
       ),
       child: widget.child,
     ),
@@ -1518,10 +1518,10 @@ class _RenameFieldState extends State<_RenameField> {
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
+        decoration: roundedDecoration(
+          BorderRadius.circular(4),
           color: palette.surface,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: palette.primary),
+          side: BorderSide(color: palette.primary),
         ),
         child: Semantics(
           label: 'Name',

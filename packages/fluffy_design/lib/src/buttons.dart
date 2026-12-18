@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'appearance.dart';
+import 'corners.dart';
 
 /// A [Tappable] for content the kit's [Button] has no shape for, such as a
 /// dock icon, a launcher tile or a file row. It keeps the size its caller
@@ -66,25 +67,22 @@ class DesktopButton extends StatelessWidget {
         height: height,
         padding: padding,
         alignment: width == null && height == null ? null : Alignment.center,
-        decoration: BoxDecoration(
+        decoration: roundedDecoration(
+          BorderRadius.circular(radius),
           color: active
               ? Color.alphaBlend(hoverColor ?? palette.well, fill)
               : fill,
-          borderRadius: BorderRadius.circular(radius),
         ),
         // Drawn over the face, so a border or the focus ring never moves
         // what is inside or around the button.
         foregroundDecoration: state == TappableState.focus
-            ? BoxDecoration(
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.all(color: palette.primary, width: 2),
+            ? roundedDecoration(
+                BorderRadius.circular(radius),
+                side: BorderSide(color: palette.primary, width: 2),
               )
             : side == BorderSide.none
             ? null
-            : BoxDecoration(
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.fromBorderSide(side),
-              ),
+            : roundedDecoration(BorderRadius.circular(radius), side: side),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: foreground),
           child: IconTheme.merge(

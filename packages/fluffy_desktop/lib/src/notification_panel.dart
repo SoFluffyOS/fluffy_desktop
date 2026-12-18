@@ -308,9 +308,9 @@ class _Tile extends StatelessWidget {
     final colors = context.palette;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(14),
         color: colors.well,
-        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,9 +366,9 @@ class _NotificationCard extends StatelessWidget {
     ].join(', ');
     final draft = this.draft;
     return Container(
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(14),
         color: colors.well,
-        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -438,10 +438,10 @@ class _RecorderState extends State<_Recorder> {
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-              decoration: BoxDecoration(
+              decoration: roundedDecoration(
+                BorderRadius.circular(12),
                 color: colors.well,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
+                side: BorderSide(
                   color: _error == null ? colors.primary : colors.error,
                 ),
               ),
@@ -531,9 +531,9 @@ class _HeldShortcut extends StatelessWidget {
     final colors = context.palette;
     return Container(
       padding: const EdgeInsets.only(left: 8),
-      decoration: BoxDecoration(
+      decoration: roundedDecoration(
+        BorderRadius.circular(10),
         color: colors.well,
-        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -578,10 +578,10 @@ class _ShortcutConflicts extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.fromLTRB(10, 10, 10, 4),
         padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-        decoration: BoxDecoration(
+        decoration: roundedDecoration(
+          BorderRadius.circular(12),
           color: colors.well,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.error),
+          side: BorderSide(color: colors.error),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

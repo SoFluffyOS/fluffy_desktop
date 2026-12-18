@@ -291,11 +291,11 @@ class _OperationsPanel extends StatelessWidget {
       child: Container(
         width: 340,
         constraints: const BoxConstraints(maxHeight: 360),
-        decoration: BoxDecoration(
+        decoration: roundedDecoration(
+          BorderRadius.circular(12),
           color: palette.raised,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: palette.hairline),
-          boxShadow: const [
+          side: BorderSide(color: palette.hairline),
+          shadows: const [
             BoxShadow(
               color: Color(0x33000000),
               blurRadius: 24,
