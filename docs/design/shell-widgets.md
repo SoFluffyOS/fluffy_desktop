@@ -1,8 +1,8 @@
 # Shell widgets for other hosts
 
-Ferret's Desktop mode ([ferret#46](https://github.com/SoFluffyOS/ferret/issues/46)) shows one phone display, where Android draws and manages the windows. Ferret wants Fluffy Desktop's dock, launcher, window switcher and notification panel over that display, but not its window manager. Today those four pieces are private to `FluffyDesktop` and read `DesktopController`'s windows, so no other host can use them.
+Some hosts have windows of their own: a mirror of a phone where Android draws and manages the windows, or a native compositor. They want Fluffy Desktop's dock, launcher, window switcher and notification panel, but not its window manager. These four pieces used to be private to `FluffyDesktop` and read `DesktopController`'s windows, so no other host could use them.
 
-This note moves them into a package of their own that takes plain data, so Fluffy Desktop and Ferret draw the same widgets.
+This note moves them into a package of their own that takes plain data, so every host draws the same widgets. Ferret's Desktop mode ([ferret#46](https://github.com/SoFluffyOS/ferret/issues/46)) was the first to ask; it now gives each phone app its own window and uses the whole desktop, so these widgets serve it either way.
 
 ## Where they live
 

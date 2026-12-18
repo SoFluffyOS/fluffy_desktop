@@ -1,6 +1,6 @@
 # File manager design
 
-Status: implemented 17 December 2026. Replaces the M1 `FileProvider` and `DesktopFileBrowser`, which are removed.
+Status: implemented 17 December 2026. Replaces the first version's `FileProvider` and `DesktopFileBrowser`, which are removed.
 
 ## Goals
 
@@ -10,7 +10,7 @@ Status: implemented 17 December 2026. Replaces the M1 `FileProvider` and `Deskto
 - Works with a keyboard and mouse on a large display and with touch on a phone screen.
 - Learn from Free File's interaction design: a sidebar of places, path segments that turn into an editable path, one action model shared by the toolbar, menus and shortcuts, list, grid and details views, a range and box selection model and tabs. Fill in what Free File left unfinished: keyboard navigation, progress, cancel, undo, name clashes and visible errors.
 
-## Non-goals for this milestone
+## Non-goals for now
 
 Search across folders, compression, file properties dialog, tags, network shares, cloud sources and a split view. Each has a place in the action model so it can be added later.
 

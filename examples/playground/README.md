@@ -27,4 +27,4 @@ Run `git submodule update --init --recursive` and `flutter pub get --enforce-loc
 5. Save the layout and move a window. Select **Disconnect**. Verify that content, app icons, the bell and the battery disappear. Reconnect, wait for setup to finish and verify the positions at disconnection. Manually restoring the earlier layout should still work.
 6. Return to Otter. The first draft and its original settings should still be present.
 
-The [interaction tests](test/hosts_test.dart) and [compact layout tests](test/responsive_test.dart) exercise both hosts. The [window manager tests](../../packages/fluffy_window_manager/test) cover delayed launches, hidden content, focus, disposal, layout state and resize throttling. See [verification](../../VERIFICATION.md) for the latest results.
+The [interaction tests](test/hosts_test.dart) and [compact layout tests](test/responsive_test.dart) exercise both hosts. The [window manager tests](../../packages/fluffy_window_manager/test) cover delayed launches, hidden content, focus, disposal, layout state and resize throttling.
