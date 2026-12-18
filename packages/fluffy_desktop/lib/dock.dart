@@ -580,7 +580,7 @@ class _DockIconState extends State<_DockIcon> {
 
     final label = window == null
         ? desktopL10n().appOpenNamed(app.title)
-        : desktopL10n().windowNumbered(app.title, window.id.value);
+        : desktopL10n().windowNumbered(app.title, window.number);
     // The button creates its own semantics node. Keep its name, status and
     // long-press menu on the same control for assistive technology.
     return MergeSemantics(
@@ -643,7 +643,7 @@ class _DockIconState extends State<_DockIcon> {
                           side: BorderSide(color: colors.hairline),
                         ),
                         child: Text(
-                          '${window.id.value}',
+                          '${window.number}',
                           semanticsLabel: '',
                           style: const TextStyle(
                             fontSize: 10,

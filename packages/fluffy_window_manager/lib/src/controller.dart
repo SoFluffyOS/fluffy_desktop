@@ -9,10 +9,15 @@ import 'surface.dart';
 
 /// One window's observable state. Geometry changes notify only this window.
 class DesktopWindow extends ChangeNotifier {
-  DesktopWindow._(this.id, this.app, this._record, this._area);
+  DesktopWindow._(this.id, this.app, this._record, this._area, this.number);
 
   final WindowId id;
   final Application app;
+
+  /// The window's number among its app's open windows, from 1: the
+  /// lowest that none of them had when it opened. Labels tell an app's
+  /// windows apart by it.
+  final int number;
   final focus = FocusScopeNode();
   LayoutRecord _record;
   WorkArea _area;
@@ -245,8 +250,21 @@ class DesktopController extends ChangeNotifier {
       slot: slot,
       beforeMaximize: layout?.beforeMaximize ?? Placement.floating,
     );
-    final window = DesktopWindow._(WindowId(++_sequence), app, record, _area)
-      .._normal = _launchArea;
+    final taken = {
+      for (final other in _windows)
+        if (other.app.id == app.id) other.number,
+    };
+    var number = 1;
+    while (taken.contains(number)) {
+      number++;
+    }
+    final window = DesktopWindow._(
+      WindowId(++_sequence),
+      app,
+      record,
+      _area,
+      number,
+    ).._normal = _launchArea;
     _windows.add(window);
     return window;
   }

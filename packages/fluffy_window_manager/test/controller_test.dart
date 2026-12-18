@@ -72,6 +72,20 @@ void main() {
     c.restore(id);
     expect(window.bounds.width, 400, reason: 'a placed window isn\'t fitted');
   });
+  testWidgets('an app\'s windows are numbered from 1, the lowest free '
+      'number first', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.open(const AppId('a'));
+    final first = c.open(const AppId('b'))!;
+    c.open(const AppId('b'));
+    int number(WindowId id) => c.getWindow(id)!.number;
+    expect(c.windows.map((w) => w.number), [1, 1, 2]);
+    c.close(first);
+    final third = c.open(const AppId('b'))!;
+    expect(number(third), 1, reason: 'the number freed by closing');
+    expect(c.windows.map((w) => w.number), [1, 2, 1]);
+  });
   testWidgets('a window centres over the one it belongs to', (t) async {
     final c = DesktopController(Provider());
     addTearDown(c.dispose);

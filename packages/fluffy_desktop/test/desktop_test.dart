@@ -194,6 +194,23 @@ void main() {
     check('Notes · 1', 'Activate', selected: true);
   });
 
+  testWidgets('an app\'s windows are numbered among its own, reusing the '
+      'number a closed one had', (t) async {
+    controller.open(files);
+    final first = controller.open(notes)!;
+    controller.open(notes);
+    await start(t);
+    expect(findTooltip('Notes · 1'), findsOneWidget);
+    expect(findTooltip('Notes · 2'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget, reason: 'the badge');
+    controller.close(first);
+    controller.open(notes);
+    await t.pumpAndSettle();
+    expect(findTooltip('Notes · 1'), findsOneWidget);
+    expect(findTooltip('Notes · 2'), findsOneWidget);
+    expect(findTooltip('Notes · 4'), findsNothing);
+  });
+
   testWidgets('the dock switches accessible controls to the front window', (
     t,
   ) async {

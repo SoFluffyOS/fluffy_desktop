@@ -147,7 +147,7 @@ class _WindowName extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = window.app;
     final fallback = app.multiple
-        ? desktopL10n().windowNumberedLong(app.title, window.id.value)
+        ? desktopL10n().windowNumberedLong(app.title, window.number)
         : app.title;
     final title = window.surface?.title;
     Widget text(String value) => Text(
@@ -192,7 +192,7 @@ class _SwitchTile extends StatelessWidget {
     }
     final palette = context.palette;
     final label = window.app.multiple
-        ? desktopL10n().windowNumbered(window.app.title, window.id.value)
+        ? desktopL10n().windowNumbered(window.app.title, window.number)
         : window.app.title;
     return Semantics(
       selected: selected,

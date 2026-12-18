@@ -124,11 +124,11 @@ class _LauncherState extends State<_Launcher> {
     ),
   );
 
-  Widget _chip(Application app, VoidCallback onPressed, {WindowId? window}) {
+  Widget _chip(Application app, VoidCallback onPressed, {int? number}) {
     final colors = context.palette;
-    final title = window == null
+    final title = number == null
         ? app.title
-        : desktopL10n().windowNumbered(app.title, window.value);
+        : desktopL10n().windowNumbered(app.title, number);
     return DesktopButton(
       onPressed: onPressed,
       background: colors.well,
@@ -271,7 +271,7 @@ class _LauncherState extends State<_Launcher> {
                               _chip(
                                 window.app,
                                 () => shell.selectWindow(window.id),
-                                window: window.id,
+                                number: window.number,
                               ),
                           ],
                         ),
