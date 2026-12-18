@@ -22,10 +22,27 @@ class WindowSurface {
     this.onVisibility,
     this.onDispose,
     this.onCloseRequest,
+    this.onPlacement,
     this.islands = false,
-  });
+    bool frameless = false,
+  }) : frameless = ValueNotifier(frameless);
 
   final Widget content;
+
+  /// Whether [content] draws the window's title bar itself, as a program
+  /// with its own header bar does. The window then shows no title bar and
+  /// gives [content] all of its area; [content] moves and sizes the window
+  /// through [actions]. It may change while the window shows, as when a
+  /// program started in it opens its window.
+  final ValueNotifier<bool> frameless;
+
+  /// What [content] can do to its window while it shows: set by the
+  /// desktop, null before then.
+  WindowActions? actions;
+
+  /// Told how the window is placed: floating, maximized or snapped to an
+  /// edge or corner. Once when the window shows, then on each change.
+  final ValueChanged<Placement>? onPlacement;
 
   /// Whether [content] lays out its own rounded islands, as a file browser
   /// does with its sidebar and folder. The window then gives it its whole
@@ -131,6 +148,25 @@ class WindowSurface {
       notifyHost('releasing a surface', release);
     }
   }
+}
+
+/// What a window's content can do to the window, as the title bar would:
+/// for content that draws its own, such as a program's header bar.
+abstract interface class WindowActions {
+  /// Moves the window with the pointer that is down, until it goes up.
+  void beginMove();
+
+  /// Sizes the window from its edge or corner [horizontal], [vertical]
+  /// (each -1, 0 or 1) with the pointer that is down, until it goes up.
+  void beginResize(int horizontal, int vertical);
+
+  void minimize();
+
+  /// Maximizes the window, or with [maximized] false, lets it float again.
+  void maximize({bool maximized = true});
+
+  /// Opens the window's menu where the pointer last went down in it.
+  void showMenu();
 }
 
 /// Placed by the shell above a surface's content.

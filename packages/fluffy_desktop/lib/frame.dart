@@ -24,10 +24,12 @@ class _FrameState extends State<_Frame> {
     _captionY = details.localPosition.dy;
   }
 
-  void _drag(DragUpdateDetails details) {
+  void _drag(DragUpdateDetails details) => _dragAt(details.globalPosition);
+
+  void _dragAt(Offset position) {
     final box = shell._workspace.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
-    final local = box.globalToLocal(details.globalPosition);
+    final local = box.globalToLocal(position);
     controller.dragTo(
       window.id,
       local,
@@ -56,13 +58,97 @@ class _FrameState extends State<_Frame> {
 
   @override
   void dispose() {
+    _stopFollowing();
     shell._gestureEnded(this);
     super.dispose();
   }
 
+  /// The pointer that is down in the window, where it went down.
+  PointerDownEvent? _down;
+
+  /// Where a pointer last went down in the window, in global coordinates.
+  Offset? _lastDown;
+
   void _activate(PointerDownEvent event) {
+    _down = event;
+    _lastDown = event.position;
     if (!window.active) controller.activate(window.id);
     if (!window.focus.hasFocus) window.focus.requestFocus();
+  }
+
+  void _lift(PointerEvent event) {
+    if (_down?.pointer == event.pointer) _down = null;
+  }
+
+  /// Follows the pointer that is down, for content that moves or sizes its
+  /// window from a title bar of its own.
+  PointerRoute? _following;
+
+  void _follow(
+    void Function(PointerMoveEvent event) onMove,
+    void Function({required bool cancel}) onEnd,
+  ) {
+    final down = _down;
+    if (down == null || _following != null) return;
+    shell._gestureStarted(this);
+    void route(PointerEvent event) {
+      if (event.pointer != down.pointer) return;
+      switch (event) {
+        case PointerMoveEvent():
+          onMove(event);
+        case PointerUpEvent() || PointerCancelEvent():
+          _stopFollowing();
+          onEnd(cancel: event is PointerCancelEvent);
+      }
+    }
+
+    _following = route;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(route);
+  }
+
+  void _stopFollowing() {
+    if (_following case final route?) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(route);
+      _following = null;
+    }
+  }
+
+  void _beginMove() {
+    final down = _down;
+    final width = window.bounds.width;
+    if (down == null || width <= 0) return;
+    _fraction = down.localPosition.dx / width;
+    _captionY = down.localPosition.dy;
+    _follow(
+      (event) => _dragAt(event.position),
+      ({required cancel}) => _finishDrag(cancel: cancel),
+    );
+  }
+
+  void _beginResize(int horizontal, int vertical) {
+    if (window.placement != Placement.floating) return;
+    _follow(
+      (event) =>
+          controller.resize(window.id, horizontal, vertical, event.delta),
+      ({required cancel}) => _flushSize(),
+    );
+  }
+
+  late final _actions = _FrameActions(this);
+
+  /// The placement the surface was last told, so it hears of each change.
+  (WindowSurface, Placement)? _told;
+
+  void _tellPlacement(WindowSurface? surface) {
+    if (surface?.onPlacement == null) return;
+    final now = (surface!, window.placement);
+    if (_told == now) return;
+    _told = now;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && window.surface == surface && _told == now) {
+        surface.onPlacement!(now.$2);
+      }
+    });
   }
 
   bool _finalResize = false;
@@ -78,71 +164,85 @@ class _FrameState extends State<_Frame> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: window,
-    builder: (context, _) {
-      final bounds = window.bounds;
-      final palette = context.palette;
-      final full = window.placement == Placement.maximized;
-      final touch = MediaQuery.sizeOf(context).shortestSide < 540;
-      final caption = math.min(
-        touch ? 44.0 : DesktopStyle.captionHeight,
-        bounds.height,
-      );
-      final surface = window.surface;
-      final look = DesktopLook.of(context);
-      // Content that lays out its own islands takes the whole body; other
-      // content sits in one island, the gap in from the window's edges.
-      final island = look.islands && !(surface?.islands ?? false);
-      final inset = island ? look.spacing : 0.0;
-      final ratio = MediaQuery.devicePixelRatioOf(context);
-      if (surface?.onSize != null) {
-        final flush = _finalResize;
-        _finalResize = false;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && window.surface == surface) {
-            surface!.resize(
-              Size(bounds.width - inset * 2, bounds.height - caption - inset),
-              ratio,
-              finalSize: flush,
-            );
-          }
-        });
-      }
-      final corners = BorderRadius.circular(full ? 0 : look.radius);
-      // Islands set a window apart by their gaps and its shadow; without
-      // them, an outline draws its edge.
-      final outline = look.islands
-          ? null
-          : window.active
-          ? palette.primary.withValues(alpha: .42)
-          : palette.hairline;
-      return Positioned(
-        left: bounds.x,
-        top: bounds.y,
-        width: bounds.width,
-        height: bounds.height,
-        child: Offstage(
-          offstage: window.minimized,
-          child: TickerMode(
-            enabled: !window.minimized,
-            child: FocusScope(
-              node: window.focus,
-              autofocus: window.active,
-              canRequestFocus: !window.minimized,
-              descendantsAreFocusable: !window.minimized,
-              descendantsAreTraversable: window.active,
-              child: Listener(
-                onPointerDown: _activate,
-                child: RepaintBoundary(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _WindowBody(
-                        corners: corners,
-                        outline: outline,
-                        active: window.active,
-                        glass: look.glass,
-                        child: Column(
-                          children: [
+    builder: (context, _) => switch (window.surface) {
+      final surface? => ValueListenableBuilder(
+        valueListenable: surface.frameless,
+        builder: (context, frameless, _) => _build(context, frameless),
+      ),
+      null => _build(context, false),
+    },
+  );
+
+  Widget _build(BuildContext context, bool frameless) {
+    final bounds = window.bounds;
+    final palette = context.palette;
+    final full = window.placement == Placement.maximized;
+    final touch = MediaQuery.sizeOf(context).shortestSide < 540;
+    final surface = window.surface;
+    // Content that draws its own title bar takes the whole window.
+    final caption = frameless
+        ? 0.0
+        : math.min(touch ? 44.0 : DesktopStyle.captionHeight, bounds.height);
+    surface?.actions = _actions;
+    _tellPlacement(surface);
+    final look = DesktopLook.of(context);
+    // Content that lays out its own islands takes the whole body; other
+    // content sits in one island, the gap in from the window's edges.
+    final island = look.islands && !(surface?.islands ?? false) && !frameless;
+    final inset = island ? look.spacing : 0.0;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    if (surface?.onSize != null) {
+      final flush = _finalResize;
+      _finalResize = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && window.surface == surface) {
+          surface!.resize(
+            Size(bounds.width - inset * 2, bounds.height - caption - inset),
+            ratio,
+            finalSize: flush,
+          );
+        }
+      });
+    }
+    final corners = BorderRadius.circular(full ? 0 : look.radius);
+    // Islands set a window apart by their gaps and its shadow; without
+    // them, an outline draws its edge.
+    final outline = look.islands
+        ? null
+        : window.active
+        ? palette.primary.withValues(alpha: .42)
+        : palette.hairline;
+    return Positioned(
+      left: bounds.x,
+      top: bounds.y,
+      width: bounds.width,
+      height: bounds.height,
+      child: Offstage(
+        offstage: window.minimized,
+        child: TickerMode(
+          enabled: !window.minimized,
+          child: FocusScope(
+            node: window.focus,
+            autofocus: window.active,
+            canRequestFocus: !window.minimized,
+            descendantsAreFocusable: !window.minimized,
+            descendantsAreTraversable: window.active,
+            child: Listener(
+              onPointerDown: _activate,
+              onPointerUp: _lift,
+              onPointerCancel: _lift,
+              child: RepaintBoundary(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _WindowBody(
+                      corners: corners,
+                      outline: outline,
+                      active: window.active,
+                      glass: look.glass,
+                      child: Column(
+                        children: [
+                          if (!frameless)
                             SizedBox(
                               height: caption,
                               child: TextFieldTapRegion(
@@ -173,55 +273,88 @@ class _FrameState extends State<_Frame> {
                                 ),
                               ),
                             ),
-                            Expanded(
-                              child: _Body(
-                                look: look,
-                                island: island,
-                                inset: inset,
-                                child: RepaintBoundary(
-                                  child: surface != null
-                                      ? WindowSurfaceScope(
-                                          surface: surface,
-                                          child: surface.content,
-                                        )
-                                      : _Pending(
-                                          window: window,
-                                          onRetry: () =>
-                                              controller.retry(window.id),
-                                        ),
-                                ),
+                          Expanded(
+                            child: _Body(
+                              look: look,
+                              island: island,
+                              inset: inset,
+                              child: RepaintBoundary(
+                                child: surface != null
+                                    ? WindowSurfaceScope(
+                                        surface: surface,
+                                        child: surface.content,
+                                      )
+                                    : _Pending(
+                                        window: window,
+                                        onRetry: () =>
+                                            controller.retry(window.id),
+                                      ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      // Square resize targets include the transparent corners
-                      // outside the rounded window's visual clip.
-                      if (window.placement == Placement.floating &&
-                          bounds.width >= 48 &&
-                          bounds.height >= 48)
-                        for (final x in [-1, 0, 1])
-                          for (final y in [-1, 0, 1])
-                            if (x != 0 || y != 0)
-                              _Handle(
-                                x: x,
-                                y: y,
-                                touch: touch,
-                                onResize: (delta) =>
-                                    controller.resize(window.id, x, y, delta),
-                                onStart: () => shell._gestureStarted(this),
-                                onFinish: _flushSize,
-                              ),
-                    ],
-                  ),
+                    ),
+                    // Square resize targets include the transparent corners
+                    // outside the rounded window's visual clip.
+                    if (window.placement == Placement.floating &&
+                        bounds.width >= 48 &&
+                        bounds.height >= 48)
+                      for (final x in [-1, 0, 1])
+                        for (final y in [-1, 0, 1])
+                          if (x != 0 || y != 0)
+                            _Handle(
+                              x: x,
+                              y: y,
+                              touch: touch,
+                              onResize: (delta) =>
+                                  controller.resize(window.id, x, y, delta),
+                              onStart: () => shell._gestureStarted(this),
+                              onFinish: _flushSize,
+                            ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
+}
+
+/// What a frameless window's content does to its window.
+class _FrameActions implements WindowActions {
+  _FrameActions(this.frame);
+  final _FrameState frame;
+
+  @override
+  void beginMove() => frame._beginMove();
+
+  @override
+  void beginResize(int horizontal, int vertical) =>
+      frame._beginResize(horizontal, vertical);
+
+  @override
+  void minimize() => frame.controller.minimize(frame.window.id);
+
+  @override
+  void maximize({bool maximized = true}) => maximized
+      ? frame.controller.maximize(frame.window.id)
+      : frame.controller.restore(frame.window.id);
+
+  @override
+  void showMenu() {
+    if (!frame.mounted) return;
+    final bounds = frame.window.bounds;
+    final position =
+        frame._lastDown ??
+        (frame.context.findRenderObject() as RenderBox?)?.localToGlobal(
+          Offset(bounds.width / 2, bounds.height / 2),
+        );
+    if (position == null) return;
+    _windowMenu(frame.context, frame.shell, frame.window, position);
+  }
 }
 
 /// The window, clipped to its rounded outline over a shadow. Its title bar
