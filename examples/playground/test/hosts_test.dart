@@ -174,7 +174,7 @@ void main() {
       expect(copy.placement, Placement.maximized);
       await tap(t, findTooltip('Minimize').last);
       expect(copy.minimized, isTrue);
-      await tap(t, findTooltip('Notes · ${copy.id.value}'));
+      await tap(t, findTooltip('Notes · ${copy.number}'));
       expect(copy.placement, Placement.maximized);
       await tap(t, findTooltip('Restore').last);
       expect(copy.placement, Placement.right);
