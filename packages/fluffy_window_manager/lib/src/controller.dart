@@ -425,6 +425,28 @@ class DesktopController extends ChangeNotifier {
     );
   }
 
+  /// Gives a floating window [size], keeping its centre where the work
+  /// area allows.
+  void fit(WindowId id, Size size) {
+    final window = getWindow(id);
+    if (window == null ||
+        window.placement != Placement.floating ||
+        !size.isFinite) {
+      return;
+    }
+    final now = window.bounds;
+    if (now.width == size.width && now.height == size.height) return;
+    _float(
+      window,
+      Bounds(
+        now.x + (now.width - size.width) / 2,
+        now.y + (now.height - size.height) / 2,
+        size.width,
+        size.height,
+      ).fit(_area),
+    );
+  }
+
   void maximize(WindowId id) => place(id, Placement.maximized);
   void snap(WindowId id, {required bool left}) =>
       place(id, left ? Placement.left : Placement.right);

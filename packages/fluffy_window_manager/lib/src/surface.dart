@@ -36,6 +36,11 @@ class WindowSurface {
   /// program started in it opens its window.
   final ValueNotifier<bool> frameless;
 
+  /// [content]'s own size in points when it can't be resized, as a dialog
+  /// of fixed size, or null. The window then fits it, keeping its centre,
+  /// and offers no resize handles.
+  final ValueNotifier<Size?> fixedSize = ValueNotifier(null);
+
   /// What [content] can do to its window while it shows: set by the
   /// desktop, null before then.
   WindowActions? actions;

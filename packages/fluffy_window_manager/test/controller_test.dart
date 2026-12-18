@@ -48,6 +48,30 @@ void main() {
     expect(c.active!.bounds.x, 0);
     expect(c.windows.last.minimized, isTrue);
   });
+  testWidgets('fitting a floating window keeps its centre, inside the work '
+      'area', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.viewport(const Size(1000, 700));
+    final id = c.open(const AppId('a'))!;
+    final window = c.getWindow(id)!;
+    final before = window.bounds;
+    c.fit(id, const Size(320, 240));
+    expect(window.bounds.width, 320);
+    expect(window.bounds.height, 240);
+    expect(window.bounds.x + 160, before.x + before.width / 2);
+    expect(window.bounds.y + 120, before.y + before.height / 2);
+
+    c.move(id, const Offset(-2000, -2000));
+    c.fit(id, const Size(400, 300));
+    expect(window.bounds.x, 0, reason: 'kept inside');
+    expect(window.bounds.y, 0);
+
+    c.maximize(id);
+    c.fit(id, const Size(500, 400));
+    c.restore(id);
+    expect(window.bounds.width, 400, reason: 'a placed window isn\'t fitted');
+  });
   testWidgets('a saved layout leaves out windows that aren\'t restored', (
     t,
   ) async {

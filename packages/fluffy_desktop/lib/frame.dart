@@ -153,6 +153,22 @@ class _FrameState extends State<_Frame> {
 
   bool _finalResize = false;
 
+  /// The fixed content size the window was last fitted to, so it's fitted
+  /// once per change and not against a keyboard that squeezes it.
+  (WindowSurface, Size)? _fitted;
+
+  void _fit(WindowSurface? surface, double caption, double inset) {
+    final fixed = surface?.fixedSize.value;
+    if (surface == null || fixed == null) return;
+    final now = (surface, fixed);
+    if (_fitted == now) return;
+    _fitted = now;
+    final size = Size(fixed.width + inset * 2, fixed.height + caption + inset);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && window.surface == surface) controller.fit(window.id, size);
+    });
+  }
+
   void _flushSize() {
     shell._gestureEnded(this);
     if (!mounted || window.surface?.onSize == null) return;
@@ -165,9 +181,9 @@ class _FrameState extends State<_Frame> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: window,
     builder: (context, _) => switch (window.surface) {
-      final surface? => ValueListenableBuilder(
-        valueListenable: surface.frameless,
-        builder: (context, frameless, _) => _build(context, frameless),
+      final surface? => ListenableBuilder(
+        listenable: Listenable.merge([surface.frameless, surface.fixedSize]),
+        builder: (context, _) => _build(context, surface.frameless.value),
       ),
       null => _build(context, false),
     },
@@ -190,6 +206,8 @@ class _FrameState extends State<_Frame> {
     // content sits in one island, the gap in from the window's edges.
     final island = look.islands && !(surface?.islands ?? false) && !frameless;
     final inset = island ? look.spacing : 0.0;
+    _fit(surface, caption, inset);
+    final fixed = surface?.fixedSize.value != null;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     if (surface?.onSize != null) {
       final flush = _finalResize;
@@ -298,6 +316,7 @@ class _FrameState extends State<_Frame> {
                     // Square resize targets include the transparent corners
                     // outside the rounded window's visual clip.
                     if (window.placement == Placement.floating &&
+                        !fixed &&
                         bounds.width >= 48 &&
                         bounds.height >= 48)
                       for (final x in [-1, 0, 1])
@@ -472,6 +491,10 @@ class _Caption extends StatelessWidget {
     final width = window.bounds.width;
     final buttonSize = touch ? 40.0 : 30.0;
     final compact = width < (touch ? 242 : 210);
+    // Content of one size can't fill the screen, so it offers no maximize;
+    // a maximized window can still be restored.
+    final grows = full || window.surface?.fixedSize.value == null;
+    final buttons = compact ? 2 : (grows ? 4 : 3);
     void expand() =>
         _windowAction(shell.controller, window, DesktopCommand.maximize);
     Widget control(
@@ -510,7 +533,7 @@ class _Caption extends StatelessWidget {
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onDoubleTap: expand,
+              onDoubleTap: grows ? expand : null,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -529,7 +552,7 @@ class _Caption extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: math.min(width, buttonSize * (compact ? 2 : 4) + 8),
+            width: math.min(width, buttonSize * buttons + 8),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Padding(
@@ -560,13 +583,14 @@ class _Caption extends StatelessWidget {
                         LucideIcons.minus,
                         () => shell.controller.minimize(window.id),
                       ),
-                      control(
-                        full
-                            ? desktopL10n().windowRestore
-                            : desktopL10n().windowMaximize,
-                        full ? LucideIcons.copy : LucideIcons.square,
-                        expand,
-                      ),
+                      if (grows)
+                        control(
+                          full
+                              ? desktopL10n().windowRestore
+                              : desktopL10n().windowMaximize,
+                          full ? LucideIcons.copy : LucideIcons.square,
+                          expand,
+                        ),
                     ],
                     control(
                       desktopL10n().windowClose,

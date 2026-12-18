@@ -107,6 +107,47 @@ void main() {
     expect(window.bounds.x, moved.x);
   });
 
+  testWidgets('a window fits content of a fixed size, keeping its centre, '
+      'and can\'t be resized', (t) async {
+    final window = await start(t);
+    final surface = programs.surface!..frameless.value = false;
+    await t.pumpAndSettle();
+    final body = find.byKey(content);
+    Future<void> dragCorner() async {
+      await t.dragFrom(
+        t.getBottomRight(body) + const Offset(4, 4),
+        const Offset(-20, -20),
+      );
+      await t.pumpAndSettle();
+    }
+
+    var before = window.bounds;
+    await dragCorner();
+    expect(window.bounds.width, before.width - 20, reason: 'resizable');
+
+    before = window.bounds;
+    surface.fixedSize.value = const Size(300, 200);
+    await t.pumpAndSettle();
+    // Sizes reach the content at most every 80 ms while they change.
+    await t.pump(const Duration(milliseconds: 100));
+    expect(t.getSize(body), const Size(300, 200));
+    expect(programs.sizes.last, const Size(300, 200));
+    final after = window.bounds;
+    expect(after.x + after.width / 2, before.x + before.width / 2);
+    expect(after.y + after.height / 2, before.y + before.height / 2);
+
+    await dragCorner();
+    expect(window.bounds, after, reason: 'no resize handles');
+    expect(findTooltip('Maximize'), findsNothing);
+    expect(findTooltip('Minimize'), findsOneWidget);
+
+    surface.fixedSize.value = null;
+    await t.pumpAndSettle();
+    await dragCorner();
+    expect(window.bounds.width, after.width - 20, reason: 'resizable again');
+    expect(findTooltip('Maximize'), findsOneWidget);
+  });
+
   testWidgets('its content maximizes, restores and minimizes it, and hears '
       'of each placement', (t) async {
     final window = await start(t);
