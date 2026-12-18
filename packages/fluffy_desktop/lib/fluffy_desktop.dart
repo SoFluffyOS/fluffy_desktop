@@ -21,8 +21,6 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'src/files/file_browser.dart' show FileOpenScope;
 import 'src/files/shortcuts.dart';
 import 'src/l10n.dart';
-import 'src/labels.dart';
-import 'src/notifications.dart';
 import 'src/picture_wallpaper.dart';
 import 'src/preferences.dart';
 
@@ -32,7 +30,6 @@ export 'package:fluffy_shell/fluffy_shell.dart';
 export 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
 export 'src/files/file_workspace.dart';
-export 'src/notifications.dart';
 export 'src/picture_wallpaper.dart'
     show
         MemoryWallpaperStore,
@@ -56,7 +53,6 @@ part 'frame.dart';
 part 'src/desktops.dart';
 part 'src/launcher.dart';
 part 'src/menus.dart';
-part 'src/notification_panel.dart';
 part 'src/switcher.dart';
 part 'src/workspace.dart';
 

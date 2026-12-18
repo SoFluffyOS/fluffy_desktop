@@ -1,18 +1,56 @@
-part of '../fluffy_desktop.dart';
+import 'dart:async';
+
+import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+import 'l10n.dart';
+import 'labels.dart';
+import 'notifications.dart';
 
 /// A full-height column beside the right edge. It lists the host's
 /// notifications, newest first, and the quick settings the host supports.
-class _NotificationPanel extends StatefulWidget {
-  const _NotificationPanel({required this.shell});
-  final _DesktopState shell;
+class NotificationPanel extends StatefulWidget {
+  const NotificationPanel({
+    super.key,
+    required this.notifications,
+    required this.appIcon,
+    required this.onOpen,
+    required this.onClose,
+    this.system,
+    this.appTitle,
+    this.glass = true,
+  });
+
+  final NotificationProvider notifications;
+
+  /// The phone's or computer's battery, shown beside Do Not Disturb.
+  final SystemStatus? system;
+
+  /// An app's icon at a size in points.
+  final Widget Function(AppId app, double size) appIcon;
+
+  /// An app's name, or null to use the name the notification carries.
+  final String? Function(AppId app)? appTitle;
+
+  /// Called when a notification is pressed, to open what it's about.
+  final ValueChanged<DesktopNotification> onOpen;
+
+  /// Called by the panel's close button.
+  final VoidCallback onClose;
+
+  /// Whether the panel is frosted glass, or solid.
+  final bool glass;
 
   @override
-  State<_NotificationPanel> createState() => _NotificationPanelState();
+  State<NotificationPanel> createState() => _NotificationPanelState();
 }
 
-class _NotificationPanelState extends State<_NotificationPanel> {
-  _DesktopState get shell => widget.shell;
-  NotificationProvider get provider => shell.widget.notifications!;
+class _NotificationPanelState extends State<NotificationPanel> {
+  NotificationProvider get provider => widget.notifications;
 
   final _drafts = <NotificationId, TextEditingController>{};
   final _sending = <NotificationId>{};
@@ -59,12 +97,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
   }
 
   String _appTitle(DesktopNotification item) =>
-      shell.controller.provider.applications
-          .where((app) => app.id == item.app)
-          .firstOrNull
-          ?.title ??
-      item.appName ??
-      item.app.value;
+      widget.appTitle?.call(item.app) ?? item.appName ?? item.app.value;
 
   Future<void> _send(DesktopNotification item) async {
     final draft = _drafts[item.id];
@@ -95,15 +128,15 @@ class _NotificationPanelState extends State<_NotificationPanel> {
     padding: const EdgeInsets.fromLTRB(8, 12, 12, 0),
     child: GlassPanel(
       radius: DesktopLook.of(context).radius,
-      blur: shell.preferences.translucent,
+      blur: widget.glass,
       child: FocusScope(
         node: _scope,
         child: Semantics(
           container: true,
           explicitChildNodes: true,
-          label: desktopL10n().notifications,
+          label: shellL10n().notifications,
           child: ListenableBuilder(
-            listenable: Listenable.merge([provider, ?shell.widget.system]),
+            listenable: Listenable.merge([provider, ?widget.system]),
             builder: _content,
           ),
         ),
@@ -118,7 +151,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
     final now = DateTime.now();
     final tiles = _QuickTiles(
       provider: provider,
-      battery: shell.widget.system?.battery,
+      battery: widget.system?.battery,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,7 +162,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
             children: [
               Expanded(
                 child: Text(
-                  desktopL10n().notifications,
+                  shellL10n().notifications,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
@@ -144,16 +177,16 @@ class _NotificationPanelState extends State<_NotificationPanel> {
                   ),
                   color: colors.primary,
                   child: Text(
-                    desktopL10n().notificationsClearAll,
+                    shellL10n().notificationsClearAll,
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
               DesktopIconButton(
-                label: desktopL10n().notificationsClose,
+                label: shellL10n().notificationsClose,
                 icon: LucideIcons.x,
                 size: 32,
                 iconSize: 17,
-                onPressed: shell.toggleNotifications,
+                onPressed: widget.onClose,
               ),
             ],
           ),
@@ -174,7 +207,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
                     child: _NotificationCard(
                       item: item,
                       appTitle: _appTitle(item),
-                      icon: shell.icon(item.app, 20),
+                      icon: widget.appIcon(item.app, 20),
                       time: notificationAgeLabel(
                         notificationAge(item.time, now),
                       ),
@@ -183,7 +216,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
                           : null,
                       sending: _sending.contains(item.id),
                       failed: _failed.contains(item.id),
-                      onOpen: () => shell.openNotification(item),
+                      onOpen: () => widget.onOpen(item),
                       onDismiss: () => provider.dismiss(item.id),
                       onAction: (action) => provider.perform(item.id, action),
                       onSend: () => _send(item),
@@ -196,7 +229,7 @@ class _NotificationPanelState extends State<_NotificationPanel> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
             child: Text(
-              desktopL10n().notificationsOpenHere,
+              shellL10n().notificationsOpenHere,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: colors.secondaryText),
             ),
@@ -219,12 +252,12 @@ class _EmptyNotifications extends StatelessWidget {
           Icon(LucideIcons.bellOff, size: 30, color: colors.secondaryText),
           const SizedBox(height: 10),
           Text(
-            desktopL10n().notificationsEmpty,
+            shellL10n().notificationsEmpty,
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
-            desktopL10n().notificationsEmptyHint,
+            shellL10n().notificationsEmptyHint,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: colors.secondaryText),
           ),
@@ -251,31 +284,31 @@ class _QuickTiles extends StatelessWidget {
       if (quiet != null)
         _Tile(
           icon: LucideIcons.moon,
-          title: desktopL10n().doNotDisturb,
+          title: shellL10n().doNotDisturb,
           subtitle: switch ((quiet, source)) {
-            (true, final String device) => desktopL10n().doNotDisturbSilencing(
+            (true, final String device) => shellL10n().doNotDisturbSilencing(
               device,
             ),
-            (true, null) => desktopL10n().doNotDisturbOn,
-            (false, final String device) => desktopL10n().doNotDisturbOffOn(
+            (true, null) => shellL10n().doNotDisturbOn,
+            (false, final String device) => shellL10n().doNotDisturbOffOn(
               device,
             ),
-            (false, null) => desktopL10n().doNotDisturbOff,
+            (false, null) => shellL10n().doNotDisturbOff,
           },
           trailing: SwitchToggle(
             value: quiet,
             onChanged: provider.setDoNotDisturb,
             size: SwitchToggleSize.compact,
-            semanticLabel: desktopL10n().doNotDisturb,
+            semanticLabel: shellL10n().doNotDisturb,
           ),
         ),
       if (level != null)
         _Tile(
-          icon: _batteryIcon(level),
-          title: desktopL10n().battery,
+          icon: batteryIcon(level),
+          title: shellL10n().battery,
           subtitle: level.description,
           trailing: Text(
-            desktopL10n().batteryLevel(level.level),
+            shellL10n().batteryLevel(level.level),
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
         ),
@@ -457,7 +490,7 @@ class _NotificationCard extends StatelessWidget {
                 top: 5,
                 right: 4,
                 child: DesktopIconButton(
-                  label: desktopL10n().notificationDismiss,
+                  label: shellL10n().notificationDismiss,
                   icon: LucideIcons.x,
                   size: 28,
                   iconSize: 15,
@@ -480,7 +513,7 @@ class _NotificationCard extends StatelessWidget {
                         child: Semantics(
                           container: true,
                           enabled: true,
-                          label: desktopL10n().notificationReplyTo(appTitle),
+                          label: shellL10n().notificationReplyTo(appTitle),
                           child: InputText(
                             controller: draft,
                             hintText: item.replyHint,
@@ -494,7 +527,7 @@ class _NotificationCard extends StatelessWidget {
                         valueListenable: draft,
                         builder: (context, value, _) => Button(
                           variant: ButtonVariant.primary,
-                          label: desktopL10n().notificationSend,
+                          label: shellL10n().notificationSend,
                           enable: !sending && value.text.trim().isNotEmpty,
                           onPressed: onSend,
                         ),
@@ -505,7 +538,7 @@ class _NotificationCard extends StatelessWidget {
                     Semantics(
                       liveRegion: true,
                       child: Text(
-                        desktopL10n().notificationSendFailed,
+                        shellL10n().notificationSendFailed,
                         style: TextStyle(fontSize: 12, color: colors.error),
                       ),
                     ),

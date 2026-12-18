@@ -284,107 +284,11 @@ abstract class DesktopLocalizations {
   /// **'Unpin from dock'**
   String get dockUnpin;
 
-  /// No description provided for @notifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications'**
-  String get notifications;
-
   /// Name of the dock's bell with unread notifications
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}'**
   String notificationsNew(int count);
-
-  /// No description provided for @notificationsClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close notifications'**
-  String get notificationsClose;
-
-  /// Removes every notification
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all'**
-  String get notificationsClearAll;
-
-  /// No description provided for @notificationsOpenHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a notification to open its app here'**
-  String get notificationsOpenHere;
-
-  /// No description provided for @notificationsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No notifications'**
-  String get notificationsEmpty;
-
-  /// No description provided for @notificationsEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'New ones appear here.'**
-  String get notificationsEmptyHint;
-
-  /// Removes one notification
-  ///
-  /// In en, this message translates to:
-  /// **'Dismiss'**
-  String get notificationDismiss;
-
-  /// Text field for replying to a message notification
-  ///
-  /// In en, this message translates to:
-  /// **'Reply to {app}'**
-  String notificationReplyTo(String app);
-
-  /// Sends a reply (verb)
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get notificationSend;
-
-  /// No description provided for @doNotDisturb.
-  ///
-  /// In en, this message translates to:
-  /// **'Do Not Disturb'**
-  String get doNotDisturb;
-
-  /// Do Not Disturb is on for another device
-  ///
-  /// In en, this message translates to:
-  /// **'Silencing {device}'**
-  String doNotDisturbSilencing(String device);
-
-  /// Do Not Disturb is on
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get doNotDisturbOn;
-
-  /// Do Not Disturb is off for another device
-  ///
-  /// In en, this message translates to:
-  /// **'Off on {device}'**
-  String doNotDisturbOffOn(String device);
-
-  /// Do Not Disturb is off
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get doNotDisturbOff;
-
-  /// No description provided for @battery.
-  ///
-  /// In en, this message translates to:
-  /// **'Battery'**
-  String get battery;
-
-  /// Battery charge in percent
-  ///
-  /// In en, this message translates to:
-  /// **'{level} %'**
-  String batteryLevel(int level);
 
   /// For screen readers: charge, then what the battery is doing, such as charging
   ///
@@ -595,60 +499,6 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'{value} px'**
   String pixels(int value);
-
-  /// The device runs on its battery, not plugged in
-  ///
-  /// In en, this message translates to:
-  /// **'On battery'**
-  String get batteryOnBattery;
-
-  /// No description provided for @batteryCharging.
-  ///
-  /// In en, this message translates to:
-  /// **'Charging'**
-  String get batteryCharging;
-
-  /// No description provided for @batteryChargingUsb.
-  ///
-  /// In en, this message translates to:
-  /// **'Charging over USB'**
-  String get batteryChargingUsb;
-
-  /// No description provided for @batteryChargingWireless.
-  ///
-  /// In en, this message translates to:
-  /// **'Charging wirelessly'**
-  String get batteryChargingWireless;
-
-  /// A notification arrived less than a minute ago; shown small beside it
-  ///
-  /// In en, this message translates to:
-  /// **'now'**
-  String get notificationAgeNow;
-
-  /// How long ago a notification arrived, short
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 min} other{{count} min}}'**
-  String notificationAgeMinutes(int count);
-
-  /// How long ago a notification arrived, short
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 h} other{{count} h}}'**
-  String notificationAgeHours(int count);
-
-  /// A notification arrived yesterday
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get notificationAgeYesterday;
-
-  /// How long ago a notification arrived, in days, short
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 d} other{{count} d}}'**
-  String notificationAgeDays(int count);
 
   /// A set of keyboard shortcuts that needs no arrow keys
   ///
@@ -2881,12 +2731,6 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'Change'**
   String get shortcutsChange;
-
-  /// A reply to a notification failed to send
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t send. Try again.'**
-  String get notificationSendFailed;
 
   /// Name in Files of a computer's own drive that has no name
   ///

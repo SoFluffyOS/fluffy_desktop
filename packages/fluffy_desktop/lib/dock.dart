@@ -683,7 +683,7 @@ class _Bell extends StatelessWidget {
         children: [
           DesktopIconButton(
             label: count == 0
-                ? desktopL10n().notifications
+                ? shellL10n().notifications
                 : desktopL10n().notificationsNew(count),
             icon: provider.doNotDisturb ?? false
                 ? LucideIcons.bellOff
@@ -728,16 +728,6 @@ class _Bell extends StatelessWidget {
   );
 }
 
-IconData _batteryIcon(BatteryStatus battery) => battery.charging
-    ? LucideIcons.batteryCharging
-    : battery.level >= 75
-    ? LucideIcons.batteryFull
-    : battery.level >= 40
-    ? LucideIcons.batteryMedium
-    : battery.level >= 15
-    ? LucideIcons.batteryLow
-    : LucideIcons.batteryWarning;
-
 class _Battery extends StatelessWidget {
   const _Battery({required this.status, this.iconOnly = false});
   final SystemStatus status;
@@ -765,13 +755,13 @@ class _Battery extends StatelessWidget {
               spacing: 5,
               children: [
                 Icon(
-                  _batteryIcon(battery),
+                  batteryIcon(battery),
                   size: 19,
                   color: low ? context.palette.error : null,
                 ),
                 if (!iconOnly)
                   Text(
-                    desktopL10n().batteryLevel(battery.level),
+                    shellL10n().batteryLevel(battery.level),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

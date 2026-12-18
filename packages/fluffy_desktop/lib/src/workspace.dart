@@ -210,7 +210,7 @@ class _Workspace extends StatelessWidget {
                 ModalBarrier(
                   dismissible: true,
                   onDismiss: shell.toggleNotifications,
-                  semanticsLabel: desktopL10n().notificationsClose,
+                  semanticsLabel: shellL10n().notificationsClose,
                   color: FluffyColors.transparent,
                 ),
                 Positioned(
@@ -218,7 +218,18 @@ class _Workspace extends StatelessWidget {
                   right: clear.right,
                   bottom: clear.bottom,
                   width: math.min(404.0, box.maxWidth - clear.horizontal),
-                  child: _NotificationPanel(shell: shell),
+                  child: NotificationPanel(
+                    notifications: shell.widget.notifications!,
+                    system: shell.widget.system,
+                    appIcon: shell.icon,
+                    appTitle: (id) => shell.controller.provider.applications
+                        .where((app) => app.id == id)
+                        .firstOrNull
+                        ?.title,
+                    onOpen: shell.openNotification,
+                    onClose: shell.toggleNotifications,
+                    glass: shell.preferences.translucent,
+                  ),
                 ),
               ],
               if (!under) dock,

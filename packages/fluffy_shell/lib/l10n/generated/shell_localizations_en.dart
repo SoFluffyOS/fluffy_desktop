@@ -11,4 +11,115 @@ class ShellLocalizationsEn extends ShellLocalizations {
 
   @override
   String get switcherCancel => 'Cancel switching';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsClose => 'Close notifications';
+
+  @override
+  String get notificationsClearAll => 'Clear all';
+
+  @override
+  String get notificationsOpenHere =>
+      'Select a notification to open its app here';
+
+  @override
+  String get notificationsEmpty => 'No notifications';
+
+  @override
+  String get notificationsEmptyHint => 'New ones appear here.';
+
+  @override
+  String get notificationDismiss => 'Dismiss';
+
+  @override
+  String notificationReplyTo(String app) {
+    return 'Reply to $app';
+  }
+
+  @override
+  String get notificationSend => 'Send';
+
+  @override
+  String get doNotDisturb => 'Do Not Disturb';
+
+  @override
+  String doNotDisturbSilencing(String device) {
+    return 'Silencing $device';
+  }
+
+  @override
+  String get doNotDisturbOn => 'On';
+
+  @override
+  String doNotDisturbOffOn(String device) {
+    return 'Off on $device';
+  }
+
+  @override
+  String get doNotDisturbOff => 'Off';
+
+  @override
+  String get battery => 'Battery';
+
+  @override
+  String batteryLevel(int level) {
+    return '$level %';
+  }
+
+  @override
+  String get batteryOnBattery => 'On battery';
+
+  @override
+  String get batteryCharging => 'Charging';
+
+  @override
+  String get batteryChargingUsb => 'Charging over USB';
+
+  @override
+  String get batteryChargingWireless => 'Charging wirelessly';
+
+  @override
+  String get notificationAgeNow => 'now';
+
+  @override
+  String notificationAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min',
+      one: '1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count h',
+      one: '1 h',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationAgeYesterday => 'Yesterday';
+
+  @override
+  String notificationAgeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count d',
+      one: '1 d',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationSendFailed => 'Couldn\'t send. Try again.';
 }

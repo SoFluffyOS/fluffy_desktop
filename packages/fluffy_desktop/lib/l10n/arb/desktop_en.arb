@@ -118,77 +118,11 @@
   "dockShow": "Show dock",
   "dockPin": "Pin to dock",
   "dockUnpin": "Unpin from dock",
-  "notifications": "Notifications",
   "notificationsNew": "{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}",
   "@notificationsNew": {
     "description": "Name of the dock's bell with unread notifications",
     "placeholders": {
       "count": {
-        "type": "int"
-      }
-    }
-  },
-  "notificationsClose": "Close notifications",
-  "notificationsClearAll": "Clear all",
-  "@notificationsClearAll": {
-    "description": "Removes every notification"
-  },
-  "notificationsOpenHere": "Select a notification to open its app here",
-  "notificationsEmpty": "No notifications",
-  "notificationsEmptyHint": "New ones appear here.",
-  "notificationDismiss": "Dismiss",
-  "@notificationDismiss": {
-    "description": "Removes one notification"
-  },
-  "notificationReplyTo": "Reply to {app}",
-  "@notificationReplyTo": {
-    "description": "Text field for replying to a message notification",
-    "placeholders": {
-      "app": {
-        "type": "String",
-        "example": "Notes"
-      }
-    }
-  },
-  "notificationSend": "Send",
-  "@notificationSend": {
-    "description": "Sends a reply (verb)"
-  },
-  "doNotDisturb": "Do Not Disturb",
-  "doNotDisturbSilencing": "Silencing {device}",
-  "@doNotDisturbSilencing": {
-    "description": "Do Not Disturb is on for another device",
-    "placeholders": {
-      "device": {
-        "type": "String",
-        "example": "Pixel 7"
-      }
-    }
-  },
-  "doNotDisturbOn": "On",
-  "@doNotDisturbOn": {
-    "description": "Do Not Disturb is on"
-  },
-  "doNotDisturbOffOn": "Off on {device}",
-  "@doNotDisturbOffOn": {
-    "description": "Do Not Disturb is off for another device",
-    "placeholders": {
-      "device": {
-        "type": "String",
-        "example": "Pixel 7"
-      }
-    }
-  },
-  "doNotDisturbOff": "Off",
-  "@doNotDisturbOff": {
-    "description": "Do Not Disturb is off"
-  },
-  "battery": "Battery",
-  "batteryLevel": "{level} %",
-  "@batteryLevel": {
-    "description": "Battery charge in percent",
-    "placeholders": {
-      "level": {
         "type": "int"
       }
     }
@@ -324,48 +258,6 @@
     "description": "A size in screen points",
     "placeholders": {
       "value": {
-        "type": "int"
-      }
-    }
-  },
-  "batteryOnBattery": "On battery",
-  "@batteryOnBattery": {
-    "description": "The device runs on its battery, not plugged in"
-  },
-  "batteryCharging": "Charging",
-  "batteryChargingUsb": "Charging over USB",
-  "batteryChargingWireless": "Charging wirelessly",
-  "notificationAgeNow": "now",
-  "@notificationAgeNow": {
-    "description": "A notification arrived less than a minute ago; shown small beside it"
-  },
-  "notificationAgeMinutes": "{count, plural, =1{1 min} other{{count} min}}",
-  "@notificationAgeMinutes": {
-    "description": "How long ago a notification arrived, short",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "notificationAgeHours": "{count, plural, =1{1 h} other{{count} h}}",
-  "@notificationAgeHours": {
-    "description": "How long ago a notification arrived, short",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "notificationAgeYesterday": "Yesterday",
-  "@notificationAgeYesterday": {
-    "description": "A notification arrived yesterday"
-  },
-  "notificationAgeDays": "{count, plural, =1{1 d} other{{count} d}}",
-  "@notificationAgeDays": {
-    "description": "How long ago a notification arrived, in days, short",
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -2075,10 +1967,6 @@
   "shortcutsChange": "Change",
   "@shortcutsChange": {
     "description": "Button: change one of the conflicting shortcuts (verb)"
-  },
-  "notificationSendFailed": "Couldn't send. Try again.",
-  "@notificationSendFailed": {
-    "description": "A reply to a notification failed to send"
   },
   "filesDriveLocal": "Local disk",
   "@filesDriveLocal": {"description": "Name in Files of a computer's own drive that has no name"},

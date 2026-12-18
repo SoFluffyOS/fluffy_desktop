@@ -113,9 +113,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get dockUnpin => 'Bỏ ghim khỏi dock';
 
   @override
-  String get notifications => 'Thông báo';
-
-  @override
   String notificationsNew(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -123,60 +120,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
       other: 'Thông báo, $count mới',
     );
     return '$_temp0';
-  }
-
-  @override
-  String get notificationsClose => 'Đóng thông báo';
-
-  @override
-  String get notificationsClearAll => 'Xóa tất cả';
-
-  @override
-  String get notificationsOpenHere =>
-      'Chọn một thông báo để mở ứng dụng của nó ở đây';
-
-  @override
-  String get notificationsEmpty => 'Không có thông báo';
-
-  @override
-  String get notificationsEmptyHint => 'Thông báo mới sẽ hiện ở đây.';
-
-  @override
-  String get notificationDismiss => 'Đóng';
-
-  @override
-  String notificationReplyTo(String app) {
-    return 'Trả lời $app';
-  }
-
-  @override
-  String get notificationSend => 'Gửi';
-
-  @override
-  String get doNotDisturb => 'Không làm phiền';
-
-  @override
-  String doNotDisturbSilencing(String device) {
-    return 'Đang tắt tiếng $device';
-  }
-
-  @override
-  String get doNotDisturbOn => 'Bật';
-
-  @override
-  String doNotDisturbOffOn(String device) {
-    return 'Tắt trên $device';
-  }
-
-  @override
-  String get doNotDisturbOff => 'Tắt';
-
-  @override
-  String get battery => 'Pin';
-
-  @override
-  String batteryLevel(int level) {
-    return '$level%';
   }
 
   @override
@@ -307,54 +250,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   @override
   String pixels(int value) {
     return '$value px';
-  }
-
-  @override
-  String get batteryOnBattery => 'Đang dùng pin';
-
-  @override
-  String get batteryCharging => 'Đang sạc';
-
-  @override
-  String get batteryChargingUsb => 'Đang sạc qua USB';
-
-  @override
-  String get batteryChargingWireless => 'Đang sạc không dây';
-
-  @override
-  String get notificationAgeNow => 'vừa xong';
-
-  @override
-  String notificationAgeMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count phút',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String notificationAgeHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count giờ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get notificationAgeYesterday => 'Hôm qua';
-
-  @override
-  String notificationAgeDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ngày',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1920,9 +1815,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
 
   @override
   String get shortcutsChange => 'Đổi';
-
-  @override
-  String get notificationSendFailed => 'Không gửi được. Hãy thử lại.';
 
   @override
   String get filesDriveLocal => 'Ổ đĩa cục bộ';
