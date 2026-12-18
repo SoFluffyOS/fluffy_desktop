@@ -8,10 +8,22 @@ extension type const WindowId(int value) {}
 extension type const ResourceId(String value) {}
 
 class Application {
-  const Application(this.id, this.title, {this.multiple = false});
+  /// An app named [_title]. Give [_titleOf] for a translated name: it's
+  /// looked up each time the name shows, so open windows, the dock and the
+  /// switcher follow a change of language.
+  const Application(
+    this.id,
+    this._title, {
+    this.multiple = false,
+    this._titleOf,
+  });
 
   final AppId id;
-  final String title;
+  final String _title;
+  final String Function()? _titleOf;
+
+  /// The app's name, in the language on screen when [_titleOf] was given.
+  String get title => _titleOf?.call() ?? _title;
 
   /// When false, launching this app again brings its existing window forward.
   final bool multiple;
