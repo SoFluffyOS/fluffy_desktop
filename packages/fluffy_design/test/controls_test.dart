@@ -187,6 +187,38 @@ void main() {
     expect(find.text('Close'), findsNothing);
   });
 
+  testWidgets('a menu button at the bottom of the screen opens its menu '
+      'above itself, not over it', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      DesktopApp(
+        home: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: DesktopMenuButton(
+              label: 'On the phone',
+              icon: const IconData(0xe000),
+              entries: () => [
+                for (final name in ['Maps', 'Chrome'])
+                  MenuEntry(label: name, onSelected: () {}),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final button = tester.getRect(find.byType(DesktopMenuButton));
+    await tester.tap(find.byType(DesktopMenuButton));
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(find.text('Chrome')).bottom, lessThan(button.top));
+  });
+
   testWidgets('long menus keep keyboard focus between system insets', (
     tester,
   ) async {

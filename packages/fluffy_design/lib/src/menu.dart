@@ -13,12 +13,17 @@ import 'l10n.dart';
 ///
 /// The picked entry runs after the menu has closed. It is dropped when
 /// [canRun] no longer holds, such as after the window it is about closed.
+///
+/// With [above], the global top of what opened the menu, a menu with no
+/// room below [position] opens above that instead, such as from a dock at
+/// the bottom of the screen, rather than over it.
 Future<void> showDesktopMenu(
   BuildContext context, {
   required Offset position,
   required String label,
   required List<MenuEntry> entries,
   bool Function()? canRun,
+  double? above,
 }) async {
   final navigator = Navigator.of(context);
   final overlay = navigator.overlay?.context.findRenderObject();
@@ -30,6 +35,10 @@ Future<void> showDesktopMenu(
       theme: context.fluffyTheme,
       label: label,
       position: overlay.globalToLocal(position),
+      above: switch (above) {
+        final top? => overlay.globalToLocal(Offset(0, top)).dy,
+        null => null,
+      },
       entries: [
         for (final entry in entries)
           MenuEntry(
@@ -51,11 +60,13 @@ class _MenuRoute extends PopupRoute<void> {
     required this.label,
     required this.position,
     required this.entries,
+    this.above,
   });
 
   final FluffyThemeData theme;
   final String label;
   final Offset position;
+  final double? above;
   final List<MenuEntry> entries;
   final _scroll = ScrollController();
 
@@ -127,7 +138,13 @@ class _MenuRoute extends PopupRoute<void> {
             right: inset.right,
             bottom: inset.bottom,
             child: CustomSingleChildLayout(
-              delegate: _MenuLayout(position - inset.topLeft),
+              delegate: _MenuLayout(
+                position - inset.topLeft,
+                above: switch (above) {
+                  final top? => top - inset.top,
+                  null => null,
+                },
+              ),
               child: SingleChildScrollView(
                 controller: _scroll,
                 child: FittedBox(fit: BoxFit.scaleDown, child: menu),
@@ -141,8 +158,9 @@ class _MenuRoute extends PopupRoute<void> {
 }
 
 class _MenuLayout extends SingleChildLayoutDelegate {
-  const _MenuLayout(this.position);
+  const _MenuLayout(this.position, {this.above});
   final Offset position;
+  final double? above;
   static const _margin = 8.0;
 
   @override
@@ -153,15 +171,17 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size childSize) {
     double fit(double start, double room, double extent) =>
         math.max(_margin, math.min(start, room - extent - _margin));
-    return Offset(
-      fit(position.dx, size.width, childSize.width),
-      fit(position.dy, size.height, childSize.height),
-    );
+    final top = above;
+    final fitsBelow = position.dy + childSize.height <= size.height - _margin;
+    final y = top != null && !fitsBelow && top - childSize.height >= _margin
+        ? top - childSize.height
+        : fit(position.dy, size.height, childSize.height);
+    return Offset(fit(position.dx, size.width, childSize.width), y);
   }
 
   @override
   bool shouldRelayout(_MenuLayout oldDelegate) =>
-      position != oldDelegate.position;
+      position != oldDelegate.position || above != oldDelegate.above;
 }
 
 /// A button that opens [entries] right under itself. It shows [icon] alone,
@@ -195,6 +215,7 @@ class DesktopMenuButton extends StatelessWidget {
     showDesktopMenu(
       context,
       position: box.localToGlobal(Offset(0, box.size.height)),
+      above: box.localToGlobal(Offset.zero).dy,
       label: label,
       entries: entries(),
     );
