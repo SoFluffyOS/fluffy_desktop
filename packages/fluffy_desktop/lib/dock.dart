@@ -39,8 +39,11 @@ class _DockMetrics {
   /// Strip targets stay at least 28 points, above the 24 point minimum.
   double get dockedChip => math.max(touch ? 40 : 28, dockedIcon + 8);
 
+  /// The space around the strip's targets, the same on every side.
+  static const stripPad = 4.0;
+
   /// The depth of the strip, which the work area always leaves free.
-  double get strip => dockedChip + 4;
+  double get strip => dockedChip + 2 * stripPad;
 
   @override
   bool operator ==(Object other) =>
@@ -226,6 +229,24 @@ class _Dock extends StatelessWidget {
   final double fill;
   final bool docked, magnify;
 
+  /// The space between the dock's edge and its targets, the same on every
+  /// side.
+  double get pad => (thickness - chip) / 2;
+
+  /// The corner radius of a target [size] across: the dock's own, less the
+  /// space around the target, so the curves nest as on Apple's platforms.
+  /// A square strip keeps rounded targets.
+  double radiusFor(double size) {
+    final outer = [
+      shape.topLeft.x,
+      shape.topRight.x,
+      shape.bottomLeft.x,
+      shape.bottomRight.x,
+    ].reduce(math.max);
+    final nested = outer - pad - (chip - size) / 2;
+    return nested >= 4 ? nested : size * .27;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _build);
 
@@ -264,6 +285,7 @@ class _Dock extends StatelessWidget {
       icon: icon,
       chip: chip,
       thickness: thickness,
+      radius: radiusFor(chip),
       magnify: magnify,
       multiple: window != null && windows[app.id]!.length > 1,
     );
@@ -336,6 +358,7 @@ class _Dock extends StatelessWidget {
           provider: notifications,
           size: docked ? chip : chip - 8,
           iconSize: math.max(14, icon / 2),
+          radius: radiusFor(docked ? chip : chip - 8),
         ),
       if (system != null && !compact)
         _Battery(status: system, iconOnly: vertical),
@@ -351,7 +374,7 @@ class _Dock extends StatelessWidget {
           onPressed: shell.toggleLauncher,
           size: control,
           iconSize: math.max(14, icon * .55),
-          radius: math.min(12, control * .28),
+          radius: radiusFor(control),
           background: shell._launcher ? colors.selected : colors.well,
         ),
       if (pinned.isNotEmpty || running.isNotEmpty) ...[
@@ -425,8 +448,8 @@ class _Dock extends StatelessWidget {
                 height: vertical ? null : thickness,
                 child: Padding(
                   padding: vertical
-                      ? const EdgeInsets.symmetric(vertical: 8)
-                      : const EdgeInsets.symmetric(horizontal: 8),
+                      ? EdgeInsets.symmetric(vertical: pad)
+                      : EdgeInsets.symmetric(horizontal: pad),
                   child: Flex(
                     direction: axis,
                     mainAxisSize: MainAxisSize.min,
@@ -491,6 +514,7 @@ class _DockIcon extends StatefulWidget {
     required this.icon,
     required this.chip,
     required this.thickness,
+    required this.radius,
     this.window,
     this.multiple = false,
     this.magnify = false,
@@ -500,6 +524,9 @@ class _DockIcon extends StatefulWidget {
   final DesktopWindow? window;
   final DockEdge edge;
   final double icon, chip, thickness;
+
+  /// The target's corner radius, nested in the dock's.
+  final double radius;
   final bool multiple, magnify;
   @override
   State<_DockIcon> createState() => _DockIconState();
@@ -575,7 +602,7 @@ class _DockIconState extends State<_DockIcon> {
                   child: DesktopButton(
                     width: chip,
                     height: chip,
-                    radius: chip * .27,
+                    radius: widget.radius,
                     background: selected ? colors.well : null,
                     onPressed: press,
                     // Android can expose a tooltip separately from the button
@@ -661,10 +688,11 @@ class _Bell extends StatelessWidget {
     required this.provider,
     required this.size,
     required this.iconSize,
+    required this.radius,
   });
   final _DesktopState shell;
   final NotificationProvider provider;
-  final double size, iconSize;
+  final double size, iconSize, radius;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -685,7 +713,7 @@ class _Bell extends StatelessWidget {
             onPressed: shell.toggleNotifications,
             size: size,
             iconSize: iconSize,
-            radius: math.min(12, size * .3),
+            radius: radius,
             background: shell._notifications ? colors.selected : null,
           ),
           if (count > 0)

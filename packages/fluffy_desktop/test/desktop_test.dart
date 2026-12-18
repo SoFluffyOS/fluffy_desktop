@@ -258,16 +258,16 @@ void main() {
     await t.binding.setSurfaceSize(const Size(1440, 900));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await build(controller);
-    expect(controller.windows.first.bounds, const Bounds(16, 16, 696, 844));
-    expect(controller.active!.bounds, const Bounds(728, 16, 696, 844));
+    expect(controller.windows.first.bounds, const Bounds(16, 16, 696, 840));
+    expect(controller.active!.bounds, const Bounds(728, 16, 696, 840));
     await t.binding.setSurfaceSize(const Size(400, 800));
     await build(controller);
     expect(calls, [controller]);
     await build(other);
     expect(calls, [controller, other]);
-    expect(other.windows.single.bounds, const Bounds(8, 8, 384, 748));
+    expect(other.windows.single.bounds, const Bounds(8, 8, 384, 744));
     other.open(files);
-    expect(other.active!.bounds, const Bounds(8, 8, 384, 748));
+    expect(other.active!.bounds, const Bounds(8, 8, 384, 744));
   });
 
   testWidgets(

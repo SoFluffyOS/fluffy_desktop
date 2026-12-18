@@ -80,17 +80,17 @@ void main() {
       final area = controller.workArea;
       controller.maximize(id);
       await settleDock(t);
-      expect(dock(t).height, 36);
+      expect(dock(t).height, 40);
       expect(dock(t).bottom, 600);
       // The work area leaves the strip free either way.
       expect(controller.workArea, area);
-      expect(area.height, 564);
-      expect(controller.active!.bounds.height, 564);
+      expect(area.height, 560);
+      expect(controller.active!.bounds.height, 560);
 
       controller.minimize(id);
       await t.pump();
       await t.pump(const Duration(milliseconds: 100));
-      expect(dock(t).height, 36, reason: 'waits before floating back');
+      expect(dock(t).height, 40, reason: 'waits before floating back');
       await settleDock(t);
       expect(dock(t).height, 60);
     });
@@ -103,7 +103,7 @@ void main() {
       expect(dock(t).height, 60);
       controller.snap(id, left: true);
       await settleDock(t);
-      expect(dock(t).height, 36);
+      expect(dock(t).height, 40);
       controller.close(id);
       await settleDock(t);
       expect(dock(t).height, 60);
@@ -128,7 +128,7 @@ void main() {
       expect(dock(t).height, 60, reason: 'no change during a drag');
       await gesture.up();
       await settleDock(t);
-      expect(dock(t).height, 36);
+      expect(dock(t).height, 40);
     });
 
     testWidgets('only the active window counts, when asked', (t) async {
@@ -136,12 +136,12 @@ void main() {
       final big = controller.open(files)!;
       controller.maximize(big);
       await start(t);
-      expect(dock(t).height, 36);
+      expect(dock(t).height, 40);
       await small(t);
       expect(dock(t).height, 60);
       controller.activate(big);
       await settleDock(t);
-      expect(dock(t).height, 36);
+      expect(dock(t).height, 40);
     });
   });
 
@@ -159,9 +159,9 @@ void main() {
     testWidgets('a dock kept docked stays a strip', (t) async {
       prefs.dockBehavior = DockBehavior.docked;
       await start(t);
-      expect(dock(t).height, 36);
+      expect(dock(t).height, 40);
       expect(dock(t).bottom, 600);
-      expect(controller.workArea.height, 564);
+      expect(controller.workArea.height, 560);
     });
 
     testWidgets('the docked strip can span the edge', (t) async {
@@ -169,7 +169,7 @@ void main() {
         ..dockBehavior = DockBehavior.docked
         ..dockedStyle = DockedStyle.full;
       await start(t);
-      expect(dock(t), const Rect.fromLTWH(0, 564, 800, 36));
+      expect(dock(t), const Rect.fromLTWH(0, 560, 800, 40));
     });
 
     testWidgets('docked icon sizes set the strip, and a finger gets 40', (
@@ -179,13 +179,42 @@ void main() {
         ..dockBehavior = DockBehavior.docked
         ..dockedSize = 16;
       await start(t);
-      expect(dock(t).height, 32);
+      expect(dock(t).height, 36);
       prefs.dockedSize = 32;
       await settleDock(t);
-      expect(dock(t).height, 44);
+      expect(dock(t).height, 48);
       prefs.dockedSize = 16;
       await start(t, size: const Size(500, 800));
-      expect(dock(t).height, 44, reason: 'touch targets stay 40 points');
+      expect(dock(t).height, 48, reason: 'touch targets stay 40 points');
+    });
+
+    testWidgets('targets nest in the dock\'s corners, with even space around '
+        'them', (t) async {
+      double launcherRadius() => t
+          .widget<DesktopIconButton>(
+            find.ancestor(
+              of: findTooltip('Launcher'),
+              matching: find.byType(DesktopIconButton),
+            ),
+          )
+          .radius;
+      await start(t);
+      // Floating: the window radius (20) less the space around (6).
+      expect(dock(t).height, 60);
+      expect(launcherRadius(), 20 - 6 - 2);
+      prefs.dockBehavior = DockBehavior.docked;
+      await settleDock(t);
+      // The strip: the island radius (12) less its even 4 point padding.
+      expect(dock(t).height, 40);
+      expect(launcherRadius(), 12 - 4);
+      final button = t.getRect(
+        find.ancestor(
+          of: findTooltip('Launcher'),
+          matching: find.byType(DesktopIconButton),
+        ),
+      );
+      expect(button.top - dock(t).top, 4);
+      expect(dock(t).bottom - button.bottom, 4);
     });
 
     testWidgets('the floating size follows its setting', (t) async {
@@ -211,10 +240,10 @@ void main() {
         panels.evaluate().map(
           (e) => (e.renderObject! as RenderBox).size.height,
         ),
-        contains(36),
+        contains(40),
       );
       await t.pumpAndSettle();
-      expect(dock(t).height, 36);
+      expect(dock(t).height, 40);
     });
   });
 
@@ -227,14 +256,14 @@ void main() {
       expect(dock(t).left, 12);
       expect(dock(t).width, 60);
       expect(dock(t).height, greaterThan(dock(t).width));
-      expect(controller.workArea, (width: 764.0, height: 600.0));
+      expect(controller.workArea, (width: 760.0, height: 600.0));
       controller.maximize(id);
       await settleDock(t);
       expect(dock(t).left, 0);
-      expect(dock(t).width, 36);
+      expect(dock(t).width, 40);
       expect(
         t.getTopLeft(find.text('Content ${id.value}')).dx,
-        greaterThanOrEqualTo(36),
+        greaterThanOrEqualTo(40),
       );
     });
 
@@ -247,7 +276,7 @@ void main() {
       }
       await start(t);
       expect(dock(t).right, 800);
-      expect(dock(t).width, 36);
+      expect(dock(t).width, 40);
       expect(findTooltip('Launcher').hitTestable(), findsOneWidget);
       expect(findTooltip('Notes · 1').hitTestable(), findsNothing);
       expect(t.takeException(), isNull);

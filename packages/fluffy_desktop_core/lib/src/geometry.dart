@@ -63,10 +63,31 @@ class Bounds {
     );
   }
 
+  /// Fits a window placed in [normal] into a shorter [area], such as the
+  /// part an on-screen keyboard leaves. Rather than sliding up against the
+  /// top, the window keeps the gaps it had above and below and gets
+  /// shorter, down to its minimum height.
+  Bounds squeeze(WorkArea normal, WorkArea area) {
+    if (area.height >= normal.height ||
+        area.width != normal.width ||
+        y + height <= area.height) {
+      return fit(area);
+    }
+    final above = max(0.0, y);
+    final below = max(0.0, normal.height - y - height);
+    final room = area.height - above - below;
+    if (room < min(minimumHeight, height)) return fit(area);
+    return Bounds(x, above, width, min(height, room)).fit(area);
+  }
+
   /// Compact desktops fall back from a quarter to a half or a full window.
   /// The original floating rectangle is unchanged when the viewport grows.
-  Bounds place(Placement mode, WorkArea area) {
-    if (mode == Placement.floating) return fit(area);
+  /// A floating window in an area shorter than [normal] keeps its gaps: see
+  /// [squeeze].
+  Bounds place(Placement mode, WorkArea area, {WorkArea? normal}) {
+    if (mode == Placement.floating) {
+      return normal == null ? fit(area) : squeeze(normal, area);
+    }
     final half = area.width / 2;
     if (mode == Placement.maximized || half < minimumWidth) {
       return Bounds(0, 0, area.width, area.height);

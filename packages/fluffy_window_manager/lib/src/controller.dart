@@ -16,6 +16,10 @@ class DesktopWindow extends ChangeNotifier {
   final focus = FocusScopeNode();
   LayoutRecord _record;
   WorkArea _area;
+
+  /// The area without transient insets, which floating windows keep their
+  /// gaps in.
+  WorkArea? _normal;
   bool _active = false;
   WindowSurface? _surface;
   Object? _failure;
@@ -27,7 +31,7 @@ class DesktopWindow extends ChangeNotifier {
   bool get minimized => _record.minimized;
   bool get active => _active;
   Placement get placement => _record.placement;
-  Bounds get bounds => _record.bounds.place(placement, _area);
+  Bounds get bounds => _record.bounds.place(placement, _area, normal: _normal);
   LayoutRecord get record => _record;
 
   void _update(LayoutRecord next) {
@@ -143,6 +147,7 @@ class DesktopController extends ChangeNotifier {
     _area = next;
     for (final window in windows) {
       window._area = next;
+      window._normal = _launchArea;
       window._change();
     }
   }
@@ -236,7 +241,8 @@ class DesktopController extends ChangeNotifier {
       slot: slot,
       beforeMaximize: layout?.beforeMaximize ?? Placement.floating,
     );
-    final window = DesktopWindow._(WindowId(++_sequence), app, record, _area);
+    final window = DesktopWindow._(WindowId(++_sequence), app, record, _area)
+      .._normal = _launchArea;
     _windows.add(window);
     return window;
   }
@@ -381,7 +387,7 @@ class DesktopController extends ChangeNotifier {
     // must not turn its constrained height into a permanent resize.
     final normal = _launchArea ?? _area;
     if (_area.height < normal.height) {
-      final constrained = record.bounds.fit(_area);
+      final constrained = record.bounds.squeeze(normal, _area);
       final preferred = record.bounds.fit(normal);
       if (bounds.height == constrained.height) {
         bounds = Bounds(
