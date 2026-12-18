@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   fluffy_desktop_core:
     path: ../fluffy_desktop_core
+  fluffy_shell:
+    path: ../fluffy_shell
   fluffy_design:
     path: ../fluffy_design
   fluffy_file_tree:

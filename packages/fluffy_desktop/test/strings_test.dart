@@ -11,7 +11,11 @@ void main() {
     expect(
       typedEnglish(
         _root,
-        ['packages/fluffy_design/lib', 'packages/fluffy_desktop/lib'],
+        [
+          'packages/fluffy_design/lib',
+          'packages/fluffy_shell/lib',
+          'packages/fluffy_desktop/lib',
+        ],
         // Nothing needs an exception. Add one per file and literal, such
         // as a language named in its own words, with the reason beside it.
         allowed: const {},
@@ -24,6 +28,7 @@ void main() {
     expect(
       arbProblems(_root, [
         'packages/fluffy_design/lib/l10n/arb',
+        'packages/fluffy_shell/lib/l10n/arb',
         'packages/fluffy_desktop/lib/l10n/arb',
       ]),
       isEmpty,

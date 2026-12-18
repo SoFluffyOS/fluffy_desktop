@@ -37,6 +37,7 @@ class _SwitchOrder {
   }
 }
 
+/// The shell's switcher, built from the desktop's windows.
 class _Switcher extends StatelessWidget {
   const _Switcher({required this.shell});
   final _DesktopState shell;
@@ -48,63 +49,47 @@ class _Switcher extends StatelessWidget {
     };
     final active = shell.controller.active;
     if (active == null) return const SizedBox.shrink();
-    final palette = context.palette;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ModalBarrier(
-          color: const Color(0x42000000),
-          dismissible: true,
-          onDismiss: () => shell._endSwitch(cancel: true),
-          semanticsLabel: desktopL10n().switcherCancel,
-        ),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: GlassPanel(
-              blur: shell.preferences.translucent,
-              radius: DesktopLook.of(context).radius,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _Lane(
-                      axis: Axis.horizontal,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final id in shell._switcher.order)
-                            if (windows[id] case final window?)
-                              _SwitchTile(
-                                key: ObjectKey(window),
-                                window: window,
-                                selected: window == active,
-                                shell: shell,
-                              ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _WindowName(window: active),
-                    const SizedBox(height: 6),
-                    Text(
-                      _switchHint(shell.shortcuts),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.secondaryText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    Widget switcher(String name) => WindowSwitcher<WindowId>(
+      items: [
+        for (final id in shell._switcher.order)
+          if (windows[id] case final window?)
+            SwitcherItem(
+              id: window.id,
+              label: window.app.multiple
+                  ? desktopL10n().windowNumbered(
+                      window.app.title,
+                      window.number,
+                    )
+                  : window.app.title,
+              icon: (size) => shell.icon(window.app.id, size),
             ),
-          ),
-        ),
       ],
+      selected: active.id,
+      name: name,
+      hint: _switchHint(shell.shortcuts),
+      onSelect: shell.selectWindow,
+      onCancel: () => shell._endSwitch(cancel: true),
+      glass: shell.preferences.translucent,
+    );
+    final title = active.surface?.title;
+    if (title == null) return switcher(_windowName(active, ''));
+    return ValueListenableBuilder(
+      valueListenable: title,
+      builder: (context, value, _) => switcher(_windowName(active, value)),
     );
   }
+}
+
+/// The app and, when the content names it with [title], what the window
+/// shows.
+String _windowName(DesktopWindow window, String title) {
+  final app = window.app;
+  if (title.trim().isNotEmpty) {
+    return desktopL10n().windowTitled(app.title, title);
+  }
+  return app.multiple
+      ? desktopL10n().windowNumberedLong(app.title, window.number)
+      : app.title;
 }
 
 /// Hold Ctrl + Shift, press Y to move · E goes back · Release to switch.
@@ -134,95 +119,4 @@ String _switchHint(DesktopKeymap keys) {
     if (previous != null) desktopL10n().switcherBack(previous),
     desktopL10n().switcherRelease,
   ].join('  ·  ');
-}
-
-/// The app and, when the content names it, what the window shows.
-class _WindowName extends StatelessWidget {
-  const _WindowName({required this.window});
-  final DesktopWindow window;
-
-  @override
-  Widget build(BuildContext context) {
-    final app = window.app;
-    final fallback = app.multiple
-        ? desktopL10n().windowNumberedLong(app.title, window.number)
-        : app.title;
-    final title = window.surface?.title;
-    Widget text(String value) => Text(
-      value,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontWeight: FontWeight.w600),
-    );
-    if (title == null) return text(fallback);
-    return ValueListenableBuilder(
-      valueListenable: title,
-      builder: (context, value, _) => text(
-        value.trim().isEmpty
-            ? fallback
-            : desktopL10n().windowTitled(app.title, value),
-      ),
-    );
-  }
-}
-
-class _SwitchTile extends StatelessWidget {
-  const _SwitchTile({
-    super.key,
-    required this.window,
-    required this.selected,
-    required this.shell,
-  });
-
-  final DesktopWindow window;
-  final bool selected;
-  final _DesktopState shell;
-
-  @override
-  Widget build(BuildContext context) {
-    if (selected) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted && shell.controller.active == window) {
-          Scrollable.ensureVisible(context, alignment: .5);
-        }
-      });
-    }
-    final palette = context.palette;
-    final label = window.app.multiple
-        ? desktopL10n().windowNumbered(window.app.title, window.number)
-        : window.app.title;
-    return Semantics(
-      selected: selected,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: DesktopButton(
-          onPressed: () => shell.selectWindow(window.id),
-          width: 112,
-          height: 120,
-          radius: 16,
-          padding: const EdgeInsets.all(6),
-          background: selected ? palette.selected : null,
-          side: selected
-              ? BorderSide(color: palette.primary, width: 2)
-              : BorderSide.none,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              shell.icon(window.app.id, 60),
-              const SizedBox(height: 10),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

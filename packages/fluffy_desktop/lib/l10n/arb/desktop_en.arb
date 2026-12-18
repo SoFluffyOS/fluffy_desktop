@@ -235,7 +235,6 @@
       }
     }
   },
-  "switcherCancel": "Cancel switching",
   "switcherKeys": "Release to switch   ·   Esc to cancel",
   "@switcherKeys": {
     "description": "Window switcher hint; Esc is a key name"

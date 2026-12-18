@@ -1,0 +1,26 @@
+name: fluffy_shell
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  fluffy_design:
+    path: ../fluffy_design
+  fluffy_desktop_core:
+    path: ../fluffy_desktop_core
+  fluffy_l10n:
+    path: ../fluffy_l10n
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  sofluffy_ui:
+    path: ../sofluffy_ui
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  generate: true

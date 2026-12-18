@@ -21,7 +21,7 @@ for submodule in sofluffy_ui fluffy_file_tree; do
   fi
 done
 # The workspace's own packages. The submodules have their own checks.
-owned=(packages/{fluffy_desktop_core,fluffy_l10n,fluffy_local_files,fluffy_design,fluffy_window_manager,fluffy_desktop})
+owned=(packages/{fluffy_desktop_core,fluffy_l10n,fluffy_local_files,fluffy_design,fluffy_shell,fluffy_window_manager,fluffy_desktop})
 # Check owned sources only. Build folders can contain links to the SDK cache.
 if grep -rinE 'material_ui|cupertino_ui|package:flutter/(material|cupertino)|uses-material-design[[:space:]]*:[[:space:]]*true' \
   --include='*.dart' --include=pubspec.yaml pubspec.yaml "${owned[@]/%//lib}" "${owned[@]/%//test}" "${owned[@]/%//pubspec.yaml}" examples/playground/{lib,test,pubspec.yaml}; then
@@ -37,7 +37,7 @@ fi
 flutter "${resolve[@]}"
 dart format --output=none --set-exit-if-changed "${owned[@]}" examples/playground/{lib,test}
 dart analyze --fatal-infos
-for member in packages/{fluffy_desktop_core,fluffy_l10n,fluffy_local_files,fluffy_design,fluffy_window_manager,fluffy_desktop} examples/playground; do
+for member in packages/{fluffy_desktop_core,fluffy_l10n,fluffy_local_files,fluffy_design,fluffy_shell,fluffy_window_manager,fluffy_desktop} examples/playground; do
   echo "Testing $member"
   (
     cd "$member"

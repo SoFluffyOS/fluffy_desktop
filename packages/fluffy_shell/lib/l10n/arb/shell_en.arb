@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "switcherCancel": "Cancel switching",
+  "@switcherCancel": {
+    "description": "Read by a screen reader for the dimmed area around the window switcher, which cancels switching when tapped"
+  }
+}

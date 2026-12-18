@@ -470,12 +470,6 @@ abstract class DesktopLocalizations {
   /// **'{count, plural, =1{1 app} other{{count} apps}}'**
   String launcherAppCount(int count);
 
-  /// No description provided for @switcherCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel switching'**
-  String get switcherCancel;
-
   /// Window switcher hint; Esc is a key name
   ///
   /// In en, this message translates to:

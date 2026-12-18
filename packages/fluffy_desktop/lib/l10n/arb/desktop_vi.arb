@@ -63,7 +63,6 @@
   "launcherResults": "Kết quả tìm kiếm",
   "launcherKeys": "Enter để mở   ·   Esc để đóng",
   "launcherAppCount": "{count, plural, other{{count} ứng dụng}}",
-  "switcherCancel": "Hủy chuyển cửa sổ",
   "switcherKeys": "Thả phím để chuyển   ·   Esc để hủy",
   "switcherHold": "Giữ {keys}, nhấn {key} để chọn tiếp",
   "switcherBack": "{keys} để quay lại",

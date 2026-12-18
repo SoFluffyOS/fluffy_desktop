@@ -233,9 +233,6 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   }
 
   @override
-  String get switcherCancel => 'Cancel switching';
-
-  @override
   String get switcherKeys => 'Release to switch   ·   Esc to cancel';
 
   @override

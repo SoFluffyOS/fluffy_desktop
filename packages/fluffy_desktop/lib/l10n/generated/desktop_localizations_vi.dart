@@ -231,9 +231,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   }
 
   @override
-  String get switcherCancel => 'Hủy chuyển cửa sổ';
-
-  @override
   String get switcherKeys => 'Thả phím để chuyển   ·   Esc để hủy';
 
   @override

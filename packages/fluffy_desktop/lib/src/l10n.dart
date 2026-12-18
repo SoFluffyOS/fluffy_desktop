@@ -1,5 +1,6 @@
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_l10n/fluffy_l10n.dart';
+import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/generated/desktop_localizations.dart';
@@ -21,9 +22,10 @@ DesktopLocalizations desktopL10n() =>
     lookupDesktopLocalizations(FluffyL10n.current);
 
 /// The delegates [FluffyDesktop] brings: its own strings and the design
-/// package's, in English for a language the desktop doesn't ship.
+/// and shell packages', in English for a language the desktop doesn't ship.
 final List<LocalizationsDelegate<Object?>> desktopLocalizationsDelegates = [
   FluffyL10n.delegate,
   FluffyL10n.fallback(DesktopLocalizations.delegate),
   FluffyL10n.fallback(DesignLocalizations.delegate),
+  ...shellLocalizationsDelegates,
 ];

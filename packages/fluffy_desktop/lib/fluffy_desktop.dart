@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
@@ -27,6 +28,7 @@ import 'src/preferences.dart';
 
 export 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 export 'package:fluffy_design/fluffy_design.dart';
+export 'package:fluffy_shell/fluffy_shell.dart';
 export 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
 export 'src/files/file_workspace.dart';

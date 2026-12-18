@@ -7,6 +7,7 @@ workspace:
   - packages/fluffy_l10n
   - packages/fluffy_local_files
   - packages/fluffy_design
+  - packages/fluffy_shell
   - packages/fluffy_window_manager
   - packages/fluffy_desktop
   - examples/playground
