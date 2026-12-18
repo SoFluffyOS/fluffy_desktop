@@ -975,11 +975,12 @@ class _SettingsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
+    final islands = DesktopLook.of(context).islands;
     return Container(
       decoration: roundedDecoration(
         BorderRadius.circular(13),
         color: colors.sidebar,
-        side: BorderSide(color: colors.hairline),
+        side: islands ? BorderSide.none : BorderSide(color: colors.hairline),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

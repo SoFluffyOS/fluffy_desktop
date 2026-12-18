@@ -58,6 +58,37 @@ void main() {
     matching: find.byType(DesktopIsland),
   );
 
+  testWidgets('islands draw no outlines; without them, windows have one', (
+    t,
+  ) async {
+    controller.open(notes);
+    controller.open(settings);
+    await start(t);
+    bool outlined(ShapeDecoration decoration) =>
+        decoration.shape is RoundedSuperellipseBorder &&
+        (decoration.shape as RoundedSuperellipseBorder).side != BorderSide.none;
+    int outlines() => t
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((box) => box.decoration)
+        .whereType<ShapeDecoration>()
+        .where(outlined)
+        .length;
+    int groupOutlines() => t
+        .widgetList<Container>(find.byType(Container))
+        .map((box) => box.decoration)
+        .whereType<ShapeDecoration>()
+        .where(outlined)
+        .length;
+
+    expect(prefs.islands, isTrue, reason: 'islands by default');
+    final windowsWithIslands = outlines();
+    final groupsWithIslands = groupOutlines();
+    prefs.islands = false;
+    await t.pumpAndSettle();
+    expect(outlines(), greaterThanOrEqualTo(windowsWithIslands + 2));
+    expect(groupOutlines(), greaterThan(groupsWithIslands));
+  });
+
   test('the look round-trips and odd values keep the defaults', () {
     prefs
       ..islands = false

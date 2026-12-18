@@ -108,7 +108,11 @@ class _FrameState extends State<_Frame> {
         });
       }
       final corners = BorderRadius.circular(full ? 0 : look.radius);
-      final outline = window.active
+      // Islands set a window apart by their gaps and its shadow; without
+      // them, an outline draws its edge.
+      final outline = look.islands
+          ? null
+          : window.active
           ? palette.primary.withValues(alpha: .42)
           : palette.hairline;
       return Positioned(
@@ -232,7 +236,7 @@ class _WindowBody extends StatelessWidget {
     required this.child,
   });
   final BorderRadius corners;
-  final Color outline;
+  final Color? outline;
   final bool active;
   final bool glass;
   final Widget child;
@@ -251,7 +255,13 @@ class _WindowBody extends StatelessWidget {
     ),
     child: DecoratedBox(
       position: DecorationPosition.foreground,
-      decoration: roundedDecoration(corners, side: BorderSide(color: outline)),
+      decoration: roundedDecoration(
+        corners,
+        side: switch (outline) {
+          final color? => BorderSide(color: color),
+          null => BorderSide.none,
+        },
+      ),
       child: ClipRSuperellipse(
         borderRadius: corners,
         // Assistive taps bypass the pointer listener that activates a window.
