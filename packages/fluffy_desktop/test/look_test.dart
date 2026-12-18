@@ -185,12 +185,12 @@ void main() {
     );
   });
 
-  testWidgets('a phone fills the screen without islands', (t) async {
+  testWidgets('a phone keeps its islands, with no outlines', (t) async {
     t.view.physicalSize = const Size(390, 760);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final id = controller.open(notes)!;
     await start(t);
-    expect(islandOf(id), findsNothing);
+    expect(islandOf(id), findsOneWidget);
   });
 }

@@ -676,10 +676,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         child: FluffyTheme(
           data: theme,
           child: DesktopLookScope(
-            // A phone's windows fill the screen, edge to edge.
-            look: preferences.look.copyWith(
-              islands: preferences.islands && media.size.shortestSide >= 540,
-            ),
+            look: preferences.look,
             child: FileOpenScope(
               singleClick: preferences.singleClick,
               expandOnGo: preferences.expandOnGo,
