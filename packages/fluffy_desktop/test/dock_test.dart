@@ -301,6 +301,37 @@ void main() {
     });
   });
 
+  testWidgets('a crowded lane fades the ends with icons past them', (t) async {
+    Finder fade((bool, bool) ends) => find.byWidgetPredicate(
+      (widget) => widget is MetaData && widget.metaData == ends,
+    );
+    await start(t);
+    expect(fade((false, false)), findsOneWidget, reason: 'all fit');
+    for (var i = 0; i < 30; i++) {
+      controller.open(notes);
+    }
+    await settleDock(t);
+    // The lane shows the newest window, so icons are hidden before it.
+    expect(fade((true, false)), findsOneWidget);
+    final lane = t.state<ScrollableState>(
+      find.descendant(
+        of: find.byType(ShaderMask),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    lane.position.jumpTo(lane.position.maxScrollExtent / 2);
+    await t.pumpAndSettle();
+    expect(fade((true, true)), findsOneWidget);
+    lane.position.jumpTo(0);
+    await t.pumpAndSettle();
+    expect(fade((false, true)), findsOneWidget);
+    for (final window in controller.windows.toList()) {
+      controller.close(window.id);
+    }
+    await settleDock(t);
+    expect(fade((false, false)), findsOneWidget);
+  });
+
   testWidgets('magnify enlarges the icon under the pointer', (t) async {
     prefs.dockMagnify = true;
     await start(t);

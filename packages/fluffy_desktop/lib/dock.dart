@@ -482,16 +482,44 @@ class _Dock extends StatelessWidget {
 /// Scrolls the dock's icons on their own. Across a horizontal lane, also
 /// accept a conventional mouse wheel; leave horizontal trackpad gestures to
 /// the scrollable itself.
-class _Lane extends StatelessWidget {
+class _Lane extends StatefulWidget {
   const _Lane({required this.axis, required this.child});
   final Axis axis;
   final Widget child;
 
+  /// How far the fade at a clipped end reaches.
+  static const fade = 20.0;
+
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: axis,
-    child: axis == Axis.vertical
-        ? child
+  State<_Lane> createState() => _LaneState();
+}
+
+/// Fades an end of the lane while icons are hidden past it, so a cut icon
+/// reads as more to scroll to.
+class _LaneState extends State<_Lane> {
+  bool _before = false, _after = false;
+
+  bool _measure(ScrollMetrics metrics) {
+    final before = metrics.extentBefore > .5;
+    final after = metrics.extentAfter > .5;
+    if (before != _before || after != _after) {
+      // Metrics arrive during layout; show the change on the next frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _before = before;
+            _after = after;
+          });
+        }
+      });
+    }
+    return false;
+  }
+
+  Widget _scrolls(BuildContext context) => SingleChildScrollView(
+    scrollDirection: widget.axis,
+    child: widget.axis == Axis.vertical
+        ? widget.child
         : Builder(
             builder: (context) => Listener(
               behavior: HitTestBehavior.translucent,
@@ -512,10 +540,48 @@ class _Lane extends StatelessWidget {
                   );
                 }
               },
-              child: child,
+              child: widget.child,
             ),
           ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final lane = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (note) => _measure(note.metrics),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (note) => _measure(note.metrics),
+        child: _scrolls(context),
+      ),
+    );
+    // One shape of tree in every state, so the lane keeps its place.
+    final vertical = widget.axis == Axis.vertical;
+    final direction = Directionality.of(context);
+    return ShaderMask(
+      blendMode: _before || _after ? BlendMode.dstIn : BlendMode.dst,
+      shaderCallback: (rect) {
+        final length = vertical ? rect.height : rect.width;
+        final edge = length <= 0 ? 0.0 : math.min(.4, _Lane.fade / length);
+        return LinearGradient(
+          begin: vertical
+              ? Alignment.topCenter
+              : AlignmentDirectional.centerStart.resolve(direction),
+          end: vertical
+              ? Alignment.bottomCenter
+              : AlignmentDirectional.centerEnd.resolve(direction),
+          colors: [
+            _before ? FluffyColors.transparent : FluffyColors.white,
+            FluffyColors.white,
+            FluffyColors.white,
+            _after ? FluffyColors.transparent : FluffyColors.white,
+          ],
+          stops: [0, edge, 1 - edge, 1],
+        ).createShader(rect);
+      },
+      // Names the faded ends, for tests.
+      child: MetaData(metaData: (_before, _after), child: lane),
+    );
+  }
 }
 
 class _DockIcon extends StatefulWidget {
