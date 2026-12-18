@@ -451,6 +451,28 @@ class DesktopController extends ChangeNotifier {
     );
   }
 
+  /// Centres a floating window over [over], as a dialog over the window
+  /// it belongs to, inside the work area.
+  void centreOver(WindowId id, WindowId over) {
+    final window = getWindow(id), owner = getWindow(over);
+    if (window == null ||
+        owner == null ||
+        window == owner ||
+        window.placement != Placement.floating) {
+      return;
+    }
+    final now = window.bounds, centre = owner.bounds;
+    _float(
+      window,
+      Bounds(
+        centre.x + (centre.width - now.width) / 2,
+        centre.y + (centre.height - now.height) / 2,
+        now.width,
+        now.height,
+      ).fit(_area),
+    );
+  }
+
   void maximize(WindowId id) => place(id, Placement.maximized);
   void snap(WindowId id, {required bool left}) =>
       place(id, left ? Placement.left : Placement.right);

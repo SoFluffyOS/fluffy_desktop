@@ -72,6 +72,22 @@ void main() {
     c.restore(id);
     expect(window.bounds.width, 400, reason: 'a placed window isn\'t fitted');
   });
+  testWidgets('a window centres over the one it belongs to', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.viewport(const Size(1000, 700));
+    final main = c.open(const AppId('b'))!;
+    final dialog = c.open(const AppId('b'))!;
+    c
+      ..move(main, const Offset(200, 100))
+      ..fit(dialog, const Size(300, 200))
+      ..centreOver(dialog, main);
+    final owner = c.getWindow(main)!.bounds;
+    final bounds = c.getWindow(dialog)!.bounds;
+    expect(bounds.x + 150, owner.x + owner.width / 2);
+    expect(bounds.y + 100, owner.y + owner.height / 2);
+    expect(c.active!.id, dialog, reason: 'still in front');
+  });
   testWidgets('a saved layout leaves out windows that aren\'t restored', (
     t,
   ) async {
