@@ -12,7 +12,20 @@ const notes = AppId('notes');
 const files = AppId('files');
 const options = AppId('options');
 
+class _Full implements ExplainedFailure {
+  const _Full();
+
+  @override
+  String get title => 'Pixel can\'t send more apps at once';
+
+  @override
+  String get detail => 'Close one of its windows to open Maps.';
+}
+
 class Apps implements ApplicationProvider {
+  /// The next launches fail with this, until it is cleared.
+  Object? failWith;
+
   @override
   Iterable<Application> applications = const [
     Application(notes, 'Notes', multiple: true),
@@ -23,13 +36,18 @@ class Apps implements ApplicationProvider {
   final visibility = <WindowId, bool>{};
   final updates = <Size>[];
   @override
-  Future<WindowSurface> launch(AppId app, WindowId window) async =>
-      WindowSurface(
-        app == notes ? const InputText() : Text('Content ${window.value}'),
-        onFocus: (v) => focus[window] = v,
-        onVisibility: (v) => visibility[window] = v,
-        onSize: (size, _) => updates.add(size),
-      );
+  Future<WindowSurface> launch(AppId app, WindowId window) async {
+    if (failWith case final error?) {
+      throw error;
+    }
+
+    return WindowSurface(
+      app == notes ? const InputText() : Text('Content ${window.value}'),
+      onFocus: (v) => focus[window] = v,
+      onVisibility: (v) => visibility[window] = v,
+      onSize: (size, _) => updates.add(size),
+    );
+  }
 }
 
 void main() {
@@ -70,6 +88,24 @@ void main() {
     );
     await t.pumpAndSettle();
   }
+
+  testWidgets('a launch that says why it failed shows why, and Retry '
+      'tries again', (t) async {
+    apps.failWith = const _Full();
+    await start(t);
+
+    controller.open(files);
+    await t.pumpAndSettle();
+
+    expect(find.text('Pixel can\'t send more apps at once'), findsOne);
+    expect(find.text('Close one of its windows to open Maps.'), findsOne);
+
+    apps.failWith = null;
+    await t.tap(find.text('Retry'));
+    await t.pumpAndSettle();
+    expect(find.text('Pixel can\'t send more apps at once'), findsNothing);
+    expect(find.textContaining('Content'), findsOne);
+  });
 
   Future<void> tap(WidgetTester t, Finder finder) async {
     await t.tap(finder);

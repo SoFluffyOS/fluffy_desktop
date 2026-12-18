@@ -62,6 +62,17 @@ class ResourceUnavailable implements Exception {
   final Access access;
 }
 
+/// A launch that failed for a reason the host can put in the person's
+/// words, such as a phone that can't send one more app. The window shows
+/// [title] and [detail] in place of a plain "couldn't open", with Retry.
+/// Look the words up when they are read, so they follow the language.
+abstract interface class ExplainedFailure implements Exception {
+  String get title;
+
+  /// What to do about it; null when the title says enough.
+  String? get detail;
+}
+
 /// The host owns persistence. An in-memory store is sufficient for a session.
 abstract interface class LayoutStore {
   String? read();

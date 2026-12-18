@@ -715,6 +715,7 @@ class _Pending extends StatelessWidget {
       );
     }
     final (label, icon) = switch (error) {
+      ExplainedFailure(:final title) => (title, LucideIcons.circleAlert),
       ResourceUnavailable(access: Access.denied) => (
         desktopL10n().windowAccessDenied,
         LucideIcons.lock,
@@ -733,6 +734,17 @@ class _Pending extends StatelessWidget {
             Icon(icon, size: 24, color: context.palette.secondaryText),
             const SizedBox(height: 10),
             Text(label, textAlign: TextAlign.center),
+            if (error case ExplainedFailure(:final detail?)) ...[
+              const SizedBox(height: 4),
+              Text(
+                detail,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.palette.secondaryText,
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             Button(
               variant: ButtonVariant.ghost,
