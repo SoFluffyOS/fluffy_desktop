@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// The workspace root, where the packages sit side by side.
 final _root = Directory('../..');
 
-/// The languages Ferret ships beyond the desktop's, which the packages its
-/// desktop mode uses carry too.
+/// The languages Ferret ships beyond the desktop's, which the packages
+/// Ferret uses carry too.
 const _ferret = {
   'de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'nl', //
   'pl', 'pt', 'ru', 'th', 'tr', 'uk', 'zh', 'zh_Hant',
@@ -43,6 +43,7 @@ void main() {
         more: {
           'packages/fluffy_design/lib/l10n/arb': _ferret,
           'packages/fluffy_shell/lib/l10n/arb': _ferret,
+          'packages/fluffy_desktop/lib/l10n/arb': _ferret,
         },
       ),
       isEmpty,

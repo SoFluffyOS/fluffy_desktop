@@ -11,4 +11,4 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🗂️ A file manager with tabs, several sources in one window, copy and move across them, conflicts, trash and undo, and a local disk source in `fluffy_local_files`.
 - ⌨️ On a Mac, Option + Space opens the launcher, Option + Tab cycles windows and Control + Option + N opens notifications.
 - 👆 Phone layouts, touch targets, keyboard paths and screen reader labels.
-- 🌐 English and Vietnamese everywhere; 16 more languages in the shell and the shared controls.
+- 🌐 English and Vietnamese everywhere, and 16 more languages a host can show the whole desktop in.

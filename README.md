@@ -27,7 +27,7 @@ Your app wants a desktop: a phone that drives a monitor, a remote device shown o
 - ⚙️ **Settings people can change.** Theme, accent, wallpaper, glass, corner radius and spacing, the dock's edge, size and behaviour, and every shortcut, with profiles and conflict checks.
 - 🗂️ **A file manager.** Tabs, several sources in one window, copy and move across them, conflicts, trash and undo. The local disk comes built in; any other storage is one class away.
 - 👆 **Mouse, keyboard and touch.** Phone layouts, 40-point touch targets, keyboard paths through every menu, and screen reader labels.
-- 🌐 **Translated.** Every string comes from a catalog. The whole desktop speaks English and Vietnamese; the dock, launcher, switcher and notifications also speak 16 more languages.
+- 🌐 **Translated.** Every string comes from a catalog. The desktop speaks English and Vietnamese, and 16 more languages when its host asks for them, as Ferret does.
 - 🧩 **Use only what you need.** Take the whole desktop, or only the dock, launcher, switcher and notification panel for a host that has windows of its own.
 
 No Material or Cupertino: it's built on Flutter's widgets and [sofluffy_ui](https://github.com/SoFluffyOS/sofluffy_ui).
