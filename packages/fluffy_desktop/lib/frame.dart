@@ -605,14 +605,14 @@ class _Caption extends StatelessWidget {
                     ),
                     if (!compact) ...[
                       control(
-                        desktopL10n().windowMinimize,
+                        shellL10n().windowMinimize,
                         LucideIcons.minus,
                         () => shell.controller.minimize(window.id),
                       ),
                       if (grows)
                         control(
                           full
-                              ? desktopL10n().windowRestore
+                              ? shellL10n().windowRestore
                               : desktopL10n().windowMaximize,
                           full ? LucideIcons.copy : LucideIcons.square,
                           expand,

@@ -159,4 +159,47 @@ class ShellLocalizationsVi extends ShellLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get appLaunch => 'Mở';
+
+  @override
+  String appOpenNamed(String app) {
+    return 'Mở $app';
+  }
+
+  @override
+  String windowNumbered(String app, int number) {
+    return '$app · $number';
+  }
+
+  @override
+  String get windowActivate => 'Chuyển đến';
+
+  @override
+  String get windowRestore => 'Khôi phục';
+
+  @override
+  String get windowMinimize => 'Thu nhỏ';
+
+  @override
+  String get dockLauncher => 'Trình khởi chạy';
+
+  @override
+  String get dockHide => 'Ẩn dock';
+
+  @override
+  String notificationsNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thông báo, $count mới',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batteryLabel(int level, String state) {
+    return 'Pin $level%, $state';
+  }
 }

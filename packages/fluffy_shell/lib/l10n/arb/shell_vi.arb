@@ -38,5 +38,15 @@
   "launcherAllApps": "Tất cả ứng dụng",
   "launcherResults": "Kết quả tìm kiếm",
   "launcherKeys": "Enter để mở   ·   Esc để đóng",
-  "launcherAppCount": "{count, plural, other{{count} ứng dụng}}"
+  "launcherAppCount": "{count, plural, other{{count} ứng dụng}}",
+  "appLaunch": "Mở",
+  "appOpenNamed": "Mở {app}",
+  "windowNumbered": "{app} · {number}",
+  "windowActivate": "Chuyển đến",
+  "windowRestore": "Khôi phục",
+  "windowMinimize": "Thu nhỏ",
+  "dockLauncher": "Trình khởi chạy",
+  "dockHide": "Ẩn dock",
+  "notificationsNew": "{count, plural, other{Thông báo, {count} mới}}",
+  "batteryLabel": "Pin {level}%, {state}"
 }

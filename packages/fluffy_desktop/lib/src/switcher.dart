@@ -56,10 +56,7 @@ class _Switcher extends StatelessWidget {
             SwitcherItem(
               id: window.id,
               label: window.app.multiple
-                  ? desktopL10n().windowNumbered(
-                      window.app.title,
-                      window.number,
-                    )
+                  ? shellL10n().windowNumbered(window.app.title, window.number)
                   : window.app.title,
               icon: (size) => shell.icon(window.app.id, size),
             ),

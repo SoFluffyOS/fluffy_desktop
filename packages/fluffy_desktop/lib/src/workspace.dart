@@ -40,8 +40,9 @@ class _Workspace extends StatelessWidget {
           final edge = prefs.dockEdge;
           final vertical = edge.vertical;
           final depth = vertical ? box.maxWidth : box.maxHeight;
-          final metrics = _DockMetrics.of(
-            prefs,
+          final metrics = DockMetrics.sized(
+            size: prefs.dockSize,
+            dockedSize: prefs.dockedSize,
             compact: (vertical ? box.maxHeight : box.maxWidth) < 530,
             touch: context.fluffyDensity != FluffyDensity.pointer,
           );
@@ -87,8 +88,8 @@ class _Workspace extends StatelessWidget {
                   bottom: 0,
                   width: vertical ? floating : null,
                   height: vertical ? null : floating,
-                  child: _DockHost(
-                    shell: shell,
+                  child: _dock(
+                    shell,
                     docked: mode == _DockMode.docked,
                     metrics: metrics,
                     edge: edge,

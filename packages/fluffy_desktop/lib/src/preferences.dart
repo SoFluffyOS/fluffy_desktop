@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_l10n/fluffy_l10n.dart';
+import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show BoxFit;
@@ -32,30 +33,20 @@ enum DockBehavior {
   };
 }
 
-/// The screen edge the dock sits on.
-enum DockEdge {
-  bottom,
-  left,
-  right;
-
+/// The screen edge's name in Settings.
+extension DockEdgeLabel on DockEdge {
   String get label => switch (this) {
-    bottom => desktopL10n().prefsEdgeBottom,
-    left => desktopL10n().prefsEdgeLeft,
-    right => desktopL10n().prefsEdgeRight,
+    DockEdge.bottom => desktopL10n().prefsEdgeBottom,
+    DockEdge.left => desktopL10n().prefsEdgeLeft,
+    DockEdge.right => desktopL10n().prefsEdgeRight,
   };
-
-  /// Whether the dock runs down the side of the screen.
-  bool get vertical => this != bottom;
 }
 
-/// How long the strip is while the dock is attached to its edge.
-enum DockedStyle {
-  fit,
-  full;
-
+/// The strip's length's name in Settings.
+extension DockedStyleLabel on DockedStyle {
   String get label => switch (this) {
-    fit => desktopL10n().prefsDockedFit,
-    full => desktopL10n().prefsDockedFull,
+    DockedStyle.fit => desktopL10n().prefsDockedFit,
+    DockedStyle.full => desktopL10n().prefsDockedFull,
   };
 }
 

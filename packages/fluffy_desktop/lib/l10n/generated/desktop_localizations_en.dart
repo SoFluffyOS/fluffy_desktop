@@ -10,23 +10,10 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   DesktopLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appLaunch => 'Launch';
-
-  @override
   String get appOpen => 'Open';
 
   @override
-  String appOpenNamed(String app) {
-    return 'Open $app';
-  }
-
-  @override
   String get appOpenNewWindow => 'Open new window';
-
-  @override
-  String windowNumbered(String app, int number) {
-    return '$app · $number';
-  }
 
   @override
   String windowNumberedLong(String app, int number) {
@@ -37,15 +24,6 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String windowTitled(String app, String title) {
     return '$app — $title';
   }
-
-  @override
-  String get windowActivate => 'Activate';
-
-  @override
-  String get windowRestore => 'Restore';
-
-  @override
-  String get windowMinimize => 'Minimize';
 
   @override
   String get windowMaximize => 'Maximize';
@@ -98,12 +76,6 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get snapBottomRight => 'Bottom right';
 
   @override
-  String get dockLauncher => 'Launcher';
-
-  @override
-  String get dockHide => 'Hide dock';
-
-  @override
   String get dockShow => 'Show dock';
 
   @override
@@ -111,22 +83,6 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
 
   @override
   String get dockUnpin => 'Unpin from dock';
-
-  @override
-  String notificationsNew(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Notifications, $count new',
-      one: 'Notifications, 1 new',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String batteryLabel(int level, String state) {
-    return 'Battery $level %, $state';
-  }
 
   @override
   String get launcherShow => 'Show launcher';

@@ -98,35 +98,17 @@ abstract class DesktopLocalizations {
     Locale('vi'),
   ];
 
-  /// Screen reader hint on a dock icon whose app has no window
-  ///
-  /// In en, this message translates to:
-  /// **'Launch'**
-  String get appLaunch;
-
   /// Menu item: open the app (verb)
   ///
   /// In en, this message translates to:
   /// **'Open'**
   String get appOpen;
 
-  /// Screen reader name of a dock icon for an app with no window
-  ///
-  /// In en, this message translates to:
-  /// **'Open {app}'**
-  String appOpenNamed(String app);
-
   /// No description provided for @appOpenNewWindow.
   ///
   /// In en, this message translates to:
   /// **'Open new window'**
   String get appOpenNewWindow;
-
-  /// An app and the number of one of its windows, when it has several
-  ///
-  /// In en, this message translates to:
-  /// **'{app} · {number}'**
-  String windowNumbered(String app, int number);
 
   /// The window switcher names one of an app's several windows
   ///
@@ -139,24 +121,6 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'{app} — {title}'**
   String windowTitled(String app, String title);
-
-  /// Screen reader hint: bring this window to the front
-  ///
-  /// In en, this message translates to:
-  /// **'Activate'**
-  String get windowActivate;
-
-  /// Bring a minimized or maximized window back to its size
-  ///
-  /// In en, this message translates to:
-  /// **'Restore'**
-  String get windowRestore;
-
-  /// No description provided for @windowMinimize.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimize'**
-  String get windowMinimize;
 
   /// No description provided for @windowMaximize.
   ///
@@ -254,18 +218,6 @@ abstract class DesktopLocalizations {
   /// **'Bottom right'**
   String get snapBottomRight;
 
-  /// Tooltip of the dock button that opens the list of apps
-  ///
-  /// In en, this message translates to:
-  /// **'Launcher'**
-  String get dockLauncher;
-
-  /// No description provided for @dockHide.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide dock'**
-  String get dockHide;
-
   /// No description provided for @dockShow.
   ///
   /// In en, this message translates to:
@@ -283,18 +235,6 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'Unpin from dock'**
   String get dockUnpin;
-
-  /// Name of the dock's bell with unread notifications
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}'**
-  String notificationsNew(int count);
-
-  /// For screen readers: charge, then what the battery is doing, such as charging
-  ///
-  /// In en, this message translates to:
-  /// **'Battery {level} %, {state}'**
-  String batteryLabel(int level, String state);
 
   /// No description provided for @launcherShow.
   ///

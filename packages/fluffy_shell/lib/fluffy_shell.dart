@@ -5,6 +5,7 @@ library;
 export 'l10n/generated/shell_localizations.dart';
 
 export 'src/app_launcher.dart';
+export 'src/dock.dart';
 export 'src/l10n.dart';
 export 'src/labels.dart';
 export 'src/notification_panel.dart';

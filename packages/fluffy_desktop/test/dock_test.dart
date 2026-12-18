@@ -179,7 +179,7 @@ void main() {
       final second = controller.open(notes)!;
       await start(t);
       Size mark(WindowId id) {
-        final icon = find.byKey(ObjectKey(controller.getWindow(id)));
+        final icon = find.byKey(ValueKey<WindowId>(id));
         final box = find.descendant(
           of: icon,
           matching: find.byType(AnimatedContainer),

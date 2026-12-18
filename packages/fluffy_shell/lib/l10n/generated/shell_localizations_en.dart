@@ -163,4 +163,48 @@ class ShellLocalizationsEn extends ShellLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get appLaunch => 'Launch';
+
+  @override
+  String appOpenNamed(String app) {
+    return 'Open $app';
+  }
+
+  @override
+  String windowNumbered(String app, int number) {
+    return '$app · $number';
+  }
+
+  @override
+  String get windowActivate => 'Activate';
+
+  @override
+  String get windowRestore => 'Restore';
+
+  @override
+  String get windowMinimize => 'Minimize';
+
+  @override
+  String get dockLauncher => 'Launcher';
+
+  @override
+  String get dockHide => 'Hide dock';
+
+  @override
+  String notificationsNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notifications, $count new',
+      one: 'Notifications, 1 new',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String batteryLabel(int level, String state) {
+    return 'Battery $level %, $state';
+  }
 }

@@ -147,13 +147,13 @@ void _windowMenu(
       ],
       if (window.minimized || window.placement != Placement.floating)
         action(
-          desktopL10n().windowRestore,
+          shellL10n().windowRestore,
           LucideIcons.copy,
           DesktopCommand.restore,
         ),
       if (!window.minimized)
         action(
-          desktopL10n().windowMinimize,
+          shellL10n().windowMinimize,
           LucideIcons.minus,
           DesktopCommand.minimize,
         ),
@@ -310,7 +310,7 @@ Widget _launcherPanel(BuildContext context, _DesktopState shell) {
               LauncherWindow(
                 id: window.id,
                 app: window.app,
-                label: desktopL10n().windowNumbered(
+                label: shellL10n().windowNumbered(
                   window.app.title,
                   window.number,
                 ),

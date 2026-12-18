@@ -322,6 +322,66 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 app} other{{count} apps}}'**
   String launcherAppCount(int count);
+
+  /// Screen reader hint on a dock icon whose app has no window
+  ///
+  /// In en, this message translates to:
+  /// **'Launch'**
+  String get appLaunch;
+
+  /// Screen reader name of a dock icon for an app with no window
+  ///
+  /// In en, this message translates to:
+  /// **'Open {app}'**
+  String appOpenNamed(String app);
+
+  /// An app and the number of one of its windows, when it has several
+  ///
+  /// In en, this message translates to:
+  /// **'{app} · {number}'**
+  String windowNumbered(String app, int number);
+
+  /// Screen reader hint: bring this window to the front
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get windowActivate;
+
+  /// Bring a minimized or maximized window back to its size
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get windowRestore;
+
+  /// No description provided for @windowMinimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get windowMinimize;
+
+  /// Tooltip of the dock button that opens the list of apps
+  ///
+  /// In en, this message translates to:
+  /// **'Launcher'**
+  String get dockLauncher;
+
+  /// No description provided for @dockHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide dock'**
+  String get dockHide;
+
+  /// Name of the dock's bell with unread notifications
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}'**
+  String notificationsNew(int count);
+
+  /// For screen readers: charge, then what the battery is doing, such as charging
+  ///
+  /// In en, this message translates to:
+  /// **'Battery {level} %, {state}'**
+  String batteryLabel(int level, String state);
 }
 
 class _ShellLocalizationsDelegate

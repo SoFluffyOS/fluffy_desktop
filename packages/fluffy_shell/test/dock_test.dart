@@ -1,0 +1,138 @@
+import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
+import 'package:fluffy_shell/fluffy_shell.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+void main() {
+  const mail = Application(AppId('mail'), 'Mail');
+  const maps = Application(AppId('maps'), 'Maps');
+  const chat = Application(AppId('chat'), 'Chat');
+
+  late MemoryNotifications notifications;
+  setUp(() => notifications = MemoryNotifications());
+  tearDown(() => notifications.dispose());
+
+  /// A host without a window manager, as Ferret shows Android's tasks: the
+  /// task id is the window id.
+  Future<({List<DockEntry<int>> pressed, List<Rect> bounds, List<int> hides})>
+  show(WidgetTester t, {bool docked = false, VoidCallback? onLauncher}) async {
+    final pressed = <DockEntry<int>>[];
+    final bounds = <Rect>[];
+    final hides = <int>[];
+    final screen = GlobalKey();
+    await t.pumpWidget(
+      DesktopApp(
+        localizationsDelegates: shellLocalizationsDelegates,
+        home: Stack(
+          key: screen,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 100,
+              child: Dock<int>(
+                pinned: const [
+                  DockEntry(app: mail),
+                  DockEntry(app: maps, window: 7, active: true),
+                ],
+                running: const [
+                  DockEntry(app: chat, window: 8, number: 1, multiple: true),
+                  DockEntry(app: chat, window: 9, number: 2, multiple: true),
+                ],
+                appIcon: (app, size) => SizedBox.square(
+                  key: ValueKey('icon ${app.value}'),
+                  dimension: size,
+                ),
+                onPress: pressed.add,
+                metrics: DockMetrics.sized(
+                  size: 48,
+                  dockedSize: 24,
+                  compact: false,
+                  touch: false,
+                ),
+                edge: DockEdge.bottom,
+                docked: docked,
+                onLauncher: onLauncher,
+                notifications: notifications,
+                onNotifications: () {},
+                showClock: false,
+                status: (button) => [
+                  SizedBox.square(
+                    key: const ValueKey('status'),
+                    dimension: button.size,
+                  ),
+                ],
+                onHide: () => hides.add(1),
+                measureIn: screen,
+                onFloatingBounds: bounds.add,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    return (pressed: pressed, bounds: bounds, hides: hides);
+  }
+
+  testWidgets('shows the host\'s pinned apps and open windows, and tells '
+      'the host what was pressed', (t) async {
+    final (:pressed, :bounds, :hides) = await show(t);
+    expect(find.byKey(const ValueKey('icon mail')), findsOneWidget);
+    expect(find.byKey(const ValueKey('icon chat')), findsNWidgets(2));
+    expect(
+      t.getSize(find.byKey(const ValueKey('icon maps'))),
+      const Size(48, 48),
+    );
+    // Two windows of one app are numbered.
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(findTooltipText('Open Mail'), findsOneWidget);
+    expect(findTooltipText('Chat · 2'), findsOneWidget);
+
+    await t.tap(
+      find.ancestor(
+        of: find.byKey(const ValueKey('icon maps')),
+        matching: find.byType(DesktopButton),
+      ),
+    );
+    expect(pressed.single.window, 7);
+
+    // Status buttons take the dock's size: a floating dock's chip less 8.
+    expect(t.getSize(find.byKey(const ValueKey('status'))), const Size(48, 48));
+    expect(findTooltipText('Hide dock'), findsWidgets);
+    expect(bounds, isNotEmpty);
+    expect(bounds.last.bottom, closeTo(600 - DockMetrics.margin, .5));
+  });
+
+  testWidgets('the launcher button and the bell show when the host gives '
+      'them', (t) async {
+    await show(t);
+    expect(findTooltipText('Launcher'), findsNothing);
+    var opened = 0;
+    await show(t, onLauncher: () => opened++);
+    await t.tap(findTooltipText('Launcher').first);
+    expect(opened, 1);
+    notifications.post(
+      DesktopNotification(
+        id: const NotificationId('1'),
+        app: chat.id,
+        time: DateTime.now(),
+        lines: const [(title: 'Linh', body: 'Hi')],
+      ),
+    );
+    await t.pump();
+    expect(find.text('1'), findsNWidgets(2), reason: 'a window and the badge');
+  });
+}
+
+/// A tooltip with [message], drawn by the kit.
+Finder findTooltipText(String message) => find.byWidgetPredicate(
+  (widget) =>
+      (widget is FluffyTooltip && widget.message == message) ||
+      (widget is DesktopButton && widget.tooltip == message) ||
+      (widget is DesktopIconButton && widget.label == message),
+);

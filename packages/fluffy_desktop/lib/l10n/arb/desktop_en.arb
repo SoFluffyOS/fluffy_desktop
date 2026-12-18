@@ -1,36 +1,10 @@
 {
   "@@locale": "en",
-  "appLaunch": "Launch",
-  "@appLaunch": {
-    "description": "Screen reader hint on a dock icon whose app has no window"
-  },
   "appOpen": "Open",
   "@appOpen": {
     "description": "Menu item: open the app (verb)"
   },
-  "appOpenNamed": "Open {app}",
-  "@appOpenNamed": {
-    "description": "Screen reader name of a dock icon for an app with no window",
-    "placeholders": {
-      "app": {
-        "type": "String",
-        "example": "Notes"
-      }
-    }
-  },
   "appOpenNewWindow": "Open new window",
-  "windowNumbered": "{app} · {number}",
-  "@windowNumbered": {
-    "description": "An app and the number of one of its windows, when it has several",
-    "placeholders": {
-      "app": {
-        "type": "String"
-      },
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "windowNumberedLong": "{app} · Window {number}",
   "@windowNumberedLong": {
     "description": "The window switcher names one of an app's several windows",
@@ -55,15 +29,6 @@
       }
     }
   },
-  "windowActivate": "Activate",
-  "@windowActivate": {
-    "description": "Screen reader hint: bring this window to the front"
-  },
-  "windowRestore": "Restore",
-  "@windowRestore": {
-    "description": "Bring a minimized or maximized window back to its size"
-  },
-  "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowClose": "Close",
   "@windowClose": {
@@ -110,36 +75,9 @@
   "@snapBottomRight": {
     "description": "Where a dragged window will snap"
   },
-  "dockLauncher": "Launcher",
-  "@dockLauncher": {
-    "description": "Tooltip of the dock button that opens the list of apps"
-  },
-  "dockHide": "Hide dock",
   "dockShow": "Show dock",
   "dockPin": "Pin to dock",
   "dockUnpin": "Unpin from dock",
-  "notificationsNew": "{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}",
-  "@notificationsNew": {
-    "description": "Name of the dock's bell with unread notifications",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "batteryLabel": "Battery {level} %, {state}",
-  "@batteryLabel": {
-    "description": "For screen readers: charge, then what the battery is doing, such as charging",
-    "placeholders": {
-      "level": {
-        "type": "int"
-      },
-      "state": {
-        "type": "String",
-        "example": "Charging"
-      }
-    }
-  },
   "launcherShow": "Show launcher",
   "launcherClose": "Close launcher",
   "switcherKeys": "Release to switch   ·   Esc to cancel",

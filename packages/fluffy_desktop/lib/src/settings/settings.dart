@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';

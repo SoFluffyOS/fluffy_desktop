@@ -49,3 +49,5 @@ One piece per change, each with its tests moved and passing, and `fluffy_desktop
 2. The notification panel, with `NotificationProvider`.
 3. The launcher.
 4. The dock, the largest: its lane, magnify and menus. Hiding when a window covers it stays in `fluffy_desktop`, which tells the dock through a flag, as Ferret will when an app fills the screen.
+
+All four now live in `fluffy_shell`. `fluffy_desktop` keeps thin adapters: `_dock` in `dock.dart`, `_launcherPanel` in `menus.dart`, the switcher in `switcher.dart`, and the panel in `workspace.dart`. Each has a test in `fluffy_shell` that uses it with plain data and no window manager.

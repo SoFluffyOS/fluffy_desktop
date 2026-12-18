@@ -10,23 +10,10 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   DesktopLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appLaunch => 'Mở';
-
-  @override
   String get appOpen => 'Mở';
 
   @override
-  String appOpenNamed(String app) {
-    return 'Mở $app';
-  }
-
-  @override
   String get appOpenNewWindow => 'Mở cửa sổ mới';
-
-  @override
-  String windowNumbered(String app, int number) {
-    return '$app · $number';
-  }
 
   @override
   String windowNumberedLong(String app, int number) {
@@ -37,15 +24,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String windowTitled(String app, String title) {
     return '$app — $title';
   }
-
-  @override
-  String get windowActivate => 'Chuyển đến';
-
-  @override
-  String get windowRestore => 'Khôi phục';
-
-  @override
-  String get windowMinimize => 'Thu nhỏ';
 
   @override
   String get windowMaximize => 'Phóng to';
@@ -98,12 +76,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get snapBottomRight => 'Góc dưới bên phải';
 
   @override
-  String get dockLauncher => 'Trình khởi chạy';
-
-  @override
-  String get dockHide => 'Ẩn dock';
-
-  @override
   String get dockShow => 'Hiện dock';
 
   @override
@@ -111,21 +83,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
 
   @override
   String get dockUnpin => 'Bỏ ghim khỏi dock';
-
-  @override
-  String notificationsNew(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Thông báo, $count mới',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String batteryLabel(int level, String state) {
-    return 'Pin $level%, $state';
-  }
 
   @override
   String get launcherShow => 'Mở trình khởi chạy';
