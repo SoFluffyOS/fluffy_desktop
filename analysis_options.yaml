@@ -5,3 +5,5 @@ analyzer:
     # The design kit and the file tree are submodules with their own checks.
     - packages/sofluffy_ui/**
     - packages/fluffy_file_tree/**
+    # Written by flutter gen-l10n from the ARB files.
+    - '**/l10n/generated/**'

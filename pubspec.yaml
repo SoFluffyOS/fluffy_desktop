@@ -4,6 +4,7 @@ environment:
   sdk: ^3.14.0
 workspace:
   - packages/fluffy_desktop_core
+  - packages/fluffy_l10n
   - packages/fluffy_local_files
   - packages/fluffy_design
   - packages/fluffy_window_manager

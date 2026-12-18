@@ -20,7 +20,7 @@ try {
         }
     }
     # The workspace's own packages. The submodules have their own checks.
-    $owned = 'fluffy_desktop_core', 'fluffy_local_files', 'fluffy_design', 'fluffy_window_manager', 'fluffy_desktop'
+    $owned = 'fluffy_desktop_core', 'fluffy_l10n', 'fluffy_local_files', 'fluffy_design', 'fluffy_window_manager', 'fluffy_desktop'
     # Check owned sources only. Build folders can contain links to the SDK cache.
     $sources = @($owned | ForEach-Object { "packages/$_/lib"; "packages/$_/test" }) + @('examples/playground/lib', 'examples/playground/test')
     $files = @(Get-Item -Path (@('pubspec.yaml', 'examples/playground/pubspec.yaml') + ($owned | ForEach-Object { "packages/$_/pubspec.yaml" })))
@@ -34,11 +34,12 @@ try {
     $resolve = @('pub', 'get', '--enforce-lockfile')
     if ($Offline) { $resolve += '--offline' }
     Invoke-DesktopCheck flutter $resolve
-    Invoke-DesktopCheck dart @('format', '--output=none', '--set-exit-if-changed', 'packages/fluffy_desktop_core', 'packages/fluffy_local_files', 'packages/fluffy_design', 'packages/fluffy_window_manager', 'packages/fluffy_desktop', 'examples/playground/lib', 'examples/playground/test')
+    Invoke-DesktopCheck dart @('format', '--output=none', '--set-exit-if-changed', 'packages/fluffy_desktop_core', 'packages/fluffy_l10n', 'packages/fluffy_local_files', 'packages/fluffy_design', 'packages/fluffy_window_manager', 'packages/fluffy_desktop', 'examples/playground/lib', 'examples/playground/test')
     Invoke-DesktopCheck dart @('analyze', '--fatal-infos')
 
     $members = @(
         'packages/fluffy_desktop_core'
+        'packages/fluffy_l10n'
         'packages/fluffy_local_files'
         'packages/fluffy_design'
         'packages/fluffy_window_manager'
