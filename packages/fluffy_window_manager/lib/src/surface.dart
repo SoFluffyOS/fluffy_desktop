@@ -60,6 +60,13 @@ class WindowSurface {
   /// application title alone describes the window.
   final ValueNotifier<String> title = ValueNotifier('');
 
+  /// Buttons [content] adds to its window's title bar, before the
+  /// window's own, as a program's keyboard switch. A narrow window leaves
+  /// them out.
+  final ValueNotifier<List<CaptionButton>> captionButtons = ValueNotifier(
+    const [],
+  );
+
   /// The surface whose content contains [context], if any.
   static WindowSurface? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<WindowSurfaceScope>()?.surface;
@@ -153,6 +160,26 @@ class WindowSurface {
       notifyHost('releasing a surface', release);
     }
   }
+}
+
+/// A button a window's content puts in its title bar.
+@immutable
+class CaptionButton {
+  const CaptionButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.selected = false,
+  });
+
+  final IconData icon;
+
+  /// Its name, in the language on screen when it shows.
+  final String Function() label;
+  final VoidCallback onPressed;
+
+  /// Whether what it switches is on: the button shows as pressed.
+  final bool selected;
 }
 
 /// What a window's content can do to the window, as the title bar would:

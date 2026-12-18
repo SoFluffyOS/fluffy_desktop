@@ -210,4 +210,36 @@ void main() {
     expect(find.text('Minimize'), findsOneWidget);
     expect(find.text('Maximize'), findsOneWidget);
   });
+
+  testWidgets('content adds buttons to its title bar, before the window\'s '
+      'own, and takes them away', (t) async {
+    await start(t);
+    final surface = programs.surface!..frameless.value = false;
+    var pressed = 0;
+    surface.captionButtons.value = [
+      CaptionButton(
+        icon: const IconData(0x41),
+        label: () => 'Keyboard',
+        onPressed: () => pressed++,
+        selected: true,
+      ),
+    ];
+    await t.pumpAndSettle();
+    expect(findTooltip('Keyboard'), findsOneWidget);
+    expect(
+      t.getTopLeft(findTooltip('Keyboard')).dx,
+      lessThan(t.getTopLeft(findTooltip('Window menu')).dx),
+    );
+    expect(
+      t.getSize(findTooltip('Keyboard')),
+      t.getSize(findTooltip('Window menu')),
+      reason: 'the same size as the window\'s own',
+    );
+    await t.tap(findTooltip('Keyboard'));
+    expect(pressed, 1);
+
+    surface.captionButtons.value = const [];
+    await t.pumpAndSettle();
+    expect(findTooltip('Keyboard'), findsNothing);
+  });
 }

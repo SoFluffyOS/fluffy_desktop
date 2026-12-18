@@ -555,6 +555,28 @@ class _Caption extends StatelessWidget {
               ),
             ),
           ),
+          if (window.surface case final surface? when !compact)
+            ValueListenableBuilder(
+              valueListenable: surface.captionButtons,
+              builder: (context, extra, _) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final button in extra)
+                    DesktopIconButton(
+                      label: button.label(),
+                      icon: button.icon,
+                      onPressed: button.onPressed,
+                      size: buttonSize,
+                      iconSize: touch ? 18 : 16,
+                      radius: 8,
+                      color: button.selected
+                          ? palette.onSurface
+                          : palette.secondaryText,
+                      background: button.selected ? palette.selected : null,
+                    ),
+                ],
+              ),
+            ),
           SizedBox(
             width: math.min(width, buttonSize * buttons + 8),
             child: FittedBox(
