@@ -10,5 +10,6 @@ extension DesignL10nContext on BuildContext {
 
 /// fluffy_design's strings in the language on screen, for code outside a
 /// widget, such as an enum's label.
-DesignLocalizations designL10n() =>
-    lookupDesignLocalizations(FluffyL10n.current);
+DesignLocalizations designL10n() => lookupDesignLocalizations(
+  FluffyL10n.pick(DesignLocalizations.delegate.isSupported),
+);

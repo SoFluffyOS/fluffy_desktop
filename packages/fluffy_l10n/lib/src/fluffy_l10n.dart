@@ -60,12 +60,26 @@ abstract final class FluffyL10n {
   /// number formats for it.
   static const LocalizationsDelegate<FluffyLocale> delegate = _Delegate();
 
-  /// [delegate] for any locale: in a language the desktop doesn't ship, it
-  /// loads English. A host in another language then shows the desktop's
+  /// [delegate] for any locale: in its own language when its catalog has
+  /// it, else in the language the desktop shows, else English. A package
+  /// may have more languages than the desktop ships, as the shell has
+  /// Ferret's; a host in a language a catalog lacks shows that catalog's
   /// strings in English instead of failing to find them.
   static LocalizationsDelegate<T> fallback<T>(
     LocalizationsDelegate<T> delegate,
   ) => _Fallback(delegate);
+
+  /// The app's own locale, which may be a language the desktop doesn't
+  /// ship, such as German in Ferret. English until the app's
+  /// localizations load.
+  static Locale get app => _app;
+  static Locale _app = languages.first.locale;
+
+  /// The locale a catalog that [supports] some locales shows, for code
+  /// outside a widget: the app's own when the catalog has it, else
+  /// [current].
+  static Locale pick(bool Function(Locale locale) supports) =>
+      supports(_app) ? _app : _current;
 
   /// The shipped locale for [locale]: its language, or English.
   static Locale shipped(Locale locale) =>
@@ -106,8 +120,9 @@ class _Delegate extends LocalizationsDelegate<FluffyLocale> {
       _formatsLoaded = true;
     }
     final shown = FluffyL10n.shipped(locale);
-    if (shown != FluffyL10n._current) {
+    if (shown != FluffyL10n._current || locale != FluffyL10n._app) {
       FluffyL10n._current = shown;
+      FluffyL10n._app = locale;
       _rebuildEverything();
     }
     Intl.defaultLocale = locale.toLanguageTag();
@@ -146,7 +161,9 @@ class _Fallback<T> extends LocalizationsDelegate<T> {
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<T> load(Locale locale) => inner.load(FluffyL10n.shipped(locale));
+  Future<T> load(Locale locale) => inner.load(
+    inner.isSupported(locale) ? locale : FluffyL10n.shipped(locale),
+  );
 
   @override
   bool shouldReload(_Fallback<T> old) => inner.shouldReload(old.inner);

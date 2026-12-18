@@ -8,12 +8,16 @@ extension ShellL10nContext on BuildContext {
   /// screen for a host that hasn't registered [shellLocalizationsDelegates].
   ShellLocalizations get shellL10n =>
       Localizations.of<ShellLocalizations>(this, ShellLocalizations) ??
-      lookupShellLocalizations(FluffyL10n.current);
+      _lookup();
 }
 
 /// The shell's strings in the language on screen, for code outside a
-/// widget.
-ShellLocalizations shellL10n() => lookupShellLocalizations(FluffyL10n.current);
+/// widget. The shell has more languages than the desktop: Ferret's.
+ShellLocalizations shellL10n() => _lookup();
+
+ShellLocalizations _lookup() => lookupShellLocalizations(
+  FluffyL10n.pick(ShellLocalizations.delegate.isSupported),
+);
 
 /// The delegates a host registers for the shell's strings, in English for
 /// a language the shell doesn't ship.

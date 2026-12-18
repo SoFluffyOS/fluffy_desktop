@@ -64,12 +64,17 @@ List<String> typedEnglish(
 /// Problems in the ARB folders [folders] (paths relative to [root]), each
 /// holding one package's `<name>_<language>.arb` files:
 ///
-/// - a package that lacks one of [FluffyL10n.languages], or has another;
+/// - a package that lacks one of [FluffyL10n.languages], or has another
+///   than those or the [more] its folder may have;
 /// - a translation missing a key or a placeholder English has, keeping a
 ///   key English no longer has, or not saying who translated it
 ///   (`@@x-translation`);
 /// - a `count` placeholder outside a plural.
-List<String> arbProblems(Directory root, List<String> folders) {
+List<String> arbProblems(
+  Directory root,
+  List<String> folders, {
+  Map<String, Set<String>> more = const {},
+}) {
   final problems = <String>[];
   final wanted = {for (final language in FluffyL10n.languages) language.tag};
   for (final folder in folders) {
@@ -86,7 +91,7 @@ List<String> arbProblems(Directory root, List<String> folders) {
     for (final missing in wanted.difference(languages)) {
       problems.add('$folder: no $missing translation');
     }
-    for (final extra in languages.difference(wanted)) {
+    for (final extra in languages.difference({...wanted, ...?more[folder]})) {
       problems.add('$folder: $extra is not one of FluffyL10n.languages');
     }
     final englishFile = files['en'];
@@ -154,9 +159,12 @@ Set<String> _placeholders(Map<String, Object?> arb, String key) =>
 Map<String, Object?> _arb(File file) =>
     (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
 
+/// The language of `<catalog>_<language>.arb`, such as `vi`, or `zh_Hant`
+/// with a script.
 String _language(File file) {
   final name = file.uri.pathSegments.last.replaceAll('.arb', '');
-  return name.substring(name.lastIndexOf('_') + 1);
+  final tag = RegExp(r'_([a-z]{2,3}(?:_[A-Z][a-z]{3})?(?:_[A-Z]{2})?)$');
+  return tag.firstMatch(name)?.group(1) ?? name;
 }
 
 String _slashes(String path) => path.replaceAll(r'\', '/');

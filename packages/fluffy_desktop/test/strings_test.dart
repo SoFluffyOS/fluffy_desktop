@@ -6,6 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// The workspace root, where the packages sit side by side.
 final _root = Directory('../..');
 
+/// The languages Ferret ships beyond the desktop's, which the packages its
+/// desktop mode uses carry too.
+const _ferret = {
+  'de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'nl', //
+  'pl', 'pt', 'ru', 'th', 'tr', 'uk', 'zh', 'zh_Hant',
+};
+
 void main() {
   test('no English is typed into a widget', () {
     expect(
@@ -26,11 +33,18 @@ void main() {
 
   test('every translation has the keys and placeholders English has', () {
     expect(
-      arbProblems(_root, [
-        'packages/fluffy_design/lib/l10n/arb',
-        'packages/fluffy_shell/lib/l10n/arb',
-        'packages/fluffy_desktop/lib/l10n/arb',
-      ]),
+      arbProblems(
+        _root,
+        [
+          'packages/fluffy_design/lib/l10n/arb',
+          'packages/fluffy_shell/lib/l10n/arb',
+          'packages/fluffy_desktop/lib/l10n/arb',
+        ],
+        more: {
+          'packages/fluffy_design/lib/l10n/arb': _ferret,
+          'packages/fluffy_shell/lib/l10n/arb': _ferret,
+        },
+      ),
       isEmpty,
     );
   });

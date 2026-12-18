@@ -84,4 +84,4 @@ Every string comes from a catalog. The design is [docs/design/l10n.md](docs/desi
 - Lower packages (`fluffy_desktop_core`, `fluffy_window_manager`, `fluffy_local_files`) hold no text a person reads; their labels live in `fluffy_desktop/lib/src/labels.dart`.
 - Every count is an ICU plural. Add a `@key` description when a word could be a verb or a noun, and for every placeholder.
 - Dates, numbers and lists go through `intl` with `FluffyL10n.current`, and `FluffyL10n.join`.
-- A new key gets its Vietnamese translation in the same change, following Ferret's word list.
+- A new key gets its Vietnamese translation in the same change, following Ferret's word list. In `fluffy_shell` and `fluffy_design`, which Ferret uses in its 18 languages, it gets all of them: machine-assisted from Ferret's own wording is fine, and `@@x-translation` says so.

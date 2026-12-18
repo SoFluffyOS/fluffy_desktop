@@ -127,5 +127,29 @@ Widget d() => Text('Tiếng Việt');
 
       expect(arbProblems(root, ['arb']), ['arb: no vi translation']);
     });
+
+    test('a folder may have more languages than the desktop, when allowed, '
+        'and a script counts as part of the language', () {
+      const vi = '{"@@locale": "vi", "@@x-translation": "t", "open": "Mở"}';
+      write('arb/x_en.arb', '{"@@locale": "en", "open": "Open"}');
+      write('arb/x_vi.arb', vi);
+      write(
+        'arb/x_zh_Hant.arb',
+        '{"@@locale": "zh_Hant", "@@x-translation": "t", "open": "開啟"}',
+      );
+      expect(arbProblems(root, ['arb']), [
+        'arb: zh_Hant is not one of FluffyL10n.languages',
+      ]);
+      expect(
+        arbProblems(
+          root,
+          ['arb'],
+          more: {
+            'arb': {'zh_Hant'},
+          },
+        ),
+        isEmpty,
+      );
+    });
   });
 }
