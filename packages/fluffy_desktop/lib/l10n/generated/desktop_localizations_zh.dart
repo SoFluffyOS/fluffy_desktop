@@ -1403,10 +1403,19 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsModifiedKeyword => '已修改';
 
   @override
-  String get settingsDarkTheme => '深色主题';
+  String get settingsTheme => '主题';
 
   @override
-  String get settingsDarkThemeKeywords => '浅色 模式 颜色';
+  String get settingsThemeKeywords => '深色 浅色 模式 颜色 外观 自动 系统';
+
+  @override
+  String get prefsThemeAutomatic => '自动';
+
+  @override
+  String get prefsThemeLight => '浅色';
+
+  @override
+  String get prefsThemeDark => '深色';
 
   @override
   String get settingsAccentColor => '强调色';
@@ -3165,10 +3174,19 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
   String get settingsModifiedKeyword => '已修改';
 
   @override
-  String get settingsDarkTheme => '深色主題';
+  String get settingsTheme => '主題';
 
   @override
-  String get settingsDarkThemeKeywords => '淺色 模式 顏色';
+  String get settingsThemeKeywords => '深色 淺色 模式 顏色 外觀 自動 系統';
+
+  @override
+  String get prefsThemeAutomatic => '自動';
+
+  @override
+  String get prefsThemeLight => '淺色';
+
+  @override
+  String get prefsThemeDark => '深色';
 
   @override
   String get settingsAccentColor => '強調色';

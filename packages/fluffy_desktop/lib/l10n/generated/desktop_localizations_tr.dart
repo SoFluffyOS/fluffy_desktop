@@ -1414,10 +1414,20 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'değiştirildi';
 
   @override
-  String get settingsDarkTheme => 'Koyu tema';
+  String get settingsTheme => 'Tema';
 
   @override
-  String get settingsDarkThemeKeywords => 'açık mod renk';
+  String get settingsThemeKeywords =>
+      'koyu açık mod renk görünüm otomatik sistem';
+
+  @override
+  String get prefsThemeAutomatic => 'Otomatik';
+
+  @override
+  String get prefsThemeLight => 'Açık';
+
+  @override
+  String get prefsThemeDark => 'Koyu';
 
   @override
   String get settingsAccentColor => 'Vurgu rengi';

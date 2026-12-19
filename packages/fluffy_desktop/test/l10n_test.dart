@@ -121,10 +121,10 @@ void main() {
 
       await t.enterText(find.byType(EditableText).last, 'dark');
       await t.pumpAndSettle();
-      expect(find.text('Giao diện tối'), findsOneWidget);
+      expect(find.text('Chủ đề'), findsOneWidget);
       await t.enterText(find.byType(EditableText).last, 'tối');
       await t.pumpAndSettle();
-      expect(find.text('Giao diện tối'), findsOneWidget);
+      expect(find.text('Chủ đề'), findsOneWidget);
       prefs.language = 'system';
       await t.pumpAndSettle();
     },

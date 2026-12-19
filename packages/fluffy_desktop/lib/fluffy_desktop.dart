@@ -221,6 +221,25 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _activity();
   }
 
+  /// Whether the system's brightness has been read once.
+  bool _sawSystem = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // An automatic theme follows the system's, as the host passes it on.
+    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    if (!_sawSystem) {
+      _sawSystem = true;
+      preferences.systemIsDark(dark, quietly: true);
+      return;
+    }
+    // Everything that reads the preferences rebuilds, after this frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) preferences.systemIsDark(dark);
+    });
+  }
+
   @override
   void didUpdateWidget(FluffyDesktop oldWidget) {
     super.didUpdateWidget(oldWidget);

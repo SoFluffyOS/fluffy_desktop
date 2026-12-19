@@ -67,16 +67,16 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(findTooltip('Open Settings'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Dark theme'));
+    await t.tap(find.text('Light'));
     await t.pumpAndSettle();
     expect(
-      FluffyTheme.of(t.element(find.text('Dark theme'))).brightness,
+      FluffyTheme.of(t.element(find.text('Theme'))).brightness,
       Brightness.light,
     );
     await t.enterText(find.byType(EditableText).last, 'Next');
     await t.pumpAndSettle();
     expect(find.text('Next window'), findsOneWidget);
-    expect(find.text('Dark theme'), findsNothing);
+    expect(find.text('Theme'), findsNothing);
     await t.tap(find.text('Next window'));
     await t.pumpAndSettle();
     Future<void> chord(LogicalKeyboardKey key) async {

@@ -1422,10 +1422,20 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'diubah';
 
   @override
-  String get settingsDarkTheme => 'Tema gelap';
+  String get settingsTheme => 'Tema';
 
   @override
-  String get settingsDarkThemeKeywords => 'mode terang warna';
+  String get settingsThemeKeywords =>
+      'gelap terang mode warna tampilan otomatis sistem';
+
+  @override
+  String get prefsThemeAutomatic => 'Otomatis';
+
+  @override
+  String get prefsThemeLight => 'Terang';
+
+  @override
+  String get prefsThemeDark => 'Gelap';
 
   @override
   String get settingsAccentColor => 'Warna aksen';

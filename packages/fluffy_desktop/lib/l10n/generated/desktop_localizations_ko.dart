@@ -1403,10 +1403,19 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get settingsModifiedKeyword => '변경됨';
 
   @override
-  String get settingsDarkTheme => '어두운 테마';
+  String get settingsTheme => '테마';
 
   @override
-  String get settingsDarkThemeKeywords => '밝은 모드 색상';
+  String get settingsThemeKeywords => '다크 라이트 모드 색상 모양 자동 시스템';
+
+  @override
+  String get prefsThemeAutomatic => '자동';
+
+  @override
+  String get prefsThemeLight => '라이트';
+
+  @override
+  String get prefsThemeDark => '다크';
 
   @override
   String get settingsAccentColor => '강조 색상';

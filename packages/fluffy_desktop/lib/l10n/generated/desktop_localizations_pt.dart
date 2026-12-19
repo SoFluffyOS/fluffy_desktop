@@ -1420,10 +1420,20 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'modificado';
 
   @override
-  String get settingsDarkTheme => 'Tema escuro';
+  String get settingsTheme => 'Tema';
 
   @override
-  String get settingsDarkThemeKeywords => 'claro modo cor';
+  String get settingsThemeKeywords =>
+      'escuro claro modo cor aparência automático sistema';
+
+  @override
+  String get prefsThemeAutomatic => 'Automático';
+
+  @override
+  String get prefsThemeLight => 'Claro';
+
+  @override
+  String get prefsThemeDark => 'Escuro';
 
   @override
   String get settingsAccentColor => 'Cor de destaque';

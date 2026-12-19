@@ -123,6 +123,57 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  test('a theme is kept by name, and an older snapshot\'s dark switch '
+      'still counts', () {
+    prefs.theme = DesktopTheme.automatic;
+    final again = DesktopPreferences(snapshot: prefs.encode());
+    addTearDown(again.dispose);
+    expect(again.theme, DesktopTheme.automatic);
+    final older = DesktopPreferences(
+      theme: DesktopTheme.automatic,
+      snapshot: '{"version":1,"dark":false}',
+    );
+    addTearDown(older.dispose);
+    expect(older.theme, DesktopTheme.light);
+    expect(DesktopPreferences(dark: false).theme, DesktopTheme.light);
+  });
+
+  testWidgets('an automatic theme follows the system\'s, and a chosen one '
+      'stays', (t) async {
+    final automatic = DesktopPreferences(theme: DesktopTheme.automatic);
+    addTearDown(automatic.dispose);
+    Future<void> show(Brightness system) async {
+      await t.pumpWidget(
+        DesktopApp(
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: const Size(800, 600),
+              platformBrightness: system,
+            ),
+            child: FluffyDesktop(
+              controller: controller,
+              preferences: automatic,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    Brightness shown() =>
+        FluffyTheme.of(t.element(find.byType(DesktopLookScope))).brightness;
+    await show(Brightness.light);
+    expect(shown(), Brightness.light);
+    expect(automatic.dark, isFalse);
+    await show(Brightness.dark);
+    expect(shown(), Brightness.dark);
+    automatic.theme = DesktopTheme.light;
+    await t.pumpAndSettle();
+    expect(shown(), Brightness.light);
+    await show(Brightness.dark);
+    expect(shown(), Brightness.light, reason: 'the person chose light');
+  });
+
   test(
     'preferences keep a validated keymap, layout separate and hosts isolated',
     () {

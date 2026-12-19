@@ -147,7 +147,7 @@ void main() {
   ) async {
     desktop.open(docs);
     await mount(t);
-    await tap(t, find.text('Dark theme'));
+    await tap(t, find.text('Light'));
     await tap(t, findTooltip('Violet'));
     await tap(t, find.text('Shore'));
     await tap(t, find.text('Reduce motion'));
@@ -198,7 +198,7 @@ void main() {
       expect(find.text('Save layout'), findsOneWidget);
       expect(find.text('Next window'), findsOneWidget);
       await tap(t, findTooltip('Clear search'));
-      expect(find.text('Dark theme'), findsOneWidget);
+      expect(find.text('Theme'), findsOneWidget);
     },
   );
 
@@ -300,7 +300,7 @@ void main() {
 
     testWidgets('a page puts back its defaults after asking', (t) async {
       await mount(t);
-      await tap(t, find.text('Dark theme'));
+      await tap(t, find.text('Light'));
       await tap(t, find.text('16 px'));
       expect(prefs.cornerRadius, 16);
       await tap(t, find.text('Reset Appearance'));
@@ -557,7 +557,7 @@ void main() {
       find.bySemanticsLabel('Reset Accent color to default'),
       findsNothing,
     );
-    expect(find.bySemanticsLabel('Reset Dark theme to default'), findsNothing);
+    expect(find.bySemanticsLabel('Reset Theme to default'), findsNothing);
     await tap(t, findTooltip('Violet'));
     await tap(t, find.bySemanticsLabel('Reset Accent color to default'));
     expect(prefs.accent, DesktopAccent.mint);

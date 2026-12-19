@@ -1496,10 +1496,20 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'изменено';
 
   @override
-  String get settingsDarkTheme => 'Тёмная тема';
+  String get settingsTheme => 'Тема';
 
   @override
-  String get settingsDarkThemeKeywords => 'светлая режим цвет';
+  String get settingsThemeKeywords =>
+      'тёмная светлая режим цвет оформление автоматически система';
+
+  @override
+  String get prefsThemeAutomatic => 'Автоматически';
+
+  @override
+  String get prefsThemeLight => 'Светлая';
+
+  @override
+  String get prefsThemeDark => 'Тёмная';
 
   @override
   String get settingsAccentColor => 'Цвет акцента';

@@ -11,6 +11,20 @@ import 'package:flutter/painting.dart' show BoxFit;
 import 'files/shortcuts.dart';
 import 'l10n.dart';
 
+/// Whether the desktop is light or dark.
+enum DesktopTheme {
+  /// As the system around it: the host's own theme.
+  automatic,
+  light,
+  dark;
+
+  String get label => switch (this) {
+    automatic => desktopL10n().prefsThemeAutomatic,
+    light => desktopL10n().prefsThemeLight,
+    dark => desktopL10n().prefsThemeDark,
+  };
+}
+
 /// What the dock does when a window covers it.
 enum DockBehavior {
   /// Attaches to its edge as a slim strip with smaller icons.
@@ -70,15 +84,21 @@ enum WallpaperFit {
 /// Desktop appearance, dock and keymap preferences. A host can retain a
 /// snapshot through [encode]. No window content or layout data is included.
 class DesktopPreferences extends ChangeNotifier {
+  /// [theme], when given, wins over [dark], which picks light or dark.
   DesktopPreferences({
     bool dark = true,
+    DesktopTheme? theme,
     DesktopAccent accent = DesktopAccent.blue,
     DesktopWallpaper wallpaper = DesktopWallpaper.aurora,
     String? snapshot,
-  }) : _dark = dark,
+  }) : _theme = theme ?? (dark ? DesktopTheme.dark : DesktopTheme.light),
        _accent = accent,
        _wallpaper = wallpaper,
-       _start = (dark: dark, accent: accent, wallpaper: wallpaper) {
+       _start = (
+         theme: theme ?? (dark ? DesktopTheme.dark : DesktopTheme.light),
+         accent: accent,
+         wallpaper: wallpaper,
+       ) {
     // Before restoring, so Files' saved shortcuts have their commands.
     keymap.register(FileShortcuts.all);
     _restore(snapshot);
@@ -86,12 +106,13 @@ class DesktopPreferences extends ChangeNotifier {
   }
 
   /// The values the host started these preferences with.
-  final ({bool dark, DesktopAccent accent, DesktopWallpaper wallpaper}) _start;
+  final ({DesktopTheme theme, DesktopAccent accent, DesktopWallpaper wallpaper})
+  _start;
 
   /// New preferences with the values these started with and none of the
   /// changes since: the defaults Settings puts back.
   DesktopPreferences fresh() => DesktopPreferences(
-    dark: _start.dark,
+    theme: _start.theme,
     accent: _start.accent,
     wallpaper: _start.wallpaper,
   );
@@ -101,7 +122,8 @@ class DesktopPreferences extends ChangeNotifier {
 
   /// Apps pinned that start out of the dock.
   final _pinned = <AppId>{};
-  bool _dark;
+  DesktopTheme _theme;
+  bool _systemDark = true;
   DesktopAccent _accent;
   DesktopWallpaper _wallpaper;
   String? _picture;
@@ -129,13 +151,32 @@ class DesktopPreferences extends ChangeNotifier {
   String _language = FluffyL10n.system;
 
   DesktopStyle get style =>
-      DesktopStyle(dark: _dark, accent: _accent.color(_dark));
+      DesktopStyle(dark: dark, accent: _accent.color(dark));
 
-  bool get dark => _dark;
-  set dark(bool value) {
-    if (value == _dark) return;
-    _dark = value;
+  DesktopTheme get theme => _theme;
+  set theme(DesktopTheme value) {
+    if (value == _theme) return;
+    _theme = value;
     notifyListeners();
+  }
+
+  /// Whether the desktop shows dark now: with [DesktopTheme.automatic],
+  /// as the system is. Setting it picks light or dark for good.
+  bool get dark => switch (_theme) {
+    DesktopTheme.automatic => _systemDark,
+    DesktopTheme.light => false,
+    DesktopTheme.dark => true,
+  };
+  set dark(bool value) =>
+      theme = value ? DesktopTheme.dark : DesktopTheme.light;
+
+  /// Tells these preferences whether the system around the desktop is dark,
+  /// as the desktop reads it from its host. [quietly], before the desktop
+  /// first shows, tells no listener.
+  void systemIsDark(bool value, {bool quietly = false}) {
+    if (value == _systemDark) return;
+    _systemDark = value;
+    if (_theme == DesktopTheme.automatic && !quietly) notifyListeners();
   }
 
   DesktopAccent get accent => _accent;
@@ -384,6 +425,8 @@ class DesktopPreferences extends ChangeNotifier {
 
   String encode() => jsonEncode({
     'version': 1,
+    'theme': theme.name,
+    // For a host that still reads the older key.
     'dark': dark,
     'accent': accent.name,
     'wallpaper': wallpaper.name,
@@ -439,7 +482,14 @@ class DesktopPreferences extends ChangeNotifier {
     try {
       final json = jsonDecode(snapshot);
       if (json is! Map || json['version'] != 1) return;
-      if (json['dark'] case bool dark) _dark = dark;
+      if (json['dark'] case bool dark) {
+        _theme = dark ? DesktopTheme.dark : DesktopTheme.light;
+      }
+      _theme =
+          DesktopTheme.values
+              .where((v) => v.name == json['theme'])
+              .firstOrNull ??
+          _theme;
       if (json['restore_on_start'] case bool restore) _restoreOnStart = restore;
       if (json['show_clock'] case bool show) _showClock = show;
       // Before the dock had behaviors, one switch hid it under a maximized

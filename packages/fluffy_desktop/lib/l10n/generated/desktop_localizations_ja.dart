@@ -1404,10 +1404,19 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get settingsModifiedKeyword => '変更済み';
 
   @override
-  String get settingsDarkTheme => 'ダークテーマ';
+  String get settingsTheme => 'テーマ';
 
   @override
-  String get settingsDarkThemeKeywords => 'ライト モード 色';
+  String get settingsThemeKeywords => 'ダーク ライト モード 色 外観 自動 システム';
+
+  @override
+  String get prefsThemeAutomatic => '自動';
+
+  @override
+  String get prefsThemeLight => 'ライト';
+
+  @override
+  String get prefsThemeDark => 'ダーク';
 
   @override
   String get settingsAccentColor => 'アクセントカラー';

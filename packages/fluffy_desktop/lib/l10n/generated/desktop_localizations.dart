@@ -2019,17 +2019,35 @@ abstract class DesktopLocalizations {
   /// **'modified'**
   String get settingsModifiedKeyword;
 
-  /// No description provided for @settingsDarkTheme.
+  /// Settings row: whether the desktop is light, dark or follows the system.
   ///
   /// In en, this message translates to:
-  /// **'Dark theme'**
-  String get settingsDarkTheme;
+  /// **'Theme'**
+  String get settingsTheme;
 
-  /// Extra words, separated by spaces, that find the setting in a search
+  /// Search words for the Theme setting, separated by spaces.
   ///
   /// In en, this message translates to:
-  /// **'light mode color'**
-  String get settingsDarkThemeKeywords;
+  /// **'dark light mode color appearance automatic system'**
+  String get settingsThemeKeywords;
+
+  /// Theme choice: light or dark as the system is.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get prefsThemeAutomatic;
+
+  /// Theme choice: the light theme. An adjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get prefsThemeLight;
+
+  /// Theme choice: the dark theme. An adjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get prefsThemeDark;
 
   /// The colour of buttons, selection and highlights
   ///

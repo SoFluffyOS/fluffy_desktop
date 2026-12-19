@@ -1423,10 +1423,20 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'gewijzigd';
 
   @override
-  String get settingsDarkTheme => 'Donker thema';
+  String get settingsTheme => 'Thema';
 
   @override
-  String get settingsDarkThemeKeywords => 'licht modus kleur';
+  String get settingsThemeKeywords =>
+      'donker licht modus kleur weergave automatisch systeem';
+
+  @override
+  String get prefsThemeAutomatic => 'Automatisch';
+
+  @override
+  String get prefsThemeLight => 'Licht';
+
+  @override
+  String get prefsThemeDark => 'Donker';
 
   @override
   String get settingsAccentColor => 'Accentkleur';

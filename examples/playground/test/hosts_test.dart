@@ -144,7 +144,7 @@ void main() {
     expect(find.text('1 result'), findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
-    expect(find.text('Dark theme'), findsOneWidget);
+    expect(find.text('Theme'), findsOneWidget);
     expect(t.widget<EditableText>(search).controller.text, isEmpty);
     expect(host(t).controller.active?.app.id, settings);
   });

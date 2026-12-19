@@ -1413,10 +1413,19 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'แก้ไขแล้ว';
 
   @override
-  String get settingsDarkTheme => 'ธีมมืด';
+  String get settingsTheme => 'ธีม';
 
   @override
-  String get settingsDarkThemeKeywords => 'สว่าง โหมด สี';
+  String get settingsThemeKeywords => 'มืด สว่าง โหมด สี ลักษณะ อัตโนมัติ ระบบ';
+
+  @override
+  String get prefsThemeAutomatic => 'อัตโนมัติ';
+
+  @override
+  String get prefsThemeLight => 'สว่าง';
+
+  @override
+  String get prefsThemeDark => 'มืด';
 
   @override
   String get settingsAccentColor => 'สีเน้น';

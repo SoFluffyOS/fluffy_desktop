@@ -1427,10 +1427,20 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'geändert';
 
   @override
-  String get settingsDarkTheme => 'Dunkles Design';
+  String get settingsTheme => 'Design';
 
   @override
-  String get settingsDarkThemeKeywords => 'hell modus farbe';
+  String get settingsThemeKeywords =>
+      'dunkel hell modus farbe erscheinungsbild automatisch system';
+
+  @override
+  String get prefsThemeAutomatic => 'Automatisch';
+
+  @override
+  String get prefsThemeLight => 'Hell';
+
+  @override
+  String get prefsThemeDark => 'Dunkel';
 
   @override
   String get settingsAccentColor => 'Akzentfarbe';

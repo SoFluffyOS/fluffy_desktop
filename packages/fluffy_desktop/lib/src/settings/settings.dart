@@ -331,14 +331,15 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         (tag) => prefs.language = tag,
       );
     }
-    yield toggle(
+    yield choice(
       appearance,
-      (l) => l.settingsDarkTheme,
-      (l) => l.settingsDarkThemeKeywords,
-      LucideIcons.moon,
-      prefs.dark,
-      initial.dark,
-      (v) => prefs.dark = v,
+      (l) => l.settingsTheme,
+      (l) => l.settingsThemeKeywords,
+      DesktopTheme.values,
+      (v) => v.label,
+      prefs.theme,
+      initial.theme,
+      (v) => prefs.theme = v,
     );
     yield row(
       appearance,

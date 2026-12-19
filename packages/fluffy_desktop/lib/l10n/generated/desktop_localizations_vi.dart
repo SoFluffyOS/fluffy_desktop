@@ -1378,10 +1378,20 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'đã thay đổi';
 
   @override
-  String get settingsDarkTheme => 'Giao diện tối';
+  String get settingsTheme => 'Chủ đề';
 
   @override
-  String get settingsDarkThemeKeywords => 'sáng chế độ màu';
+  String get settingsThemeKeywords =>
+      'giao diện tối sáng chế độ màu tự động hệ thống';
+
+  @override
+  String get prefsThemeAutomatic => 'Tự động';
+
+  @override
+  String get prefsThemeLight => 'Sáng';
+
+  @override
+  String get prefsThemeDark => 'Tối';
 
   @override
   String get settingsAccentColor => 'Màu nhấn';

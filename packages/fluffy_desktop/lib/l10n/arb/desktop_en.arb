@@ -122,27 +122,50 @@
   "desktopNumber": "Desktop {number}",
   "@desktopNumber": {
     "description": "The name of a virtual desktop",
-    "placeholders": {"number": {"type": "int", "description": "A virtual desktop's number, from 1"}}
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "description": "A virtual desktop's number, from 1"
+      }
+    }
   },
   "desktopPosition": "Desktop {number} of {total}",
   "@desktopPosition": {
     "description": "Which virtual desktop shows, for the dock's desktop button and screen readers",
     "placeholders": {
-      "number": {"type": "int", "description": "The desktop's number, from 1"},
-      "total": {"type": "int", "description": "How many desktops there are"}
+      "number": {
+        "type": "int",
+        "description": "The desktop's number, from 1"
+      },
+      "total": {
+        "type": "int",
+        "description": "How many desktops there are"
+      }
     }
   },
   "desktopNew": "New desktop",
-  "@desktopNew": {"description": "Adds a virtual desktop and goes to it"},
+  "@desktopNew": {
+    "description": "Adds a virtual desktop and goes to it"
+  },
   "desktopClose": "Close desktop {number}",
   "@desktopClose": {
     "description": "Removes a virtual desktop; its windows move to another one",
-    "placeholders": {"number": {"type": "int", "description": "A virtual desktop's number, from 1"}}
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "description": "A virtual desktop's number, from 1"
+      }
+    }
   },
   "windowMoveToDesktop": "Move to desktop {number}",
   "@windowMoveToDesktop": {
     "description": "Window menu: puts the window on another virtual desktop",
-    "placeholders": {"number": {"type": "int", "description": "A virtual desktop's number, from 1"}}
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "description": "A virtual desktop's number, from 1"
+      }
+    }
   },
   "windowMoveToNewDesktop": "Move to a new desktop",
   "settingsLanguage": "Language",
@@ -242,13 +265,21 @@
     "description": "A desktop command"
   },
   "shortcutsPreviousDesktop": "Previous desktop",
-  "@shortcutsPreviousDesktop": {"description": "A desktop command: show the virtual desktop before this one"},
+  "@shortcutsPreviousDesktop": {
+    "description": "A desktop command: show the virtual desktop before this one"
+  },
   "shortcutsNextDesktop": "Next desktop",
-  "@shortcutsNextDesktop": {"description": "A desktop command: show the virtual desktop after this one"},
+  "@shortcutsNextDesktop": {
+    "description": "A desktop command: show the virtual desktop after this one"
+  },
   "shortcutsMoveToPreviousDesktop": "Move window to previous desktop",
-  "@shortcutsMoveToPreviousDesktop": {"description": "A desktop command"},
+  "@shortcutsMoveToPreviousDesktop": {
+    "description": "A desktop command"
+  },
   "shortcutsMoveToNextDesktop": "Move window to next desktop",
-  "@shortcutsMoveToNextDesktop": {"description": "A desktop command"},
+  "@shortcutsMoveToNextDesktop": {
+    "description": "A desktop command"
+  },
   "shortcutsUnassigned": "Unassigned",
   "@shortcutsUnassigned": {
     "description": "A command has no keyboard shortcut"
@@ -1495,10 +1526,25 @@
   "@settingsModifiedKeyword": {
     "description": "A search word that finds every setting you changed"
   },
-  "settingsDarkTheme": "Dark theme",
-  "settingsDarkThemeKeywords": "light mode color",
-  "@settingsDarkThemeKeywords": {
-    "description": "Extra words, separated by spaces, that find the setting in a search"
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Settings row: whether the desktop is light, dark or follows the system."
+  },
+  "settingsThemeKeywords": "dark light mode color appearance automatic system",
+  "@settingsThemeKeywords": {
+    "description": "Search words for the Theme setting, separated by spaces."
+  },
+  "prefsThemeAutomatic": "Automatic",
+  "@prefsThemeAutomatic": {
+    "description": "Theme choice: light or dark as the system is."
+  },
+  "prefsThemeLight": "Light",
+  "@prefsThemeLight": {
+    "description": "Theme choice: the light theme. An adjective."
+  },
+  "prefsThemeDark": "Dark",
+  "@prefsThemeDark": {
+    "description": "Theme choice: the dark theme. An adjective."
   },
   "settingsAccentColor": "Accent color",
   "@settingsAccentColor": {
@@ -1880,13 +1926,32 @@
     "description": "Button: change one of the conflicting shortcuts (verb)"
   },
   "filesDriveLocal": "Local disk",
-  "@filesDriveLocal": {"description": "Name in Files of a computer's own drive that has no name"},
+  "@filesDriveLocal": {
+    "description": "Name in Files of a computer's own drive that has no name"
+  },
   "filesDriveUsb": "USB drive",
-  "@filesDriveUsb": {"description": "Name in Files of a USB drive or memory card that has no name"},
+  "@filesDriveUsb": {
+    "description": "Name in Files of a USB drive or memory card that has no name"
+  },
   "filesDriveNetwork": "Network drive",
-  "@filesDriveNetwork": {"description": "Name in Files of a network drive that has no name"},
+  "@filesDriveNetwork": {
+    "description": "Name in Files of a network drive that has no name"
+  },
   "filesDriveDisc": "Disc drive",
-  "@filesDriveDisc": {"description": "Name in Files of a CD or DVD drive that has no name"},
+  "@filesDriveDisc": {
+    "description": "Name in Files of a CD or DVD drive that has no name"
+  },
   "filesDriveLetter": "{name} ({letter}:)",
-  "@filesDriveLetter": {"description": "A drive's name followed by its Windows drive letter, such as Local disk (C:)", "placeholders": {"name": {"type": "String"}, "letter": {"type": "String", "example": "C"}}}
+  "@filesDriveLetter": {
+    "description": "A drive's name followed by its Windows drive letter, such as Local disk (C:)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String",
+        "example": "C"
+      }
+    }
+  }
 }

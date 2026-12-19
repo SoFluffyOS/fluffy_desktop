@@ -1417,10 +1417,20 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'modified';
 
   @override
-  String get settingsDarkTheme => 'Dark theme';
+  String get settingsTheme => 'Theme';
 
   @override
-  String get settingsDarkThemeKeywords => 'light mode color';
+  String get settingsThemeKeywords =>
+      'dark light mode color appearance automatic system';
+
+  @override
+  String get prefsThemeAutomatic => 'Automatic';
+
+  @override
+  String get prefsThemeLight => 'Light';
+
+  @override
+  String get prefsThemeDark => 'Dark';
 
   @override
   String get settingsAccentColor => 'Accent color';

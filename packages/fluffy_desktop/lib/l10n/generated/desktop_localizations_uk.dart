@@ -1494,10 +1494,20 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'змінено';
 
   @override
-  String get settingsDarkTheme => 'Темна тема';
+  String get settingsTheme => 'Тема';
 
   @override
-  String get settingsDarkThemeKeywords => 'світла режим колір';
+  String get settingsThemeKeywords =>
+      'темна світла режим колір вигляд автоматично система';
+
+  @override
+  String get prefsThemeAutomatic => 'Автоматично';
+
+  @override
+  String get prefsThemeLight => 'Світла';
+
+  @override
+  String get prefsThemeDark => 'Темна';
 
   @override
   String get settingsAccentColor => 'Колір акценту';

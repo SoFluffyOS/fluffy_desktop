@@ -1422,10 +1422,20 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get settingsModifiedKeyword => 'modifié';
 
   @override
-  String get settingsDarkTheme => 'Thème sombre';
+  String get settingsTheme => 'Thème';
 
   @override
-  String get settingsDarkThemeKeywords => 'clair mode couleur';
+  String get settingsThemeKeywords =>
+      'sombre clair mode couleur apparence automatique système';
+
+  @override
+  String get prefsThemeAutomatic => 'Automatique';
+
+  @override
+  String get prefsThemeLight => 'Clair';
+
+  @override
+  String get prefsThemeDark => 'Sombre';
 
   @override
   String get settingsAccentColor => 'Couleur d’accentuation';
