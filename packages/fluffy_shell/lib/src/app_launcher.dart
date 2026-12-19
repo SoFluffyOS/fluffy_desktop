@@ -110,13 +110,30 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
   String _filter = '';
   int _index = 0;
   int _columns = 1;
-  List<Application> get _matches =>
-      widget.apps
-          .where(
-            (app) => app.listed && app.title.toLowerCase().contains(_filter),
-          )
-          .toList()
-        ..sort((a, b) => a.title.compareTo(b.title));
+
+  /// The apps whose names hold the search: names that start with it
+  /// first, then those with a word that does, then the rest, each in
+  /// alphabetical order. Enter opens the first, so "g" opens Gmail, not
+  /// Settings.
+  List<Application> get _matches {
+    int rank(Application app) {
+      final title = app.title.toLowerCase();
+      if (title.startsWith(_filter)) return 0;
+      if (title.split(RegExp(r'[\s\-_.]+')).any((w) => w.startsWith(_filter))) {
+        return 1;
+      }
+      return 2;
+    }
+
+    return widget.apps
+        .where((app) => app.listed && app.title.toLowerCase().contains(_filter))
+        .toList()
+      ..sort((a, b) {
+        final ranked = rank(a).compareTo(rank(b));
+        if (ranked != 0) return ranked;
+        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      });
+  }
 
   @override
   void initState() {

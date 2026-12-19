@@ -15,7 +15,10 @@ void main() {
 
   /// A host without a window manager, as Ferret lists a phone's apps and
   /// its open tasks.
-  Future<(List<AppId>, List<int>)> show(WidgetTester t) async {
+  Future<(List<AppId>, List<int>)> show(
+    WidgetTester t, {
+    List<Application> apps = apps,
+  }) async {
     final launched = <AppId>[];
     final selected = <int>[];
     await t.pumpWidget(
@@ -25,7 +28,8 @@ void main() {
           child: AppLauncher<int>(
             apps: apps,
             windows: [
-              LauncherWindow(id: 7, app: apps.first, label: 'Maps — Hanoi'),
+              if (apps.first.id == const AppId('maps'))
+                LauncherWindow(id: 7, app: apps.first, label: 'Maps — Hanoi'),
             ],
             recent: const [AppId('maps'), AppId('chat')],
             appIcon: (app, size) => SizedBox.square(dimension: size),
@@ -69,5 +73,34 @@ void main() {
     expect(find.text('2 apps'), findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(launched, [const AppId('mail')], reason: 'Mail sorts before Maps');
+  });
+
+  testWidgets('a name that starts with the search comes before one that '
+      'only holds it', (t) async {
+    final (launched, _) = await show(
+      t,
+      apps: const [
+        Application(AppId('settings'), 'Desktop settings'),
+        Application(AppId('gmail'), 'Gmail'),
+        Application(AppId('maps'), 'Google Maps'),
+        Application(AppId('messages'), 'Messages'),
+      ],
+    );
+    double left(String name) => t.getTopLeft(find.text(name).last).dx;
+    await t.enterText(find.byType(EditableText), 'g');
+    await t.pump();
+    expect(left('Gmail'), lessThan(left('Google Maps')));
+    expect(left('Google Maps'), lessThan(left('Desktop settings')));
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(launched, [const AppId('gmail')]);
+
+    await t.enterText(find.byType(EditableText), 'm');
+    await t.pump();
+    expect(
+      left('Messages'),
+      lessThan(left('Google Maps')),
+      reason: 'a word of Google Maps starts with m, after a whole name',
+    );
+    expect(left('Google Maps'), lessThan(left('Gmail')));
   });
 }
