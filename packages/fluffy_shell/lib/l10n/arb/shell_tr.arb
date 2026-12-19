@@ -48,5 +48,7 @@
   "dockLauncher": "Başlatıcı",
   "dockHide": "Dock’u gizle",
   "notificationsNew": "{count, plural, other{Bildirimler, {count} yeni}}",
-  "batteryLabel": "Pil %{level}, {state}"
+  "batteryLabel": "Pil %{level}, {state}",
+  "notificationsMoreFrom": "{count, plural, other{{app} uygulamasından {count} tane daha}}",
+  "notificationsShowLess": "Daha az göster"
 }

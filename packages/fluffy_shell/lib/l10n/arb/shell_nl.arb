@@ -48,5 +48,7 @@
   "dockLauncher": "App-starter",
   "dockHide": "Dock verbergen",
   "notificationsNew": "{count, plural, =1{Meldingen, 1 nieuwe} other{Meldingen, {count} nieuwe}}",
-  "batteryLabel": "Batterij {level}%, {state}"
+  "batteryLabel": "Batterij {level}%, {state}",
+  "notificationsMoreFrom": "{count, plural, =1{Nog 1 van {app}} other{Nog {count} van {app}}}",
+  "notificationsShowLess": "Minder tonen"
 }

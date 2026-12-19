@@ -48,5 +48,7 @@
   "dockLauncher": "Trình khởi chạy",
   "dockHide": "Ẩn dock",
   "notificationsNew": "{count, plural, other{Thông báo, {count} mới}}",
-  "batteryLabel": "Pin {level}%, {state}"
+  "batteryLabel": "Pin {level}%, {state}",
+  "notificationsMoreFrom": "{count, plural, other{Thêm {count} từ {app}}}",
+  "notificationsShowLess": "Thu gọn"
 }

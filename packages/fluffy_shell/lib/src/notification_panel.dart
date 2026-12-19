@@ -55,6 +55,9 @@ class _NotificationPanelState extends State<NotificationPanel> {
   final _drafts = <NotificationId, TextEditingController>{};
   final _sending = <NotificationId>{};
   final _failed = <NotificationId>{};
+
+  /// Apps whose notifications show all, not stacked behind the newest.
+  final _expanded = <AppId>{};
   final _scroll = ScrollController();
   final _scope = FocusScopeNode(debugLabel: 'Notifications');
   Timer? _clock;
@@ -84,6 +87,16 @@ class _NotificationPanelState extends State<NotificationPanel> {
     super.dispose();
   }
 
+  static List<List<DesktopNotification>> _byApp(
+    List<DesktopNotification> items,
+  ) {
+    final groups = <AppId, List<DesktopNotification>>{};
+    for (final item in items) {
+      (groups[item.app] ??= []).add(item);
+    }
+    return [...groups.values];
+  }
+
   /// Release drafts for notifications the host has removed.
   void _prune(List<DesktopNotification> items) {
     final live = {for (final item in items) item.id};
@@ -94,6 +107,93 @@ class _NotificationPanelState extends State<NotificationPanel> {
     }
     _sending.retainWhere(live.contains);
     _failed.retainWhere(live.contains);
+    final apps = {for (final item in items) item.app};
+    _expanded.retainWhere(apps.contains);
+  }
+
+  /// Whether a reply is under way on [item]: typed, sending or failed. It
+  /// stays in sight when the app's notifications stack.
+  bool _replying(DesktopNotification item) =>
+      (_drafts[item.id]?.text.trim().isNotEmpty ?? false) ||
+      _sending.contains(item.id) ||
+      _failed.contains(item.id);
+
+  /// An app's notifications, newest first, as the panel shows them: all,
+  /// or the newest with the others stacked behind it, but for those with
+  /// a reply under way.
+  List<DesktopNotification> _shown(List<DesktopNotification> group) {
+    if (group.length == 1 || _expanded.contains(group.first.app)) {
+      return group;
+    }
+
+    return [group.first, ...group.skip(1).where(_replying)];
+  }
+
+  Widget _card(DesktopNotification item, DateTime now) => Padding(
+    key: ValueKey(item.id.value),
+    padding: const EdgeInsets.only(bottom: 10),
+    child: _NotificationCard(
+      item: item,
+      appTitle: _appTitle(item),
+      icon: widget.appIcon(item.app, 20),
+      time: notificationAgeLabel(notificationAge(item.time, now)),
+      draft: item.canReply
+          ? (_drafts[item.id] ??= TextEditingController())
+          : null,
+      sending: _sending.contains(item.id),
+      failed: _failed.contains(item.id),
+      onOpen: () => widget.onOpen(item),
+      onDismiss: () => provider.dismiss(item.id),
+      onAction: (action) => provider.perform(item.id, action),
+      onSend: () => _send(item),
+    ),
+  );
+
+  /// Under an app's notifications: how many more it has, or Show less.
+  Widget? _stackButton(List<DesktopNotification> group, int shown) {
+    final app = group.first.app;
+    final expanded = _expanded.contains(app);
+    final hidden = group.length - shown;
+    if (group.length == 1 || (!expanded && hidden == 0)) return null;
+
+    final label = expanded
+        ? shellL10n().notificationsShowLess
+        : shellL10n().notificationsMoreFrom(hidden, _appTitle(group.first));
+    return Padding(
+      key: ValueKey('stack:${app.value}'),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: DesktopButton(
+          onPressed: () => setState(() {
+            if (!_expanded.remove(app)) _expanded.add(app);
+          }),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          color: context.palette.primary,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Icon(
+                expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                size: 15,
+              ),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   String _appTitle(DesktopNotification item) =>
@@ -200,28 +300,12 @@ class _NotificationPanelState extends State<NotificationPanel> {
               if (items.isEmpty)
                 const _EmptyNotifications()
               else
-                for (final item in items)
-                  Padding(
-                    key: ValueKey(item.id.value),
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _NotificationCard(
-                      item: item,
-                      appTitle: _appTitle(item),
-                      icon: widget.appIcon(item.app, 20),
-                      time: notificationAgeLabel(
-                        notificationAge(item.time, now),
-                      ),
-                      draft: item.canReply
-                          ? (_drafts[item.id] ??= TextEditingController())
-                          : null,
-                      sending: _sending.contains(item.id),
-                      failed: _failed.contains(item.id),
-                      onOpen: () => widget.onOpen(item),
-                      onDismiss: () => provider.dismiss(item.id),
-                      onAction: (action) => provider.perform(item.id, action),
-                      onSend: () => _send(item),
-                    ),
-                  ),
+                // An app's notifications together, where its newest is.
+                for (final group in _byApp(items))
+                  if (_shown(group) case final shown) ...[
+                    for (final item in shown) _card(item, now),
+                    ?_stackButton(group, shown.length),
+                  ],
             ],
           ),
         ),

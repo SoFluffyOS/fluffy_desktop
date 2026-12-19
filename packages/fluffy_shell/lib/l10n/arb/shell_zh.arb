@@ -48,5 +48,7 @@
   "dockLauncher": "启动器",
   "dockHide": "隐藏程序坞",
   "notificationsNew": "{count, plural, other{通知，{count} 条新通知}}",
-  "batteryLabel": "电量 {level}%，{state}"
+  "batteryLabel": "电量 {level}%，{state}",
+  "notificationsMoreFrom": "{count, plural, other{另有 {count} 条来自 {app}}}",
+  "notificationsShowLess": "收起"
 }

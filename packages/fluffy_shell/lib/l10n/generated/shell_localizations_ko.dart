@@ -201,4 +201,17 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String batteryLabel(int level, String state) {
     return '배터리 $level%, $state';
   }
+
+  @override
+  String notificationsMoreFrom(int count, String app) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$app에서 $count개 더',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsShowLess => '간략히 보기';
 }

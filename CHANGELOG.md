@@ -5,7 +5,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 ## Unreleased
 
 - 🪟 Windows that move, resize, snap to halves and quarters, maximize and minimize, as rounded islands on glass, with several windows per app.
-- 🧭 A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies.
+- 🧭 A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies, where each app's notifications stack behind its newest.
 - 🧷 A host can keep an app out of the dock when it shows the app there itself, as a tray button.
 - 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 🔁 A host can start an app again in the window it had, such as after its device came back.

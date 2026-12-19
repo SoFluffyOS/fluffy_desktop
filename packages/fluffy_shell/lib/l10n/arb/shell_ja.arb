@@ -48,5 +48,7 @@
   "dockLauncher": "ランチャー",
   "dockHide": "Dock を隠す",
   "notificationsNew": "{count, plural, other{通知、{count}件の新着}}",
-  "batteryLabel": "バッテリー {level}%、{state}"
+  "batteryLabel": "バッテリー {level}%、{state}",
+  "notificationsMoreFrom": "{count, plural, other{{app} からあと {count} 件}}",
+  "notificationsShowLess": "表示を減らす"
 }

@@ -48,5 +48,7 @@
   "dockLauncher": "Меню приложений",
   "dockHide": "Скрыть Dock",
   "notificationsNew": "{count, plural, one{Уведомления: {count} новое} few{Уведомления: {count} новых} many{Уведомления: {count} новых} other{Уведомления: {count} новых}}",
-  "batteryLabel": "Аккумулятор {level} %, {state}"
+  "batteryLabel": "Аккумулятор {level} %, {state}",
+  "notificationsMoreFrom": "{count, plural, one{Ещё {count} от {app}} few{Ещё {count} от {app}} many{Ещё {count} от {app}} other{Ещё {count} от {app}}}",
+  "notificationsShowLess": "Свернуть"
 }

@@ -48,5 +48,7 @@
   "dockLauncher": "Menu aplikacji",
   "dockHide": "Ukryj Dock",
   "notificationsNew": "{count, plural, =1{Powiadomienia, 1 nowe} few{Powiadomienia, {count} nowe} many{Powiadomienia, {count} nowych} other{Powiadomienia, {count} nowego}}",
-  "batteryLabel": "Bateria {level}%, {state}"
+  "batteryLabel": "Bateria {level}%, {state}",
+  "notificationsMoreFrom": "{count, plural, =1{Jeszcze 1 z {app}} few{Jeszcze {count} z {app}} many{Jeszcze {count} z {app}} other{Jeszcze {count} z {app}}}",
+  "notificationsShowLess": "Pokaż mniej"
 }

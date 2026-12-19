@@ -48,5 +48,7 @@
   "dockLauncher": "런처",
   "dockHide": "Dock 가리기",
   "notificationsNew": "{count, plural, other{알림, 새 알림 {count}개}}",
-  "batteryLabel": "배터리 {level}%, {state}"
+  "batteryLabel": "배터리 {level}%, {state}",
+  "notificationsMoreFrom": "{count, plural, other{{app}에서 {count}개 더}}",
+  "notificationsShowLess": "간략히 보기"
 }

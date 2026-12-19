@@ -202,4 +202,17 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String batteryLabel(int level, String state) {
     return 'Pil %$level, $state';
   }
+
+  @override
+  String notificationsMoreFrom(int count, String app) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$app uygulamasından $count tane daha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsShowLess => 'Daha az göster';
 }

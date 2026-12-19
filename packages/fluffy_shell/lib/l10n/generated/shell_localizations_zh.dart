@@ -201,6 +201,19 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String batteryLabel(int level, String state) {
     return '电量 $level%，$state';
   }
+
+  @override
+  String notificationsMoreFrom(int count, String app) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 条来自 $app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsShowLess => '收起';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -399,4 +412,17 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   String batteryLabel(int level, String state) {
     return '電量 $level%，$state';
   }
+
+  @override
+  String notificationsMoreFrom(int count, String app) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 則來自 $app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsShowLess => '收合';
 }

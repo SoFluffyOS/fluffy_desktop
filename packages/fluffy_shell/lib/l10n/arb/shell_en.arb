@@ -204,5 +204,22 @@
         "example": "Charging"
       }
     }
+  },
+  "notificationsMoreFrom": "{count, plural, =1{1 more from {app}} other{{count} more from {app}}}",
+  "@notificationsMoreFrom": {
+    "description": "Under an app's newest notification, a button that shows the app's others, stacked behind it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "app": {
+        "type": "String",
+        "example": "Gmail"
+      }
+    }
+  },
+  "notificationsShowLess": "Show less",
+  "@notificationsShowLess": {
+    "description": "Under an app's notifications, shown all, a button that stacks them behind the newest again"
   }
 }

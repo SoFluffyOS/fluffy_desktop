@@ -48,5 +48,7 @@
   "dockLauncher": "ตัวเปิดแอป",
   "dockHide": "ซ่อน Dock",
   "notificationsNew": "{count, plural, other{การแจ้งเตือน ใหม่ {count} รายการ}}",
-  "batteryLabel": "แบตเตอรี่ {level}% {state}"
+  "batteryLabel": "แบตเตอรี่ {level}% {state}",
+  "notificationsMoreFrom": "{count, plural, other{อีก {count} รายการจาก {app}}}",
+  "notificationsShowLess": "แสดงน้อยลง"
 }

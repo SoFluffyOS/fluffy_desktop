@@ -413,6 +413,18 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Battery {level} %, {state}'**
   String batteryLabel(int level, String state);
+
+  /// Under an app's newest notification, a button that shows the app's others, stacked behind it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more from {app}} other{{count} more from {app}}}'**
+  String notificationsMoreFrom(int count, String app);
+
+  /// Under an app's notifications, shown all, a button that stacks them behind the newest again
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get notificationsShowLess;
 }
 
 class _ShellLocalizationsDelegate

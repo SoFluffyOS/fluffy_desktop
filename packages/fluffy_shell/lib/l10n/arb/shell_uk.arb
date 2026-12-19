@@ -48,5 +48,7 @@
   "dockLauncher": "Меню застосунків",
   "dockHide": "Сховати Dock",
   "notificationsNew": "{count, plural, one{Сповіщення: {count} нове} few{Сповіщення: {count} нових} many{Сповіщення: {count} нових} other{Сповіщення: {count} нових}}",
-  "batteryLabel": "Акумулятор {level} %, {state}"
+  "batteryLabel": "Акумулятор {level} %, {state}",
+  "notificationsMoreFrom": "{count, plural, one{Ще {count} від {app}} few{Ще {count} від {app}} many{Ще {count} від {app}} other{Ще {count} від {app}}}",
+  "notificationsShowLess": "Згорнути"
 }

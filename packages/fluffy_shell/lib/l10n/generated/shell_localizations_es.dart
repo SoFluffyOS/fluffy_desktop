@@ -207,4 +207,18 @@ class ShellLocalizationsEs extends ShellLocalizations {
   String batteryLabel(int level, String state) {
     return 'Batería $level %, $state';
   }
+
+  @override
+  String notificationsMoreFrom(int count, String app) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count más de $app',
+      one: '1 más de $app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsShowLess => 'Mostrar menos';
 }

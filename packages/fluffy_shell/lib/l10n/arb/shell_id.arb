@@ -48,5 +48,7 @@
   "dockLauncher": "Peluncur",
   "dockHide": "Sembunyikan Dock",
   "notificationsNew": "{count, plural, other{Notifikasi, {count} baru}}",
-  "batteryLabel": "Baterai {level}%, {state}"
+  "batteryLabel": "Baterai {level}%, {state}",
+  "notificationsMoreFrom": "{count, plural, other{{count} lagi dari {app}}}",
+  "notificationsShowLess": "Tampilkan lebih sedikit"
 }
