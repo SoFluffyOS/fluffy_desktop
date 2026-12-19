@@ -11,6 +11,6 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🧩 `fluffy_shell`: the dock, launcher, switcher and notification panel as widgets that take plain data, for hosts with windows of their own.
 - ⚙️ Settings for the theme (light, dark or as the system), eight accent colours, wallpaper (built-in or a picture), glass, corners and spacing, the dock, and every shortcut, with profiles and conflict checks; hosts can add pages of their own.
 - 🗂️ A file manager with tabs, several sources in one window, copy and move across them, conflicts, trash and undo, and a local disk source in `fluffy_local_files`.
-- ⌨️ On a Mac, Option + Space opens the launcher, Option + Tab cycles windows and Control + Option + N opens notifications.
+- ⌨️ On a Mac, Option + Space opens the launcher, Option + Tab cycles windows and Control + Option + N opens notifications, and shortcuts show as the symbols on its keys (⌥Space).
 - 👆 Phone layouts, touch targets, keyboard paths and screen reader labels.
 - 🌐 English and Vietnamese everywhere, and 16 more languages a host can show the whole desktop in.
