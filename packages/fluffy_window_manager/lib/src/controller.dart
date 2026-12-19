@@ -412,6 +412,19 @@ class DesktopController extends ChangeNotifier {
     if (window != null && window.failure != null) unawaited(_launch(window));
   }
 
+  /// Starts [id]'s app again in the same window, where it is: its content
+  /// goes, and the app's provider is asked for new content, as when the
+  /// window opened. For an app whose content ended, such as one whose
+  /// device went away and came back.
+  void relaunch(WindowId id) {
+    final window = getWindow(id);
+    if (window == null || window._closed) return;
+    final ended = window._surface;
+    window._surface = null;
+    ended?.dispose();
+    unawaited(_launch(window));
+  }
+
   void _sync() {
     final top = active;
     if (top != null) {

@@ -143,6 +143,29 @@ void main() {
     },
   );
 
+  testWidgets('relaunch gives the same window new content from its app', (
+    tester,
+  ) async {
+    final id = desktop.open(_files)!;
+    var released = 0;
+    apps.pending[id]!.complete(
+      WindowSurface(const SizedBox(), onDispose: () => released++),
+    );
+    await tester.pump();
+    final before = desktop.getWindow(id)!.bounds;
+
+    desktop.relaunch(id);
+    expect(released, 1, reason: 'the old content goes at once');
+    expect(desktop.getWindow(id)?.surface, isNull);
+    final next = WindowSurface(const SizedBox());
+    apps.pending[id]!.complete(next);
+    await tester.pump();
+
+    expect(desktop.windows.single.id, id);
+    expect(desktop.getWindow(id)?.surface, same(next));
+    expect(desktop.getWindow(id)?.bounds, before);
+  });
+
   testWidgets(
     'close during retry and disconnect during another launch dispose both late views',
     (tester) async {
