@@ -1,6 +1,7 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, PointerScrollEvent;
+import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -279,6 +280,42 @@ void main() {
     check('Notes · 2', 'Restore');
     await tap(t, findTooltip('Launcher'));
     check('Notes · 1', 'Activate', selected: true);
+  });
+
+  testWidgets('a screen reader switches windows from the dock and opens '
+      'the dock\'s and the launcher\'s menus, on the control it reads', (
+    t,
+  ) async {
+    await start(t);
+    controller.open(notes);
+    controller.open(files);
+    await t.pumpAndSettle();
+    // Where a screen reader stops: a node not folded into another. A
+    // tap or long press goes to that one.
+    FinderBase<SemanticsNode> spoken(String label) =>
+        find.semantics.byPredicate(
+          (node) =>
+              !node.isMergedIntoParent &&
+              node.getSemanticsData().label == label,
+        );
+
+    expect(spoken('Notes · 1'), findsOne);
+    expect(controller.active?.app.id, files);
+    t.semantics.tap(spoken('Notes · 1'));
+    await t.pumpAndSettle();
+    expect(controller.active?.app.id, notes);
+
+    t.semantics.longPress(spoken('Notes · 1'));
+    await t.pumpAndSettle();
+    expect(find.text('Unpin from dock'), findsOne);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+
+    await tap(t, findTooltip('Launcher'));
+    expect(find.text('Unpin from dock'), findsNothing);
+    t.semantics.longPress(spoken('Preferences'));
+    await t.pumpAndSettle();
+    expect(find.text('Unpin from dock'), findsOne);
   });
 
   testWidgets('an app\'s windows are numbered among its own, reusing the '

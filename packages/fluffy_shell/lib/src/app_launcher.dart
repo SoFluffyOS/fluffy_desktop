@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'centre_of.dart';
 import 'l10n.dart';
 
 /// The launcher's frame: a glass panel in the middle of the desktop, at
@@ -250,47 +251,57 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
       });
     }
     void menu(Offset point) => widget.onAppMenu?.call(context, app, point);
-    return GestureDetector(
+    // As in the dock: the app's name, its pinned state and its long-press
+    // menu are one control for assistive technology, not two, and the
+    // menu's gestures add no tap of their own.
+    return MergeSemantics(
       key: selected ? _highlight : ValueKey(app.id.value),
-      onSecondaryTapUp: (details) => menu(details.globalPosition),
-      onLongPressStart: (details) => menu(details.globalPosition),
-      child: Semantics(
-        selected: selected,
-        hint: switch (pinned) {
-          null => null,
-          true => shellL10n().launcherPinned,
-          false => shellL10n().launcherNotPinned,
-        },
-        child: DesktopButton(
-          onPressed: () => widget.onLaunch(app.id),
-          width: double.infinity,
-          height: double.infinity,
-          radius: 13,
-          padding: const EdgeInsets.all(6),
-          background: selected ? colors.selected : null,
-          side: selected
-              ? BorderSide(
-                  color: colors.primary.withValues(alpha: .75),
-                  width: 1.4,
-                )
-              : BorderSide.none,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              widget.appIcon(app.id, 44),
-              const SizedBox(height: 6),
-              Flexible(
-                child: Text(
-                  app.title,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onSecondaryTapUp: (details) => menu(details.globalPosition),
+        onLongPressStart: (details) => menu(details.globalPosition),
+        child: Semantics(
+          selected: selected,
+          onLongPress: switch (widget.onAppMenu) {
+            null => null,
+            _ => () => menu(centreOf(context)),
+          },
+          hint: switch (pinned) {
+            null => null,
+            true => shellL10n().launcherPinned,
+            false => shellL10n().launcherNotPinned,
+          },
+          child: DesktopButton(
+            onPressed: () => widget.onLaunch(app.id),
+            width: double.infinity,
+            height: double.infinity,
+            radius: 13,
+            padding: const EdgeInsets.all(6),
+            background: selected ? colors.selected : null,
+            side: selected
+                ? BorderSide(
+                    color: colors.primary.withValues(alpha: .75),
+                    width: 1.4,
+                  )
+                : BorderSide.none,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                widget.appIcon(app.id, 44),
+                const SizedBox(height: 6),
+                Flexible(
+                  child: Text(
+                    app.title,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

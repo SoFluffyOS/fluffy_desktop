@@ -18,6 +18,7 @@ void main() {
   Future<(List<AppId>, List<int>)> show(
     WidgetTester t, {
     List<Application> apps = apps,
+    void Function(Application app)? onMenu,
   }) async {
     final launched = <AppId>[];
     final selected = <int>[];
@@ -36,6 +37,10 @@ void main() {
             onLaunch: launched.add,
             onSelectWindow: selected.add,
             isPinned: (app) => app.id == const AppId('mail'),
+            onAppMenu: switch (onMenu) {
+              final onMenu? => (_, app, _) => onMenu(app),
+              null => null,
+            },
             shortcut: 'Alt + Space',
           ),
         ),
@@ -63,6 +68,38 @@ void main() {
     // Chat shows under Recent and All apps; Mail only under All apps.
     await t.tap(find.text('Mail'));
     expect(launched, [const AppId('mail')]);
+  });
+
+  testWidgets('a screen reader meets each app once, with its name, whether '
+      'it is pinned and its menu on the one control', (t) async {
+    final handle = t.ensureSemantics();
+    final menus = <String>[];
+    final (launched, _) = await show(t, onMenu: (app) => menus.add(app.title));
+
+    // What a screen reader stops on: the nodes not folded into another.
+    final mail = find.semantics.byPredicate(
+      (node) =>
+          !node.isMergedIntoParent && node.getSemanticsData().label == 'Mail',
+    );
+    expect(mail, findsOne);
+    expect(
+      t.getSemantics(find.text('Mail')),
+      isSemantics(
+        label: 'Mail',
+        hint: 'Pinned to dock',
+        isButton: true,
+        hasTapAction: true,
+        hasLongPressAction: true,
+        hasFocusAction: true,
+      ),
+    );
+
+    t.semantics.longPress(mail);
+    expect(menus, ['Mail']);
+    t.semantics.tap(mail);
+    await t.pumpAndSettle();
+    expect(launched, [const AppId('mail')]);
+    handle.dispose();
   });
 
   testWidgets('typing filters, and Enter opens the first match', (t) async {

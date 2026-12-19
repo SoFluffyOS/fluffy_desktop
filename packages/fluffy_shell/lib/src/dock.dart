@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'centre_of.dart';
 import 'l10n.dart';
 import 'labels.dart';
 import 'notifications.dart';
@@ -666,14 +667,21 @@ class _DockIconState<T> extends State<_DockIcon<T>> {
         ? shellL10n().appOpenNamed(app.title)
         : shellL10n().windowNumbered(app.title, entry.number);
     // The button creates its own semantics node. Keep its name, status and
-    // long-press menu on the same control for assistive technology.
+    // long-press menu on the same control for assistive technology. The
+    // menu's gestures stay out of it: their recognizer would add a tap
+    // that does nothing, and take the button's place.
     return MergeSemantics(
       child: GestureDetector(
+        excludeFromSemantics: true,
         onSecondaryTapUp: (details) => menu(details.globalPosition),
         onLongPressStart: (details) => menu(details.globalPosition),
         child: Semantics(
           label: label,
           selected: selected,
+          onLongPress: switch (dock.onMenu) {
+            null => null,
+            _ => () => menu(centreOf(context)),
+          },
           hint: !open
               ? shellL10n().appLaunch
               : entry.minimized
