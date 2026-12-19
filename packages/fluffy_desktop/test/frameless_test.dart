@@ -242,4 +242,71 @@ void main() {
     await t.pumpAndSettle();
     expect(findTooltip('Keyboard'), findsNothing);
   });
+
+  testWidgets('content puts Back first, its own buttons apart from the '
+      'window\'s, and what is used less in the window menu', (t) async {
+    final window = await start(t);
+    final surface = programs.surface!..frameless.value = false;
+    final pressed = <String>[];
+    CaptionButton button(String name, CaptionPlacement placement) =>
+        CaptionButton(
+          icon: const IconData(0x41),
+          label: () => name,
+          onPressed: () => pressed.add(name),
+          placement: placement,
+        );
+    surface.captionButtons.value = [
+      button('Back', CaptionPlacement.leading),
+      button('Screenshot', CaptionPlacement.trailing),
+      button('Move to phone', CaptionPlacement.menu),
+    ];
+    await t.pumpAndSettle();
+
+    final title = t.getTopLeft(find.text(window.app.title)).dx;
+    expect(t.getTopRight(findTooltip('Back')).dx, lessThan(title));
+    final shot = t.getRect(findTooltip('Screenshot'));
+    final menu = t.getRect(findTooltip('Window menu'));
+    expect(menu.left - shot.right, 8, reason: 'a gap between the groups');
+    expect(findTooltip('Move to phone'), findsNothing);
+
+    await t.tap(findTooltip('Window menu'));
+    await t.pumpAndSettle();
+    final moved = find.text('Move to phone');
+    expect(moved, findsOneWidget);
+    expect(
+      t.getTopLeft(moved).dy,
+      lessThan(t.getTopLeft(find.text('Minimize')).dy),
+    );
+    await t.tap(moved);
+    await t.pumpAndSettle();
+    expect(pressed, ['Move to phone']);
+  });
+
+  testWidgets('the close button is as far from the window\'s top as from '
+      'its right, and its corners nest in the window\'s', (t) async {
+    for (final radius in DesktopLook.radii) {
+      prefs.cornerRadius = radius;
+      final window = await start(t);
+      programs.surface!.frameless.value = false;
+      await t.pumpAndSettle();
+      final close = t.getRect(findTooltip('Close'));
+      final bounds = window.bounds;
+      final top = close.top - bounds.y;
+      final right = bounds.x + bounds.width - close.right;
+      expect(top, right, reason: 'radius $radius');
+      final button = t.widget<DesktopIconButton>(
+        find.ancestor(
+          of: findTooltip('Close'),
+          matching: find.byType(DesktopIconButton),
+        ),
+      );
+      expect(
+        button.radius,
+        (radius - top).clamp(6.0, close.height / 2),
+        reason: 'radius $radius',
+      );
+      controller.close(window.id);
+      await t.pumpAndSettle();
+    }
+  });
 }

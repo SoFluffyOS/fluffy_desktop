@@ -493,7 +493,14 @@ class _Caption extends StatelessWidget {
     final palette = context.palette;
     final full = window.placement == Placement.maximized;
     final width = window.bounds.width;
-    final buttonSize = touch ? 40.0 : 30.0;
+    final buttonSize = touch ? 40.0 : 28.0;
+    // The buttons sit as far from the window's right edge as from its top,
+    // and their corners nest in the window's: its radius less that gap.
+    final height = touch ? 44.0 : DesktopStyle.captionHeight;
+    final gap = (height - buttonSize) / 2;
+    final radius = full
+        ? 8.0
+        : (DesktopLook.of(context).radius - gap).clamp(6.0, buttonSize / 2);
     final compact = width < (touch ? 242 : 210);
     // Content of one size can't fill the screen, so it offers no maximize;
     // a maximized window can still be restored.
@@ -513,11 +520,47 @@ class _Caption extends StatelessWidget {
         onPressed: action,
         size: buttonSize,
         iconSize: touch ? 18 : 16,
-        radius: 8,
+        radius: radius,
         color: palette.secondaryText,
         hoverColor: close ? palette.error.withValues(alpha: .25) : null,
       );
     }
+
+    Widget hosted(CaptionButton button) => DesktopIconButton(
+      label: button.label(),
+      icon: button.icon,
+      onPressed: button.onPressed,
+      size: buttonSize,
+      iconSize: touch ? 18 : 16,
+      radius: radius,
+      color: button.selected ? palette.onSurface : palette.secondaryText,
+      background: button.selected ? palette.selected : null,
+    );
+
+    Widget buttonsOf(CaptionPlacement placement, {required bool trailing}) =>
+        switch (window.surface) {
+          final surface? when !compact => ValueListenableBuilder(
+            valueListenable: surface.captionButtons,
+            builder: (context, all, _) {
+              final mine = [
+                for (final button in all)
+                  if (button.placement == placement) button,
+              ];
+              if (mine.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                // The content's buttons stand apart from the window's own.
+                padding: trailing
+                    ? const EdgeInsets.only(right: 8)
+                    : EdgeInsets.only(left: gap),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [for (final button in mine) hosted(button)],
+                ),
+              );
+            },
+          ),
+          _ => const SizedBox.shrink(),
+        };
 
     // The window fills behind the title bar. With islands, the gap below
     // it is the edge.
@@ -529,6 +572,7 @@ class _Caption extends StatelessWidget {
       ),
       child: Row(
         children: [
+          buttonsOf(CaptionPlacement.leading, trailing: false),
           if (width >= 174) ...[
             const SizedBox(width: 12),
             shell.icon(window.app.id, 18),
@@ -555,34 +599,13 @@ class _Caption extends StatelessWidget {
               ),
             ),
           ),
-          if (window.surface case final surface? when !compact)
-            ValueListenableBuilder(
-              valueListenable: surface.captionButtons,
-              builder: (context, extra, _) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final button in extra)
-                    DesktopIconButton(
-                      label: button.label(),
-                      icon: button.icon,
-                      onPressed: button.onPressed,
-                      size: buttonSize,
-                      iconSize: touch ? 18 : 16,
-                      radius: 8,
-                      color: button.selected
-                          ? palette.onSurface
-                          : palette.secondaryText,
-                      background: button.selected ? palette.selected : null,
-                    ),
-                ],
-              ),
-            ),
+          buttonsOf(CaptionPlacement.trailing, trailing: true),
           SizedBox(
-            width: math.min(width, buttonSize * buttons + 8),
+            width: math.min(width, buttonSize * buttons + gap),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: EdgeInsets.only(right: gap),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

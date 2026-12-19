@@ -6,6 +6,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 
 - 🪟 Windows that move, resize, snap to halves and quarters, maximize and minimize, as rounded islands on glass, with several windows per app.
 - 🧭 A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies.
+- 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 🧩 `fluffy_shell`: the dock, launcher, switcher and notification panel as widgets that take plain data, for hosts with windows of their own.
 - ⚙️ Settings for the theme, accent, wallpaper (built-in or a picture), glass, corners and spacing, the dock, and every shortcut, with profiles and conflict checks; hosts can add pages of their own.
 - 🗂️ A file manager with tabs, several sources in one window, copy and move across them, conflicts, trash and undo, and a local disk source in `fluffy_local_files`.

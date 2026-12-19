@@ -133,8 +133,16 @@ void _windowMenu(
     command,
   );
 
+  // What the window's content put in the menu comes first, as its own.
+  final hosted = [
+    for (final button in window.surface?.captionButtons.value ?? const [])
+      if (button.placement == CaptionPlacement.menu)
+        _choice(button.label(), button.icon, button.onPressed),
+  ];
+
   unawaited(
     _showChoices(context, shell, point, app.title, [
+      if (hosted.isNotEmpty) ...[...hosted, null],
       if (dock && (app.listed || app.multiple)) ...[
         if (app.listed) _pinChoice(shell, app),
         if (app.multiple)

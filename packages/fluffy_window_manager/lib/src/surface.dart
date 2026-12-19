@@ -162,6 +162,18 @@ class WindowSurface {
   }
 }
 
+/// Where a [CaptionButton] goes.
+enum CaptionPlacement {
+  /// At the start of the title bar, before the app's icon, as Back.
+  leading,
+
+  /// Before the window's own buttons, set apart from them.
+  trailing,
+
+  /// In the window menu, above its own entries: for what is used less.
+  menu,
+}
+
 /// A button a window's content puts in its title bar.
 @immutable
 class CaptionButton {
@@ -170,6 +182,7 @@ class CaptionButton {
     required this.label,
     required this.onPressed,
     this.selected = false,
+    this.placement = CaptionPlacement.trailing,
   });
 
   final IconData icon;
@@ -180,6 +193,8 @@ class CaptionButton {
 
   /// Whether what it switches is on: the button shows as pressed.
   final bool selected;
+
+  final CaptionPlacement placement;
 }
 
 /// What a window's content can do to the window, as the title bar would:
