@@ -974,40 +974,45 @@ class _MarkedState extends State<_Marked> {
   Widget build(BuildContext context) {
     final setting = widget.setting;
     final reset = setting.reset;
-    if (!setting.modified || reset == null) return setting.control;
     final colors = context.palette;
+    // The control keeps its place in the tree whether or not it is marked,
+    // so a slider being dragged off its default keeps the drag.
     return Stack(
       children: [
         setting.control,
-        Positioned(
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: 13,
-          child: FluffyTooltip(
-            message: context.desktopL10n.settingsModifiedTooltip,
-            child: Semantics(
-              button: true,
-              label: context.desktopL10n.settingsResetToDefault(setting.title),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                onEnter: (_) => setState(() => _hovered = true),
-                onExit: (_) => setState(() => _hovered = false),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: reset,
-                  excludeFromSemantics: true,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      _hovered ? 4 : 5,
-                      12,
-                      _hovered ? 4 : 5,
-                      12,
-                    ),
-                    child: DecoratedBox(
-                      decoration: roundedDecoration(
-                        BorderRadius.circular(2),
-                        color: colors.primary,
+        if (setting.modified && reset != null)
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 13,
+            child: FluffyTooltip(
+              message: context.desktopL10n.settingsModifiedTooltip,
+              child: Semantics(
+                button: true,
+                label: context.desktopL10n.settingsResetToDefault(
+                  setting.title,
+                ),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  onEnter: (_) => setState(() => _hovered = true),
+                  onExit: (_) => setState(() => _hovered = false),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: reset,
+                    excludeFromSemantics: true,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        _hovered ? 4 : 5,
+                        12,
+                        _hovered ? 4 : 5,
+                        12,
+                      ),
+                      child: DecoratedBox(
+                        decoration: roundedDecoration(
+                          BorderRadius.circular(2),
+                          color: colors.primary,
+                        ),
                       ),
                     ),
                   ),
@@ -1015,7 +1020,6 @@ class _MarkedState extends State<_Marked> {
               ),
             ),
           ),
-        ),
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart' show FluffySlider;
 
 import 'support.dart';
 
@@ -127,6 +128,44 @@ void main() {
     adapter.writable = true;
     await tap(t, find.text('Save layout'));
     expect(find.text('Layout saved'), findsOneWidget);
+  });
+
+  testWidgets('a slider dragged off its default keeps the drag as the '
+      'setting is marked changed', (t) async {
+    await mount(t);
+    await tap(t, find.text('Dock & windows'));
+    final slider = find.descendant(
+      of: find.ancestor(
+        of: find.text('Dock size'),
+        matching: find.byType(SettingsField),
+      ),
+      matching: find.byType(FluffySlider),
+    );
+    await t.ensureVisible(slider);
+    await t.pumpAndSettle();
+    final start = prefs.dockSize;
+    final from = t.getCenter(slider);
+
+    final drag = await t.startGesture(from);
+    for (var i = 1; i <= 6; i++) {
+      await drag.moveTo(from + Offset(i * 30, 0));
+      await t.pump();
+    }
+    final dragged = prefs.dockSize;
+    for (var i = 5; i >= 0; i--) {
+      await drag.moveTo(from + Offset(i * 30, 0));
+      await t.pump();
+    }
+    await drag.up();
+    await t.pumpAndSettle();
+
+    expect(t.takeException(), isNull);
+    expect(
+      dragged,
+      greaterThan(start + 4),
+      reason: 'more than one step, in one drag',
+    );
+    expect(prefs.dockSize, closeTo(start, 4), reason: 'and back, still held');
   });
 
   testWidgets('apps that start out of the dock list among pins only once '
