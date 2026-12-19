@@ -446,6 +446,7 @@ class _Panel<T> extends StatelessWidget {
         : DockTray(
             axis: axis,
             docked: docked,
+            edge: edge,
             child: Builder(builder: trayBuilder),
           );
     final traySlot = tray == null
@@ -1039,8 +1040,13 @@ class DockTray extends InheritedWidget {
     super.key,
     required this.axis,
     required this.docked,
+    this.edge = DockEdge.bottom,
     required super.child,
   });
+
+  /// The screen edge the dock is on. A control that marks something open
+  /// puts its dot on this side, as the dock's icons do.
+  final DockEdge edge;
 
   /// The direction the dock runs: vertical down the side of the screen.
   final Axis axis;
@@ -1054,5 +1060,7 @@ class DockTray extends InheritedWidget {
 
   @override
   bool updateShouldNotify(DockTray oldWidget) =>
-      axis != oldWidget.axis || docked != oldWidget.docked;
+      axis != oldWidget.axis ||
+      docked != oldWidget.docked ||
+      edge != oldWidget.edge;
 }

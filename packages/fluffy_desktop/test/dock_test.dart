@@ -366,10 +366,14 @@ void main() {
     );
     await settleDock(t);
     expect(seen?.axis, Axis.vertical);
+    expect(seen?.edge, DockEdge.left);
     expect(seen?.docked, isFalse);
     prefs.dockBehavior = DockBehavior.docked;
     await settleDock(t);
     expect(seen?.docked, isTrue);
+    prefs.dockEdge = DockEdge.right;
+    await settleDock(t);
+    expect(seen?.edge, DockEdge.right);
   });
 
   test('the old hide switch becomes the hide behavior', () {
