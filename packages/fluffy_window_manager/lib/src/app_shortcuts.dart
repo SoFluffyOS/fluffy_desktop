@@ -87,7 +87,14 @@ abstract final class KeyChords {
 
   /// [text] with its modifiers in one order, so equal chords compare equal.
   static String normalize(String text) {
-    final parts = text.toLowerCase().replaceAll(' ', '').split('+');
+    // A chord as a Mac shows it, such as ⌃⌥N, reads as one typed out.
+    var typed = text;
+    for (final MapEntry(:key, :value) in _macNames.entries) {
+      final modifier = _modifiers.contains(key) || key == 'meta';
+      typed = typed.replaceAll(value, modifier ? '$key+' : key);
+    }
+    typed = typed.replaceAll('⌘', 'ctrl+');
+    final parts = typed.toLowerCase().replaceAll(' ', '').split('+');
     if (parts.length > 1 && parts.last.isEmpty) {
       // `ctrl++` names the plus key.
       parts
@@ -146,11 +153,34 @@ abstract final class KeyChords {
   }
 
   /// How a person reads [chord], such as `Ctrl + Shift + T`.
-  static String describe(String chord, {bool compact = false}) =>
-      normalize(chord)
-          .split('+')
-          .map((part) => _names[part] ?? part.toUpperCase())
-          .join(compact ? '+' : ' + ');
+  ///
+  /// On a Mac, modifiers are the symbols on its keys, run together as its
+  /// menus show them: ⌃⌥N, ⌥Space.
+  static String describe(String chord, {bool compact = false}) {
+    final parts = normalize(chord).split('+');
+    if (mac) {
+      return parts
+          .map((part) => _macNames[part] ?? _names[part] ?? part.toUpperCase())
+          .join();
+    }
+    return parts
+        .map((part) => _names[part] ?? part.toUpperCase())
+        .join(compact ? '+' : ' + ');
+  }
+
+  static const _macNames = <String, String>{
+    'ctrl': '⌃',
+    'alt': '⌥',
+    'shift': '⇧',
+    'left': '←',
+    'right': '→',
+    'up': '↑',
+    'down': '↓',
+    'enter': '↩',
+    'tab': '⇥',
+    'delete': '⌦',
+    'backspace': '⌫',
+  };
 
   /// Whether this runs on a Mac, where Option types characters and the
   /// system keeps other keys than on Windows and Linux.

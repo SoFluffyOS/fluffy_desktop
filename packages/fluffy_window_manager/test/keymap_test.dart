@@ -155,6 +155,21 @@ void main() {
         expect(KeyChords.reserved(kept), isTrue, reason: kept);
       }
     });
+
+    test('shortcuts show as the symbols on a Mac\'s keys, and read back', () {
+      expect(KeyChords.describe('alt+space'), '⌥Space');
+      expect(KeyChords.describe('ctrl+alt+n'), '⌃⌥N');
+      expect(KeyChords.describe('ctrl+shift+left'), '⌃⇧←');
+      expect(KeyChords.describe('escape'), 'Esc');
+      for (final chord in ['alt+space', 'ctrl+alt+n', 'ctrl+shift+left']) {
+        expect(
+          KeyChords.normalize(KeyChords.describe(chord)),
+          chord,
+          reason: chord,
+        );
+      }
+      expect(KeyChords.normalize('⌘⇧L'), 'ctrl+shift+l');
+    });
   });
 
   group('on a Mac by default', () {
