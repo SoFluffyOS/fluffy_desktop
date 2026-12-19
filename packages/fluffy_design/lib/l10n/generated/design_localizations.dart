@@ -156,6 +156,24 @@ abstract class DesignLocalizations {
   /// **'Honey'**
   String get accentHoney;
 
+  /// An accent color's name
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get accentPink;
+
+  /// An accent color's name
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get accentGreen;
+
+  /// An accent color's name: a dark neutral grey
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get accentGraphite;
+
   /// A built-in wallpaper's name: purple and blue light
   ///
   /// In en, this message translates to:

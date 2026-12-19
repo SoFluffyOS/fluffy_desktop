@@ -25,6 +25,15 @@ class DesignLocalizationsZh extends DesignLocalizations {
   String get accentHoney => '蜂蜜色';
 
   @override
+  String get accentPink => '粉色';
+
+  @override
+  String get accentGreen => '绿色';
+
+  @override
+  String get accentGraphite => '石墨色';
+
+  @override
   String get wallpaperAurora => '极光';
 
   @override
@@ -88,6 +97,15 @@ class DesignLocalizationsZhHant extends DesignLocalizationsZh {
 
   @override
   String get accentHoney => '蜂蜜色';
+
+  @override
+  String get accentPink => '粉紅色';
+
+  @override
+  String get accentGreen => '綠色';
+
+  @override
+  String get accentGraphite => '石墨色';
 
   @override
   String get wallpaperAurora => '極光';

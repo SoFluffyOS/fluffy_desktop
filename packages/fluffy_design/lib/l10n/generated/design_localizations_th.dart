@@ -25,6 +25,15 @@ class DesignLocalizationsTh extends DesignLocalizations {
   String get accentHoney => 'น้ำผึ้ง';
 
   @override
+  String get accentPink => 'ชมพู';
+
+  @override
+  String get accentGreen => 'เขียว';
+
+  @override
+  String get accentGraphite => 'กราไฟต์';
+
+  @override
   String get wallpaperAurora => 'แสงเหนือ';
 
   @override

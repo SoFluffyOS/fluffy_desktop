@@ -25,6 +25,15 @@ class DesignLocalizationsId extends DesignLocalizations {
   String get accentHoney => 'Madu';
 
   @override
+  String get accentPink => 'Merah muda';
+
+  @override
+  String get accentGreen => 'Hijau';
+
+  @override
+  String get accentGraphite => 'Grafit';
+
+  @override
   String get wallpaperAurora => 'Aurora';
 
   @override

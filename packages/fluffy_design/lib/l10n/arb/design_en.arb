@@ -1,43 +1,95 @@
 {
   "@@locale": "en",
   "accentBlue": "Blue",
-  "@accentBlue": {"description": "An accent color's name"},
+  "@accentBlue": {
+    "description": "An accent color's name"
+  },
   "accentMint": "Mint",
-  "@accentMint": {"description": "An accent color's name"},
+  "@accentMint": {
+    "description": "An accent color's name"
+  },
   "accentViolet": "Violet",
-  "@accentViolet": {"description": "An accent color's name"},
+  "@accentViolet": {
+    "description": "An accent color's name"
+  },
   "accentCoral": "Coral",
-  "@accentCoral": {"description": "An accent color's name"},
+  "@accentCoral": {
+    "description": "An accent color's name"
+  },
   "accentHoney": "Honey",
-  "@accentHoney": {"description": "An accent color's name"},
+  "@accentHoney": {
+    "description": "An accent color's name"
+  },
+  "accentPink": "Pink",
+  "@accentPink": {
+    "description": "An accent color's name"
+  },
+  "accentGreen": "Green",
+  "@accentGreen": {
+    "description": "An accent color's name"
+  },
+  "accentGraphite": "Graphite",
+  "@accentGraphite": {
+    "description": "An accent color's name: a dark neutral grey"
+  },
   "wallpaperAurora": "Aurora",
-  "@wallpaperAurora": {"description": "A built-in wallpaper's name: purple and blue light"},
+  "@wallpaperAurora": {
+    "description": "A built-in wallpaper's name: purple and blue light"
+  },
   "wallpaperShore": "Shore",
-  "@wallpaperShore": {"description": "A built-in wallpaper's name: sea blue and teal"},
+  "@wallpaperShore": {
+    "description": "A built-in wallpaper's name: sea blue and teal"
+  },
   "wallpaperDusk": "Dusk",
-  "@wallpaperDusk": {"description": "A built-in wallpaper's name: orange and plum"},
+  "@wallpaperDusk": {
+    "description": "A built-in wallpaper's name: orange and plum"
+  },
   "searchClear": "Clear search",
-  "@searchClear": {"description": "Button that empties a search field"},
+  "@searchClear": {
+    "description": "Button that empties a search field"
+  },
   "menuClose": "Close menu",
-  "@menuClose": {"description": "For screen readers: tapping outside an open menu closes it"},
+  "@menuClose": {
+    "description": "For screen readers: tapping outside an open menu closes it"
+  },
   "textCut": "Cut",
-  "@textCut": {"description": "Text selection menu"},
+  "@textCut": {
+    "description": "Text selection menu"
+  },
   "textCopy": "Copy",
-  "@textCopy": {"description": "Text selection menu"},
+  "@textCopy": {
+    "description": "Text selection menu"
+  },
   "textPaste": "Paste",
-  "@textPaste": {"description": "Text selection menu"},
+  "@textPaste": {
+    "description": "Text selection menu"
+  },
   "textSelectAll": "Select all",
-  "@textSelectAll": {"description": "Text selection menu"},
+  "@textSelectAll": {
+    "description": "Text selection menu"
+  },
   "textDelete": "Delete",
-  "@textDelete": {"description": "Text selection menu"},
+  "@textDelete": {
+    "description": "Text selection menu"
+  },
   "textLookUp": "Look up",
-  "@textLookUp": {"description": "Text selection menu: look up the selected word"},
+  "@textLookUp": {
+    "description": "Text selection menu: look up the selected word"
+  },
   "textSearchWeb": "Search web",
-  "@textSearchWeb": {"description": "Text selection menu"},
+  "@textSearchWeb": {
+    "description": "Text selection menu"
+  },
   "textShare": "Share",
-  "@textShare": {"description": "Text selection menu"},
+  "@textShare": {
+    "description": "Text selection menu"
+  },
   "textScan": "Scan text",
-  "@textScan": {"description": "Text selection menu: type text by pointing the camera at it"},
+  "@textScan": {
+    "description": "Text selection menu: type text by pointing the camera at it"
+  },
   "textAction": "Action",
-  "@textAction": {"description": "Text selection menu: an action an app added, with no name of its own"}
+  "@textAction": {
+    "description": "Text selection menu: an action an app added, with no name of its own"
+  }
 }

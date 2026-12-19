@@ -25,6 +25,15 @@ class DesignLocalizationsVi extends DesignLocalizations {
   String get accentHoney => 'Mật ong';
 
   @override
+  String get accentPink => 'Hồng';
+
+  @override
+  String get accentGreen => 'Xanh lá';
+
+  @override
+  String get accentGraphite => 'Than chì';
+
+  @override
   String get wallpaperAurora => 'Cực quang';
 
   @override

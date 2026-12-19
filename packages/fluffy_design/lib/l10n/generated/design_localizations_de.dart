@@ -25,6 +25,15 @@ class DesignLocalizationsDe extends DesignLocalizations {
   String get accentHoney => 'Honig';
 
   @override
+  String get accentPink => 'Rosa';
+
+  @override
+  String get accentGreen => 'Grün';
+
+  @override
+  String get accentGraphite => 'Graphit';
+
+  @override
   String get wallpaperAurora => 'Polarlicht';
 
   @override

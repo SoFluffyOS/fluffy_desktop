@@ -28,7 +28,7 @@ class DesktopLook {
   );
 
   /// The window corner radii to choose from, in logical pixels.
-  static const radii = [12.0, 16.0, 20.0, 26.0];
+  static const radii = [8.0, 12.0, 16.0, 20.0, 26.0];
 
   /// The gaps between islands to choose from, in logical pixels.
   static const spacings = [4.0, 8.0, 12.0];

@@ -6,10 +6,13 @@ import 'l10n.dart';
 /// A host can use one of these accent pairs or pass its own seed to DesktopStyle.
 enum DesktopAccent {
   blue(Color(0xff0062cc), Color(0xff65aeff)),
-  mint(Color(0xff00695c), Color(0xff65decb)),
   violet(Color(0xff6045bd), Color(0xffb5a3ff)),
+  pink(Color(0xffb0306a), Color(0xffff9cc9)),
   coral(Color(0xffad3641), Color(0xffff958d)),
-  honey(Color(0xff895200), Color(0xffffbc52));
+  honey(Color(0xff895200), Color(0xffffbc52)),
+  green(Color(0xff2e7a32), Color(0xff86dc8c)),
+  mint(Color(0xff00695c), Color(0xff65decb)),
+  graphite(Color(0xff545a63), Color(0xffb9bec6));
 
   const DesktopAccent(this.light, this.dark);
   final Color light, dark;
@@ -21,6 +24,9 @@ enum DesktopAccent {
     violet => designL10n().accentViolet,
     coral => designL10n().accentCoral,
     honey => designL10n().accentHoney,
+    pink => designL10n().accentPink,
+    green => designL10n().accentGreen,
+    graphite => designL10n().accentGraphite,
   };
 
   Color color(bool isDark) => isDark ? dark : light;

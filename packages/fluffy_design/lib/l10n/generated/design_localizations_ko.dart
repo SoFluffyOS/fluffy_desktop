@@ -25,6 +25,15 @@ class DesignLocalizationsKo extends DesignLocalizations {
   String get accentHoney => '허니';
 
   @override
+  String get accentPink => '핑크';
+
+  @override
+  String get accentGreen => '그린';
+
+  @override
+  String get accentGraphite => '그래파이트';
+
+  @override
   String get wallpaperAurora => '오로라';
 
   @override

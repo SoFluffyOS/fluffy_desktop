@@ -25,6 +25,15 @@ class DesignLocalizationsUk extends DesignLocalizations {
   String get accentHoney => 'Медовий';
 
   @override
+  String get accentPink => 'Рожевий';
+
+  @override
+  String get accentGreen => 'Зелений';
+
+  @override
+  String get accentGraphite => 'Графітовий';
+
+  @override
   String get wallpaperAurora => 'Сяйво';
 
   @override

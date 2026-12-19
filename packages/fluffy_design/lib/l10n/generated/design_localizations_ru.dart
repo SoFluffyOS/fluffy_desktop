@@ -25,6 +25,15 @@ class DesignLocalizationsRu extends DesignLocalizations {
   String get accentHoney => 'Медовый';
 
   @override
+  String get accentPink => 'Розовый';
+
+  @override
+  String get accentGreen => 'Зелёный';
+
+  @override
+  String get accentGraphite => 'Графитовый';
+
+  @override
   String get wallpaperAurora => 'Сияние';
 
   @override
