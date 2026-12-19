@@ -1667,6 +1667,9 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get settingsChooseAnother => 'เลือกรูปอื่น';
 
   @override
+  String get settingsRemovePicture => 'ลบรูปภาพ';
+
+  @override
   String get settingsPictureHint =>
       'หากต้องการใช้รูปภาพ ให้เปิดใน ไฟล์ แล้วเลือก ตั้งเป็นวอลเปเปอร์';
 

@@ -1766,6 +1766,9 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get settingsChooseAnother => 'Выбрать другое';
 
   @override
+  String get settingsRemovePicture => 'Удалить изображение';
+
+  @override
   String get settingsPictureHint =>
       'Чтобы использовать изображение, откройте его в приложении «Файлы» и выберите «Сделать обоями».';
 

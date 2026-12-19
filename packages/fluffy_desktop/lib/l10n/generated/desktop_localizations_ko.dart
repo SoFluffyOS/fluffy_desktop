@@ -1650,6 +1650,9 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get settingsChooseAnother => '다른 사진 선택';
 
   @override
+  String get settingsRemovePicture => '사진 삭제';
+
+  @override
   String get settingsPictureHint => '사진을 사용하려면 파일 앱에서 연 다음 배경화면으로 설정을 선택하세요.';
 
   @override

@@ -1762,6 +1762,9 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get settingsChooseAnother => 'Вибрати інше';
 
   @override
+  String get settingsRemovePicture => 'Видалити зображення';
+
+  @override
   String get settingsPictureHint =>
       'Щоб використати зображення, відкрийте його у Файлах і виберіть «Зробити шпалерами».';
 

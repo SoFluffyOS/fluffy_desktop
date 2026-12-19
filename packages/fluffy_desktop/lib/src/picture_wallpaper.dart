@@ -46,6 +46,7 @@ class WallpaperScope extends InheritedWidget {
     required this.picture,
     required this.use,
     this.choose,
+    this.remove,
     required super.child,
   });
 
@@ -63,6 +64,9 @@ class WallpaperScope extends InheritedWidget {
   /// when the picture can't be shown.
   final Future<bool?> Function()? choose;
 
+  /// Deletes the stored picture and shows the built-in wallpaper again.
+  final Future<void> Function()? remove;
+
   static WallpaperScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<WallpaperScope>();
 
@@ -70,7 +74,8 @@ class WallpaperScope extends InheritedWidget {
   bool updateShouldNotify(WallpaperScope oldWidget) =>
       picture != oldWidget.picture ||
       store != oldWidget.store ||
-      (choose == null) != (oldWidget.choose == null);
+      (choose == null) != (oldWidget.choose == null) ||
+      (remove == null) != (oldWidget.remove == null);
 }
 
 /// The largest picture a desktop takes as its wallpaper.

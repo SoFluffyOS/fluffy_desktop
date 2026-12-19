@@ -1630,6 +1630,9 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get settingsChooseAnother => 'Chọn ảnh khác';
 
   @override
+  String get settingsRemovePicture => 'Xoá ảnh';
+
+  @override
   String get settingsPictureHint =>
       'Để dùng một ảnh, hãy mở ảnh trong Tệp rồi chọn Đặt làm hình nền.';
 

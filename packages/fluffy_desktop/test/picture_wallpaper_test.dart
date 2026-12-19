@@ -175,6 +175,35 @@ void main() {
       expect(find.text("That picture can't be used."), findsNothing);
     });
 
+    testWidgets('Remove picture deletes the stored copy and shows the '
+        'built-in wallpaper', (t) async {
+      await t.pumpWidget(
+        DesktopApp(
+          home: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            wallpaperStore: store,
+            chooseWallpaper: () async => onePixelPng,
+            wallpaper: DesktopSettings(
+              controller: controller,
+              preferences: prefs,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.bySemanticsLabel('Choose a picture'));
+      await settleEngine(t);
+      expect(await store.read(), onePixelPng);
+
+      await t.tap(find.text('Remove picture'));
+      await settleEngine(t);
+      expect(await store.read(), isNull);
+      expect(prefs.picture, isNull);
+      expect(prefs.showPicture, isFalse);
+      expect(find.text('Remove picture'), findsNothing);
+    });
+
     testWidgets('without a picker, Settings points to Files', (t) async {
       await t.pumpWidget(
         DesktopApp(

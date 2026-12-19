@@ -724,6 +724,12 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     return _usePicture(bytes);
   }
 
+  /// Deletes the picture, so no copy of it stays behind.
+  Future<void> _removePicture() async {
+    await widget.wallpaperStore?.delete();
+    if (mounted) preferences.forgetPicture();
+  }
+
   Widget _withPictures(Widget child) {
     final store = widget.wallpaperStore;
     if (store == null) return child;
@@ -732,6 +738,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       picture: preferences.picture,
       use: _usePicture,
       choose: widget.chooseWallpaper == null ? null : _choosePicture,
+      remove: _removePicture,
       child: child,
     );
   }

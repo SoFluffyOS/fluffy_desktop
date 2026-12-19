@@ -222,6 +222,13 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
                     selected: false,
                     onTap: _choosing ? null : () => _choose(pictures),
                   ),
+                if (pictures.remove case final remove?)
+                  _SmallChoice(
+                    label: l10n.settingsRemovePicture,
+                    icon: LucideIcons.trash2,
+                    selected: false,
+                    onTap: _choosing ? null : () => unawaited(remove()),
+                  ),
               ],
             ),
           ],

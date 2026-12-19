@@ -1679,6 +1679,9 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   String get settingsChooseAnother => 'Escolher outra';
 
   @override
+  String get settingsRemovePicture => 'Remover imagem';
+
+  @override
   String get settingsPictureHint =>
       'Para usar uma imagem, abra-a no Arquivos e escolha Definir como papel de parede.';
 

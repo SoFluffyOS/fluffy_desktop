@@ -2463,6 +2463,12 @@ abstract class DesktopLocalizations {
   /// **'Choose another'**
   String get settingsChooseAnother;
 
+  /// Under the wallpaper picture: deletes the stored copy and shows the built-in wallpaper again. A verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get settingsRemovePicture;
+
   /// No description provided for @settingsPictureHint.
   ///
   /// In en, this message translates to:

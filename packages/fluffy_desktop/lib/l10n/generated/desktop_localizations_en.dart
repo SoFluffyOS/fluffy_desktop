@@ -1672,6 +1672,9 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsChooseAnother => 'Choose another';
 
   @override
+  String get settingsRemovePicture => 'Remove picture';
+
+  @override
   String get settingsPictureHint =>
       'To use a picture, open it in Files and choose Set as wallpaper.';
 

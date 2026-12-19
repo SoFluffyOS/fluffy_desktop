@@ -1671,6 +1671,9 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get settingsChooseAnother => 'Başka birini seç';
 
   @override
+  String get settingsRemovePicture => 'Resmi kaldır';
+
+  @override
   String get settingsPictureHint =>
       'Bir resmi kullanmak için Dosyalar’da aç ve Duvar kağıdı yap’ı seç.';
 

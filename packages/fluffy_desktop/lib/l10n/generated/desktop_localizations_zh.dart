@@ -1649,6 +1649,9 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsChooseAnother => '选择其他图片';
 
   @override
+  String get settingsRemovePicture => '移除图片';
+
+  @override
   String get settingsPictureHint => '要使用图片，请在“文件”中打开它，然后选择“设为壁纸”。';
 
   @override
@@ -3418,6 +3421,9 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get settingsChooseAnother => '選擇其他圖片';
+
+  @override
+  String get settingsRemovePicture => '移除圖片';
 
   @override
   String get settingsPictureHint => '若要使用圖片，請在「檔案」中開啟它，然後選擇「設為桌布」。';

@@ -1652,6 +1652,9 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get settingsChooseAnother => '別の画像を選択';
 
   @override
+  String get settingsRemovePicture => '画像を削除';
+
+  @override
   String get settingsPictureHint => '画像を使うには、「ファイル」で開いて「壁紙に設定」を選んでください。';
 
   @override

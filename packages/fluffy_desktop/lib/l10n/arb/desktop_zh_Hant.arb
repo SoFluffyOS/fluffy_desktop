@@ -390,6 +390,7 @@
   "settingsRestoreLayout": "還原版面配置",
   "settingsPictureUnusable": "無法使用這張圖片。",
   "settingsChooseAnother": "選擇其他圖片",
+  "settingsRemovePicture": "移除圖片",
   "settingsPictureHint": "若要使用圖片，請在「檔案」中開啟它，然後選擇「設為桌布」。",
   "settingsChoosePicture": "選擇圖片",
   "settingsPicture": "圖片",

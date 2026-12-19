@@ -1680,6 +1680,9 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get settingsChooseAnother => 'Pilih yang lain';
 
   @override
+  String get settingsRemovePicture => 'Hapus gambar';
+
+  @override
   String get settingsPictureHint =>
       'Untuk memakai gambar, buka di File lalu pilih Jadikan wallpaper.';
 

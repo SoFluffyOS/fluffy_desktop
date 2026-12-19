@@ -1685,6 +1685,9 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get settingsChooseAnother => 'Andere kiezen';
 
   @override
+  String get settingsRemovePicture => 'Afbeelding verwijderen';
+
+  @override
   String get settingsPictureHint =>
       'Om een afbeelding te gebruiken, open je die in Bestanden en kies je Instellen als achtergrond.';
 

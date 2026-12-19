@@ -1689,6 +1689,9 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get settingsChooseAnother => 'En choisir une autre';
 
   @override
+  String get settingsRemovePicture => 'Supprimer l’image';
+
+  @override
   String get settingsPictureHint =>
       'Pour utiliser une image, ouvrez-la dans Fichiers et choisissez Définir comme fond d’écran.';
 

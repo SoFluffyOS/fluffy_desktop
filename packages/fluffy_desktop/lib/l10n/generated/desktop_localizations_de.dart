@@ -1690,6 +1690,9 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
   String get settingsChooseAnother => 'Anderes wählen';
 
   @override
+  String get settingsRemovePicture => 'Bild entfernen';
+
+  @override
   String get settingsPictureHint =>
       'Um ein Bild zu verwenden, öffne es in „Dateien“ und wähle „Als Hintergrundbild festlegen“.';
 

@@ -390,6 +390,7 @@
   "settingsRestoreLayout": "Restaurer la disposition",
   "settingsPictureUnusable": "Cette image ne peut pas être utilisée.",
   "settingsChooseAnother": "En choisir une autre",
+  "settingsRemovePicture": "Supprimer l’image",
   "settingsPictureHint": "Pour utiliser une image, ouvrez-la dans Fichiers et choisissez Définir comme fond d’écran.",
   "settingsChoosePicture": "Choisir une image",
   "settingsPicture": "Image",

@@ -1759,6 +1759,9 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get settingsChooseAnother => 'Wybierz inny';
 
   @override
+  String get settingsRemovePicture => 'Usuń obraz';
+
+  @override
   String get settingsPictureHint =>
       'Aby użyć obrazu, otwórz go w aplikacji Pliki i wybierz Ustaw jako tapetę.';
 

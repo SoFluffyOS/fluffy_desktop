@@ -1799,6 +1799,10 @@
   "@settingsChooseAnother": {
     "description": "Button: pick another picture for the wallpaper"
   },
+  "settingsRemovePicture": "Remove picture",
+  "@settingsRemovePicture": {
+    "description": "Under the wallpaper picture: deletes the stored copy and shows the built-in wallpaper again. A verb."
+  },
   "settingsPictureHint": "To use a picture, open it in Files and choose Set as wallpaper.",
   "settingsChoosePicture": "Choose a picture",
   "settingsPicture": "Picture",

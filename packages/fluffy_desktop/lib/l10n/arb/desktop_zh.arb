@@ -390,6 +390,7 @@
   "settingsRestoreLayout": "恢复布局",
   "settingsPictureUnusable": "无法使用该图片。",
   "settingsChooseAnother": "选择其他图片",
+  "settingsRemovePicture": "移除图片",
   "settingsPictureHint": "要使用图片，请在“文件”中打开它，然后选择“设为壁纸”。",
   "settingsChoosePicture": "选择图片",
   "settingsPicture": "图片",

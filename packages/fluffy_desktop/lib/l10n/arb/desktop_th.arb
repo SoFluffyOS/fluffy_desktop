@@ -390,6 +390,7 @@
   "settingsRestoreLayout": "กู้คืนเลย์เอาต์",
   "settingsPictureUnusable": "ใช้รูปภาพนั้นไม่ได้",
   "settingsChooseAnother": "เลือกรูปอื่น",
+  "settingsRemovePicture": "ลบรูปภาพ",
   "settingsPictureHint": "หากต้องการใช้รูปภาพ ให้เปิดใน ไฟล์ แล้วเลือก ตั้งเป็นวอลเปเปอร์",
   "settingsChoosePicture": "เลือกรูปภาพ",
   "settingsPicture": "รูปภาพ",
