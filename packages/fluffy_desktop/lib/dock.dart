@@ -20,7 +20,7 @@ Widget _dock(
     group.sort((a, b) => a.id.value.compareTo(b.id.value));
   }
   bool pinned(Application app) =>
-      prefs.isPinned(app.id, byDefault: app.pinnedByDefault);
+      app.docked && prefs.isPinned(app.id, byDefault: app.pinnedByDefault);
   List<DockEntry<WindowId>> entries(Iterable<Application> apps) => [
     for (final app in apps)
       if (windows[app.id] case final open?)
@@ -40,7 +40,9 @@ Widget _dock(
   return Dock<WindowId>(
     pinned: entries(applications.where(pinned)),
     running: entries(
-      applications.where((app) => !pinned(app) && windows.containsKey(app.id)),
+      applications.where(
+        (app) => app.docked && !pinned(app) && windows.containsKey(app.id),
+      ),
     ),
     appIcon: shell.icon,
     onPress: (entry) {

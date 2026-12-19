@@ -18,6 +18,7 @@ class Application {
     this.pinnedByDefault = true,
     this.restorable = true,
     this.listed = true,
+    this.docked = true,
     this._titleOf,
   });
 
@@ -45,6 +46,11 @@ class Application {
   /// launcher, such as a program's dialog, isn't listed: it shows in the
   /// dock while its windows are open.
   final bool listed;
+
+  /// Whether the dock shows the app: pinned, or while it has a window open.
+  /// An app the host puts in the dock itself, such as a button of its own
+  /// in the system tray, isn't docked, so it never shows twice.
+  final bool docked;
 }
 
 enum WindowEventType { opened, ready, failed, closed }

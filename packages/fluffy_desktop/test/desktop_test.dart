@@ -776,6 +776,24 @@ void main() {
     expect(find.text('Dialog'), findsNothing);
   });
 
+  testWidgets('an app the host docks itself never shows in the dock, open '
+      'or not, but the launcher lists it', (t) async {
+    const own = AppId('own');
+    apps.applications = [
+      ...apps.applications,
+      const Application(own, 'Own', docked: false),
+    ];
+    prefs.pin(own, pinned: true);
+    await start(t);
+    expect(findTooltip('Own'), findsNothing, reason: 'even pinned');
+    controller.open(own);
+    await t.pumpAndSettle();
+    expect(findTooltip('Own'), findsNothing);
+    expect(findTooltip('Own · 1'), findsNothing);
+    await tap(t, findTooltip('Launcher'));
+    expect(find.text('Own'), findsWidgets);
+  });
+
   testWidgets(
     'a dock that hides gives windows the full viewport and a way back',
     (t) async {

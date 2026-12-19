@@ -112,7 +112,7 @@ void _appMenu(
         LucideIcons.externalLink,
         () => shell.launch(app.id),
       ),
-      if (app.listed) _pinChoice(shell, app),
+      if (app.listed && app.docked) _pinChoice(shell, app),
     ]),
   );
 }
@@ -144,7 +144,7 @@ void _windowMenu(
     _showChoices(context, shell, point, app.title, [
       if (hosted.isNotEmpty) ...[...hosted, null],
       if (dock && (app.listed || app.multiple)) ...[
-        if (app.listed) _pinChoice(shell, app),
+        if (app.listed && app.docked) _pinChoice(shell, app),
         if (app.multiple)
           _choice(
             desktopL10n().appOpenNewWindow,
@@ -328,10 +328,12 @@ Widget _launcherPanel(BuildContext context, _DesktopState shell) {
           appIcon: shell.icon,
           onLaunch: launch,
           onSelectWindow: shell.selectWindow,
-          isPinned: (app) => shell.preferences.isPinned(
-            app.id,
-            byDefault: app.pinnedByDefault,
-          ),
+          isPinned: (app) =>
+              app.docked &&
+              shell.preferences.isPinned(
+                app.id,
+                byDefault: app.pinnedByDefault,
+              ),
           onAppMenu: (context, app, point) =>
               _appMenu(context, shell, app, point),
           shortcut: binding == null ? null : DesktopKeymap.describe(binding),
