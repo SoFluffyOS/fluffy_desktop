@@ -50,6 +50,13 @@ class Bounds {
   double get right => x + width;
   double get bottom => y + height;
 
+  /// Whether these bounds hold all of [other].
+  bool covers(Bounds other) =>
+      x <= other.x &&
+      y <= other.y &&
+      right >= other.right &&
+      bottom >= other.bottom;
+
   Bounds fit(WorkArea area) {
     final w = width.clamp(min(minimumWidth, area.width), area.width).toDouble();
     final h = height

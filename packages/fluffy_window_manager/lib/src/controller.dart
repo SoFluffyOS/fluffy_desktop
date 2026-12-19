@@ -163,9 +163,28 @@ class DesktopController extends ChangeNotifier {
 
   void _updateActivity(DesktopWindow window) {
     window.surface?.setActivity(
-      visible: _visible && window.shown,
+      visible: _visible && window.shown && !_covered(window),
       focused: _focused && window.active,
     );
+  }
+
+  /// Whether a shown window in front of [window] covers all of it, as a
+  /// maximized one does: nothing of it can be seen, so its surface can
+  /// stop drawing, as a minimized one's does.
+  bool _covered(DesktopWindow window) {
+    final behind = window.bounds;
+    final index = _windows.indexOf(window);
+    return _windows
+        .skip(index + 1)
+        .any((front) => front.shown && front.bounds.covers(behind));
+  }
+
+  /// A window moved or changed size, or the work area did: what each one
+  /// covers changes with it.
+  void _updateCovering() {
+    for (final window in _windows) {
+      _updateActivity(window);
+    }
   }
 
   /// [transient] insets (such as an on-screen keyboard) constrain the live
@@ -183,6 +202,7 @@ class DesktopController extends ChangeNotifier {
       window._normal = _launchArea;
       window._change();
     }
+    _updateCovering();
   }
 
   Application? _resolve(AppId id) =>
@@ -556,7 +576,12 @@ class DesktopController extends ChangeNotifier {
       }
     }
     window._update(record.withBounds(bounds));
-    if (!wasFloating) activate(window.id);
+    if (!wasFloating) {
+      activate(window.id);
+      return;
+    }
+
+    _updateCovering();
   }
 
   void resize(WindowId id, int horizontal, int vertical, Offset delta) {

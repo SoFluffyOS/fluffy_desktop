@@ -143,6 +143,38 @@ void main() {
     },
   );
 
+  testWidgets('a window another covers all of stops drawing, as a minimized '
+      'one does, and starts again once any of it shows', (tester) async {
+    desktop.viewport(const Size(1200, 800));
+    final behind = desktop.open(_editor)!;
+    final front = desktop.open(_editor)!;
+    final history = <bool>[];
+    apps.pending[behind]!.complete(
+      WindowSurface(const SizedBox(), onVisibility: history.add),
+    );
+    apps.pending[front]!.complete(WindowSurface(const SizedBox()));
+    await tester.pump();
+    desktop.fit(behind, const Size(500, 400));
+    desktop.fit(front, const Size(300, 200));
+    expect(history, [true]);
+
+    desktop.maximize(front);
+    expect(history, [true, false]);
+    desktop.restore(front);
+    expect(history, [true, false, true]);
+
+    // A floating window grown over it, then shrunk again.
+    desktop.fit(front, const Size(1200, 800));
+    expect(history, [true, false, true, false]);
+    desktop.fit(front, const Size(300, 200));
+    expect(history, [true, false, true, false, true]);
+
+    // Brought to the front, it shows whatever covered it.
+    desktop.maximize(front);
+    desktop.activate(behind);
+    expect(history.last, isTrue);
+  });
+
   testWidgets('relaunch gives the same window new content from its app', (
     tester,
   ) async {
