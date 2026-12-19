@@ -1530,7 +1530,7 @@
   "@settingsTheme": {
     "description": "Settings row: whether the desktop is light, dark or follows the system."
   },
-  "settingsThemeKeywords": "dark light mode color appearance automatic system",
+  "settingsThemeKeywords": "dark light mode night color appearance automatic system",
   "@settingsThemeKeywords": {
     "description": "Search words for the Theme setting, separated by spaces."
   },
@@ -1550,7 +1550,7 @@
   "@settingsAccentColor": {
     "description": "The colour of buttons, selection and highlights"
   },
-  "settingsAccentColorKeywords": "highlight",
+  "settingsAccentColorKeywords": "highlight color colour tint",
   "@settingsAccentColorKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
@@ -1579,7 +1579,7 @@
   "@settingsIslands": {
     "description": "Setting: a window's parts sit apart as rounded panels with gaps between"
   },
-  "settingsIslandsKeywords": "rounded panels cards gaps layout",
+  "settingsIslandsKeywords": "rounded panels cards gaps layout borders outlines",
   "@settingsIslandsKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
@@ -1688,7 +1688,7 @@
   "@settingsEdgeSnap": {
     "description": "Setting: a window dragged to an edge or corner fills that half or quarter"
   },
-  "settingsEdgeSnapKeywords": "tile drag corners",
+  "settingsEdgeSnapKeywords": "tile tiling drag corners",
   "@settingsEdgeSnapKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
@@ -1822,11 +1822,11 @@
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
   "shortcutsKeyboard": "Keyboard",
-  "shortcutsKeyboardKeywords": "keymap profile standard navigation preset",
+  "shortcutsKeyboardKeywords": "keymap hotkeys profile standard navigation preset",
   "@shortcutsKeyboardKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
-  "shortcutsCommandKeywords": "keyboard keymap",
+  "shortcutsCommandKeywords": "keyboard keymap hotkey keybinding",
   "@shortcutsCommandKeywords": {
     "description": "Extra words, separated by spaces, that find every command's shortcut in a search"
   },

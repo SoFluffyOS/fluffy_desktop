@@ -314,6 +314,21 @@ void main() {
       expect(find.text('Reset Shortcuts'), findsNothing);
     });
 
+    testWidgets('search knows the other words people use', (t) async {
+      await mount(t);
+      for (final (word, finds) in [
+        ('colour', 'Accent color'),
+        ('night', 'Theme'),
+        ('hotkey', 'Show launcher'),
+        ('tiling', 'Snap at screen edges'),
+        ('border', 'Islands'),
+      ]) {
+        await search(t, word);
+        expect(find.text('No results'), findsNothing, reason: word);
+        expect(find.text(finds), findsWidgets, reason: word);
+      }
+    });
+
     testWidgets('search finds what was changed', (t) async {
       await mount(t);
       await tap(t, find.text('Islands'));

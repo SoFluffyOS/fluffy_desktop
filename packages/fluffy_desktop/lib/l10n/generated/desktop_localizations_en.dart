@@ -1421,7 +1421,7 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
 
   @override
   String get settingsThemeKeywords =>
-      'dark light mode color appearance automatic system';
+      'dark light mode night color appearance automatic system';
 
   @override
   String get prefsThemeAutomatic => 'Automatic';
@@ -1436,7 +1436,7 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsAccentColor => 'Accent color';
 
   @override
-  String get settingsAccentColorKeywords => 'highlight';
+  String get settingsAccentColorKeywords => 'highlight color colour tint';
 
   @override
   String get settingsWallpaper => 'Wallpaper';
@@ -1462,7 +1462,8 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsIslands => 'Islands';
 
   @override
-  String get settingsIslandsKeywords => 'rounded panels cards gaps layout';
+  String get settingsIslandsKeywords =>
+      'rounded panels cards gaps layout borders outlines';
 
   @override
   String get settingsCornerRadius => 'Corner radius';
@@ -1558,7 +1559,7 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsEdgeSnap => 'Snap at screen edges';
 
   @override
-  String get settingsEdgeSnapKeywords => 'tile drag corners';
+  String get settingsEdgeSnapKeywords => 'tile tiling drag corners';
 
   @override
   String get settingsLayout => 'Layout';
@@ -1699,10 +1700,10 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
 
   @override
   String get shortcutsKeyboardKeywords =>
-      'keymap profile standard navigation preset';
+      'keymap hotkeys profile standard navigation preset';
 
   @override
-  String get shortcutsCommandKeywords => 'keyboard keymap';
+  String get shortcutsCommandKeywords => 'keyboard keymap hotkey keybinding';
 
   @override
   String get shortcutsCustomKeyword => 'custom';

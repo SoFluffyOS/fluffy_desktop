@@ -2028,7 +2028,7 @@ abstract class DesktopLocalizations {
   /// Search words for the Theme setting, separated by spaces.
   ///
   /// In en, this message translates to:
-  /// **'dark light mode color appearance automatic system'**
+  /// **'dark light mode night color appearance automatic system'**
   String get settingsThemeKeywords;
 
   /// Theme choice: light or dark as the system is.
@@ -2058,7 +2058,7 @@ abstract class DesktopLocalizations {
   /// Extra words, separated by spaces, that find the setting in a search
   ///
   /// In en, this message translates to:
-  /// **'highlight'**
+  /// **'highlight color colour tint'**
   String get settingsAccentColorKeywords;
 
   /// No description provided for @settingsWallpaper.
@@ -2106,7 +2106,7 @@ abstract class DesktopLocalizations {
   /// Extra words, separated by spaces, that find the setting in a search
   ///
   /// In en, this message translates to:
-  /// **'rounded panels cards gaps layout'**
+  /// **'rounded panels cards gaps layout borders outlines'**
   String get settingsIslandsKeywords;
 
   /// How round windows' corners are
@@ -2292,7 +2292,7 @@ abstract class DesktopLocalizations {
   /// Extra words, separated by spaces, that find the setting in a search
   ///
   /// In en, this message translates to:
-  /// **'tile drag corners'**
+  /// **'tile tiling drag corners'**
   String get settingsEdgeSnapKeywords;
 
   /// Where the windows are (noun)
@@ -2514,13 +2514,13 @@ abstract class DesktopLocalizations {
   /// Extra words, separated by spaces, that find the setting in a search
   ///
   /// In en, this message translates to:
-  /// **'keymap profile standard navigation preset'**
+  /// **'keymap hotkeys profile standard navigation preset'**
   String get shortcutsKeyboardKeywords;
 
   /// Extra words, separated by spaces, that find every command's shortcut in a search
   ///
   /// In en, this message translates to:
-  /// **'keyboard keymap'**
+  /// **'keyboard keymap hotkey keybinding'**
   String get shortcutsCommandKeywords;
 
   /// A search word that finds every shortcut you changed
