@@ -13,13 +13,18 @@ extension DesktopL10nContext on BuildContext {
   /// the language on screen.
   DesktopLocalizations get desktopL10n =>
       Localizations.of<DesktopLocalizations>(this, DesktopLocalizations) ??
-      lookupDesktopLocalizations(FluffyL10n.current);
+      _lookup();
 }
 
 /// The desktop's strings in the language on screen, for code outside a
-/// widget, such as a menu built on demand or an enum's label.
-DesktopLocalizations desktopL10n() =>
-    lookupDesktopLocalizations(FluffyL10n.current);
+/// widget, such as a menu built on demand or an enum's label: the app's
+/// own language when the desktop has it, as it has Ferret's, so a label
+/// and the sentence around it agree.
+DesktopLocalizations desktopL10n() => _lookup();
+
+DesktopLocalizations _lookup() => lookupDesktopLocalizations(
+  FluffyL10n.pick(DesktopLocalizations.delegate.isSupported),
+);
 
 /// The delegates [FluffyDesktop] brings: its own strings and the design
 /// and shell packages', in English for a language the desktop doesn't ship.

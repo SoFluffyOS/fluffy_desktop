@@ -168,4 +168,31 @@ void main() {
     prefs.language = 'system';
     await t.pumpAndSettle();
   });
+
+  testWidgets('in a host whose language the desktop has but doesn\'t offer, '
+      'such as Ferret in German, labels outside widgets speak it too', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      DesktopApp(
+        home: Builder(
+          builder: (context) => Localizations.override(
+            context: context,
+            locale: const Locale('de'),
+            child: FluffyDesktop(controller: controller, preferences: prefs),
+          ),
+        ),
+      ),
+    );
+    await settleDock(t);
+    expect(desktopL10n().settingsAppearance, 'Darstellung');
+    expect(
+      DockBehavior.hide.label,
+      'Ausblenden, bis der Zeiger den Rand erreicht',
+    );
+    expect(
+      desktopL10n().settingsResetPage(desktopL10n().settingsAppearance),
+      'Darstellung zurücksetzen',
+    );
+  });
 }
