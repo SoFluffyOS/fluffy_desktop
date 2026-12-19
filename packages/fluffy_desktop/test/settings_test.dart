@@ -562,4 +562,34 @@ void main() {
     await tap(t, find.bySemanticsLabel('Reset Accent color to default'));
     expect(prefs.accent, DesktopAccent.mint);
   });
+
+  testWidgets('the selected page shows its name in the text colour and its '
+      'icon in the accent, readable on the tint', (t) async {
+    await mount(t);
+    final row = t.widget<DesktopButton>(
+      find
+          .ancestor(
+            of: find.text('Appearance').first,
+            matching: find.byType(DesktopButton),
+          )
+          .first,
+    );
+    final palette = DesktopPalette(prefs.style.theme);
+    expect(row.color, palette.onSurface);
+    expect(row.background, palette.selected);
+    final icon = t.widget<Icon>(
+      find
+          .descendant(
+            of: find
+                .ancestor(
+                  of: find.text('Appearance').first,
+                  matching: find.byType(DesktopButton),
+                )
+                .first,
+            matching: find.byType(Icon),
+          )
+          .first,
+    );
+    expect(icon.color, palette.primary);
+  });
 }

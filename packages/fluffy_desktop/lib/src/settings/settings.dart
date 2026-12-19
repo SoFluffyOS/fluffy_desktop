@@ -686,9 +686,11 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       for (final page in _pages)
         Semantics(
           selected: _query.isEmpty && _page == page,
+          // The accent marks the page by its icon and background: in the
+          // accent, its name would be too faint on the tint to read.
           child: DesktopButton(
             onPressed: () => _select(page),
-            color: _query.isEmpty && _page == page ? colors.primary : null,
+            color: _query.isEmpty && _page == page ? colors.onSurface : null,
             background: _query.isEmpty && _page == page
                 ? colors.selected
                 : null,
@@ -696,7 +698,13 @@ class _DesktopSettingsState extends State<DesktopSettings> {
             child: Row(
               spacing: 8,
               children: [
-                Icon(page.icon, size: 18),
+                Icon(
+                  page.icon,
+                  size: 18,
+                  color: _query.isEmpty && _page == page
+                      ? colors.primary
+                      : null,
+                ),
                 Expanded(
                   child: Text(
                     page.label,
@@ -773,7 +781,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
                     child: DesktopButton(
                       onPressed: () => _select(page),
                       width: double.infinity,
-                      color: _page == page ? colors.primary : null,
+                      color: _page == page ? colors.onSurface : null,
                       background: _page == page ? colors.selected : null,
                       padding: const EdgeInsets.symmetric(
                         vertical: 11,
