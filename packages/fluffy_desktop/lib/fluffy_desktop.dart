@@ -219,6 +219,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_keyGoesUp);
     controller.addListener(_onDesktopChange);
     _desktopShown = controller.desktop;
     // A keymap the host made itself learns Files' commands here.
@@ -496,6 +497,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_keyGoesUp);
     unawaited(_commands?.cancel());
     controller.removeListener(_onDesktopChange);
     controller.setSurfaceActivity(visible: false, focused: false);
@@ -716,12 +718,19 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     return false;
   }
 
+  /// Ends a switch once its keys go up. Seen here, before focus, because a
+  /// window's content may take the key-up for itself, such as a phone app
+  /// that gets every key.
+  bool _keyGoesUp(KeyEvent event) {
+    if (_switcher.open && event is KeyUpEvent && !_switcher.modifiersHeld) {
+      _endSwitch();
+    }
+    return false;
+  }
+
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (!widget.visible || !_interactive || !available) {
       return KeyEventResult.ignored;
-    }
-    if (_switcher.open && event is KeyUpEvent && !_switcher.modifiersHeld) {
-      _endSwitch();
     }
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
