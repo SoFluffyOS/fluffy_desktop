@@ -140,6 +140,9 @@ abstract final class KeyChords {
       LogicalKeyboardKey.backspace => 'backspace',
       LogicalKeyboardKey.escape => 'escape',
       LogicalKeyboardKey.insert => 'insert',
+      // With Shift, a Mac and Linux name the bracket keys by their braces.
+      LogicalKeyboardKey.braceLeft => '[',
+      LogicalKeyboardKey.braceRight => ']',
       _ => key.keyLabel.toLowerCase(),
     };
     if (name == null || name.isEmpty) return null;

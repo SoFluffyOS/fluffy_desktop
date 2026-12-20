@@ -142,6 +142,7 @@ class DesktopPreferences extends ChangeNotifier {
   bool _edgeSnap = true;
   bool _reduceMotion = false;
   bool _touchMode = false;
+  bool _desktopBadge = true;
   bool _translucent = true;
   bool _islands = true;
   double _cornerRadius = DesktopLook.defaultRadius;
@@ -398,6 +399,15 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether a switch between desktops names the one gone to for a moment.
+  /// Off, only a screen reader hears it.
+  bool get desktopBadge => _desktopBadge;
+  set desktopBadge(bool value) {
+    if (value == _desktopBadge) return;
+    _desktopBadge = value;
+    notifyListeners();
+  }
+
   /// Whether one click opens a file or folder, rather than two.
   bool get singleClick => _singleClick;
   set singleClick(bool value) {
@@ -458,6 +468,7 @@ class DesktopPreferences extends ChangeNotifier {
     'edge_snap': edgeSnap,
     'reduce_motion': reduceMotion,
     'touch_mode': touchMode,
+    'desktop_badge': desktopBadge,
     'translucent': translucent,
     'look': {
       'islands': islands,
@@ -512,6 +523,7 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['edge_snap'] case bool snap) _edgeSnap = snap;
       if (json['reduce_motion'] case bool reduce) _reduceMotion = reduce;
       if (json['touch_mode'] case bool touch) _touchMode = touch;
+      if (json['desktop_badge'] case bool badge) _desktopBadge = badge;
       if (json['translucent'] case bool glass) _translucent = glass;
       if (json['look'] case Map look) _restoreLook(look);
       if (json['picture'] case Map picture) _restorePicture(picture);

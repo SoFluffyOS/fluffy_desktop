@@ -91,22 +91,6 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get launcherClose => 'Đóng trình khởi chạy';
 
   @override
-  String get switcherKeys => 'Thả phím để chuyển   ·   Esc để hủy';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Giữ $keys, nhấn $key để chọn tiếp';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys để quay lại';
-  }
-
-  @override
-  String get switcherRelease => 'Thả phím để chuyển';
-
-  @override
   String get desktop => 'Màn hình nền';
 
   @override
@@ -1478,6 +1462,12 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'ngày giờ';
+
+  @override
+  String get settingsDesktopBadge => 'Hiện tên màn hình nền khi chuyển';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'màn hình nền ảo chỉ báo';
 
   @override
   String get settingsDockBehavior => 'Khi cửa sổ che dock';

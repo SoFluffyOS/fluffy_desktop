@@ -91,22 +91,6 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   String get launcherClose => 'Fechar o inicializador';
 
   @override
-  String get switcherKeys => 'Solte para trocar   ·   Esc para cancelar';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Segure $keys e pressione $key para avançar';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys volta';
-  }
-
-  @override
-  String get switcherRelease => 'Solte para trocar';
-
-  @override
   String get desktop => 'Área de trabalho';
 
   @override
@@ -1523,6 +1507,14 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'data hora';
+
+  @override
+  String get settingsDesktopBadge =>
+      'Mostrar o nome da área de trabalho ao trocar';
+
+  @override
+  String get settingsDesktopBadgeKeywords =>
+      'áreas de trabalho virtuais indicador';
 
   @override
   String get settingsDockBehavior => 'Quando as janelas cobrem o Dock';

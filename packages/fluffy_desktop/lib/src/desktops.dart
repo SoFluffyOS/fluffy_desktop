@@ -80,10 +80,12 @@ class _DesktopSlideState extends State<_DesktopSlide>
 }
 
 /// Names the desktop after a switch for a moment, with a dot for each
-/// desktop, at the top of the screen. Screen readers hear its name.
+/// desktop, at the top of the screen. Screen readers hear its name, even
+/// when it [shows] nothing.
 class _DesktopBadge extends StatefulWidget {
-  const _DesktopBadge({required this.switches});
+  const _DesktopBadge({required this.switches, required this.shows});
   final ValueNotifier<_DesktopSwitch?> switches;
+  final bool shows;
 
   /// How long the badge stays.
   static const showing = Duration(milliseconds: 1100);
@@ -138,7 +140,9 @@ class _DesktopBadgeState extends State<_DesktopBadge> {
     final l10n = desktopL10n();
     return IgnorePointer(
       child: AnimatedOpacity(
-        opacity: _visible ? 1 : 0,
+        opacity: _visible && widget.shows ? 1 : 0,
+        // Screen readers hear the name with the badge off, too.
+        alwaysIncludeSemantics: true,
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 150),

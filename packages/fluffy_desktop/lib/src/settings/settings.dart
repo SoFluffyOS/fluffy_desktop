@@ -429,6 +429,15 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       initial.touchMode,
       (v) => prefs.touchMode = v,
     );
+    yield toggle(
+      windows,
+      (l) => l.settingsDesktopBadge,
+      (l) => l.settingsDesktopBadgeKeywords,
+      LucideIcons.layers,
+      prefs.desktopBadge,
+      initial.desktopBadge,
+      (v) => prefs.desktopBadge = v,
+    );
     if (widget.showClock) {
       yield toggle(
         windows,

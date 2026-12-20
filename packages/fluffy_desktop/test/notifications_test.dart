@@ -332,11 +332,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Notes — Packing list'), findsOneWidget);
     expect(
-      find.text(
-        'Hold Ctrl + Shift, press Y to move  ·  E goes back  ·  '
-        'Release to switch',
-      ),
-      findsOneWidget,
+      find.textContaining('Release to switch'),
+      findsNothing,
+      reason: 'the name stands alone, as on Windows and a Mac',
     );
     await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);

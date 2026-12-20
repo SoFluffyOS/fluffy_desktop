@@ -33,10 +33,11 @@ What a person can do on a Fluffy Desktop, and its default keys. Try each of thes
 | Left or right half | Ctrl + Shift + H or M | Ctrl + Alt + Left or Right |
 | Top left, top right, bottom left, bottom right | Ctrl + Shift + 7, 9, 1, 3 | Same |
 | Settings | Ctrl + , | Ctrl + , |
-| Previous or next desktop | Ctrl + Alt + Shift + Left or Right | Same |
+| Previous or next desktop | Ctrl + Shift + [ or ] | Same |
+| Desktop 1 to 9 | Alt + 1 to 9 | Same |
 | Move the window to the previous or next desktop | Ctrl + Alt + Shift + Page Up or Page Down | Same |
 
-On a Mac, both profiles open the launcher with Option + Space, cycle windows with Option + Tab and Option + Shift + Tab, and open notifications with Control + Option + N.
+On a Mac, both profiles open the launcher with Option + Space, cycle windows with Option + Tab and Option + Shift + Tab, and open notifications with Control + Option + N. Desktop 1 to 9 take Control + Option + 1 to 9, since Option with a digit types a character.
 
-Hold the modifiers to keep cycling in a stable order. Release to switch or press Escape to cancel. OS or browser shortcuts can take precedence. Use the menus or assign a different chord if one is intercepted.
+Hold the modifiers to keep cycling in a stable order. Let go to switch, or press Escape to cancel. OS or browser shortcuts can take precedence. Use the menus or assign a different chord if one is intercepted.
 

@@ -91,22 +91,6 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get launcherClose => 'Закрыть меню приложений';
 
   @override
-  String get switcherKeys => 'Отпустите — переключиться   ·   Esc — отмена';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Удерживайте $keys, нажимайте $key для перехода';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys — назад';
-  }
-
-  @override
-  String get switcherRelease => 'Отпустите, чтобы переключиться';
-
-  @override
   String get desktop => 'Рабочий стол';
 
   @override
@@ -1599,6 +1583,14 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'дата время';
+
+  @override
+  String get settingsDesktopBadge =>
+      'Показывать название рабочего стола при переключении';
+
+  @override
+  String get settingsDesktopBadgeKeywords =>
+      'виртуальные рабочие столы индикатор';
 
   @override
   String get settingsDockBehavior => 'Когда окна закрывают Dock';

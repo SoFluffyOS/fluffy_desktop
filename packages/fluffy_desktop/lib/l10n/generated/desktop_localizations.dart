@@ -279,30 +279,6 @@ abstract class DesktopLocalizations {
   /// **'Close launcher'**
   String get launcherClose;
 
-  /// Window switcher hint; Esc is a key name
-  ///
-  /// In en, this message translates to:
-  /// **'Release to switch   ·   Esc to cancel'**
-  String get switcherKeys;
-
-  /// Window switcher hint
-  ///
-  /// In en, this message translates to:
-  /// **'Hold {keys}, press {key} to move'**
-  String switcherHold(String keys, String key);
-
-  /// Window switcher hint
-  ///
-  /// In en, this message translates to:
-  /// **'{keys} goes back'**
-  String switcherBack(String keys);
-
-  /// No description provided for @switcherRelease.
-  ///
-  /// In en, this message translates to:
-  /// **'Release to switch'**
-  String get switcherRelease;
-
   /// Title of the menu on the wallpaper
   ///
   /// In en, this message translates to:
@@ -2216,6 +2192,18 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'date time'**
   String get settingsShowClockKeywords;
+
+  /// No description provided for @settingsDesktopBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the desktop when switching'**
+  String get settingsDesktopBadge;
+
+  /// Extra words, separated by spaces, that find the setting in a search
+  ///
+  /// In en, this message translates to:
+  /// **'virtual desktops badge indicator'**
+  String get settingsDesktopBadgeKeywords;
 
   /// No description provided for @settingsDockBehavior.
   ///

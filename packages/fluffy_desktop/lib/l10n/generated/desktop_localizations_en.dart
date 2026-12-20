@@ -91,22 +91,6 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get launcherClose => 'Close launcher';
 
   @override
-  String get switcherKeys => 'Release to switch   ·   Esc to cancel';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Hold $keys, press $key to move';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys goes back';
-  }
-
-  @override
-  String get switcherRelease => 'Release to switch';
-
-  @override
   String get desktop => 'Desktop';
 
   @override
@@ -1519,6 +1503,12 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'date time';
+
+  @override
+  String get settingsDesktopBadge => 'Name the desktop when switching';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'virtual desktops badge indicator';
 
   @override
   String get settingsDockBehavior => 'When windows cover the dock';

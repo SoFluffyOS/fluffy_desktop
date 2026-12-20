@@ -91,22 +91,6 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get launcherClose => '런처 닫기';
 
   @override
-  String get switcherKeys => '키를 놓으면 전환   ·   Esc 키로 취소';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return '$keys 키를 누른 채 $key 키로 이동';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys 키로 뒤로';
-  }
-
-  @override
-  String get switcherRelease => '키를 놓으면 전환';
-
-  @override
   String get desktop => '데스크톱';
 
   @override
@@ -1500,6 +1484,12 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => '날짜 시간';
+
+  @override
+  String get settingsDesktopBadge => '전환할 때 데스크톱 이름 표시';
+
+  @override
+  String get settingsDesktopBadgeKeywords => '가상 데스크톱 표시';
 
   @override
   String get settingsDockBehavior => '창이 Dock을 가릴 때';

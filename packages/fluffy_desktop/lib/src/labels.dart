@@ -40,6 +40,15 @@ extension DesktopCommandLabel on DesktopCommand {
         l10n.shortcutsMoveToPreviousDesktop,
       DesktopCommand.moveToNextDesktop => l10n.shortcutsMoveToNextDesktop,
       DesktopCommand.overview => l10n.shortcutsShowOverview,
+      DesktopCommand.desktop1 ||
+      DesktopCommand.desktop2 ||
+      DesktopCommand.desktop3 ||
+      DesktopCommand.desktop4 ||
+      DesktopCommand.desktop5 ||
+      DesktopCommand.desktop6 ||
+      DesktopCommand.desktop7 ||
+      DesktopCommand.desktop8 ||
+      DesktopCommand.desktop9 => l10n.desktopNumber((desktopIndex ?? 0) + 1),
     };
   }
 }
@@ -117,6 +126,15 @@ extension DesktopCommandSection on DesktopCommand {
     DesktopCommand.nextDesktop ||
     DesktopCommand.moveToPreviousDesktop ||
     DesktopCommand.moveToNextDesktop ||
-    DesktopCommand.overview => ShortcutSection.desktops,
+    DesktopCommand.overview ||
+    DesktopCommand.desktop1 ||
+    DesktopCommand.desktop2 ||
+    DesktopCommand.desktop3 ||
+    DesktopCommand.desktop4 ||
+    DesktopCommand.desktop5 ||
+    DesktopCommand.desktop6 ||
+    DesktopCommand.desktop7 ||
+    DesktopCommand.desktop8 ||
+    DesktopCommand.desktop9 => ShortcutSection.desktops,
   };
 }

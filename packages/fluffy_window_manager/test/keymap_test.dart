@@ -205,4 +205,60 @@ void main() {
     expect(keys.assign(DesktopCommand.topLeft, 'ctrl+alt+u'), isFalse);
     expect(KeyChords.reserved('alt+n'), isFalse);
   });
+
+  testWidgets('Ctrl + Shift + [ and ] go between desktops, a brace too, '
+      'and Alt with a digit goes straight to one', (tester) async {
+    final handled = <DesktopCommand>[];
+    await tester.pumpWidget(
+      Focus(
+        autofocus: true,
+        onKeyEvent: (_, event) {
+          final command = keys.lookup(DesktopKeymap.chord(event));
+          if (command == null) return KeyEventResult.ignored;
+          handled.add(command);
+          return KeyEventResult.handled;
+        },
+        child: const SizedBox(),
+      ),
+    );
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.bracketLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    expect(handled, [
+      DesktopCommand.previousDesktop,
+      DesktopCommand.nextDesktop,
+      DesktopCommand.desktop3,
+    ]);
+    // With Shift, a Mac and Linux name the key by its brace.
+    expect(
+      KeyChords.of(
+        const KeyDownEvent(
+          physicalKey: PhysicalKeyboardKey.bracketRight,
+          logicalKey: LogicalKeyboardKey.braceRight,
+          timeStamp: Duration.zero,
+        ),
+      ),
+      ']',
+    );
+    expect(DesktopCommand.desktop3.desktopIndex, 2);
+    expect(DesktopCommand.overview.desktopIndex, isNull);
+  });
+
+  test('on a Mac a desktop\'s number takes Control + Option, as Option '
+      'with a digit types', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final mac = DesktopKeymap();
+    addTearDown(mac.dispose);
+    expect(mac.lookup('ctrl+alt+3'), DesktopCommand.desktop3);
+    expect(mac.lookup('alt+3'), isNull);
+    expect(KeyChords.describe(mac.binding(DesktopCommand.nextDesktop)!), '⌃⇧]');
+  });
 }

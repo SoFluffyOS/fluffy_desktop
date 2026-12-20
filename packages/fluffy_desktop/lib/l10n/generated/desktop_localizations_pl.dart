@@ -91,22 +91,6 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get launcherClose => 'Zamknij menu aplikacji';
 
   @override
-  String get switcherKeys => 'Puść, aby przełączyć   ·   Esc, aby anulować';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Przytrzymaj $keys, naciśnij $key, aby przejść dalej';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys – wstecz';
-  }
-
-  @override
-  String get switcherRelease => 'Puść, aby przełączyć';
-
-  @override
   String get desktop => 'Pulpit';
 
   @override
@@ -1597,6 +1581,12 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'data godzina';
+
+  @override
+  String get settingsDesktopBadge => 'Pokazuj nazwę pulpitu przy przełączaniu';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'pulpity wirtualne wskaźnik';
 
   @override
   String get settingsDockBehavior => 'Gdy okna zasłaniają Dock';

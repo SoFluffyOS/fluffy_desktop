@@ -91,22 +91,6 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get launcherClose => 'ランチャーを閉じる';
 
   @override
-  String get switcherKeys => '離すと切り替え   ·   Esc でキャンセル';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return '$keys を押したまま $key で移動';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys で戻る';
-  }
-
-  @override
-  String get switcherRelease => '離すと切り替え';
-
-  @override
   String get desktop => 'デスクトップ';
 
   @override
@@ -1501,6 +1485,12 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => '日付 時刻';
+
+  @override
+  String get settingsDesktopBadge => '切り替え時にデスクトップ名を表示';
+
+  @override
+  String get settingsDesktopBadgeKeywords => '仮想デスクトップ 表示';
 
   @override
   String get settingsDockBehavior => 'ウインドウが Dock に重なったとき';

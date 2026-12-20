@@ -91,22 +91,6 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get launcherClose => 'Fermer le lanceur';
 
   @override
-  String get switcherKeys => 'Relâchez pour changer   ·   Échap pour annuler';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Maintenez $keys, appuyez sur $key pour avancer';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys pour revenir';
-  }
-
-  @override
-  String get switcherRelease => 'Relâchez pour changer';
-
-  @override
   String get desktop => 'Bureau';
 
   @override
@@ -1525,6 +1509,12 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'date heure';
+
+  @override
+  String get settingsDesktopBadge => 'Afficher le nom du bureau en changeant';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'bureaux virtuels indicateur';
 
   @override
   String get settingsDockBehavior => 'Quand des fenêtres recouvrent le Dock';

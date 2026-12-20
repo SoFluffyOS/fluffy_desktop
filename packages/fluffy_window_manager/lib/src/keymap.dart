@@ -26,13 +26,26 @@ enum DesktopCommand {
   bottomLeft('1', '1'),
   bottomRight('3', '3'),
   settings('ctrl+,', 'ctrl+,'),
-  previousDesktop('ctrl+alt+shift+left', 'ctrl+alt+shift+left'),
-  nextDesktop('ctrl+alt+shift+right', 'ctrl+alt+shift+right'),
+  // Ctrl + Shift + [ and ], as Chrome OS goes between its desks.
+  previousDesktop('ctrl+shift+[', 'ctrl+shift+['),
+  nextDesktop('ctrl+shift+]', 'ctrl+shift+]'),
   moveToPreviousDesktop('ctrl+alt+shift+pageup', 'ctrl+alt+shift+pageup'),
   moveToNextDesktop('ctrl+alt+shift+pagedown', 'ctrl+alt+shift+pagedown'),
 
   /// Task view: every window of this desktop, and the desktops.
-  overview('D', 'ctrl+alt+shift+up');
+  overview('D', 'ctrl+alt+shift+up'),
+
+  /// Straight to a desktop by its number, as tiling window managers do
+  /// with their modifier and a digit.
+  desktop1('alt+1', 'alt+1'),
+  desktop2('alt+2', 'alt+2'),
+  desktop3('alt+3', 'alt+3'),
+  desktop4('alt+4', 'alt+4'),
+  desktop5('alt+5', 'alt+5'),
+  desktop6('alt+6', 'alt+6'),
+  desktop7('alt+7', 'alt+7'),
+  desktop8('alt+8', 'alt+8'),
+  desktop9('alt+9', 'alt+9');
 
   const DesktopCommand(this.letter, this._navigation);
   final String letter, _navigation;
@@ -41,11 +54,28 @@ enum DesktopCommand {
     _onMac ?? (profile == ShortcutProfile.standard ? letter : _navigation),
   );
 
+  /// The desktop this goes straight to, counted from 0, or null for any
+  /// other command.
+  int? get desktopIndex => switch (this) {
+    desktop1 => 0,
+    desktop2 => 1,
+    desktop3 => 2,
+    desktop4 => 3,
+    desktop5 => 4,
+    desktop6 => 5,
+    desktop7 => 6,
+    desktop8 => 7,
+    desktop9 => 8,
+    _ => null,
+  };
+
   /// On a Mac the launcher and the switcher take Option, as Spotlight-like
   /// launchers and switchers there do, in both profiles. Option + N types
-  /// the start of ñ, so notifications take Control + Option + N.
+  /// the start of ñ, so notifications take Control + Option + N, and a
+  /// desktop's number Control + Option + its digit.
   String? get _onMac {
     if (defaultTargetPlatform != TargetPlatform.macOS) return null;
+    if (desktopIndex case final index?) return 'ctrl+alt+${index + 1}';
     return switch (this) {
       launcher => 'alt+space',
       cycle => 'alt+tab',

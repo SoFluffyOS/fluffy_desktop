@@ -91,22 +91,6 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get launcherClose => '关闭启动器';
 
   @override
-  String get switcherKeys => '松开即可切换   ·   按 Esc 取消';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return '按住 $keys，按 $key 移动';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '按 $keys 返回';
-  }
-
-  @override
-  String get switcherRelease => '松开即可切换';
-
-  @override
   String get desktop => '桌面';
 
   @override
@@ -1502,6 +1486,12 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsShowClockKeywords => '日期 时间';
 
   @override
+  String get settingsDesktopBadge => '切换时显示桌面名称';
+
+  @override
+  String get settingsDesktopBadgeKeywords => '虚拟桌面 指示';
+
+  @override
   String get settingsDockBehavior => '窗口遮挡程序坞时';
 
   @override
@@ -1893,22 +1883,6 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get launcherClose => '關閉啟動器';
-
-  @override
-  String get switcherKeys => '放開即可切換   ·   按 Esc 取消';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return '按住 $keys，按 $key 移動';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '按 $keys 返回';
-  }
-
-  @override
-  String get switcherRelease => '放開即可切換';
 
   @override
   String get desktop => '桌面';
@@ -3304,6 +3278,12 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get settingsShowClockKeywords => '日期 時間';
+
+  @override
+  String get settingsDesktopBadge => '切換時顯示桌面名稱';
+
+  @override
+  String get settingsDesktopBadgeKeywords => '虛擬桌面 指示';
 
   @override
   String get settingsDockBehavior => '視窗蓋住 Dock 時';

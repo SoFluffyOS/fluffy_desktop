@@ -91,22 +91,6 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get launcherClose => 'Başlatıcıyı kapat';
 
   @override
-  String get switcherKeys => 'Geçmek için bırak   ·   Vazgeçmek için Esc';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return '$keys tuşlarını basılı tut, ilerlemek için $key tuşuna bas';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys ile geri git';
-  }
-
-  @override
-  String get switcherRelease => 'Geçmek için bırak';
-
-  @override
   String get desktop => 'Masaüstü';
 
   @override
@@ -1517,6 +1501,12 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'tarih saat';
+
+  @override
+  String get settingsDesktopBadge => 'Geçerken masaüstünün adını göster';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'sanal masaüstleri gösterge';
 
   @override
   String get settingsDockBehavior => 'Pencereler Dock’u kapattığında';

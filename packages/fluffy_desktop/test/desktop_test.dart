@@ -439,13 +439,13 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.comma);
     await t.pumpAndSettle();
     expect(controller.active?.id, third, reason: 'nothing moves until release');
-    expect(find.textContaining('Release to switch'), findsOneWidget);
+    expect(switcher, findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.comma);
     await t.pumpAndSettle();
     expect(controller.active?.id, third);
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
-    expect(find.textContaining('Release to switch'), findsNothing);
+    expect(switcher, findsNothing);
     expect(controller.active?.id, first);
     expect(controller.active!.focus.hasFocus, isTrue);
   });
@@ -630,7 +630,7 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.keyY);
       await t.pumpAndSettle();
       expect(controller.active?.id, c, reason: 'nothing moves until release');
-      expect(find.textContaining('Release to switch'), findsOneWidget);
+      expect(switcher, findsOneWidget);
       expect(find.text('Notes · ${a.value}'), findsOneWidget);
       expect(find.text('Notes · ${b.value}'), findsOneWidget);
       expect(apps.focus.values.any((v) => v), isFalse);
@@ -640,7 +640,7 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await release(t);
       expect(controller.active?.id, c);
-      expect(find.textContaining('Release to switch'), findsNothing);
+      expect(switcher, findsNothing);
       await hold(t);
       await t.sendKeyEvent(LogicalKeyboardKey.keyE);
       await release(t);
@@ -661,15 +661,11 @@ void main() {
     await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.f1);
     await t.pumpAndSettle();
-    expect(find.textContaining('Release to switch'), findsOneWidget);
+    expect(switcher, findsOneWidget);
     expect(controller.getWindow(hidden)!.minimized, isTrue);
     await t.sendKeyEvent(LogicalKeyboardKey.f1);
     await t.pumpAndSettle();
-    expect(
-      find.textContaining('Release to switch'),
-      findsOneWidget,
-      reason: 'F1 went up, Alt is still held',
-    );
+    expect(switcher, findsOneWidget, reason: 'F1 went up, Alt is still held');
     await t.sendKeyEvent(LogicalKeyboardKey.f1);
     await t.pumpAndSettle();
     await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
@@ -690,14 +686,14 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.delete);
     await t.pumpAndSettle();
     expect(controller.getWindow(b), isNull);
-    expect(find.textContaining('Release to switch'), findsOneWidget);
+    expect(switcher, findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await t.pumpAndSettle();
-    expect(find.textContaining('Release to switch'), findsNothing);
+    expect(switcher, findsNothing);
     expect(controller.active?.id, a);
     expect(controller.getWindow(c), isNotNull);
     await release(t);

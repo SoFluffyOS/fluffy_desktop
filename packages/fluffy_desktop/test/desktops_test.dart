@@ -72,6 +72,28 @@ void main() {
     await t.pump();
   }
 
+  /// Presses [modifiers] and [key].
+  Future<void> press(
+    WidgetTester t,
+    List<LogicalKeyboardKey> modifiers,
+    LogicalKeyboardKey key,
+  ) async {
+    for (final modifier in modifiers) {
+      await t.sendKeyDownEvent(modifier);
+    }
+    await t.sendKeyEvent(key);
+    for (final modifier in modifiers.reversed) {
+      await t.sendKeyUpEvent(modifier);
+    }
+    await t.pump();
+  }
+
+  /// Ctrl + Shift + [ or ]: the previous or next desktop.
+  Future<void> step(WidgetTester t, LogicalKeyboardKey bracket) => press(t, [
+    LogicalKeyboardKey.controlLeft,
+    LogicalKeyboardKey.shiftLeft,
+  ], bracket);
+
   testWidgets('another desktop\'s windows are hidden, can\'t be seen by their '
       'programs, and never cover the dock', (t) async {
     final big = controller.open(files)!;
@@ -146,14 +168,25 @@ void main() {
       reason: 'screen readers hear it',
     );
 
-    await chord(t, LogicalKeyboardKey.arrowLeft);
+    await step(t, LogicalKeyboardKey.bracketLeft);
     expect(controller.desktop, 0);
-    await chord(t, LogicalKeyboardKey.arrowLeft);
+    await step(t, LogicalKeyboardKey.bracketLeft);
     expect(controller.desktop, 0, reason: 'there is none before the first');
-    await chord(t, LogicalKeyboardKey.arrowRight);
+    await step(t, LogicalKeyboardKey.bracketRight);
     expect(controller.desktop, 1);
-    await chord(t, LogicalKeyboardKey.arrowRight);
+    await step(t, LogicalKeyboardKey.bracketRight);
     expect(controller.desktops, 2, reason: 'switching never adds one');
+
+    await press(t, [LogicalKeyboardKey.altLeft], LogicalKeyboardKey.digit1);
+    expect(controller.desktop, 0, reason: 'Alt + 1 goes straight there');
+    await press(t, [LogicalKeyboardKey.altLeft], LogicalKeyboardKey.digit5);
+    expect(
+      (controller.desktop, controller.desktops),
+      (0, 2),
+      reason: 'there is no fifth, and none is added',
+    );
+    await press(t, [LogicalKeyboardKey.altLeft], LogicalKeyboardKey.digit2);
+    expect(controller.desktop, 1);
 
     await t.pump(const Duration(seconds: 2));
     await t.pumpAndSettle();
@@ -164,6 +197,35 @@ void main() {
       ),
     );
     expect(badge.opacity, 0, reason: 'it goes after a moment');
+  });
+
+  testWidgets('with the badge turned off a switch shows no name, and a '
+      'screen reader still hears it', (t) async {
+    prefs.desktopBadge = false;
+    controller.addDesktop();
+    await start(t);
+    await step(t, LogicalKeyboardKey.bracketRight);
+    await t.pump(const Duration(milliseconds: 300));
+    expect(controller.desktop, 1);
+    final badge = t.widget<AnimatedOpacity>(
+      find.ancestor(
+        of: find.text('Desktop 2'),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    );
+    expect(badge.opacity, 0);
+    expect(badge.alwaysIncludeSemantics, isTrue);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.liveRegion == true &&
+            widget.properties.label == 'Desktop 2 of 2',
+      ),
+      findsOneWidget,
+      reason: 'screen readers hear it',
+    );
+    await t.pump(const Duration(seconds: 2));
   });
 
   testWidgets('switching slides the windows in from the desktop\'s side; '

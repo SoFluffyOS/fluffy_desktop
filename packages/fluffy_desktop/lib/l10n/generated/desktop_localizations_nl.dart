@@ -91,23 +91,6 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get launcherClose => 'App-starter sluiten';
 
   @override
-  String get switcherKeys =>
-      'Loslaten om te wisselen   ·   Esc om te annuleren';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Houd $keys vast, druk op $key om verder te gaan';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys gaat terug';
-  }
-
-  @override
-  String get switcherRelease => 'Loslaten om te wisselen';
-
-  @override
   String get desktop => 'Bureaublad';
 
   @override
@@ -1526,6 +1509,12 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'datum tijd';
+
+  @override
+  String get settingsDesktopBadge => 'Naam van bureaublad tonen bij wisselen';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'virtuele bureaubladen indicator';
 
   @override
   String get settingsDockBehavior => 'Als vensters het Dock bedekken';

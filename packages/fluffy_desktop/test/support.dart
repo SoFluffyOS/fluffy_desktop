@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:fluffy_desktop/fluffy_desktop.dart' show WindowSwitcher;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
@@ -37,3 +38,9 @@ Future<void> settleEngine(WidgetTester t) async {
   );
   await t.pumpAndSettle();
 }
+
+/// The window switcher, while it shows.
+final switcher = find.byWidgetPredicate(
+  (widget) => widget is WindowSwitcher,
+  description: 'the window switcher',
+);

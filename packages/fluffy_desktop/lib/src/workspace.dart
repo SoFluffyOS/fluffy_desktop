@@ -196,7 +196,10 @@ class _Workspace extends StatelessWidget {
                 left: area.left,
                 width: area.width,
                 child: Center(
-                  child: _DesktopBadge(switches: shell._desktopSwitch),
+                  child: _DesktopBadge(
+                    switches: shell._desktopSwitch,
+                    shows: shell.preferences.desktopBadge,
+                  ),
                 ),
               ),
               if (shell._launcher && shell.available) ...[

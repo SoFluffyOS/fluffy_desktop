@@ -91,22 +91,6 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get launcherClose => 'Chiudi Avvio app';
 
   @override
-  String get switcherKeys => 'Rilascia per passare   ·   Esc per annullare';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Tieni premuto $keys, premi $key per spostarti';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys torna indietro';
-  }
-
-  @override
-  String get switcherRelease => 'Rilascia per passare';
-
-  @override
   String get desktop => 'Desktop';
 
   @override
@@ -1527,6 +1511,12 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'data ora';
+
+  @override
+  String get settingsDesktopBadge => 'Mostra il nome del desktop al cambio';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'desktop virtuali indicatore';
 
   @override
   String get settingsDockBehavior => 'Quando le finestre coprono il Dock';

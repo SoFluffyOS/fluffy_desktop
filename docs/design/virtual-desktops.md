@@ -19,8 +19,8 @@ Several desktops, each with its own windows, so one screen can hold a task per d
 - With two desktops or more, the dock shows a button with the current desktop's number. It opens a menu of the desktops, with New desktop and Close desktop, and its scroll wheel goes from one to the next.
 - **Close desktop** moves its windows to the desktop before it (the next one for the first), as Windows does. Nothing closes.
 - The window menu offers **Move to desktop N** for each other desktop and **Move to a new desktop**.
-- Keys, in both profiles: Ctrl + Alt + Shift + Left and Right go to the previous and next desktop. Ctrl + Alt + Shift + Page Up and Page Down take the active window there and follow it; past the last desktop, a new one is made. Ctrl + Alt + arrows stay with snapping.
-- Switching slides the windows in from the side they come from in 200 ms and shows the desktop's name for a moment. With Reduce motion, they appear at once. Screen readers hear the desktop's name.
+- Keys, in both profiles: Ctrl + Shift + [ and ] go to the previous and next desktop, as Chrome OS goes between its desks. Alt + 1 to 9 go straight to a desktop, as tiling window managers do with their modifier and a digit (Control + Option on a Mac, where Option with a digit types). Ctrl + Alt + Shift + Page Up and Page Down take the active window there and follow it; past the last desktop, a new one is made. Ctrl + Alt + arrows stay with snapping.
+- Switching slides the windows in from the side they come from in 200 ms and shows the desktop's name for a moment, unless **Name the desktop when switching** is off. With Reduce motion, they appear at once. Screen readers hear the desktop's name either way.
 
 ## Not now
 

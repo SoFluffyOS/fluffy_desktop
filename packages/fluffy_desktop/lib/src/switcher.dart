@@ -123,7 +123,6 @@ class _Switcher extends StatelessWidget {
       ],
       selected: chosen.id,
       name: name,
-      hint: _switchHint(shell.shortcuts),
       onSelect: shell.selectWindow,
       onCancel: () => shell._endSwitch(cancel: true),
       glass: shell.preferences.translucent,
@@ -147,33 +146,4 @@ String _windowName(DesktopWindow window, String title) {
   return app.multiple
       ? desktopL10n().windowNumberedLong(app.title, window.number)
       : app.title;
-}
-
-/// Hold Ctrl + Shift, press Y to move · E goes back · Release to switch.
-String _switchHint(DesktopKeymap keys) {
-  final fallback = desktopL10n().switcherKeys;
-  final next = keys.binding(DesktopCommand.cycle)?.split('+');
-  final back = keys.binding(DesktopCommand.previous)?.split('+');
-  if (next == null || next.length < 2) return fallback;
-  // A lone letter would otherwise read as the Ctrl + Shift shorthand.
-  String describe(Iterable<String> parts) => parts.length == 1
-      ? (parts.single.length == 1
-            ? parts.single.toUpperCase()
-            : DesktopKeymap.describe(parts.single))
-      : DesktopKeymap.describe(parts.join('+'));
-  final hold = next.sublist(0, next.length - 1);
-  final sameHold =
-      back != null &&
-      back.length == next.length &&
-      back.take(hold.length).join('+') == hold.join('+');
-  final previous = back == null
-      ? null
-      : sameHold
-      ? describe([back.last])
-      : describe(back);
-  return [
-    desktopL10n().switcherHold(describe(hold), describe([next.last])),
-    if (previous != null) desktopL10n().switcherBack(previous),
-    desktopL10n().switcherRelease,
-  ].join('  ·  ');
 }

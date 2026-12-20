@@ -91,22 +91,6 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get launcherClose => 'Закрити меню застосунків';
 
   @override
-  String get switcherKeys => 'Відпустіть, щоб перемкнути   ·   Esc — скасувати';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Утримуйте $keys, натискайте $key, щоб перейти далі';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys — назад';
-  }
-
-  @override
-  String get switcherRelease => 'Відпустіть, щоб перемкнути';
-
-  @override
   String get desktop => 'Робочий стіл';
 
   @override
@@ -1597,6 +1581,14 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'дата час';
+
+  @override
+  String get settingsDesktopBadge =>
+      'Показувати назву робочого столу під час перемикання';
+
+  @override
+  String get settingsDesktopBadgeKeywords =>
+      'віртуальні робочі столи індикатор';
 
   @override
   String get settingsDockBehavior => 'Коли вікна закривають Dock';

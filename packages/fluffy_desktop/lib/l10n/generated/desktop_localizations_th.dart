@@ -91,22 +91,6 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get launcherClose => 'ปิดตัวเปิดแอป';
 
   @override
-  String get switcherKeys => 'ปล่อยเพื่อสลับ   ·   Esc เพื่อยกเลิก';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'กด $keys ค้างไว้ แล้วกด $key เพื่อเลื่อน';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys เพื่อย้อนกลับ';
-  }
-
-  @override
-  String get switcherRelease => 'ปล่อยเพื่อสลับ';
-
-  @override
   String get desktop => 'เดสก์ท็อป';
 
   @override
@@ -1514,6 +1498,12 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'วันที่ เวลา';
+
+  @override
+  String get settingsDesktopBadge => 'แสดงชื่อเดสก์ท็อปเมื่อสลับ';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'เดสก์ท็อปเสมือน ตัวบอก';
 
   @override
   String get settingsDockBehavior => 'เมื่อหน้าต่างบัง Dock';

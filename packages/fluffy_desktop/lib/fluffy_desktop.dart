@@ -795,7 +795,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     // Going between desktops keeps task view open, on the desktop gone to.
     if (_overview &&
         action != DesktopCommand.previousDesktop &&
-        action != DesktopCommand.nextDesktop) {
+        action != DesktopCommand.nextDesktop &&
+        action.desktopIndex == null) {
       toggleOverview();
     }
     if (action == DesktopCommand.launcher) {
@@ -813,6 +814,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       launch(settings);
       return true;
     }
+    if (action.desktopIndex case final index?) return showDesktop(index);
     final here = controller.desktop;
     if (action == DesktopCommand.previousDesktop) return showDesktop(here - 1);
     if (action == DesktopCommand.nextDesktop) return showDesktop(here + 1);

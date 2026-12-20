@@ -86,11 +86,11 @@ void main() {
     await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.f1);
     await t.pumpAndSettle();
-    expect(find.textContaining('Release to switch'), findsOneWidget);
+    expect(switcher, findsOneWidget);
 
     await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     await t.pumpAndSettle();
-    expect(find.textContaining('Release to switch'), findsNothing);
+    expect(switcher, findsNothing);
     expect(controller.active?.id, back);
   });
 }

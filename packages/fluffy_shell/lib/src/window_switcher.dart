@@ -38,7 +38,7 @@ class WindowSwitcher<T> extends StatelessWidget {
     required this.items,
     required this.selected,
     required this.name,
-    required this.hint,
+    this.hint,
     required this.onSelect,
     required this.onCancel,
     this.glass = true,
@@ -53,8 +53,9 @@ class WindowSwitcher<T> extends StatelessWidget {
   /// The chosen window's full name, such as "Notes — Groceries".
   final String name;
 
-  /// The keys to hold, press and release, in the host's own words.
-  final String hint;
+  /// A line under the name, such as the keys to use. Without one, the
+  /// name stands alone, as on Windows and a Mac.
+  final String? hint;
 
   /// Called with a window's id when its tile is pressed.
   final ValueChanged<T> onSelect;
@@ -111,15 +112,17 @@ class WindowSwitcher<T> extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      hint,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.secondaryText,
+                    if (hint case final hint?) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        hint,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: palette.secondaryText,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

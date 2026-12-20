@@ -91,23 +91,6 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get launcherClose => 'Tutup peluncur';
 
   @override
-  String get switcherKeys =>
-      'Lepaskan untuk beralih   ·   Esc untuk membatalkan';
-
-  @override
-  String switcherHold(String keys, String key) {
-    return 'Tahan $keys, tekan $key untuk berpindah';
-  }
-
-  @override
-  String switcherBack(String keys) {
-    return '$keys untuk kembali';
-  }
-
-  @override
-  String get switcherRelease => 'Lepaskan untuk beralih';
-
-  @override
   String get desktop => 'Desktop';
 
   @override
@@ -1524,6 +1507,12 @@ class DesktopLocalizationsId extends DesktopLocalizations {
 
   @override
   String get settingsShowClockKeywords => 'tanggal waktu';
+
+  @override
+  String get settingsDesktopBadge => 'Tampilkan nama desktop saat berpindah';
+
+  @override
+  String get settingsDesktopBadgeKeywords => 'desktop virtual indikator';
 
   @override
   String get settingsDockBehavior => 'Saat jendela menutupi Dock';

@@ -80,35 +80,6 @@
   "dockUnpin": "Unpin from dock",
   "launcherShow": "Show launcher",
   "launcherClose": "Close launcher",
-  "switcherKeys": "Release to switch   ·   Esc to cancel",
-  "@switcherKeys": {
-    "description": "Window switcher hint; Esc is a key name"
-  },
-  "switcherHold": "Hold {keys}, press {key} to move",
-  "@switcherHold": {
-    "description": "Window switcher hint",
-    "placeholders": {
-      "keys": {
-        "type": "String",
-        "example": "Ctrl + Shift"
-      },
-      "key": {
-        "type": "String",
-        "example": "Y"
-      }
-    }
-  },
-  "switcherBack": "{keys} goes back",
-  "@switcherBack": {
-    "description": "Window switcher hint",
-    "placeholders": {
-      "keys": {
-        "type": "String",
-        "example": "E"
-      }
-    }
-  },
-  "switcherRelease": "Release to switch",
   "desktop": "Desktop",
   "@desktop": {
     "description": "Title of the menu on the wallpaper"
@@ -1647,6 +1618,11 @@
   "settingsShowClock": "Show clock",
   "settingsShowClockKeywords": "date time",
   "@settingsShowClockKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDesktopBadge": "Name the desktop when switching",
+  "settingsDesktopBadgeKeywords": "virtual desktops badge indicator",
+  "@settingsDesktopBadgeKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
   "settingsDockBehavior": "When windows cover the dock",
