@@ -437,7 +437,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (_drop.value case final drop?) {
       if (controller.getWindow(drop.window) == null) _drop.value = null;
     }
-    if (_switcher.open && !_switcher.validFor(controller)) {
+    if (_switcher.open && !_switcher.keepTo(controller)) {
       setState(_switcher.clear);
       _activity();
     }
@@ -575,7 +575,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   void selectWindow(WindowId id) {
     if (_launcher) toggleLauncher();
-    if (_switcher.open) _endSwitch();
+    if (_switcher.open) {
+      _switcher.choose(id);
+      _endSwitch();
+      return;
+    }
     controller.activate(id);
     _focusActiveAfterBuild();
   }
@@ -584,17 +588,53 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     final next = _switcher.advance(controller, backwards);
     if (next == null) return;
     _activity();
-    controller.activate(next);
     setState(() {});
   }
 
+  /// Ends a switch: the chosen window comes to the front, or with [cancel]
+  /// nothing changes.
   void _endSwitch({bool cancel = false}) {
     if (!_switcher.open) return;
-    final original = _switcher.order.first;
+    final chosen = _switcher.selected;
     setState(_switcher.clear);
     _activity();
-    if (cancel) controller.activate(original);
+    if (!cancel) controller.activate(chosen);
     _focusActiveAfterBuild();
+  }
+
+  /// Closes the window the switch has chosen, and keeps switching.
+  void _closeChosen() {
+    final chosen = _switcher.selected;
+    controller.requestClose(chosen);
+    if (!_switcher.keepTo(controller)) _switcher.clear();
+    setState(() {});
+  }
+
+  /// The keys a switch takes while it shows, as Alt + Tab's do: arrows
+  /// move, Enter or Space chooses, Delete closes the chosen window.
+  bool _switchKey(LogicalKeyboardKey key) {
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowDown) {
+      _cycle(false);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowUp) {
+      _cycle(true);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space) {
+      _endSwitch();
+      return true;
+    }
+    if (key == LogicalKeyboardKey.delete ||
+        key == LogicalKeyboardKey.backspace) {
+      _closeChosen();
+      return true;
+    }
+    return false;
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
@@ -618,6 +658,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         _endSwitch(cancel: true);
         return KeyEventResult.handled;
       }
+    }
+    if (_switcher.open && _switchKey(event.logicalKey)) {
+      return KeyEventResult.handled;
     }
     final action = shortcuts.lookup(DesktopKeymap.chord(event));
     if (action == null) return KeyEventResult.ignored;
@@ -646,6 +689,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     }
     if (action == DesktopCommand.cycle || action == DesktopCommand.previous) {
       _cycle(action == DesktopCommand.previous);
+      return true;
+    }
+    if (action == DesktopCommand.close && _switcher.open) {
+      _closeChosen();
       return true;
     }
     if (_switcher.open) _endSwitch();

@@ -431,21 +431,22 @@ void main() {
     prefs.keymap.unbind(DesktopCommand.settings);
     expect(prefs.keymap.assign(DesktopCommand.cycle, 'ctrl+,'), isTrue);
     final first = controller.open(notes)!;
-    final second = controller.open(files)!;
-    controller.open(options);
+    controller.open(files);
+    final third = controller.open(options)!;
     await start(t);
 
     await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.comma);
     await t.pumpAndSettle();
-    expect(controller.active?.id, second);
+    expect(controller.active?.id, third, reason: 'nothing moves until release');
     expect(find.textContaining('Release to switch'), findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.comma);
     await t.pumpAndSettle();
-    expect(controller.active?.id, first);
+    expect(controller.active?.id, third);
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
     expect(find.textContaining('Release to switch'), findsNothing);
+    expect(controller.active?.id, first);
     expect(controller.active!.focus.hasFocus, isTrue);
   });
 
@@ -628,14 +629,14 @@ void main() {
       await hold(t);
       await t.sendKeyEvent(LogicalKeyboardKey.keyY);
       await t.pumpAndSettle();
-      expect(controller.active?.id, b);
+      expect(controller.active?.id, c, reason: 'nothing moves until release');
       expect(find.textContaining('Release to switch'), findsOneWidget);
       expect(find.text('Notes · ${a.value}'), findsOneWidget);
       expect(find.text('Notes · ${b.value}'), findsOneWidget);
       expect(apps.focus.values.any((v) => v), isFalse);
       await t.sendKeyEvent(LogicalKeyboardKey.keyY);
       await t.pumpAndSettle();
-      expect(controller.active?.id, a);
+      expect(controller.active?.id, c);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await release(t);
       expect(controller.active?.id, c);
@@ -647,6 +648,60 @@ void main() {
       expect(apps.focus[controller.active?.id], isTrue);
     },
   );
+
+  testWidgets('the switcher brings back a minimized window, and holding '
+      'Alt alone keeps it open as on a Mac', (t) async {
+    expect(prefs.keymap.assign(DesktopCommand.cycle, 'alt+f1'), isTrue);
+    final hidden = controller.open(notes)!;
+    final front = controller.open(files)!;
+    controller.minimize(hidden);
+    await start(t);
+    expect(controller.active?.id, front);
+
+    await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.f1);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Release to switch'), findsOneWidget);
+    expect(controller.getWindow(hidden)!.minimized, isTrue);
+    await t.sendKeyEvent(LogicalKeyboardKey.f1);
+    await t.pumpAndSettle();
+    expect(
+      find.textContaining('Release to switch'),
+      findsOneWidget,
+      reason: 'F1 went up, Alt is still held',
+    );
+    await t.sendKeyEvent(LogicalKeyboardKey.f1);
+    await t.pumpAndSettle();
+    await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await t.pumpAndSettle();
+    expect(controller.active?.id, hidden);
+    expect(controller.getWindow(hidden)!.minimized, isFalse);
+  });
+
+  testWidgets('arrows move the switch, Enter chooses, and Delete closes the '
+      'chosen window', (t) async {
+    final a = controller.open(notes)!;
+    final b = controller.open(notes)!;
+    final c = controller.open(files)!;
+    await start(t);
+    await hold(t);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyY);
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.delete);
+    await t.pumpAndSettle();
+    expect(controller.getWindow(b), isNull);
+    expect(find.textContaining('Release to switch'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Release to switch'), findsNothing);
+    expect(controller.active?.id, a);
+    expect(controller.getWindow(c), isNotNull);
+    await release(t);
+  });
 
   testWidgets('the host can run commands as their shortcuts do', (t) async {
     final first = controller.open(notes)!;

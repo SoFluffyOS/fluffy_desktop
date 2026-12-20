@@ -11,6 +11,7 @@ class SwitcherItem<T> {
     required this.id,
     required this.label,
     required this.icon,
+    this.minimized = false,
   });
 
   /// The host's own id for the window.
@@ -21,6 +22,10 @@ class SwitcherItem<T> {
 
   /// Its app's icon at a size in points.
   final Widget Function(double size) icon;
+
+  /// Whether the window is minimized: its tile is faded, and choosing it
+  /// restores it.
+  final bool minimized;
 }
 
 /// The windows to switch between, over a dimmed desktop, while the
@@ -165,7 +170,7 @@ class _SwitchTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              item.icon(60),
+              Opacity(opacity: item.minimized ? .5 : 1, child: item.icon(60)),
               const SizedBox(height: 10),
               Flexible(
                 child: Text(

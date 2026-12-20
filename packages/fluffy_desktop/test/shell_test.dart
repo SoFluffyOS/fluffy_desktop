@@ -136,7 +136,8 @@ void main() {
     await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.keyY);
     await t.pumpAndSettle();
-    expect(c.active?.id, one);
+    expect(c.active?.id, isNot(one), reason: 'chosen, not yet in front');
+    // The close keys close the window the switch has chosen.
     await t.sendKeyEvent(LogicalKeyboardKey.keyK);
     await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);

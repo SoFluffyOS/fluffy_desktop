@@ -330,7 +330,6 @@ void main() {
     await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await t.sendKeyEvent(LogicalKeyboardKey.keyY);
     await t.pumpAndSettle();
-    expect(controller.active?.id, first);
     expect(find.text('Notes — Packing list'), findsOneWidget);
     expect(
       find.text(
@@ -343,6 +342,7 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
     expect(find.text('Notes — Packing list'), findsNothing);
+    expect(controller.active?.id, first);
   });
 
   testWidgets('a snap preview teaches the matching shortcut', (t) async {
