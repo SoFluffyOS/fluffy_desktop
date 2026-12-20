@@ -586,8 +586,15 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   }
 
   /// Refreshes the desktop, as Windows' wallpaper menu does: nothing
-  /// changes, but the icons blink back and the wallpaper flashes softly.
-  void refresh() => _refreshes.value++;
+  /// changes, but the icons pop back and a ripple crosses the wallpaper
+  /// from [at], a point on the screen, or from its middle.
+  void refresh({Offset? at}) {
+    _refreshAt = at;
+    _refreshes.value++;
+  }
+
+  /// Where the last refresh's ripple starts, on the screen.
+  Offset? _refreshAt;
 
   /// Ctrl and the scroll wheel over the wallpaper make its icons bigger or
   /// smaller, as on Windows.

@@ -204,11 +204,23 @@ void main() {
       kind: PointerDeviceKind.mouse,
     );
     await t.pumpAndSettle();
+    expect(find.text('F5'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('Refresh')).dy,
+      lessThan(t.getTopLeft(find.text('Show launcher')).dy),
+      reason: 'first, by the pointer',
+    );
     await t.tap(find.text('Refresh'));
     await t.pump();
     expect(shown(), 0);
+    final ripple = find.byWidgetPredicate(
+      (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_RipplePainter',
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    expect(ripple, findsOneWidget, reason: 'a ring spreads from the pointer');
     await t.pumpAndSettle(const Duration(milliseconds: 100));
     expect(shown(), 1);
+    expect(ripple, findsNothing);
     expect(prefs.desktopIcons.single.app, files);
 
     await t.tapAt(const Offset(700, 300));

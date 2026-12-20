@@ -41,14 +41,18 @@ typedef _Item = ({
   IconData icon,
   VoidCallback run,
   DesktopCommand? shortcut,
+  String? keys,
 });
 
+/// A menu choice. Its [shortcut]'s keys show beside it, or [keys] for one
+/// the keymap doesn't hold.
 _Item _choice(
   String title,
   IconData icon,
   VoidCallback run, [
   DesktopCommand? shortcut,
-]) => (title: title, icon: icon, run: run, shortcut: shortcut);
+  String? keys,
+]) => (title: title, icon: icon, run: run, shortcut: shortcut, keys: keys);
 
 Future<void> _showChoices(
   BuildContext context,
@@ -73,12 +77,15 @@ Future<void> _showChoices(
             label: item.title,
             icon: item.icon,
             startsGroup: index > 0 && choices[index - 1] == null,
-            shortcut:
-                compact ||
-                    item.shortcut == null ||
-                    shell.shortcuts.binding(item.shortcut!) == null
+            shortcut: compact
                 ? null
-                : shell.shortcuts.label(item.shortcut!)!.replaceAll(' + ', '+'),
+                : item.keys ??
+                      (item.shortcut == null ||
+                              shell.shortcuts.binding(item.shortcut!) == null
+                          ? null
+                          : shell.shortcuts
+                                .label(item.shortcut!)!
+                                .replaceAll(' + ', '+')),
             onSelected: item.run,
           ),
     ],
@@ -252,6 +259,15 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
   final visible = controller.windows.where((w) => w.shown).toList();
   unawaited(
     _showChoices(context, shell, point, desktopL10n().desktop, [
+      // First, by the pointer: people refresh again and again.
+      _choice(
+        desktopL10n().desktopRefresh,
+        LucideIcons.refreshCw,
+        () => shell.refresh(at: point),
+        null,
+        'F5',
+      ),
+      null,
       _choice(
         desktopL10n().launcherShow,
         LucideIcons.search,
@@ -298,12 +314,6 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
             () => preferences.desktopIconSize = size,
           ),
       ],
-      null,
-      _choice(
-        desktopL10n().desktopRefresh,
-        LucideIcons.refreshCw,
-        shell.refresh,
-      ),
       null,
       ..._desktopChoices(shell),
     ]),

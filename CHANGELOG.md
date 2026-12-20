@@ -11,7 +11,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🔢 **Desktop keys you can reach**: Ctrl + Shift + [ and ] go to the previous and next desktop, and Alt + 1 to 9 straight to one (⌃⌥ 1 to 9 on a Mac). **Name the desktop when switching** turns the desktop's name off.
 - ❌ A maximized window, or one snapped into the top-right corner, closes with a click in the corner itself.
 - 🗂️ **Task view over a blurred wallpaper**: the windows make way for it, and each desktop's card shows its wallpaper and what its windows last showed.
-- 🖼️ **Desktop icons**: **Add to desktop** in an app's menu puts it on the wallpaper. Double-click to open, drag to arrange, make them large, medium or small (Ctrl and the wheel too), and **Show desktop icons** hides them. **Refresh** (F5) blinks them back, as on Windows.
+- 🖼️ **Desktop icons**: **Add to desktop** in an app's menu puts it on the wallpaper. Double-click to open, drag to arrange, make them large, medium or small (Ctrl and the wheel too), and **Show desktop icons** hides them. **Refresh** (F5), first in the wallpaper's menu, pops them back with a ripple from the pointer.
 - 🧷 A host can keep an app out of the dock when it shows the app there itself, as a tray button.
 - 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 🔁 A host can start an app again in the window it had, such as after its device came back.

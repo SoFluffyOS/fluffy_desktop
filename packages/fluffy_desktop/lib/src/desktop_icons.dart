@@ -259,12 +259,20 @@ class _DesktopIconState extends State<_DesktopIcon> {
                     ),
                   ),
                   childWhenDragging: Opacity(opacity: .35, child: tile),
-                  child: AnimatedOpacity(
-                    opacity: _away ? 0 : 1,
+                  child: AnimatedScale(
+                    // Back from a refresh, it pops up from a little smaller.
+                    scale: _away ? .82 : 1,
+                    curve: Curves.easeOutBack,
                     duration: _away || widget.shell.preferences.reduceMotion
                         ? Duration.zero
-                        : const Duration(milliseconds: 180),
-                    child: tile,
+                        : const Duration(milliseconds: 260),
+                    child: AnimatedOpacity(
+                      opacity: _away ? 0 : 1,
+                      duration: _away || widget.shell.preferences.reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
+                      child: tile,
+                    ),
                   ),
                 ),
               ),
@@ -276,61 +284,118 @@ class _DesktopIconState extends State<_DesktopIcon> {
   }
 }
 
-/// A soft light over the wallpaper that fades as a refresh ends. With
+/// A faint ring of light that spreads across the wallpaper from where a
+/// refresh started, [from] a point on the screen, or the middle. With
 /// [still] on, as with Reduce motion, it shows nothing.
-class _RefreshFlash extends StatefulWidget {
-  const _RefreshFlash({required this.refreshes, required this.still});
+class _RefreshRipple extends StatefulWidget {
+  const _RefreshRipple({
+    required this.refreshes,
+    required this.from,
+    required this.still,
+  });
   final ValueNotifier<int> refreshes;
+  final Offset? Function() from;
   final bool still;
 
   @override
-  State<_RefreshFlash> createState() => _RefreshFlashState();
+  State<_RefreshRipple> createState() => _RefreshRippleState();
 }
 
-class _RefreshFlashState extends State<_RefreshFlash>
+class _RefreshRippleState extends State<_RefreshRipple>
     with SingleTickerProviderStateMixin {
-  late final _fade = AnimationController(
+  late final _spread = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 360),
+    duration: const Duration(milliseconds: 700),
     value: 1,
   );
+  Offset? _centre;
 
   @override
   void initState() {
     super.initState();
-    widget.refreshes.addListener(_flash);
+    widget.refreshes.addListener(_ripple);
   }
 
   @override
-  void didUpdateWidget(_RefreshFlash old) {
+  void didUpdateWidget(_RefreshRipple old) {
     super.didUpdateWidget(old);
     if (old.refreshes != widget.refreshes) {
-      old.refreshes.removeListener(_flash);
-      widget.refreshes.addListener(_flash);
+      old.refreshes.removeListener(_ripple);
+      widget.refreshes.addListener(_ripple);
     }
   }
 
   @override
   void dispose() {
-    widget.refreshes.removeListener(_flash);
-    _fade.dispose();
+    widget.refreshes.removeListener(_ripple);
+    _spread.dispose();
     super.dispose();
   }
 
-  void _flash() {
+  void _ripple() {
     if (widget.still) return;
-    unawaited(_fade.forward(from: 0));
+    final box = context.findRenderObject();
+    _centre = switch ((box, widget.from())) {
+      (final RenderBox box, final Offset at?) => box.globalToLocal(at),
+      _ => null,
+    };
+    unawaited(_spread.forward(from: 0));
   }
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: AnimatedBuilder(
-      animation: _fade,
+      animation: _spread,
       builder: (context, _) {
-        final light = (1 - _fade.value) * .1;
-        if (light <= 0) return const SizedBox.shrink();
-        return ColoredBox(color: FluffyColors.white.withValues(alpha: light));
+        if (_spread.isCompleted) return const SizedBox.expand();
+        return CustomPaint(
+          size: Size.infinite,
+          painter: _RipplePainter(
+            progress: Curves.easeOutCubic.transform(_spread.value),
+            centre: _centre,
+          ),
+        );
       },
     ),
   );
+}
+
+class _RipplePainter extends CustomPainter {
+  _RipplePainter({required this.progress, required this.centre});
+  final double progress;
+  final Offset? centre;
+
+  /// How wide the ring of light is.
+  static const band = 90.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final from = centre ?? size.center(Offset.zero);
+    final reach = [
+      Offset.zero,
+      Offset(size.width, 0),
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+    ].map((corner) => (corner - from).distance).reduce(math.max);
+    final radius = reach * progress + band;
+    final edge = (1 - band / radius).clamp(0.0, 1.0);
+    final light = FluffyColors.white.withValues(alpha: .22 * (1 - progress));
+    canvas.drawCircle(
+      from,
+      radius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            light.withValues(alpha: 0),
+            light,
+            light.withValues(alpha: 0),
+          ],
+          stops: [edge, (edge + 1) / 2, 1],
+        ).createShader(Rect.fromCircle(center: from, radius: radius)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RipplePainter old) =>
+      old.progress != progress || old.centre != centre;
 }

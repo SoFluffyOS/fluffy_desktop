@@ -151,8 +151,9 @@ class _Workspace extends StatelessWidget {
                   child: _DesktopIcons(shell: shell),
                 ),
               Positioned.fill(
-                child: _RefreshFlash(
+                child: _RefreshRipple(
                   refreshes: shell._refreshes,
+                  from: () => shell._refreshAt,
                   still: prefs.reduceMotion,
                 ),
               ),
