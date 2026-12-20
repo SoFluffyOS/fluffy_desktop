@@ -135,9 +135,13 @@ class _Workspace extends StatelessWidget {
                       ? (details) =>
                             _desktopMenu(context, shell, details.globalPosition)
                       : null,
-                  child: _DesktopSwipe(
-                    shell: shell,
-                    child: shell.widget.wallpaper ?? _wallpaper(context, prefs),
+                  child: Listener(
+                    onPointerSignal: shell._zoomIcons,
+                    child: _DesktopSwipe(
+                      shell: shell,
+                      child:
+                          shell.widget.wallpaper ?? _wallpaper(context, prefs),
+                    ),
                   ),
                 ),
               ),
@@ -146,6 +150,12 @@ class _Workspace extends StatelessWidget {
                   rect: area,
                   child: _DesktopIcons(shell: shell),
                 ),
+              Positioned.fill(
+                child: _RefreshFlash(
+                  refreshes: shell._refreshes,
+                  still: prefs.reduceMotion,
+                ),
+              ),
               if (!shell.available)
                 Positioned.fill(
                   left: clear.left,

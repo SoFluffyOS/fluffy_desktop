@@ -10,15 +10,12 @@ class _DesktopIcons extends StatelessWidget {
   const _DesktopIcons({required this.shell});
   final _DesktopState shell;
 
-  /// The room each icon takes, its label too.
-  static const cell = Size(92, 100);
-
   /// Room kept clear around the grid.
   static const margin = 12.0;
 
-  /// How many rows fit in [height].
-  static int rowsIn(double height) =>
-      math.max(1, ((height - margin * 2) / cell.height).floor());
+  /// How many rows of icons of [size] fit in [height].
+  static int rowsIn(double height, DesktopIconSize size) =>
+      math.max(1, ((height - margin * 2) / size.cell.height).floor());
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -35,9 +32,11 @@ class _DesktopIcons extends StatelessWidget {
       if (!prefs.showDesktopIcons || icons.isEmpty) {
         return const SizedBox.shrink();
       }
+      final size = prefs.desktopIconSize;
+      final cell = size.cell;
       return LayoutBuilder(
         builder: (context, box) {
-          final rows = rowsIn(box.maxHeight);
+          final rows = rowsIn(box.maxHeight, size);
           final columns = math.max(
             1,
             ((box.maxWidth - margin * 2) / cell.width).floor(),
@@ -95,7 +94,14 @@ class _DesktopIcons extends StatelessWidget {
                     top: margin + (entry.at % rows) * cell.height,
                     width: cell.width,
                     height: cell.height,
-                    child: _DesktopIcon(shell: shell, app: entry.app),
+                    child: _DesktopIcon(
+                      shell: shell,
+                      app: entry.app,
+                      size: size,
+                      // After a refresh the icons come back one after
+                      // another, down the columns.
+                      order: entry.at,
+                    ),
                   ),
               ],
             ),
@@ -107,9 +113,16 @@ class _DesktopIcons extends StatelessWidget {
 }
 
 class _DesktopIcon extends StatefulWidget {
-  const _DesktopIcon({required this.shell, required this.app});
+  const _DesktopIcon({
+    required this.shell,
+    required this.app,
+    required this.size,
+    required this.order,
+  });
   final _DesktopState shell;
   final Application app;
+  final DesktopIconSize size;
+  final int order;
 
   @override
   State<_DesktopIcon> createState() => _DesktopIconState();
@@ -119,17 +132,35 @@ class _DesktopIconState extends State<_DesktopIcon> {
   final _focus = FocusNode();
   bool _hover = false;
 
+  /// Whether a refresh has taken the icon away for a moment.
+  bool _away = false;
+  Timer? _back;
+
   @override
   void initState() {
     super.initState();
     _focus.addListener(_changed);
+    widget.shell._refreshes.addListener(_refreshed);
   }
 
   @override
   void dispose() {
+    widget.shell._refreshes.removeListener(_refreshed);
+    _back?.cancel();
     _focus.removeListener(_changed);
     _focus.dispose();
     super.dispose();
+  }
+
+  void _refreshed() {
+    _back?.cancel();
+    setState(() => _away = true);
+    _back = Timer(
+      Duration(milliseconds: 90 + math.min(widget.order, 12) * 30),
+      () {
+        if (mounted) setState(() => _away = false);
+      },
+    );
   }
 
   void _changed() => setState(() {});
@@ -153,7 +184,7 @@ class _DesktopIconState extends State<_DesktopIcon> {
     final icon = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        widget.shell.icon(app.id, 48),
+        widget.shell.icon(app.id, widget.size.icon),
         const SizedBox(height: 6),
         Text(
           app.title,
@@ -223,12 +254,18 @@ class _DesktopIconState extends State<_DesktopIcon> {
                   feedback: Opacity(
                     opacity: .85,
                     child: SizedBox.fromSize(
-                      size: _DesktopIcons.cell,
+                      size: widget.size.cell,
                       child: Center(child: icon),
                     ),
                   ),
                   childWhenDragging: Opacity(opacity: .35, child: tile),
-                  child: tile,
+                  child: AnimatedOpacity(
+                    opacity: _away ? 0 : 1,
+                    duration: _away || widget.shell.preferences.reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    child: tile,
+                  ),
                 ),
               ),
             ),
@@ -237,4 +274,63 @@ class _DesktopIconState extends State<_DesktopIcon> {
       ),
     );
   }
+}
+
+/// A soft light over the wallpaper that fades as a refresh ends. With
+/// [still] on, as with Reduce motion, it shows nothing.
+class _RefreshFlash extends StatefulWidget {
+  const _RefreshFlash({required this.refreshes, required this.still});
+  final ValueNotifier<int> refreshes;
+  final bool still;
+
+  @override
+  State<_RefreshFlash> createState() => _RefreshFlashState();
+}
+
+class _RefreshFlashState extends State<_RefreshFlash>
+    with SingleTickerProviderStateMixin {
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 360),
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    widget.refreshes.addListener(_flash);
+  }
+
+  @override
+  void didUpdateWidget(_RefreshFlash old) {
+    super.didUpdateWidget(old);
+    if (old.refreshes != widget.refreshes) {
+      old.refreshes.removeListener(_flash);
+      widget.refreshes.addListener(_flash);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.refreshes.removeListener(_flash);
+    _fade.dispose();
+    super.dispose();
+  }
+
+  void _flash() {
+    if (widget.still) return;
+    unawaited(_fade.forward(from: 0));
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedBuilder(
+      animation: _fade,
+      builder: (context, _) {
+        final light = (1 - _fade.value) * .1;
+        if (light <= 0) return const SizedBox.shrink();
+        return ColoredBox(color: FluffyColors.white.withValues(alpha: light));
+      },
+    ),
+  );
 }

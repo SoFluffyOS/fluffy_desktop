@@ -123,6 +123,18 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get desktopIconRemove => 'นำออกจากเดสก์ท็อป';
 
   @override
+  String get desktopIconsSmall => 'ไอคอนขนาดเล็ก';
+
+  @override
+  String get desktopIconsMedium => 'ไอคอนขนาดกลาง';
+
+  @override
+  String get desktopIconsLarge => 'ไอคอนขนาดใหญ่';
+
+  @override
+  String get desktopRefresh => 'รีเฟรช';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'เดสก์ท็อป $number จาก $total';
   }
@@ -1516,6 +1528,12 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'แอป ทางลัด';
+
+  @override
+  String get settingsDesktopIconSize => 'ขนาดไอคอนบนเดสก์ท็อป';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => 'ใหญ่ขึ้น เล็กลง';
 
   @override
   String get settingsDockBehavior => 'เมื่อหน้าต่างบัง Dock';

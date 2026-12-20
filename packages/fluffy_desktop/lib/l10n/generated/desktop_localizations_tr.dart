@@ -123,6 +123,18 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get desktopIconRemove => 'Masaüstünden kaldır';
 
   @override
+  String get desktopIconsSmall => 'Küçük simgeler';
+
+  @override
+  String get desktopIconsMedium => 'Orta boy simgeler';
+
+  @override
+  String get desktopIconsLarge => 'Büyük simgeler';
+
+  @override
+  String get desktopRefresh => 'Yenile';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Masaüstü $number/$total';
   }
@@ -1519,6 +1531,12 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'uygulamalar kısayollar';
+
+  @override
+  String get settingsDesktopIconSize => 'Masaüstü simge boyutu';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => 'büyüt küçült';
 
   @override
   String get settingsDockBehavior => 'Pencereler Dock’u kapattığında';

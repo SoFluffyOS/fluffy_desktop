@@ -102,6 +102,13 @@
   },
   "desktopIconAdd": "Add to desktop",
   "desktopIconRemove": "Remove from desktop",
+  "desktopIconsSmall": "Small icons",
+  "desktopIconsMedium": "Medium icons",
+  "desktopIconsLarge": "Large icons",
+  "desktopRefresh": "Refresh",
+  "@desktopRefresh": {
+    "description": "Wallpaper menu choice, as in Windows: redraws the desktop"
+  },
   "@desktopIconAdd": {
     "description": "Menu choice: put the app's icon on the wallpaper"
   },
@@ -1633,6 +1640,11 @@
   "settingsDesktopIcons": "Show desktop icons",
   "settingsDesktopIconsKeywords": "apps shortcuts",
   "@settingsDesktopIconsKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDesktopIconSize": "Desktop icon size",
+  "settingsDesktopIconSizeKeywords": "bigger smaller",
+  "@settingsDesktopIconSizeKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
   "settingsDockBehavior": "When windows cover the dock",

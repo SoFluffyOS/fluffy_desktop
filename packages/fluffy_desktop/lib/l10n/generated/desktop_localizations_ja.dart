@@ -123,6 +123,18 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get desktopIconRemove => 'デスクトップから削除';
 
   @override
+  String get desktopIconsSmall => '小アイコン';
+
+  @override
+  String get desktopIconsMedium => '中アイコン';
+
+  @override
+  String get desktopIconsLarge => '大アイコン';
+
+  @override
+  String get desktopRefresh => '最新の情報に更新';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'デスクトップ $number/$total';
   }
@@ -1503,6 +1515,12 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'アプリ ショートカット';
+
+  @override
+  String get settingsDesktopIconSize => 'デスクトップアイコンのサイズ';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => '大きく 小さく';
 
   @override
   String get settingsDockBehavior => 'ウインドウが Dock に重なったとき';

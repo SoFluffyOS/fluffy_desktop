@@ -123,6 +123,18 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get desktopIconRemove => 'Gỡ khỏi màn hình nền';
 
   @override
+  String get desktopIconsSmall => 'Biểu tượng nhỏ';
+
+  @override
+  String get desktopIconsMedium => 'Biểu tượng vừa';
+
+  @override
+  String get desktopIconsLarge => 'Biểu tượng lớn';
+
+  @override
+  String get desktopRefresh => 'Làm mới';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Màn hình nền $number/$total';
   }
@@ -1480,6 +1492,12 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'ứng dụng lối tắt biểu tượng';
+
+  @override
+  String get settingsDesktopIconSize => 'Cỡ biểu tượng trên màn hình nền';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => 'to hơn nhỏ hơn';
 
   @override
   String get settingsDockBehavior => 'Khi cửa sổ che dock';

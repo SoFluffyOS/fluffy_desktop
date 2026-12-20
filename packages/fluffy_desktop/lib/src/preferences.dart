@@ -7,7 +7,7 @@ import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show BoxFit;
+import 'package:flutter/painting.dart' show BoxFit, Size;
 
 import 'files/shortcuts.dart';
 import 'l10n.dart';
@@ -127,6 +127,7 @@ class DesktopPreferences extends ChangeNotifier {
   /// The apps on the wallpaper, each in its cell.
   final _desktopIcons = <DesktopIcon>[];
   bool _showDesktopIcons = true;
+  DesktopIconSize _desktopIconSize = DesktopIconSize.medium;
   DesktopTheme _theme;
   bool _systemDark = true;
   DesktopAccent _accent;
@@ -497,6 +498,14 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// How big the icons on the wallpaper are, as Windows' View menu sets.
+  DesktopIconSize get desktopIconSize => _desktopIconSize;
+  set desktopIconSize(DesktopIconSize value) {
+    if (value == _desktopIconSize) return;
+    _desktopIconSize = value;
+    notifyListeners();
+  }
+
   /// Whether the apps put on the wallpaper show there.
   bool get showDesktopIcons => _showDesktopIcons;
   set showDesktopIcons(bool value) {
@@ -546,6 +555,7 @@ class DesktopPreferences extends ChangeNotifier {
         {'app': icon.app.value, 'column': icon.column, 'row': icon.row},
     ],
     'show_desktop_icons': showDesktopIcons,
+    'desktop_icon_size': desktopIconSize.name,
     'keymap': keymap.toJson(),
   });
 
@@ -635,6 +645,11 @@ class DesktopPreferences extends ChangeNotifier {
       }
       if (json['desktop_icons'] case List icons) _restoreIcons(icons);
       if (json['show_desktop_icons'] case bool show) _showDesktopIcons = show;
+      _desktopIconSize =
+          DesktopIconSize.values
+              .where((size) => size.name == json['desktop_icon_size'])
+              .firstOrNull ??
+          _desktopIconSize;
       keymap.restore(json['keymap']);
     } on FormatException {
       // A truncated host preference should not keep the desktop from opening.
@@ -703,3 +718,25 @@ class DesktopPreferences extends ChangeNotifier {
 /// An app put on the wallpaper, in the cell at [column] and [row], counted
 /// from the top left.
 typedef DesktopIcon = ({AppId app, int column, int row});
+
+/// How big the icons on the wallpaper are.
+enum DesktopIconSize {
+  small(32, Size(76, 80)),
+  medium(48, Size(92, 100)),
+  large(64, Size(112, 120));
+
+  const DesktopIconSize(this.icon, this.cell);
+
+  /// The app's tile.
+  final double icon;
+
+  /// The room each icon takes, its label too.
+  final Size cell;
+
+  /// The next size up, or down with [smaller]; null past the end.
+  DesktopIconSize? step({bool smaller = false}) {
+    final to = index + (smaller ? -1 : 1);
+    if (to < 0 || to >= values.length) return null;
+    return values[to];
+  }
+}

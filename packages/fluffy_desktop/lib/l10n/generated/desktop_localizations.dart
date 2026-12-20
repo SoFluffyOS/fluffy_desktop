@@ -339,6 +339,30 @@ abstract class DesktopLocalizations {
   /// **'Remove from desktop'**
   String get desktopIconRemove;
 
+  /// No description provided for @desktopIconsSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small icons'**
+  String get desktopIconsSmall;
+
+  /// No description provided for @desktopIconsMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium icons'**
+  String get desktopIconsMedium;
+
+  /// No description provided for @desktopIconsLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large icons'**
+  String get desktopIconsLarge;
+
+  /// Wallpaper menu choice, as in Windows: redraws the desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get desktopRefresh;
+
   /// Which virtual desktop shows, for the dock's desktop button and screen readers
   ///
   /// In en, this message translates to:
@@ -2228,6 +2252,18 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'apps shortcuts'**
   String get settingsDesktopIconsKeywords;
+
+  /// No description provided for @settingsDesktopIconSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop icon size'**
+  String get settingsDesktopIconSize;
+
+  /// Extra words, separated by spaces, that find the setting in a search
+  ///
+  /// In en, this message translates to:
+  /// **'bigger smaller'**
+  String get settingsDesktopIconSizeKeywords;
 
   /// No description provided for @settingsDockBehavior.
   ///

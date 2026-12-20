@@ -152,4 +152,71 @@ void main() {
     expect(icon('Files'), findsNothing);
     expect(prefs.onDesktop(files), isTrue, reason: 'hidden, not removed');
   });
+
+  testWidgets('the wallpaper\'s menu sets the icons\' size as Windows\' '
+      'View menu does, and Ctrl with the wheel steps it', (t) async {
+    prefs.addDesktopIcon(files);
+    await start(t);
+    expect(t.getSize(icon('Files')), const Size(92, 100));
+
+    await t.tapAt(
+      const Offset(700, 300),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Large icons'));
+    await t.pumpAndSettle();
+    expect(prefs.desktopIconSize, DesktopIconSize.large);
+    expect(t.getSize(icon('Files')), const Size(112, 120));
+
+    final mouse = TestPointer(1, PointerDeviceKind.mouse);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendEventToBinding(mouse.hover(const Offset(700, 300)));
+    await t.sendEventToBinding(mouse.scroll(const Offset(0, 40)));
+    await t.sendEventToBinding(mouse.scroll(const Offset(0, 40)));
+    await t.sendEventToBinding(mouse.scroll(const Offset(0, 40)));
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+    expect(prefs.desktopIconSize, DesktopIconSize.small, reason: 'no smaller');
+
+    final restored = DesktopPreferences(snapshot: prefs.encode());
+    addTearDown(restored.dispose);
+    expect(restored.desktopIconSize, DesktopIconSize.small);
+  });
+
+  testWidgets('Refresh, from the menu or F5 on the wallpaper, changes '
+      'nothing but blinks the icons back', (t) async {
+    prefs.addDesktopIcon(files);
+    await start(t);
+    double shown() => t
+        .widget<AnimatedOpacity>(
+          find.descendant(
+            of: icon('Files'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+
+    await t.tapAt(
+      const Offset(700, 300),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Refresh'));
+    await t.pump();
+    expect(shown(), 0);
+    await t.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(shown(), 1);
+    expect(prefs.desktopIcons.single.app, files);
+
+    await t.tapAt(const Offset(700, 300));
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.f5);
+    await t.pump();
+    expect(shown(), 0);
+    await t.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(shown(), 1);
+  });
 }

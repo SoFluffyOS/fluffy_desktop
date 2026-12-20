@@ -123,6 +123,18 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get desktopIconRemove => '从桌面移除';
 
   @override
+  String get desktopIconsSmall => '小图标';
+
+  @override
+  String get desktopIconsMedium => '中等图标';
+
+  @override
+  String get desktopIconsLarge => '大图标';
+
+  @override
+  String get desktopRefresh => '刷新';
+
+  @override
   String desktopPosition(int number, int total) {
     return '第 $number 个桌面，共 $total 个';
   }
@@ -1504,6 +1516,12 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => '应用 快捷方式';
 
   @override
+  String get settingsDesktopIconSize => '桌面图标大小';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => '放大 缩小';
+
+  @override
   String get settingsDockBehavior => '窗口遮挡程序坞时';
 
   @override
@@ -1927,6 +1945,18 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get desktopIconRemove => '從桌面移除';
+
+  @override
+  String get desktopIconsSmall => '小圖示';
+
+  @override
+  String get desktopIconsMedium => '中圖示';
+
+  @override
+  String get desktopIconsLarge => '大圖示';
+
+  @override
+  String get desktopRefresh => '重新整理';
 
   @override
   String desktopPosition(int number, int total) {
@@ -3308,6 +3338,12 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get settingsDesktopIconsKeywords => '應用程式 捷徑';
+
+  @override
+  String get settingsDesktopIconSize => '桌面圖示大小';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => '放大 縮小';
 
   @override
   String get settingsDockBehavior => '視窗蓋住 Dock 時';

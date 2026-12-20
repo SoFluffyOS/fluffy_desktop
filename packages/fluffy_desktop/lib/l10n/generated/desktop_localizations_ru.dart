@@ -123,6 +123,18 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get desktopIconRemove => 'Убрать с рабочего стола';
 
   @override
+  String get desktopIconsSmall => 'Мелкие значки';
+
+  @override
+  String get desktopIconsMedium => 'Обычные значки';
+
+  @override
+  String get desktopIconsLarge => 'Крупные значки';
+
+  @override
+  String get desktopRefresh => 'Обновить';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Рабочий стол $number из $total';
   }
@@ -1603,6 +1615,12 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'приложения ярлыки';
+
+  @override
+  String get settingsDesktopIconSize => 'Размер значков рабочего стола';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => 'больше меньше';
 
   @override
   String get settingsDockBehavior => 'Когда окна закрывают Dock';

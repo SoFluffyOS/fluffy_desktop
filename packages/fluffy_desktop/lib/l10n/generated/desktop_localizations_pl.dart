@@ -123,6 +123,18 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get desktopIconRemove => 'Usuń z pulpitu';
 
   @override
+  String get desktopIconsSmall => 'Małe ikony';
+
+  @override
+  String get desktopIconsMedium => 'Średnie ikony';
+
+  @override
+  String get desktopIconsLarge => 'Duże ikony';
+
+  @override
+  String get desktopRefresh => 'Odśwież';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Pulpit $number z $total';
   }
@@ -1599,6 +1611,12 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'aplikacje skróty';
+
+  @override
+  String get settingsDesktopIconSize => 'Rozmiar ikon na pulpicie';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => 'większe mniejsze';
 
   @override
   String get settingsDockBehavior => 'Gdy okna zasłaniają Dock';

@@ -123,6 +123,18 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get desktopIconRemove => 'Van bureaublad verwijderen';
 
   @override
+  String get desktopIconsSmall => 'Kleine pictogrammen';
+
+  @override
+  String get desktopIconsMedium => 'Middelgrote pictogrammen';
+
+  @override
+  String get desktopIconsLarge => 'Grote pictogrammen';
+
+  @override
+  String get desktopRefresh => 'Vernieuwen';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Bureaublad $number van $total';
   }
@@ -1527,6 +1539,12 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'apps snelkoppelingen';
+
+  @override
+  String get settingsDesktopIconSize => 'Grootte van bureaubladpictogrammen';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => 'groter kleiner';
 
   @override
   String get settingsDockBehavior => 'Als vensters het Dock bedekken';

@@ -111,7 +111,10 @@ _Item _desktopIconChoice(_DesktopState shell, Application app) {
   }
   return _choice(desktopL10n().desktopIconAdd, LucideIcons.squarePlus, () {
     prefs
-      ..addDesktopIcon(app.id, rows: _DesktopIcons.rowsIn(shell._area.height))
+      ..addDesktopIcon(
+        app.id,
+        rows: _DesktopIcons.rowsIn(shell._area.height, prefs.desktopIconSize),
+      )
       ..showDesktopIcons = true;
   });
 }
@@ -283,6 +286,24 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
             controller.minimize(window.id);
           }
         }),
+      if (preferences.showDesktopIcons &&
+          preferences.desktopIcons.isNotEmpty) ...[
+        null,
+        for (final size in DesktopIconSize.values.reversed)
+          _choice(
+            size.label,
+            size == preferences.desktopIconSize
+                ? LucideIcons.check
+                : LucideIcons.layoutGrid,
+            () => preferences.desktopIconSize = size,
+          ),
+      ],
+      null,
+      _choice(
+        desktopL10n().desktopRefresh,
+        LucideIcons.refreshCw,
+        shell.refresh,
+      ),
       null,
       ..._desktopChoices(shell),
     ]),

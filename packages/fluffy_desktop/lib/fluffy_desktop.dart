@@ -22,6 +22,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'src/files/file_browser.dart' show FileOpenScope;
 import 'src/files/shortcuts.dart';
 import 'src/l10n.dart';
+import 'src/labels.dart' show DesktopIconSizeLabel;
 import 'src/picture_wallpaper.dart';
 import 'src/preferences.dart';
 
@@ -156,6 +157,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   bool _overviewShot = false;
   final _shots = <WindowId, ui.Image>{};
   final _overviewFocus = FocusNode(debugLabel: 'Task view');
+
+  /// Counts refreshes, for the icons and the wallpaper to show one.
+  final _refreshes = ValueNotifier<int>(0);
 
   /// The card task view has chosen, counted from the front window's, and
   /// how many cards its grid has in a row.
@@ -537,6 +541,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _clearShots();
     _drop.dispose();
     _desktopSwitch.dispose();
+    _refreshes.dispose();
     _owned?.dispose();
     super.dispose();
   }
@@ -577,6 +582,24 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
           _overviewFocus.requestFocus();
         }
       });
+    });
+  }
+
+  /// Refreshes the desktop, as Windows' wallpaper menu does: nothing
+  /// changes, but the icons blink back and the wallpaper flashes softly.
+  void refresh() => _refreshes.value++;
+
+  /// Ctrl and the scroll wheel over the wallpaper make its icons bigger or
+  /// smaller, as on Windows.
+  void _zoomIcons(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    final keys = HardwareKeyboard.instance;
+    if (!keys.isControlPressed && !keys.isMetaPressed) return;
+    final dy = event.scrollDelta.dy;
+    if (dy == 0 || preferences.desktopIcons.isEmpty) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      final next = preferences.desktopIconSize.step(smaller: dy > 0);
+      if (next != null) preferences.desktopIconSize = next;
     });
   }
 
@@ -831,6 +854,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       return KeyEventResult.ignored;
     }
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    // F5 on the wallpaper refreshes, as on Windows.
+    if (event.logicalKey == LogicalKeyboardKey.f5 && _focus.hasPrimaryFocus) {
+      refresh();
+      return KeyEventResult.handled;
+    }
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       if (_launcher) {
         toggleLauncher();

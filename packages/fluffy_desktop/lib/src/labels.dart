@@ -1,6 +1,7 @@
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
 import 'l10n.dart';
+import 'preferences.dart';
 
 /// The names a person reads for the lower packages' data, which keep ids
 /// and enums only. Each is looked up when it shows, in the language on
@@ -9,6 +10,14 @@ extension ShortcutProfileLabel on ShortcutProfile {
   String get label => switch (this) {
     ShortcutProfile.standard => desktopL10n().shortcutsProfileStandard,
     ShortcutProfile.navigation => desktopL10n().shortcutsProfileNavigation,
+  };
+}
+
+extension DesktopIconSizeLabel on DesktopIconSize {
+  String get label => switch (this) {
+    DesktopIconSize.small => desktopL10n().desktopIconsSmall,
+    DesktopIconSize.medium => desktopL10n().desktopIconsMedium,
+    DesktopIconSize.large => desktopL10n().desktopIconsLarge,
   };
 }
 

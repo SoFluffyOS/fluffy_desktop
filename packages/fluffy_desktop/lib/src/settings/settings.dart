@@ -438,6 +438,16 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       initial.showDesktopIcons,
       (v) => prefs.showDesktopIcons = v,
     );
+    yield choice(
+      windows,
+      (l) => l.settingsDesktopIconSize,
+      (l) => l.settingsDesktopIconSizeKeywords,
+      DesktopIconSize.values,
+      (v) => v.label,
+      prefs.desktopIconSize,
+      initial.desktopIconSize,
+      (v) => prefs.desktopIconSize = v,
+    );
     yield toggle(
       windows,
       (l) => l.settingsDesktopBadge,

@@ -123,6 +123,18 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get desktopIconRemove => '데스크톱에서 제거';
 
   @override
+  String get desktopIconsSmall => '작은 아이콘';
+
+  @override
+  String get desktopIconsMedium => '보통 아이콘';
+
+  @override
+  String get desktopIconsLarge => '큰 아이콘';
+
+  @override
+  String get desktopRefresh => '새로 고침';
+
+  @override
   String desktopPosition(int number, int total) {
     return '데스크톱 $number/$total';
   }
@@ -1502,6 +1514,12 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => '앱 바로 가기';
+
+  @override
+  String get settingsDesktopIconSize => '데스크톱 아이콘 크기';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => '크게 작게';
 
   @override
   String get settingsDockBehavior => '창이 Dock을 가릴 때';

@@ -123,6 +123,18 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
   String get desktopIconRemove => 'Vom Desktop entfernen';
 
   @override
+  String get desktopIconsSmall => 'Kleine Symbole';
+
+  @override
+  String get desktopIconsMedium => 'Mittelgroße Symbole';
+
+  @override
+  String get desktopIconsLarge => 'Große Symbole';
+
+  @override
+  String get desktopRefresh => 'Aktualisieren';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Desktop $number von $total';
   }
@@ -1532,6 +1544,12 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
 
   @override
   String get settingsDesktopIconsKeywords => 'Apps Verknüpfungen';
+
+  @override
+  String get settingsDesktopIconSize => 'Größe der Desktopsymbole';
+
+  @override
+  String get settingsDesktopIconSizeKeywords => 'größer kleiner';
 
   @override
   String get settingsDockBehavior => 'Wenn Fenster das Dock verdecken';
