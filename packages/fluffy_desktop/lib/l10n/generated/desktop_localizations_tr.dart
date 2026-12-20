@@ -1482,6 +1482,18 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
       'animasyonları kapat erişilebilirlik';
 
   @override
+  String get shortcutsSectionDesktop => 'Masaüstü';
+
+  @override
+  String get shortcutsSectionWindows => 'Pencereler';
+
+  @override
+  String get shortcutsSectionSnap => 'Yaslama';
+
+  @override
+  String get shortcutsSectionDesktops => 'Sanal masaüstleri';
+
+  @override
   String get settingsTouchMode => 'Dokunmatik mod';
 
   @override

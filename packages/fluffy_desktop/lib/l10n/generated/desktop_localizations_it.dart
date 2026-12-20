@@ -1492,6 +1492,18 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
       'disattiva animazioni accessibilità';
 
   @override
+  String get shortcutsSectionDesktop => 'Desktop';
+
+  @override
+  String get shortcutsSectionWindows => 'Finestre';
+
+  @override
+  String get shortcutsSectionSnap => 'Aggancio';
+
+  @override
+  String get shortcutsSectionDesktops => 'Desktop virtuali';
+
+  @override
   String get settingsTouchMode => 'Modalità touch';
 
   @override

@@ -1495,6 +1495,18 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
       'animationen deaktivieren barrierefreiheit';
 
   @override
+  String get shortcutsSectionDesktop => 'Desktop';
+
+  @override
+  String get shortcutsSectionWindows => 'Fenster';
+
+  @override
+  String get shortcutsSectionSnap => 'Andocken';
+
+  @override
+  String get shortcutsSectionDesktops => 'Virtuelle Desktops';
+
+  @override
   String get settingsTouchMode => 'Touch-Modus';
 
   @override

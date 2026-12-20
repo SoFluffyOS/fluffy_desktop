@@ -1562,6 +1562,18 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
       'wyłącz animacje ułatwienia dostępu';
 
   @override
+  String get shortcutsSectionDesktop => 'Pulpit';
+
+  @override
+  String get shortcutsSectionWindows => 'Okna';
+
+  @override
+  String get shortcutsSectionSnap => 'Przyciąganie';
+
+  @override
+  String get shortcutsSectionDesktops => 'Pulpity wirtualne';
+
+  @override
   String get settingsTouchMode => 'Tryb dotykowy';
 
   @override

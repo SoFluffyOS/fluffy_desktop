@@ -1489,6 +1489,18 @@ class DesktopLocalizationsId extends DesktopLocalizations {
       'nonaktifkan animasi aksesibilitas';
 
   @override
+  String get shortcutsSectionDesktop => 'Desktop';
+
+  @override
+  String get shortcutsSectionWindows => 'Jendela';
+
+  @override
+  String get shortcutsSectionSnap => 'Penempatan';
+
+  @override
+  String get shortcutsSectionDesktops => 'Desktop virtual';
+
+  @override
   String get settingsTouchMode => 'Mode sentuh';
 
   @override

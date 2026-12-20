@@ -1562,6 +1562,18 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
       'вимкнути анімацію спеціальні можливості';
 
   @override
+  String get shortcutsSectionDesktop => 'Робочий стіл';
+
+  @override
+  String get shortcutsSectionWindows => 'Вікна';
+
+  @override
+  String get shortcutsSectionSnap => 'Прикріплення';
+
+  @override
+  String get shortcutsSectionDesktops => 'Віртуальні робочі столи';
+
+  @override
   String get settingsTouchMode => 'Сенсорний режим';
 
   @override

@@ -462,6 +462,37 @@ void main() {
       expect(find.text('A shortcut runs two commands'), findsNothing);
     });
 
+    testWidgets('commands sit under their sections, in order', (t) async {
+      await mount(t);
+      await tap(t, find.text('Shortcuts'));
+      double top(String text) => t.getTopLeft(find.text(text).first).dy;
+      final order = [
+        'Desktop',
+        'Show launcher',
+        'Windows',
+        'Next window',
+        'Snapping',
+        'Snap left',
+        'Virtual desktops',
+        'Next desktop',
+      ];
+      for (final text in order) {
+        await t.scrollUntilVisible(
+          find.text(text).first,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+      }
+      await t.scrollUntilVisible(
+        find.text('Desktop').first,
+        -200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(top('Desktop'), lessThan(top('Show launcher')));
+      expect(top('Show launcher'), lessThan(top('Windows')));
+      expect(top('Windows'), lessThan(top('Next window')));
+    });
+
     testWidgets('a desktop command takes a function key', (t) async {
       await mount(t);
       await tap(t, find.text('Shortcuts'));

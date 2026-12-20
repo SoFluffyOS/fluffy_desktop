@@ -1491,6 +1491,18 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
       'animaties uitschakelen toegankelijkheid';
 
   @override
+  String get shortcutsSectionDesktop => 'Bureaublad';
+
+  @override
+  String get shortcutsSectionWindows => 'Vensters';
+
+  @override
+  String get shortcutsSectionSnap => 'Vastzetten';
+
+  @override
+  String get shortcutsSectionDesktops => 'Virtuele bureaubladen';
+
+  @override
   String get settingsTouchMode => 'Aanraakmodus';
 
   @override

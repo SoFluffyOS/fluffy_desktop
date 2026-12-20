@@ -1490,6 +1490,18 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
       'désactiver animations accessibilité mouvement';
 
   @override
+  String get shortcutsSectionDesktop => 'Bureau';
+
+  @override
+  String get shortcutsSectionWindows => 'Fenêtres';
+
+  @override
+  String get shortcutsSectionSnap => 'Ancrage';
+
+  @override
+  String get shortcutsSectionDesktops => 'Bureaux virtuels';
+
+  @override
   String get settingsTouchMode => 'Mode tactile';
 
   @override

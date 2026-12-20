@@ -73,3 +73,48 @@ extension ShortcutProblemMessage on ShortcutProblem {
     TakenChord(:final owner) => desktopL10n().shortcutsTakenBy(owner.name),
   };
 }
+
+/// Where a desktop command sits on the Shortcuts page.
+enum ShortcutSection {
+  desktop,
+  windows,
+  snap,
+  desktops;
+
+  String get label => switch (this) {
+    desktop => desktopL10n().shortcutsSectionDesktop,
+    windows => desktopL10n().shortcutsSectionWindows,
+    snap => desktopL10n().shortcutsSectionSnap,
+    desktops => desktopL10n().shortcutsSectionDesktops,
+  };
+
+  /// The commands in this section, in the order they show.
+  List<DesktopCommand> get commands => [
+    for (final command in DesktopCommand.values)
+      if (command.section == this) command,
+  ];
+}
+
+extension DesktopCommandSection on DesktopCommand {
+  ShortcutSection get section => switch (this) {
+    DesktopCommand.launcher ||
+    DesktopCommand.notifications ||
+    DesktopCommand.settings => ShortcutSection.desktop,
+    DesktopCommand.cycle ||
+    DesktopCommand.previous ||
+    DesktopCommand.close ||
+    DesktopCommand.minimize ||
+    DesktopCommand.maximize ||
+    DesktopCommand.restore => ShortcutSection.windows,
+    DesktopCommand.left ||
+    DesktopCommand.right ||
+    DesktopCommand.topLeft ||
+    DesktopCommand.topRight ||
+    DesktopCommand.bottomLeft ||
+    DesktopCommand.bottomRight => ShortcutSection.snap,
+    DesktopCommand.previousDesktop ||
+    DesktopCommand.nextDesktop ||
+    DesktopCommand.moveToPreviousDesktop ||
+    DesktopCommand.moveToNextDesktop => ShortcutSection.desktops,
+  };
+}

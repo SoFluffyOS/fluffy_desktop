@@ -608,29 +608,41 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       (l) => l.shortcutsKeyboardKeywords,
       _ShortcutProfiles(keys),
     );
-    for (final command in DesktopCommand.values) {
-      if (command.isSnap && !widget.allowSnap) continue;
-      if (command == DesktopCommand.notifications &&
-          !widget.allowNotifications) {
-        continue;
-      }
-      final custom = keys.isCustom(command);
-      yield row(
-        _Page.shortcuts,
-        command.labelIn,
-        (l) => l.shortcutsCommandKeywords,
-        extra: [
-          keys.keysOf(command),
-          if (custom) words((l) => l.shortcutsCustomKeyword),
-        ].join(' '),
-        _ShortcutRow(
-          binding: () => _Binding.desktop(keys, command),
-          label: keys.keysOf(command),
-          custom: custom,
-        ),
-        modified: custom,
-        reset: () => keys.resetCommand(command),
+    for (final section in ShortcutSection.values) {
+      final commands = [
+        for (final command in section.commands)
+          if ((!command.isSnap || widget.allowSnap) &&
+              (command != DesktopCommand.notifications ||
+                  widget.allowNotifications))
+            command,
+      ];
+      if (commands.isEmpty) continue;
+      // Shows only while browsing, as an app's group does.
+      yield _Setting(
+        page: _Page.shortcuts,
+        title: section.label,
+        keywords: '',
+        control: _ShortcutGroup(section.label),
       );
+      for (final command in commands) {
+        final custom = keys.isCustom(command);
+        yield row(
+          _Page.shortcuts,
+          command.labelIn,
+          (l) => l.shortcutsCommandKeywords,
+          extra: [
+            keys.keysOf(command),
+            if (custom) words((l) => l.shortcutsCustomKeyword),
+          ].join(' '),
+          _ShortcutRow(
+            binding: () => _Binding.desktop(keys, command),
+            label: keys.keysOf(command),
+            custom: custom,
+          ),
+          modified: custom,
+          reset: () => keys.resetCommand(command),
+        );
+      }
     }
     for (final app in keys.apps) {
       // Shows only while browsing: each command names its app for search.

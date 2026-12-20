@@ -1467,6 +1467,18 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => 'アニメーション オフ アクセシビリティ';
 
   @override
+  String get shortcutsSectionDesktop => 'デスクトップ';
+
+  @override
+  String get shortcutsSectionWindows => 'ウインドウ';
+
+  @override
+  String get shortcutsSectionSnap => 'スナップ';
+
+  @override
+  String get shortcutsSectionDesktops => '仮想デスクトップ';
+
+  @override
   String get settingsTouchMode => 'タッチモード';
 
   @override

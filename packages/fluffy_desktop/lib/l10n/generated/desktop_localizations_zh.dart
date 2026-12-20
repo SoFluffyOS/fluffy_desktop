@@ -1466,6 +1466,18 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => '关闭 动画 辅助功能';
 
   @override
+  String get shortcutsSectionDesktop => '桌面';
+
+  @override
+  String get shortcutsSectionWindows => '窗口';
+
+  @override
+  String get shortcutsSectionSnap => '贴靠';
+
+  @override
+  String get shortcutsSectionDesktops => '虚拟桌面';
+
+  @override
   String get settingsTouchMode => '触控模式';
 
   @override
@@ -3244,6 +3256,18 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get settingsReduceMotionKeywords => '關閉 動畫 輔助使用';
+
+  @override
+  String get shortcutsSectionDesktop => '桌面';
+
+  @override
+  String get shortcutsSectionWindows => '視窗';
+
+  @override
+  String get shortcutsSectionSnap => '貼齊';
+
+  @override
+  String get shortcutsSectionDesktops => '虛擬桌面';
 
   @override
   String get settingsTouchMode => '觸控模式';

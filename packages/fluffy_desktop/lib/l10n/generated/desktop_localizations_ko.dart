@@ -1466,6 +1466,18 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => '애니메이션 끄기 손쉬운 사용 접근성';
 
   @override
+  String get shortcutsSectionDesktop => '데스크톱';
+
+  @override
+  String get shortcutsSectionWindows => '창';
+
+  @override
+  String get shortcutsSectionSnap => '창 맞춤';
+
+  @override
+  String get shortcutsSectionDesktops => '가상 데스크톱';
+
+  @override
   String get settingsTouchMode => '터치 모드';
 
   @override

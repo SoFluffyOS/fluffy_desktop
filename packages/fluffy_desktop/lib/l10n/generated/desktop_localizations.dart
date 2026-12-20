@@ -2145,6 +2145,30 @@ abstract class DesktopLocalizations {
   /// **'disable animations accessibility'**
   String get settingsReduceMotionKeywords;
 
+  /// A heading on the Shortcuts page: the launcher, notifications and Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get shortcutsSectionDesktop;
+
+  /// A heading on the Shortcuts page: switching, closing, minimizing and maximizing windows
+  ///
+  /// In en, this message translates to:
+  /// **'Windows'**
+  String get shortcutsSectionWindows;
+
+  /// A heading on the Shortcuts page: placing a window on a half or a quarter of the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Snapping'**
+  String get shortcutsSectionSnap;
+
+  /// A heading on the Shortcuts page: going to and moving windows between virtual desktops
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual desktops'**
+  String get shortcutsSectionDesktops;
+
   /// A switch in Settings: sizes the desktop for a finger on any screen. Off, only a phone's small screen gets finger sizes
   ///
   /// In en, this message translates to:

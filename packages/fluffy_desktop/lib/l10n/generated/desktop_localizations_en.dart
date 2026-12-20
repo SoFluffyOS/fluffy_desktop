@@ -1484,6 +1484,18 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => 'disable animations accessibility';
 
   @override
+  String get shortcutsSectionDesktop => 'Desktop';
+
+  @override
+  String get shortcutsSectionWindows => 'Windows';
+
+  @override
+  String get shortcutsSectionSnap => 'Snapping';
+
+  @override
+  String get shortcutsSectionDesktops => 'Virtual desktops';
+
+  @override
   String get settingsTouchMode => 'Touch mode';
 
   @override

@@ -1604,6 +1604,22 @@
   "@settingsReduceMotionKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
+  "shortcutsSectionDesktop": "Desktop",
+  "@shortcutsSectionDesktop": {
+    "description": "A heading on the Shortcuts page: the launcher, notifications and Settings"
+  },
+  "shortcutsSectionWindows": "Windows",
+  "@shortcutsSectionWindows": {
+    "description": "A heading on the Shortcuts page: switching, closing, minimizing and maximizing windows"
+  },
+  "shortcutsSectionSnap": "Snapping",
+  "@shortcutsSectionSnap": {
+    "description": "A heading on the Shortcuts page: placing a window on a half or a quarter of the screen"
+  },
+  "shortcutsSectionDesktops": "Virtual desktops",
+  "@shortcutsSectionDesktops": {
+    "description": "A heading on the Shortcuts page: going to and moving windows between virtual desktops"
+  },
   "settingsTouchMode": "Touch mode",
   "@settingsTouchMode": {
     "description": "A switch in Settings: sizes the desktop for a finger on any screen. Off, only a phone's small screen gets finger sizes"

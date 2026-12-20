@@ -1479,6 +1479,18 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
       'ปิด ภาพเคลื่อนไหว การช่วยการเข้าถึง';
 
   @override
+  String get shortcutsSectionDesktop => 'เดสก์ท็อป';
+
+  @override
+  String get shortcutsSectionWindows => 'หน้าต่าง';
+
+  @override
+  String get shortcutsSectionSnap => 'การจัดชิดขอบ';
+
+  @override
+  String get shortcutsSectionDesktops => 'เดสก์ท็อปเสมือน';
+
+  @override
   String get settingsTouchMode => 'โหมดสัมผัส';
 
   @override

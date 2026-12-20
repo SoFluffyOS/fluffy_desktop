@@ -1564,6 +1564,18 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
       'отключить анимацию специальные возможности';
 
   @override
+  String get shortcutsSectionDesktop => 'Рабочий стол';
+
+  @override
+  String get shortcutsSectionWindows => 'Окна';
+
+  @override
+  String get shortcutsSectionSnap => 'Прикрепление';
+
+  @override
+  String get shortcutsSectionDesktops => 'Виртуальные рабочие столы';
+
+  @override
   String get settingsTouchMode => 'Сенсорный режим';
 
   @override

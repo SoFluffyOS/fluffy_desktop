@@ -1488,6 +1488,18 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
       'desativar animações acessibilidade';
 
   @override
+  String get shortcutsSectionDesktop => 'Área de trabalho';
+
+  @override
+  String get shortcutsSectionWindows => 'Janelas';
+
+  @override
+  String get shortcutsSectionSnap => 'Encaixe';
+
+  @override
+  String get shortcutsSectionDesktops => 'Áreas de trabalho virtuais';
+
+  @override
   String get settingsTouchMode => 'Modo de toque';
 
   @override

@@ -1443,6 +1443,18 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => 'tắt hiệu ứng trợ năng';
 
   @override
+  String get shortcutsSectionDesktop => 'Màn hình nền';
+
+  @override
+  String get shortcutsSectionWindows => 'Cửa sổ';
+
+  @override
+  String get shortcutsSectionSnap => 'Ghim cửa sổ';
+
+  @override
+  String get shortcutsSectionDesktops => 'Màn hình ảo';
+
+  @override
   String get settingsTouchMode => 'Chế độ cảm ứng';
 
   @override
