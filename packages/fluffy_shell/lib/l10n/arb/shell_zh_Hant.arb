@@ -46,6 +46,7 @@
   "windowRestore": "還原",
   "windowMinimize": "最小化",
   "dockLauncher": "啟動器",
+  "withKeys": "{name} ({keys})",
   "dockHide": "隱藏 Dock",
   "notificationsNew": "{count, plural, other{通知，{count} 則新通知}}",
   "batteryLabel": "電量 {level}%，{state}",

@@ -182,6 +182,14 @@
   "@dockLauncher": {
     "description": "Tooltip of the dock button that opens the list of apps"
   },
+  "withKeys": "{name} ({keys})",
+  "@withKeys": {
+    "description": "A tooltip: a button's name and the keys that press it, such as Launcher (Ctrl+Shift+L)",
+    "placeholders": {
+      "name": {"type": "String"},
+      "keys": {"type": "String"}
+    }
+  },
   "dockHide": "Hide dock",
   "notificationsNew": "{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}",
   "@notificationsNew": {

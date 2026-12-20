@@ -142,8 +142,10 @@ class Dock<T> extends StatefulWidget {
     this.glass = true,
     this.onLauncher,
     this.launcherOpen = false,
+    this.launcherKeys,
     this.notifications,
     this.onNotifications,
+    this.notificationsKeys,
     this.notificationsOpen = false,
     this.system,
     this.showClock = true,
@@ -194,10 +196,18 @@ class Dock<T> extends StatefulWidget {
   final VoidCallback? onLauncher;
   final bool launcherOpen;
 
+  /// The keys that open the launcher, as a person reads them, for its
+  /// tooltip. Null when it has none.
+  final String? launcherKeys;
+
   /// The bell's notifications; null leaves out the bell.
   final NotificationProvider? notifications;
   final VoidCallback? onNotifications;
   final bool notificationsOpen;
+
+  /// The keys that open the notifications, as a person reads them, for the
+  /// bell's tooltip. Null when they have none.
+  final String? notificationsKeys;
 
   /// The battery shown beside the clock.
   final SystemStatus? system;
@@ -489,6 +499,7 @@ class _Panel<T> extends StatelessWidget {
           provider: notifications,
           open: dock.notificationsOpen,
           onPressed: dock.onNotifications,
+          keys: dock.notificationsKeys,
           size: button.size,
           iconSize: button.iconSize,
           radius: button.radius,
@@ -504,7 +515,8 @@ class _Panel<T> extends StatelessWidget {
         // The launcher sits among the apps as one of them: a tile the
         // size of their icons, on a target the size of theirs.
         DesktopButton(
-          tooltip: shellL10n().dockLauncher,
+          tooltip: _withKeys(shellL10n().dockLauncher, dock.launcherKeys),
+          semanticLabel: shellL10n().dockLauncher,
           width: chip,
           height: chip,
           radius: radiusFor(chip),
@@ -792,10 +804,12 @@ class _Bell extends StatelessWidget {
     required this.size,
     required this.iconSize,
     required this.radius,
+    this.keys,
   });
   final NotificationProvider provider;
   final bool open;
   final VoidCallback? onPressed;
+  final String? keys;
   final double size, iconSize, radius;
 
   @override
@@ -804,15 +818,17 @@ class _Bell extends StatelessWidget {
     builder: (context, _) {
       final colors = context.palette;
       final count = provider.notifications.length;
+      final label = count == 0
+          ? shellL10n().notifications
+          : shellL10n().notificationsNew(count);
       // On the strip the badge shrinks with the bell, to leave it readable.
       final badge = size < 36 ? 13.0 : 17.0;
       return Stack(
         clipBehavior: Clip.none,
         children: [
           DesktopIconButton(
-            label: count == 0
-                ? shellL10n().notifications
-                : shellL10n().notificationsNew(count),
+            label: label,
+            tooltip: _withKeys(label, keys),
             icon: provider.doNotDisturb ?? false
                 ? LucideIcons.bellOff
                 : LucideIcons.bell,
@@ -1072,3 +1088,9 @@ class DockTray extends InheritedWidget {
       docked != oldWidget.docked ||
       edge != oldWidget.edge;
 }
+
+/// [name] with the [keys] that press it, for a tooltip, or [name] alone.
+String _withKeys(String name, String? keys) => switch (keys) {
+  final keys? => shellL10n().withKeys(name, keys),
+  null => name,
+};

@@ -46,6 +46,7 @@
   "windowRestore": "Восстановить",
   "windowMinimize": "Свернуть",
   "dockLauncher": "Меню приложений",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Скрыть Dock",
   "notificationsNew": "{count, plural, one{Уведомления: {count} новое} few{Уведомления: {count} новых} many{Уведомления: {count} новых} other{Уведомления: {count} новых}}",
   "batteryLabel": "Аккумулятор {level} %, {state}",

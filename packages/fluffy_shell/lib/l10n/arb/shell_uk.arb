@@ -46,6 +46,7 @@
   "windowRestore": "Відновити",
   "windowMinimize": "Згорнути",
   "dockLauncher": "Меню застосунків",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Сховати Dock",
   "notificationsNew": "{count, plural, one{Сповіщення: {count} нове} few{Сповіщення: {count} нових} many{Сповіщення: {count} нових} other{Сповіщення: {count} нових}}",
   "batteryLabel": "Акумулятор {level} %, {state}",

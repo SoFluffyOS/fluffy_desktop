@@ -396,6 +396,12 @@ abstract class ShellLocalizations {
   /// **'Launcher'**
   String get dockLauncher;
 
+  /// A tooltip: a button's name and the keys that press it, such as Launcher (Ctrl+Shift+L)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({keys})'**
+  String withKeys(String name, String keys);
+
   /// No description provided for @dockHide.
   ///
   /// In en, this message translates to:

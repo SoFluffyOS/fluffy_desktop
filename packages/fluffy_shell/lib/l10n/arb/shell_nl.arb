@@ -46,6 +46,7 @@
   "windowRestore": "Herstellen",
   "windowMinimize": "Minimaliseren",
   "dockLauncher": "App-starter",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Dock verbergen",
   "notificationsNew": "{count, plural, =1{Meldingen, 1 nieuwe} other{Meldingen, {count} nieuwe}}",
   "batteryLabel": "Batterij {level}%, {state}",

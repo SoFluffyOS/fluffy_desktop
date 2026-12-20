@@ -190,6 +190,11 @@ class ShellLocalizationsEs extends ShellLocalizations {
   String get dockLauncher => 'Menú de apps';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Ocultar el Dock';
 
   @override

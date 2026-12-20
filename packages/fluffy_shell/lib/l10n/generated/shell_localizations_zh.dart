@@ -185,6 +185,11 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get dockLauncher => '启动器';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => '隐藏程序坞';
 
   @override
@@ -394,6 +399,11 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get dockLauncher => '啟動器';
+
+  @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
 
   @override
   String get dockHide => '隱藏 Dock';

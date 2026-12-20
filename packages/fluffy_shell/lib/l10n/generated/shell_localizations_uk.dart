@@ -199,6 +199,11 @@ class ShellLocalizationsUk extends ShellLocalizations {
   String get dockLauncher => 'Меню застосунків';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Сховати Dock';
 
   @override

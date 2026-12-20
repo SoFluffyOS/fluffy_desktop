@@ -46,6 +46,7 @@
   "windowRestore": "이전 크기로 복원",
   "windowMinimize": "최소화",
   "dockLauncher": "런처",
+  "withKeys": "{name}({keys})",
   "dockHide": "Dock 가리기",
   "notificationsNew": "{count, plural, other{알림, 새 알림 {count}개}}",
   "batteryLabel": "배터리 {level}%, {state}",

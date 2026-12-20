@@ -46,6 +46,7 @@
   "windowRestore": "Pulihkan",
   "windowMinimize": "Minimalkan",
   "dockLauncher": "Peluncur",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Sembunyikan Dock",
   "notificationsNew": "{count, plural, other{Notifikasi, {count} baru}}",
   "batteryLabel": "Baterai {level}%, {state}",

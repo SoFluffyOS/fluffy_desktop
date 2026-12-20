@@ -46,6 +46,7 @@
   "windowRestore": "Restaurar",
   "windowMinimize": "Minimizar",
   "dockLauncher": "Menú de apps",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Ocultar el Dock",
   "notificationsNew": "{count, plural, =1{Notificaciones, 1 nueva} other{Notificaciones, {count} nuevas}}",
   "batteryLabel": "Batería {level} %, {state}",

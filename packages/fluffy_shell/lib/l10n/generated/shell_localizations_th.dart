@@ -186,6 +186,11 @@ class ShellLocalizationsTh extends ShellLocalizations {
   String get dockLauncher => 'ตัวเปิดแอป';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'ซ่อน Dock';
 
   @override

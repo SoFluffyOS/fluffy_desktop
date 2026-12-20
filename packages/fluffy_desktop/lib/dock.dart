@@ -73,8 +73,10 @@ Widget _dock(
     glass: prefs.translucent,
     onLauncher: available ? shell.toggleLauncher : null,
     launcherOpen: shell._launcher,
+    launcherKeys: _keys(shell, DesktopCommand.launcher),
     notifications: available ? shell.widget.notifications : null,
     onNotifications: shell.toggleNotifications,
+    notificationsKeys: _keys(shell, DesktopCommand.notifications),
     notificationsOpen: shell._notifications,
     system: shell.widget.system,
     showClock: shell.widget.showClock && prefs.showClock,
@@ -94,3 +96,7 @@ Widget _dock(
     onFloatingBounds: shell._measureDock,
   );
 }
+
+/// [command]'s keys as a tooltip shows them, such as `Ctrl+Shift+L`.
+String? _keys(_DesktopState shell, DesktopCommand command) =>
+    shell.shortcuts.label(command)?.replaceAll(' + ', '+');

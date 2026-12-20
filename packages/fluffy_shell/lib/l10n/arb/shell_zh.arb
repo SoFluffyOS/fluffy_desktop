@@ -46,6 +46,7 @@
   "windowRestore": "还原",
   "windowMinimize": "最小化",
   "dockLauncher": "启动器",
+  "withKeys": "{name} ({keys})",
   "dockHide": "隐藏程序坞",
   "notificationsNew": "{count, plural, other{通知，{count} 条新通知}}",
   "batteryLabel": "电量 {level}%，{state}",

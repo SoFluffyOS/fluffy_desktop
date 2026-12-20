@@ -191,6 +191,11 @@ class ShellLocalizationsPt extends ShellLocalizations {
   String get dockLauncher => 'Inicializador';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Ocultar o Dock';
 
   @override

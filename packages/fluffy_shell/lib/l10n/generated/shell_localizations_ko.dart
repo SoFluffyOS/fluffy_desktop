@@ -185,6 +185,11 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get dockLauncher => '런처';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name($keys)';
+  }
+
+  @override
   String get dockHide => 'Dock 가리기';
 
   @override

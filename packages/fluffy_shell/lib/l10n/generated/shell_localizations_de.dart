@@ -191,6 +191,11 @@ class ShellLocalizationsDe extends ShellLocalizations {
   String get dockLauncher => 'App-Starter';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Dock ausblenden';
 
   @override

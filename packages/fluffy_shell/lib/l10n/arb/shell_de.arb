@@ -46,6 +46,7 @@
   "windowRestore": "Wiederherstellen",
   "windowMinimize": "Minimieren",
   "dockLauncher": "App-Starter",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Dock ausblenden",
   "notificationsNew": "{count, plural, =1{Benachrichtigungen, 1 neue} other{Benachrichtigungen, {count} neue}}",
   "batteryLabel": "Akku {level} %, {state}",

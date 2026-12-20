@@ -186,6 +186,11 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get dockLauncher => 'Trình khởi chạy';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Ẩn dock';
 
   @override

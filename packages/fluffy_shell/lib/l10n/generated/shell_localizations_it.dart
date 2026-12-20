@@ -190,6 +190,11 @@ class ShellLocalizationsIt extends ShellLocalizations {
   String get dockLauncher => 'Avvio app';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Nascondi il Dock';
 
   @override

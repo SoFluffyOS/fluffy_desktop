@@ -199,6 +199,11 @@ class ShellLocalizationsRu extends ShellLocalizations {
   String get dockLauncher => 'Меню приложений';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Скрыть Dock';
 
   @override

@@ -121,13 +121,15 @@ class DesktopButton extends StatelessWidget {
   }
 }
 
-/// A square icon-only button. [label] names it and is its tooltip.
+/// A square icon-only button. [label] names it and is its tooltip, unless
+/// [tooltip] says more, such as the keys that press it.
 class DesktopIconButton extends StatelessWidget {
   const DesktopIconButton({
     super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.tooltip,
     this.size = 38,
     this.iconSize = 19,
     this.color,
@@ -139,12 +141,17 @@ class DesktopIconButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;
+
+  /// What shows on hover, when it's more than [label]. A screen reader
+  /// says [label] either way.
+  final String? tooltip;
   final double size, iconSize, radius;
   final Color? color, background, hoverColor;
 
   @override
   Widget build(BuildContext context) => DesktopButton(
-    tooltip: label,
+    tooltip: tooltip ?? label,
+    semanticLabel: label,
     onPressed: onPressed,
     width: size,
     height: size,

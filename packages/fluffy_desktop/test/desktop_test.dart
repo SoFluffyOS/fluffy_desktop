@@ -120,6 +120,20 @@ void main() {
         DesktopLook.defaultSpacing;
   }
 
+  testWidgets('the dock\'s launcher names the keys that open it', (t) async {
+    await start(t);
+    final keys = prefs.keymap.label(DesktopCommand.launcher);
+    expect(keys, isNotNull);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is FluffyTooltip &&
+            w.message == 'Launcher (${keys?.replaceAll(' + ', '+')})',
+      ),
+      findsOne,
+    );
+  });
+
   testWidgets('Touch mode gives a computer finger-sized title bars', (t) async {
     prefs.touchMode = true;
     await start(t);

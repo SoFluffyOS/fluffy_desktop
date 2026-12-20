@@ -190,6 +190,11 @@ class ShellLocalizationsEn extends ShellLocalizations {
   String get dockLauncher => 'Launcher';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Hide dock';
 
   @override

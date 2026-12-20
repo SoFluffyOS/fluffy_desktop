@@ -46,6 +46,7 @@
   "windowRestore": "คืนขนาดเดิม",
   "windowMinimize": "ย่อเล็กสุด",
   "dockLauncher": "ตัวเปิดแอป",
+  "withKeys": "{name} ({keys})",
   "dockHide": "ซ่อน Dock",
   "notificationsNew": "{count, plural, other{การแจ้งเตือน ใหม่ {count} รายการ}}",
   "batteryLabel": "แบตเตอรี่ {level}% {state}",

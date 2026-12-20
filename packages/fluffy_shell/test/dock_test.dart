@@ -17,7 +17,13 @@ void main() {
   /// A host without a window manager, as Ferret shows Android's tasks: the
   /// task id is the window id.
   Future<({List<DockEntry<int>> pressed, List<Rect> bounds, List<int> hides})>
-  show(WidgetTester t, {bool docked = false, VoidCallback? onLauncher}) async {
+  show(
+    WidgetTester t, {
+    bool docked = false,
+    VoidCallback? onLauncher,
+    String? launcherKeys,
+    String? notificationsKeys,
+  }) async {
     final pressed = <DockEntry<int>>[];
     final bounds = <Rect>[];
     final hides = <int>[];
@@ -56,8 +62,10 @@ void main() {
                 edge: DockEdge.bottom,
                 docked: docked,
                 onLauncher: onLauncher,
+                launcherKeys: launcherKeys,
                 notifications: notifications,
                 onNotifications: () {},
+                notificationsKeys: notificationsKeys,
                 showClock: false,
                 status: (button) => [
                   SizedBox.square(
@@ -108,6 +116,30 @@ void main() {
     expect(bounds.last.bottom, closeTo(600 - DockMetrics.margin, .5));
   });
 
+  testWidgets('the launcher and the bell name their keys on hover, and only '
+      'their names to a screen reader', (t) async {
+    await show(
+      t,
+      onLauncher: () {},
+      launcherKeys: 'Ctrl+Shift+L',
+      notificationsKeys: 'Ctrl+Shift+O',
+    );
+    final launcher = t.widget<DesktopButton>(
+      find.byWidgetPredicate(
+        (w) => w is DesktopButton && w.tooltip == 'Launcher (Ctrl+Shift+L)',
+      ),
+    );
+    expect(launcher.semanticLabel, 'Launcher');
+    final bell = t.widget<DesktopIconButton>(
+      find.byWidgetPredicate(
+        (w) =>
+            w is DesktopIconButton &&
+            w.tooltip == 'Notifications (Ctrl+Shift+O)',
+      ),
+    );
+    expect(bell.label, 'Notifications');
+  });
+
   testWidgets('the launcher button and the bell show when the host gives '
       'them', (t) async {
     await show(t);
@@ -134,5 +166,6 @@ Finder findTooltipText(String message) => find.byWidgetPredicate(
   (widget) =>
       (widget is FluffyTooltip && widget.message == message) ||
       (widget is DesktopButton && widget.tooltip == message) ||
-      (widget is DesktopIconButton && widget.label == message),
+      (widget is DesktopIconButton &&
+          (widget.tooltip ?? widget.label) == message),
 );

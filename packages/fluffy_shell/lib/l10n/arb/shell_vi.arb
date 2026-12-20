@@ -46,6 +46,7 @@
   "windowRestore": "Khôi phục",
   "windowMinimize": "Thu nhỏ",
   "dockLauncher": "Trình khởi chạy",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Ẩn dock",
   "notificationsNew": "{count, plural, other{Thông báo, {count} mới}}",
   "batteryLabel": "Pin {level}%, {state}",

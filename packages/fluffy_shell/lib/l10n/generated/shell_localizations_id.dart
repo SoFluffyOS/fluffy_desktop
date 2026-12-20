@@ -186,6 +186,11 @@ class ShellLocalizationsId extends ShellLocalizations {
   String get dockLauncher => 'Peluncur';
 
   @override
+  String withKeys(String name, String keys) {
+    return '$name ($keys)';
+  }
+
+  @override
   String get dockHide => 'Sembunyikan Dock';
 
   @override

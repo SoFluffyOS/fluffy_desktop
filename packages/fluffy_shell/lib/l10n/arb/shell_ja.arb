@@ -46,6 +46,7 @@
   "windowRestore": "元のサイズに戻す",
   "windowMinimize": "最小化",
   "dockLauncher": "ランチャー",
+  "withKeys": "{name} ({keys})",
   "dockHide": "Dock を隠す",
   "notificationsNew": "{count, plural, other{通知、{count}件の新着}}",
   "batteryLabel": "バッテリー {level}%、{state}",
