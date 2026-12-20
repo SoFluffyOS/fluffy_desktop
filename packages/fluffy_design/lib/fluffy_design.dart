@@ -12,5 +12,6 @@ export 'src/dialog.dart';
 export 'src/l10n.dart';
 export 'src/look.dart';
 export 'src/menu.dart';
+export 'src/progress_bar.dart';
 export 'src/text_area.dart';
 export 'src/wallpaper.dart';
