@@ -106,6 +106,15 @@
   "desktopIconsMedium": "Medium icons",
   "desktopIconsLarge": "Large icons",
   "desktopRefresh": "Refresh",
+  "desktopView": "View",
+  "desktopArrange": "Arrange",
+  "desktops": "Desktops",
+  "@desktopView": {
+    "description": "Wallpaper submenu, as Windows' View: the icons' size and whether they show"
+  },
+  "@desktopArrange": {
+    "description": "Wallpaper submenu: arranging the windows (side by side, minimize all)"
+  },
   "@desktopRefresh": {
     "description": "Wallpaper menu choice, as in Windows: redraws the desktop"
   },
@@ -140,17 +149,15 @@
       }
     }
   },
-  "windowMoveToDesktop": "Move to desktop {number}",
-  "@windowMoveToDesktop": {
-    "description": "Window menu: puts the window on another virtual desktop",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "description": "A virtual desktop's number, from 1"
-      }
-    }
-  },
   "windowMoveToNewDesktop": "Move to a new desktop",
+  "windowSnap": "Snap",
+  "windowMoveTo": "Move to",
+  "@windowSnap": {
+    "description": "Window submenu: snapping the window to a half or a quarter of the screen"
+  },
+  "@windowMoveTo": {
+    "description": "Window submenu: moving the window to another virtual desktop"
+  },
   "settingsLanguage": "Language",
   "settingsLanguageSystem": "System",
   "@settingsLanguageSystem": {

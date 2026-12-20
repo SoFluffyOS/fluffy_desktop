@@ -39,6 +39,12 @@ Future<void> settleEngine(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+/// Opens the submenu [label] of an open menu, as a tap does.
+Future<void> openSubmenu(WidgetTester t, String label) async {
+  await t.tap(find.text(label).last);
+  await t.pumpAndSettle();
+}
+
 /// The window switcher, while it shows.
 final switcher = find.byWidgetPredicate(
   (widget) => widget is WindowSwitcher,

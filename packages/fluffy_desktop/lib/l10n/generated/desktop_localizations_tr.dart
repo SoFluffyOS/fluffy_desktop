@@ -135,6 +135,15 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get desktopRefresh => 'Yenile';
 
   @override
+  String get desktopView => 'Görünüm';
+
+  @override
+  String get desktopArrange => 'Düzenle';
+
+  @override
+  String get desktops => 'Masaüstleri';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Masaüstü $number/$total';
   }
@@ -148,12 +157,13 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return '$number. masaüstüne taşı';
-  }
+  String get windowMoveToNewDesktop => 'Yeni bir masaüstüne taşı';
 
   @override
-  String get windowMoveToNewDesktop => 'Yeni bir masaüstüne taşı';
+  String get windowSnap => 'Yasla';
+
+  @override
+  String get windowMoveTo => 'Şuraya taşı';
 
   @override
   String get settingsLanguage => 'Dil';

@@ -135,6 +135,15 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get desktopRefresh => '刷新';
 
   @override
+  String get desktopView => '查看';
+
+  @override
+  String get desktopArrange => '排列';
+
+  @override
+  String get desktops => '桌面';
+
+  @override
   String desktopPosition(int number, int total) {
     return '第 $number 个桌面，共 $total 个';
   }
@@ -148,12 +157,13 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return '移到桌面 $number';
-  }
+  String get windowMoveToNewDesktop => '移到新桌面';
 
   @override
-  String get windowMoveToNewDesktop => '移到新桌面';
+  String get windowSnap => '贴靠';
+
+  @override
+  String get windowMoveTo => '移动到';
 
   @override
   String get settingsLanguage => '语言';
@@ -1959,6 +1969,15 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
   String get desktopRefresh => '重新整理';
 
   @override
+  String get desktopView => '檢視';
+
+  @override
+  String get desktopArrange => '排列';
+
+  @override
+  String get desktops => '桌面';
+
+  @override
   String desktopPosition(int number, int total) {
     return '第 $number 個桌面，共 $total 個';
   }
@@ -1972,12 +1991,13 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return '移到桌面 $number';
-  }
+  String get windowMoveToNewDesktop => '移到新桌面';
 
   @override
-  String get windowMoveToNewDesktop => '移到新桌面';
+  String get windowSnap => '貼齊';
+
+  @override
+  String get windowMoveTo => '移至';
 
   @override
   String get settingsLanguage => '語言';

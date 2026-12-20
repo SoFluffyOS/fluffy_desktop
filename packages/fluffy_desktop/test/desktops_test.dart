@@ -279,7 +279,8 @@ void main() {
     await start(t);
     await t.longPress(findTooltip('Notes · 1'));
     await t.pumpAndSettle();
-    expect(find.text('Move to desktop 1'), findsNothing, reason: 'it is here');
+    await openSubmenu(t, 'Move to');
+    expect(find.text('Desktop 1'), findsNothing, reason: 'it is here');
     await t.tap(find.text('Move to a new desktop'));
     await settleDock(t);
     expect(controller.getWindow(window)!.desktop, 1);
@@ -304,11 +305,13 @@ void main() {
     }
 
     await desktopMenu();
+    await openSubmenu(t, 'Desktops');
     expect(find.text('Close desktop 1'), findsNothing, reason: 'only one');
     await t.tap(find.text('New desktop'));
     await settleDock(t);
     expect((controller.desktop, controller.desktops), (1, 2));
     await desktopMenu();
+    await openSubmenu(t, 'Desktops');
     await t.tap(find.text('Close desktop 2'));
     await settleDock(t);
     expect((controller.desktop, controller.desktops), (0, 1));

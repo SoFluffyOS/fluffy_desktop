@@ -254,8 +254,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final first = find.widgetWithText(Tappable, 'Entry 0');
-    final last = find.widgetWithText(Tappable, 'Entry 29');
+    final first = find.text('Entry 0');
+    final last = find.text('Entry 29');
     expect(tester.getTopLeft(first).dy, greaterThan(54));
     expect(tester.getTopLeft(first).dx, greaterThan(36));
     expect(last.hitTestable(), findsNothing);

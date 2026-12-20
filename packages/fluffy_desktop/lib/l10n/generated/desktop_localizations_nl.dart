@@ -135,6 +135,15 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get desktopRefresh => 'Vernieuwen';
 
   @override
+  String get desktopView => 'Beeld';
+
+  @override
+  String get desktopArrange => 'Schikken';
+
+  @override
+  String get desktops => 'Bureaubladen';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Bureaublad $number van $total';
   }
@@ -148,12 +157,13 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return 'Verplaatsen naar bureaublad $number';
-  }
+  String get windowMoveToNewDesktop => 'Verplaatsen naar een nieuw bureaublad';
 
   @override
-  String get windowMoveToNewDesktop => 'Verplaatsen naar een nieuw bureaublad';
+  String get windowSnap => 'Uitlijnen';
+
+  @override
+  String get windowMoveTo => 'Verplaatsen naar';
 
   @override
   String get settingsLanguage => 'Taal';

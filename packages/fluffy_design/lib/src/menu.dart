@@ -39,20 +39,29 @@ Future<void> showDesktopMenu(
         final top? => overlay.globalToLocal(Offset(0, top)).dy,
         null => null,
       },
-      entries: [
-        for (final entry in entries)
-          MenuEntry(
-            label: entry.label,
-            icon: entry.icon,
-            shortcut: entry.shortcut,
-            startsGroup: entry.startsGroup,
-            onSelected: () => picked = entry.onSelected,
-          ),
-      ],
+      entries: _picking(entries, (run) => picked = run),
     ),
   );
   if (context.mounted && (canRun?.call() ?? true)) picked?.call();
 }
+
+/// [entries], and their submenus', each telling [pick] what it runs
+/// rather than running it while the menu is still open.
+List<MenuEntry> _picking(
+  List<MenuEntry> entries,
+  void Function(VoidCallback run) pick,
+) => [
+  for (final entry in entries)
+    MenuEntry(
+      label: entry.label,
+      icon: entry.icon,
+      shortcut: entry.shortcut,
+      startsGroup: entry.startsGroup,
+      checked: entry.checked,
+      children: _picking(entry.children, pick),
+      onSelected: () => pick(entry.onSelected),
+    ),
+];
 
 class _MenuRoute extends PopupRoute<void> {
   _MenuRoute({
@@ -87,7 +96,10 @@ class _MenuRoute extends PopupRoute<void> {
   // this menu, and only enough to bring the newly focused row into view.
   void _revealFocusedEntry() {
     if (!isCurrent || !_scroll.hasClients) return;
-    final entry = FocusManager.instance.primaryFocus?.context;
+    final focus = FocusManager.instance.primaryFocus;
+    // The card itself takes the keys as it opens: only its rows scroll.
+    if (focus == null || focus.skipTraversal) return;
+    final entry = focus.context;
     if (entry == null || !entry.mounted) return;
     final scroll = _scroll.position;
     if (Scrollable.maybeOf(entry)?.position != scroll) return;

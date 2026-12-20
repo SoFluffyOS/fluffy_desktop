@@ -135,6 +135,15 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get desktopRefresh => 'Làm mới';
 
   @override
+  String get desktopView => 'Xem';
+
+  @override
+  String get desktopArrange => 'Sắp xếp';
+
+  @override
+  String get desktops => 'Màn hình nền';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Màn hình nền $number/$total';
   }
@@ -148,12 +157,13 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return 'Chuyển sang màn hình nền $number';
-  }
+  String get windowMoveToNewDesktop => 'Chuyển sang màn hình nền mới';
 
   @override
-  String get windowMoveToNewDesktop => 'Chuyển sang màn hình nền mới';
+  String get windowSnap => 'Ghim cạnh';
+
+  @override
+  String get windowMoveTo => 'Chuyển tới';
 
   @override
   String get settingsLanguage => 'Ngôn ngữ';

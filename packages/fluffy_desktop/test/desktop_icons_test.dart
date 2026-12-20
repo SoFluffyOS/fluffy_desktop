@@ -165,6 +165,7 @@ void main() {
       kind: PointerDeviceKind.mouse,
     );
     await t.pumpAndSettle();
+    await openSubmenu(t, 'View');
     await t.tap(find.text('Large icons'));
     await t.pumpAndSettle();
     expect(prefs.desktopIconSize, DesktopIconSize.large);
@@ -230,5 +231,43 @@ void main() {
     expect(shown(), 0);
     await t.pumpAndSettle(const Duration(milliseconds: 100));
     expect(shown(), 1);
+  });
+
+  testWidgets('the wallpaper\'s menu groups its choices in submenus: View '
+      'holds the sizes and whether icons show, Desktops the desktops', (
+    t,
+  ) async {
+    prefs.addDesktopIcon(files);
+    await start(t);
+    Future<void> menu() async {
+      await t.tapAt(
+        const Offset(700, 300),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+    }
+
+    await menu();
+    for (final top in ['Refresh', 'View', 'Desktops', 'Show launcher']) {
+      expect(find.text(top), findsOneWidget, reason: top);
+    }
+    expect(find.text('Large icons'), findsNothing, reason: 'inside View');
+    expect(find.text('Arrange'), findsNothing, reason: 'no windows to arrange');
+
+    await openSubmenu(t, 'View');
+    expect(
+      t.getSemantics(find.bySemanticsLabel('Medium icons')),
+      isSemantics(isSelected: true),
+    );
+    await t.tap(find.text('Show desktop icons'));
+    await t.pumpAndSettle();
+    expect(prefs.showDesktopIcons, isFalse);
+    expect(icon('Files'), findsNothing);
+
+    await menu();
+    await openSubmenu(t, 'Desktops');
+    expect(find.text('Desktop 1'), findsOneWidget);
+    expect(find.text('Task view'), findsOneWidget);
   });
 }

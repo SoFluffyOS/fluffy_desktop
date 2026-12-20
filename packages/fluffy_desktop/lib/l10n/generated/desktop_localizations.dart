@@ -363,6 +363,24 @@ abstract class DesktopLocalizations {
   /// **'Refresh'**
   String get desktopRefresh;
 
+  /// Wallpaper submenu, as Windows' View: the icons' size and whether they show
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get desktopView;
+
+  /// Wallpaper submenu: arranging the windows (side by side, minimize all)
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange'**
+  String get desktopArrange;
+
+  /// No description provided for @desktops.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktops'**
+  String get desktops;
+
   /// Which virtual desktop shows, for the dock's desktop button and screen readers
   ///
   /// In en, this message translates to:
@@ -381,17 +399,23 @@ abstract class DesktopLocalizations {
   /// **'Close desktop {number}'**
   String desktopClose(int number);
 
-  /// Window menu: puts the window on another virtual desktop
-  ///
-  /// In en, this message translates to:
-  /// **'Move to desktop {number}'**
-  String windowMoveToDesktop(int number);
-
   /// No description provided for @windowMoveToNewDesktop.
   ///
   /// In en, this message translates to:
   /// **'Move to a new desktop'**
   String get windowMoveToNewDesktop;
+
+  /// Window submenu: snapping the window to a half or a quarter of the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Snap'**
+  String get windowSnap;
+
+  /// Window submenu: moving the window to another virtual desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get windowMoveTo;
 
   /// No description provided for @settingsLanguage.
   ///

@@ -95,6 +95,8 @@ void main() {
       expect(c.active?.id, id);
       await t.tap(findTooltip('Window menu'));
       await t.pumpAndSettle();
+      await openSubmenu(t, 'Snap');
+      expect(find.text('Snap top left'), findsOneWidget);
       await t.tap(find.text('Snap right'));
       await t.pumpAndSettle();
       expect(c.active?.bounds.x, 400);

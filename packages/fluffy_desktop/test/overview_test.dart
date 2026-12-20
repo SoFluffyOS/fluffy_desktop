@@ -248,6 +248,7 @@ void main() {
       kind: PointerDeviceKind.mouse,
     );
     await t.pumpAndSettle();
+    await openSubmenu(t, 'Desktops');
     await t.tap(find.text('Task view'));
     await t.pumpAndSettle();
     expect(button('Desktop 1'), findsOneWidget);

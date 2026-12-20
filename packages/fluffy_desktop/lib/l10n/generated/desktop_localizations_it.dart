@@ -135,6 +135,15 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get desktopRefresh => 'Aggiorna';
 
   @override
+  String get desktopView => 'Visualizza';
+
+  @override
+  String get desktopArrange => 'Disponi';
+
+  @override
+  String get desktops => 'Desktop';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Desktop $number di $total';
   }
@@ -148,12 +157,13 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return 'Sposta sul desktop $number';
-  }
+  String get windowMoveToNewDesktop => 'Sposta su un nuovo desktop';
 
   @override
-  String get windowMoveToNewDesktop => 'Sposta su un nuovo desktop';
+  String get windowSnap => 'Aggancia';
+
+  @override
+  String get windowMoveTo => 'Sposta in';
 
   @override
   String get settingsLanguage => 'Lingua';

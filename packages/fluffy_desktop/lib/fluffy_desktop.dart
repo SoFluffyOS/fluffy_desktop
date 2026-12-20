@@ -22,7 +22,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'src/files/file_browser.dart' show FileOpenScope;
 import 'src/files/shortcuts.dart';
 import 'src/l10n.dart';
-import 'src/labels.dart' show DesktopIconSizeLabel;
+import 'src/labels.dart' show DesktopCommandLabel, DesktopIconSizeLabel;
 import 'src/picture_wallpaper.dart';
 import 'src/preferences.dart';
 

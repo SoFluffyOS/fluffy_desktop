@@ -135,6 +135,15 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get desktopRefresh => '새로 고침';
 
   @override
+  String get desktopView => '보기';
+
+  @override
+  String get desktopArrange => '정렬';
+
+  @override
+  String get desktops => '데스크톱';
+
+  @override
   String desktopPosition(int number, int total) {
     return '데스크톱 $number/$total';
   }
@@ -148,12 +157,13 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return '데스크톱 $number(으)로 이동';
-  }
+  String get windowMoveToNewDesktop => '새 데스크톱으로 이동';
 
   @override
-  String get windowMoveToNewDesktop => '새 데스크톱으로 이동';
+  String get windowSnap => '맞추기';
+
+  @override
+  String get windowMoveTo => '이동';
 
   @override
   String get settingsLanguage => '언어';

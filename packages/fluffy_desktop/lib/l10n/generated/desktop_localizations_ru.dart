@@ -135,6 +135,15 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get desktopRefresh => 'Обновить';
 
   @override
+  String get desktopView => 'Вид';
+
+  @override
+  String get desktopArrange => 'Упорядочить';
+
+  @override
+  String get desktops => 'Рабочие столы';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Рабочий стол $number из $total';
   }
@@ -148,12 +157,13 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   }
 
   @override
-  String windowMoveToDesktop(int number) {
-    return 'Переместить на рабочий стол $number';
-  }
+  String get windowMoveToNewDesktop => 'Переместить на новый рабочий стол';
 
   @override
-  String get windowMoveToNewDesktop => 'Переместить на новый рабочий стол';
+  String get windowSnap => 'Прикрепить';
+
+  @override
+  String get windowMoveTo => 'Переместить на';
 
   @override
   String get settingsLanguage => 'Язык';

@@ -168,6 +168,7 @@ void main() {
       await t.enterText(find.byType(EditableText).last, 'Updated copy');
       final floating = copy.bounds;
       await tap(t, findTooltip('Window menu').last);
+      await tap(t, find.text('Snap'));
       await tap(t, find.text('Snap right'));
       expect(copy.placement, Placement.right);
       await tap(t, findTooltip('Maximize').last);
@@ -241,11 +242,11 @@ void main() {
         buttons: kSecondaryMouseButton,
       );
       await t.pumpAndSettle();
-      expect(find.text('Snap left'), findsOneWidget);
+      expect(find.text('Snap'), findsOneWidget);
       expect(desktop.active?.app.id, files);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
-      expect(find.text('Snap left'), findsNothing);
+      expect(find.text('Snap'), findsNothing);
       expect(desktop.active!.focus.hasFocus, isTrue);
     },
   );
