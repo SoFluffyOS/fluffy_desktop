@@ -255,6 +255,12 @@ List<_Item> _desktopChoices(_DesktopState shell) {
   final controller = shell.controller;
   final here = controller.desktop;
   return [
+    _choice(
+      desktopL10n().overview,
+      LucideIcons.layoutDashboard,
+      shell.toggleOverview,
+      DesktopCommand.overview,
+    ),
     if (controller.desktops < LayoutRecord.maxDesktops)
       _choice(
         desktopL10n().desktopNew,

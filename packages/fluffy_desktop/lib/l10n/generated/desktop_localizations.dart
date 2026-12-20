@@ -2169,6 +2169,30 @@ abstract class DesktopLocalizations {
   /// **'Virtual desktops'**
   String get shortcutsSectionDesktops;
 
+  /// A shortcut's name: opens task view, every window of this desktop and the virtual desktops
+  ///
+  /// In en, this message translates to:
+  /// **'Show task view'**
+  String get shortcutsShowOverview;
+
+  /// A view of every window of this desktop, with the virtual desktops above them, as Windows' Task View
+  ///
+  /// In en, this message translates to:
+  /// **'Task view'**
+  String get overview;
+
+  /// Closes task view without choosing anything
+  ///
+  /// In en, this message translates to:
+  /// **'Close task view'**
+  String get overviewClose;
+
+  /// Task view's text when the desktop it shows has no windows
+  ///
+  /// In en, this message translates to:
+  /// **'No windows on this desktop'**
+  String get overviewEmpty;
+
   /// A switch in Settings: sizes the desktop for a finger on any screen. Off, only a phone's small screen gets finger sizes
   ///
   /// In en, this message translates to:

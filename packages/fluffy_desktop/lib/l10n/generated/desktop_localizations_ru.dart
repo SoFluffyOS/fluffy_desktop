@@ -1576,6 +1576,18 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Виртуальные рабочие столы';
 
   @override
+  String get shortcutsShowOverview => 'Показать представление задач';
+
+  @override
+  String get overview => 'Представление задач';
+
+  @override
+  String get overviewClose => 'Закрыть представление задач';
+
+  @override
+  String get overviewEmpty => 'На этом рабочем столе нет окон';
+
+  @override
   String get settingsTouchMode => 'Сенсорный режим';
 
   @override

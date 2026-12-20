@@ -1455,6 +1455,18 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Màn hình ảo';
 
   @override
+  String get shortcutsShowOverview => 'Mở chế độ xem tác vụ';
+
+  @override
+  String get overview => 'Xem tác vụ';
+
+  @override
+  String get overviewClose => 'Đóng chế độ xem tác vụ';
+
+  @override
+  String get overviewEmpty => 'Không có cửa sổ nào trên màn hình này';
+
+  @override
   String get settingsTouchMode => 'Chế độ cảm ứng';
 
   @override

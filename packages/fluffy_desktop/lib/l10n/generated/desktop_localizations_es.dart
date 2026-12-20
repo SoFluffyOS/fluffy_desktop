@@ -1501,6 +1501,18 @@ class DesktopLocalizationsEs extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Escritorios virtuales';
 
   @override
+  String get shortcutsShowOverview => 'Mostrar vista de tareas';
+
+  @override
+  String get overview => 'Vista de tareas';
+
+  @override
+  String get overviewClose => 'Cerrar vista de tareas';
+
+  @override
+  String get overviewEmpty => 'No hay ventanas en este escritorio';
+
+  @override
   String get settingsTouchMode => 'Modo táctil';
 
   @override

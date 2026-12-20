@@ -1503,6 +1503,18 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Virtuele bureaubladen';
 
   @override
+  String get shortcutsShowOverview => 'Taakweergave tonen';
+
+  @override
+  String get overview => 'Taakweergave';
+
+  @override
+  String get overviewClose => 'Taakweergave sluiten';
+
+  @override
+  String get overviewEmpty => 'Geen vensters op dit bureaublad';
+
+  @override
   String get settingsTouchMode => 'Aanraakmodus';
 
   @override

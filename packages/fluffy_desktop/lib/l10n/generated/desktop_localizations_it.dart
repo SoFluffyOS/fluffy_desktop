@@ -1504,6 +1504,18 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Desktop virtuali';
 
   @override
+  String get shortcutsShowOverview => 'Mostra visualizzazione attività';
+
+  @override
+  String get overview => 'Visualizzazione attività';
+
+  @override
+  String get overviewClose => 'Chiudi visualizzazione attività';
+
+  @override
+  String get overviewEmpty => 'Nessuna finestra su questo desktop';
+
+  @override
   String get settingsTouchMode => 'Modalità touch';
 
   @override

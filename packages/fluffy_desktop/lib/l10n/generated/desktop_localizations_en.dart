@@ -1496,6 +1496,18 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Virtual desktops';
 
   @override
+  String get shortcutsShowOverview => 'Show task view';
+
+  @override
+  String get overview => 'Task view';
+
+  @override
+  String get overviewClose => 'Close task view';
+
+  @override
+  String get overviewEmpty => 'No windows on this desktop';
+
+  @override
   String get settingsTouchMode => 'Touch mode';
 
   @override

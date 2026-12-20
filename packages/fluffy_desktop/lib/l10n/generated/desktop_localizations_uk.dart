@@ -1574,6 +1574,18 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Віртуальні робочі столи';
 
   @override
+  String get shortcutsShowOverview => 'Показати подання завдань';
+
+  @override
+  String get overview => 'Подання завдань';
+
+  @override
+  String get overviewClose => 'Закрити подання завдань';
+
+  @override
+  String get overviewEmpty => 'На цьому робочому столі немає вікон';
+
+  @override
   String get settingsTouchMode => 'Сенсорний режим';
 
   @override

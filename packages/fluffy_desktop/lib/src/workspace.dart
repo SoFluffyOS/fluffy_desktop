@@ -161,7 +161,10 @@ class _Workspace extends StatelessWidget {
                 child: ClipRect(
                   key: shell._workspace,
                   child: ExcludeFocus(
-                    excluding: shell._launcher || shell._notifications,
+                    excluding:
+                        shell._launcher ||
+                        shell._notifications ||
+                        shell._overview,
                     child: _DesktopSlide(
                       switches: shell._desktopSwitch,
                       child: Stack(
@@ -238,6 +241,7 @@ class _Workspace extends StatelessWidget {
               ],
               if (!under) dock,
               if (shell._switcher.open) _Switcher(shell: shell),
+              if (shell._overview && shell.available) _Overview(shell: shell),
             ],
           );
         },

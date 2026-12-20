@@ -1479,6 +1479,18 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get shortcutsSectionDesktops => '仮想デスクトップ';
 
   @override
+  String get shortcutsShowOverview => 'タスクビューを表示';
+
+  @override
+  String get overview => 'タスクビュー';
+
+  @override
+  String get overviewClose => 'タスクビューを閉じる';
+
+  @override
+  String get overviewEmpty => 'このデスクトップにウインドウはありません';
+
+  @override
   String get settingsTouchMode => 'タッチモード';
 
   @override

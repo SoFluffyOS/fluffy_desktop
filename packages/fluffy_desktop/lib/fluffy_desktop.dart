@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui show Image;
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
@@ -11,6 +12,7 @@ import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
@@ -51,6 +53,7 @@ part 'dock.dart';
 part 'frame.dart';
 part 'src/desktops.dart';
 part 'src/menus.dart';
+part 'src/overview.dart';
 part 'src/switcher.dart';
 part 'src/workspace.dart';
 
@@ -142,6 +145,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   bool _ready = false;
   bool _launcher = false;
   bool _notifications = false;
+
+  /// Task view, and what each window showed as it opened.
+  bool _overview = false;
+  final _shots = <WindowId, ui.Image>{};
+  final _overviewFocus = FocusNode(debugLabel: 'Task view');
   bool _reveal = false;
   bool _foreground = true;
 
@@ -437,6 +445,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (_drop.value case final drop?) {
       if (controller.getWindow(drop.window) == null) _drop.value = null;
     }
+    _shotKeys.removeWhere((id, _) => controller.getWindow(id) == null);
     if (_switcher.open && !_switcher.keepTo(controller)) {
       setState(_switcher.clear);
       _activity();
@@ -454,6 +463,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
           !widget.visible ||
           _launcher ||
           _notifications ||
+          _overview ||
           _switcher.open ||
           ModalRoute.isCurrentOf(context) == false ||
           !_interactive) {
@@ -467,6 +477,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   void _clearOverlays() {
     _launcher = false;
     _notifications = false;
+    _overview = false;
+    _clearShots();
     _reveal = false;
     _drop.value = null;
     _switcher.clear();
@@ -492,17 +504,81 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _listened?.removeListener(_scheduleCover);
     _uncover?.cancel();
     _focus.dispose();
+    _overviewFocus.dispose();
+    _clearShots();
     _drop.dispose();
     _desktopSwitch.dispose();
     _owned?.dispose();
     super.dispose();
   }
 
+  /// Opens or closes task view: this desktop's windows, and the desktops.
+  void toggleOverview() {
+    if (!available) return;
+    if (_overview) {
+      setState(() {
+        _overview = false;
+        _clearShots();
+      });
+      _activity();
+      _focusActiveAfterBuild();
+      return;
+    }
+    setState(() {
+      _overview = true;
+      _launcher = false;
+      _notifications = false;
+      _switcher.clear();
+    });
+    _activity();
+    // The windows painted behind task view: take what they show for their
+    // cards, then give the front one's card the keys.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_overview) return;
+      setState(_takeShots);
+      _overviewFocus.requestFocus();
+    });
+  }
+
+  /// Chooses [id] from task view: it comes to the front and task view
+  /// closes.
+  void _chooseFromOverview(WindowId id) {
+    setState(() {
+      _overview = false;
+      _clearShots();
+    });
+    selectWindow(id);
+  }
+
+  void _takeShots() {
+    _clearShots();
+    for (final window in controller.windows) {
+      if (!window.shown) continue;
+      final boundary = _shotKeys[window.id]?.currentContext?.findRenderObject();
+      if (boundary is! RenderRepaintBoundary || !boundary.hasSize) continue;
+      _shots[window.id] = boundary.toImageSync(pixelRatio: .5);
+    }
+  }
+
+  void _clearShots() {
+    for (final shot in _shots.values) {
+      shot.dispose();
+    }
+    _shots.clear();
+  }
+
+  /// The boundary around each window's frame, for task view's pictures.
+  final _shotKeys = <WindowId, GlobalKey>{};
+  GlobalKey _shotKey(WindowId id) =>
+      _shotKeys.putIfAbsent(id, () => GlobalKey(debugLabel: 'Window $id'));
+
   void toggleLauncher() {
     if (!available) return;
     setState(() {
       _launcher = !_launcher;
       _notifications = false;
+      _overview = false;
+      _clearShots();
       _switcher.clear();
     });
     _activity();
@@ -526,6 +602,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     setState(() {
       _notifications = !_notifications;
       _launcher = false;
+      _overview = false;
+      _clearShots();
       _switcher.clear();
     });
     _activity();
@@ -658,6 +736,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         _endSwitch(cancel: true);
         return KeyEventResult.handled;
       }
+      if (_overview) {
+        toggleOverview();
+        return KeyEventResult.handled;
+      }
     }
     if (_switcher.open && _switchKey(event.logicalKey)) {
       return KeyEventResult.handled;
@@ -696,6 +778,16 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       return true;
     }
     if (_switcher.open) _endSwitch();
+    if (action == DesktopCommand.overview) {
+      toggleOverview();
+      return true;
+    }
+    // Going between desktops keeps task view open, on the desktop gone to.
+    if (_overview &&
+        action != DesktopCommand.previousDesktop &&
+        action != DesktopCommand.nextDesktop) {
+      toggleOverview();
+    }
     if (action == DesktopCommand.launcher) {
       toggleLauncher();
       return true;
@@ -733,7 +825,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     return PopScope(
       canPop:
           !widget.visible ||
-          (!_launcher && !_notifications && !_switcher.open && !minimize),
+          (!_launcher &&
+              !_notifications &&
+              !_overview &&
+              !_switcher.open &&
+              !minimize),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || !widget.visible) return;
         if (_launcher) {
@@ -746,6 +842,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         }
         if (_switcher.open) {
           _endSwitch(cancel: true);
+          return;
+        }
+        if (_overview) {
+          toggleOverview();
           return;
         }
         if (controller.active case final window? when widget.minimizeOnBack) {

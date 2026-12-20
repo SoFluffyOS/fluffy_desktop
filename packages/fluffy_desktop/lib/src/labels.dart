@@ -39,6 +39,7 @@ extension DesktopCommandLabel on DesktopCommand {
       DesktopCommand.moveToPreviousDesktop =>
         l10n.shortcutsMoveToPreviousDesktop,
       DesktopCommand.moveToNextDesktop => l10n.shortcutsMoveToNextDesktop,
+      DesktopCommand.overview => l10n.shortcutsShowOverview,
     };
   }
 }
@@ -115,6 +116,7 @@ extension DesktopCommandSection on DesktopCommand {
     DesktopCommand.previousDesktop ||
     DesktopCommand.nextDesktop ||
     DesktopCommand.moveToPreviousDesktop ||
-    DesktopCommand.moveToNextDesktop => ShortcutSection.desktops,
+    DesktopCommand.moveToNextDesktop ||
+    DesktopCommand.overview => ShortcutSection.desktops,
   };
 }

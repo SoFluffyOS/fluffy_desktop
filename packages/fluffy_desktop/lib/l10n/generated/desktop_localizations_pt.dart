@@ -1500,6 +1500,18 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Áreas de trabalho virtuais';
 
   @override
+  String get shortcutsShowOverview => 'Mostrar visão de tarefas';
+
+  @override
+  String get overview => 'Visão de tarefas';
+
+  @override
+  String get overviewClose => 'Fechar visão de tarefas';
+
+  @override
+  String get overviewEmpty => 'Nenhuma janela nesta área de trabalho';
+
+  @override
   String get settingsTouchMode => 'Modo de toque';
 
   @override

@@ -1478,6 +1478,18 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get shortcutsSectionDesktops => '가상 데스크톱';
 
   @override
+  String get shortcutsShowOverview => '작업 보기 표시';
+
+  @override
+  String get overview => '작업 보기';
+
+  @override
+  String get overviewClose => '작업 보기 닫기';
+
+  @override
+  String get overviewEmpty => '이 데스크톱에 창이 없습니다';
+
+  @override
   String get settingsTouchMode => '터치 모드';
 
   @override

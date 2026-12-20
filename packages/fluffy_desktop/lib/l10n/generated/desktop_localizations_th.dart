@@ -1491,6 +1491,18 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'เดสก์ท็อปเสมือน';
 
   @override
+  String get shortcutsShowOverview => 'แสดงมุมมองงาน';
+
+  @override
+  String get overview => 'มุมมองงาน';
+
+  @override
+  String get overviewClose => 'ปิดมุมมองงาน';
+
+  @override
+  String get overviewEmpty => 'ไม่มีหน้าต่างบนเดสก์ท็อปนี้';
+
+  @override
   String get settingsTouchMode => 'โหมดสัมผัส';
 
   @override

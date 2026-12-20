@@ -275,6 +275,7 @@ class _FrameState extends State<_Frame> {
               onPointerUp: _lift,
               onPointerCancel: _lift,
               child: RepaintBoundary(
+                key: shell._shotKey(window.id),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [

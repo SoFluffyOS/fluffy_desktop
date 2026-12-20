@@ -29,7 +29,10 @@ enum DesktopCommand {
   previousDesktop('ctrl+alt+shift+left', 'ctrl+alt+shift+left'),
   nextDesktop('ctrl+alt+shift+right', 'ctrl+alt+shift+right'),
   moveToPreviousDesktop('ctrl+alt+shift+pageup', 'ctrl+alt+shift+pageup'),
-  moveToNextDesktop('ctrl+alt+shift+pagedown', 'ctrl+alt+shift+pagedown');
+  moveToNextDesktop('ctrl+alt+shift+pagedown', 'ctrl+alt+shift+pagedown'),
+
+  /// Task view: every window of this desktop, and the desktops.
+  overview('D', 'ctrl+alt+shift+up');
 
   const DesktopCommand(this.letter, this._navigation);
   final String letter, _navigation;

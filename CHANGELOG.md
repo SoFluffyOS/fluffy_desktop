@@ -6,6 +6,9 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 
 - 🪟 Windows that move, resize, snap to halves and quarters, maximize and minimize, as rounded islands on glass, with several windows per app. A window minimized, or covered all over by another, tells its content to stop drawing.
 - 🧭 A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies, where each app's notifications stack behind its newest.
+- 🗂️ **Task view** (Ctrl + Shift + D, or two fingers swiped up on the wallpaper): every window of this desktop as a card, minimized ones too, under a row of the desktops. Pick a card to bring its window back, drag it onto a desktop to move it there, or go to, add and close desktops. Two fingers swiped across the wallpaper go between desktops.
+- 🔀 **The window switcher works as Alt + Tab does**: stepping through windows changes nothing until you let go, a minimized window comes back when chosen, arrows and Enter work, and Delete closes the chosen window. On a Mac, holding ⌥ alone keeps it open.
+- ❌ A maximized window, or one snapped into the top-right corner, closes with a click in the corner itself.
 - 🧷 A host can keep an app out of the dock when it shows the app there itself, as a tray button.
 - 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 🔁 A host can start an app again in the window it had, such as after its device came back.

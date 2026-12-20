@@ -254,8 +254,8 @@ class _DesktopsButton extends StatelessWidget {
 }
 
 /// Two fingers swiped sideways across the wallpaper on a trackpad go to the
-/// next or previous virtual desktop: left for the next, as on a Mac. A
-/// swipe that is more up and down than across, or too short, does nothing.
+/// next or previous virtual desktop: left for the next, as on a Mac; swiped
+/// up, they open task view. A short swipe, or a slanted one, does nothing.
 class _DesktopSwipe extends StatefulWidget {
   const _DesktopSwipe({required this.shell, required this.child});
   final _DesktopState shell;
@@ -276,6 +276,12 @@ class _DesktopSwipeState extends State<_DesktopSwipe> {
   void _end(PointerPanZoomEndEvent _) {
     final travel = _travel;
     _travel = Offset.zero;
+    // Up opens task view, as Mission Control does on a Mac.
+    if (travel.dy <= -_DesktopSwipe.distance &&
+        travel.dy.abs() >= travel.dx.abs() * 2) {
+      if (!widget.shell._overview) widget.shell.toggleOverview();
+      return;
+    }
     if (travel.dx.abs() < _DesktopSwipe.distance ||
         travel.dx.abs() < travel.dy.abs() * 2) {
       return;

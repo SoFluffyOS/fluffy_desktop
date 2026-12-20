@@ -1494,6 +1494,18 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Sanal masaüstleri';
 
   @override
+  String get shortcutsShowOverview => 'Görev görünümünü göster';
+
+  @override
+  String get overview => 'Görev görünümü';
+
+  @override
+  String get overviewClose => 'Görev görünümünü kapat';
+
+  @override
+  String get overviewEmpty => 'Bu masaüstünde pencere yok';
+
+  @override
   String get settingsTouchMode => 'Dokunmatik mod';
 
   @override

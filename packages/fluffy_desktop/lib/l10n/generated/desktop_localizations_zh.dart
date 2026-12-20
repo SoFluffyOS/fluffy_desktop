@@ -1478,6 +1478,18 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get shortcutsSectionDesktops => '虚拟桌面';
 
   @override
+  String get shortcutsShowOverview => '显示任务视图';
+
+  @override
+  String get overview => '任务视图';
+
+  @override
+  String get overviewClose => '关闭任务视图';
+
+  @override
+  String get overviewEmpty => '此桌面上没有窗口';
+
+  @override
   String get settingsTouchMode => '触控模式';
 
   @override
@@ -3268,6 +3280,18 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get shortcutsSectionDesktops => '虛擬桌面';
+
+  @override
+  String get shortcutsShowOverview => '顯示工作檢視';
+
+  @override
+  String get overview => '工作檢視';
+
+  @override
+  String get overviewClose => '關閉工作檢視';
+
+  @override
+  String get overviewEmpty => '此桌面上沒有視窗';
 
   @override
   String get settingsTouchMode => '觸控模式';

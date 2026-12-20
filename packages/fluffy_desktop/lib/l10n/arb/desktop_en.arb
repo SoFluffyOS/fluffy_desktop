@@ -1620,6 +1620,22 @@
   "@shortcutsSectionDesktops": {
     "description": "A heading on the Shortcuts page: going to and moving windows between virtual desktops"
   },
+  "shortcutsShowOverview": "Show task view",
+  "@shortcutsShowOverview": {
+    "description": "A shortcut's name: opens task view, every window of this desktop and the virtual desktops"
+  },
+  "overview": "Task view",
+  "@overview": {
+    "description": "A view of every window of this desktop, with the virtual desktops above them, as Windows' Task View"
+  },
+  "overviewClose": "Close task view",
+  "@overviewClose": {
+    "description": "Closes task view without choosing anything"
+  },
+  "overviewEmpty": "No windows on this desktop",
+  "@overviewEmpty": {
+    "description": "Task view's text when the desktop it shows has no windows"
+  },
   "settingsTouchMode": "Touch mode",
   "@settingsTouchMode": {
     "description": "A switch in Settings: sizes the desktop for a finger on any screen. Off, only a phone's small screen gets finger sizes"

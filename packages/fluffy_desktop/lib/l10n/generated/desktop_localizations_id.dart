@@ -1501,6 +1501,18 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Desktop virtual';
 
   @override
+  String get shortcutsShowOverview => 'Tampilkan tampilan tugas';
+
+  @override
+  String get overview => 'Tampilan tugas';
+
+  @override
+  String get overviewClose => 'Tutup tampilan tugas';
+
+  @override
+  String get overviewEmpty => 'Tidak ada jendela di desktop ini';
+
+  @override
   String get settingsTouchMode => 'Mode sentuh';
 
   @override

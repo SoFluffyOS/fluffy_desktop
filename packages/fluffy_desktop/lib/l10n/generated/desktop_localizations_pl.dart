@@ -1574,6 +1574,18 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Pulpity wirtualne';
 
   @override
+  String get shortcutsShowOverview => 'Pokaż widok zadań';
+
+  @override
+  String get overview => 'Widok zadań';
+
+  @override
+  String get overviewClose => 'Zamknij widok zadań';
+
+  @override
+  String get overviewEmpty => 'Brak okien na tym pulpicie';
+
+  @override
   String get settingsTouchMode => 'Tryb dotykowy';
 
   @override

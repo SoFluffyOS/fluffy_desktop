@@ -1507,6 +1507,18 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Virtuelle Desktops';
 
   @override
+  String get shortcutsShowOverview => 'Aktive Anwendungen anzeigen';
+
+  @override
+  String get overview => 'Aktive Anwendungen';
+
+  @override
+  String get overviewClose => 'Aktive Anwendungen schließen';
+
+  @override
+  String get overviewEmpty => 'Keine Fenster auf diesem Desktop';
+
+  @override
   String get settingsTouchMode => 'Touch-Modus';
 
   @override

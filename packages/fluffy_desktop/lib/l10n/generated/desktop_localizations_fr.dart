@@ -1502,6 +1502,18 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get shortcutsSectionDesktops => 'Bureaux virtuels';
 
   @override
+  String get shortcutsShowOverview => 'Afficher la vue des tâches';
+
+  @override
+  String get overview => 'Vue des tâches';
+
+  @override
+  String get overviewClose => 'Fermer la vue des tâches';
+
+  @override
+  String get overviewEmpty => 'Aucune fenêtre sur ce bureau';
+
+  @override
   String get settingsTouchMode => 'Mode tactile';
 
   @override
