@@ -141,6 +141,11 @@ class _Workspace extends StatelessWidget {
                   ),
                 ),
               ),
+              if (shell.available)
+                Positioned.fromRect(
+                  rect: area,
+                  child: _DesktopIcons(shell: shell),
+                ),
               if (!shell.available)
                 Positioned.fill(
                   left: clear.left,

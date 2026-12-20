@@ -327,6 +327,18 @@ abstract class DesktopLocalizations {
   /// **'Desktop {number}'**
   String desktopNumber(int number);
 
+  /// Menu choice: put the app's icon on the wallpaper
+  ///
+  /// In en, this message translates to:
+  /// **'Add to desktop'**
+  String get desktopIconAdd;
+
+  /// No description provided for @desktopIconRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from desktop'**
+  String get desktopIconRemove;
+
   /// Which virtual desktop shows, for the dock's desktop button and screen readers
   ///
   /// In en, this message translates to:
@@ -2204,6 +2216,18 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'virtual desktops badge indicator'**
   String get settingsDesktopBadgeKeywords;
+
+  /// No description provided for @settingsDesktopIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Show desktop icons'**
+  String get settingsDesktopIcons;
+
+  /// Extra words, separated by spaces, that find the setting in a search
+  ///
+  /// In en, this message translates to:
+  /// **'apps shortcuts'**
+  String get settingsDesktopIconsKeywords;
 
   /// No description provided for @settingsDockBehavior.
   ///

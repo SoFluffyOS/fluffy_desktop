@@ -117,6 +117,12 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Adicionar à área de trabalho';
+
+  @override
+  String get desktopIconRemove => 'Remover da área de trabalho';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Área de trabalho $number de $total';
   }
@@ -1515,6 +1521,12 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   @override
   String get settingsDesktopBadgeKeywords =>
       'áreas de trabalho virtuais indicador';
+
+  @override
+  String get settingsDesktopIcons => 'Mostrar ícones da área de trabalho';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'apps atalhos';
 
   @override
   String get settingsDockBehavior => 'Quando as janelas cobrem o Dock';

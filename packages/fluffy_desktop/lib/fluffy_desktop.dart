@@ -52,6 +52,7 @@ export 'src/tools/text_editor.dart';
 
 part 'dock.dart';
 part 'frame.dart';
+part 'src/desktop_icons.dart';
 part 'src/desktops.dart';
 part 'src/menus.dart';
 part 'src/overview.dart';
@@ -155,6 +156,17 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   bool _overviewShot = false;
   final _shots = <WindowId, ui.Image>{};
   final _overviewFocus = FocusNode(debugLabel: 'Task view');
+
+  /// The card task view has chosen, counted from the front window's, and
+  /// how many cards its grid has in a row.
+  int _overviewIndex = 0;
+  int _overviewColumns = 1;
+
+  /// The cards in task view: this desktop's windows, front first.
+  List<DesktopWindow> get _overviewWindows => [
+    for (final window in controller.windows.reversed)
+      if (window.onCurrentDesktop) window,
+  ];
   bool _reveal = false;
   bool _foreground = true;
 
@@ -442,6 +454,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       // The desktop left still shows its last frame: keep it for its card
       // in task view.
       _takeShots(desktop: _desktopShown);
+      _overviewIndex = 0;
       _desktopSwitch.value = (
         number: desktop + 1,
         count: controller.desktops,
@@ -542,6 +555,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     }
     setState(() {
       _overview = true;
+      _overviewIndex = 0;
       _launcher = false;
       _notifications = false;
       _switcher.clear();
@@ -556,7 +570,58 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         _overviewShot = true;
       });
       _overviewFocus.requestFocus();
+      // A menu that opened task view gives focus back as it closes: take
+      // it again after that.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _overview && !_overviewFocus.hasFocus) {
+          _overviewFocus.requestFocus();
+        }
+      });
     });
+  }
+
+  /// Points task view's keys at the card at [index].
+  void _chooseCard(int index) {
+    if (_overviewIndex != index) setState(() => _overviewIndex = index);
+  }
+
+  /// Task view's keys: the arrows, Home and End move between the cards,
+  /// Enter or Space chooses one, and Delete closes its window.
+  KeyEventResult _overviewKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final windows = _overviewWindows;
+    if (windows.isEmpty) return KeyEventResult.ignored;
+    final last = windows.length - 1;
+    final at = _overviewIndex.clamp(0, last);
+    final columns = math.max(1, _overviewColumns);
+    final key = event.logicalKey;
+    final to = switch (key) {
+      LogicalKeyboardKey.arrowRight => at + 1,
+      LogicalKeyboardKey.arrowLeft => at - 1,
+      LogicalKeyboardKey.arrowDown => at + columns,
+      LogicalKeyboardKey.arrowUp => at - columns,
+      LogicalKeyboardKey.home => 0,
+      LogicalKeyboardKey.end => last,
+      _ => null,
+    };
+    if (to != null) {
+      setState(() => _overviewIndex = to.clamp(0, last));
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space) {
+      _chooseFromOverview(windows[at].id);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.delete ||
+        key == LogicalKeyboardKey.backspace) {
+      controller.requestClose(windows[at].id);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   /// Chooses [id] from task view: it comes to the front and task view

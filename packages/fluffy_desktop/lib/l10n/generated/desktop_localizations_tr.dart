@@ -117,6 +117,12 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Masaüstüne ekle';
+
+  @override
+  String get desktopIconRemove => 'Masaüstünden kaldır';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Masaüstü $number/$total';
   }
@@ -1507,6 +1513,12 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'sanal masaüstleri gösterge';
+
+  @override
+  String get settingsDesktopIcons => 'Masaüstü simgelerini göster';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'uygulamalar kısayollar';
 
   @override
   String get settingsDockBehavior => 'Pencereler Dock’u kapattığında';

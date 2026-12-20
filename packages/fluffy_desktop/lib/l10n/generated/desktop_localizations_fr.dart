@@ -117,6 +117,12 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Ajouter au bureau';
+
+  @override
+  String get desktopIconRemove => 'Retirer du bureau';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Bureau $number sur $total';
   }
@@ -1515,6 +1521,12 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'bureaux virtuels indicateur';
+
+  @override
+  String get settingsDesktopIcons => 'Afficher les icônes du bureau';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'apps raccourcis icônes';
 
   @override
   String get settingsDockBehavior => 'Quand des fenêtres recouvrent le Dock';

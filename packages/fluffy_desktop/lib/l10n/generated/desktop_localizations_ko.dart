@@ -117,6 +117,12 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => '데스크톱에 추가';
+
+  @override
+  String get desktopIconRemove => '데스크톱에서 제거';
+
+  @override
   String desktopPosition(int number, int total) {
     return '데스크톱 $number/$total';
   }
@@ -1490,6 +1496,12 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => '가상 데스크톱 표시';
+
+  @override
+  String get settingsDesktopIcons => '데스크톱 아이콘 표시';
+
+  @override
+  String get settingsDesktopIconsKeywords => '앱 바로 가기';
 
   @override
   String get settingsDockBehavior => '창이 Dock을 가릴 때';

@@ -10,6 +10,8 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🔀 **The window switcher works as Alt + Tab does**: stepping through windows changes nothing until you let go, a minimized window comes back when chosen, arrows and Enter work, and Delete closes the chosen window. On a Mac, holding ⌥ alone keeps it open. It ends when the keys go up even over a window that takes every key, and shows just the chosen window's name.
 - 🔢 **Desktop keys you can reach**: Ctrl + Shift + [ and ] go to the previous and next desktop, and Alt + 1 to 9 straight to one (⌃⌥ 1 to 9 on a Mac). **Name the desktop when switching** turns the desktop's name off.
 - ❌ A maximized window, or one snapped into the top-right corner, closes with a click in the corner itself.
+- 🗂️ **Task view over a blurred wallpaper**: the windows make way for it, and each desktop's card shows its wallpaper and what its windows last showed.
+- 🖼️ **Desktop icons**: **Add to desktop** in an app's menu puts it on the wallpaper. Double-click to open, drag to arrange, and **Show desktop icons** hides them.
 - 🧷 A host can keep an app out of the dock when it shows the app there itself, as a tray button.
 - 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 🔁 A host can start an app again in the window it had, such as after its device came back.

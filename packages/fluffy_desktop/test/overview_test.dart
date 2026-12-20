@@ -1,5 +1,5 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -234,5 +234,69 @@ void main() {
     await t.pumpAndSettle();
     await openTaskView(t);
     expect(pictures('Desktop 2'), findsOneWidget, reason: 'kept as it left');
+  });
+
+  testWidgets('opened from the wallpaper\'s menu, task view takes the keys: '
+      'the arrows move between cards and Enter chooses', (t) async {
+    final a = controller.open(notes)!;
+    controller.open(notes);
+    controller.open(notes);
+    await start(t);
+    await t.tapAt(
+      const Offset(790, 10),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Task view'));
+    await t.pumpAndSettle();
+    expect(button('Desktop 1'), findsOneWidget);
+
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.pump();
+    expect(
+      t
+          .widget<Semantics>(
+            find
+                .ancestor(
+                  of: button('Notes · Window ${a.value}'),
+                  matching: find.byType(Semantics),
+                )
+                .first,
+          )
+          .properties
+          .selected,
+      isTrue,
+      reason: 'the back window\'s card, the last, and no further',
+    );
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(button('Desktop 1'), findsNothing);
+    expect(controller.active?.id, a);
+  });
+
+  testWidgets('a dragged card\'s picture sits centred on the pointer', (
+    t,
+  ) async {
+    final a = controller.open(notes)!;
+    await start(t);
+    await openTaskView(t);
+    final from = t.getCenter(button('Notes · Window ${a.value}'));
+    final drag = await t.startGesture(from, kind: PointerDeviceKind.mouse);
+    await t.pump(const Duration(milliseconds: 50));
+    const at = Offset(300, 120);
+    await drag.moveTo(Offset.lerp(from, at, .5)!);
+    await t.pump();
+    await drag.moveTo(at);
+    await t.pump();
+    final picture = find.byWidgetPredicate(
+      (w) => w is Opacity && w.opacity == .85,
+    );
+    final centre = t.getCenter(picture);
+    expect((centre - at).distance, lessThan(1));
+    await drag.up();
+    await t.pumpAndSettle();
   });
 }

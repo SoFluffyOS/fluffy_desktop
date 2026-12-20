@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
@@ -122,6 +123,10 @@ class DesktopPreferences extends ChangeNotifier {
 
   /// Apps pinned that start out of the dock.
   final _pinned = <AppId>{};
+
+  /// The apps on the wallpaper, each in its cell.
+  final _desktopIcons = <DesktopIcon>[];
+  bool _showDesktopIcons = true;
   DesktopTheme _theme;
   bool _systemDark = true;
   DesktopAccent _accent;
@@ -445,6 +450,61 @@ class DesktopPreferences extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
+  /// The apps on the wallpaper, in the cells they were put in.
+  List<DesktopIcon> get desktopIcons => List.unmodifiable(_desktopIcons);
+
+  /// Whether the app [id] is on the wallpaper.
+  bool onDesktop(AppId id) => _desktopIcons.any((icon) => icon.app == id);
+
+  /// Puts the app [id] on the wallpaper, in the first free cell going down
+  /// the columns from the top left, with [rows] in a column.
+  void addDesktopIcon(AppId id, {int rows = 6}) {
+    if (onDesktop(id)) return;
+    final taken = {for (final icon in _desktopIcons) (icon.column, icon.row)};
+    final height = math.max(rows, 1);
+    var cell = 0;
+    while (taken.contains((cell ~/ height, cell % height))) {
+      cell++;
+    }
+    _desktopIcons.add((app: id, column: cell ~/ height, row: cell % height));
+    notifyListeners();
+  }
+
+  void removeDesktopIcon(AppId id) {
+    final before = _desktopIcons.length;
+    _desktopIcons.removeWhere((icon) => icon.app == id);
+    if (_desktopIcons.length != before) notifyListeners();
+  }
+
+  /// Moves the app [id]'s icon to [column] and [row]. An icon already
+  /// there takes the cell it left.
+  void moveDesktopIcon(AppId id, {required int column, required int row}) {
+    final at = _desktopIcons.indexWhere((icon) => icon.app == id);
+    if (at < 0 || column < 0 || row < 0) return;
+    final from = _desktopIcons[at];
+    if ((from.column, from.row) == (column, row)) return;
+    final other = _desktopIcons.indexWhere(
+      (icon) => icon.column == column && icon.row == row,
+    );
+    if (other >= 0) {
+      _desktopIcons[other] = (
+        app: _desktopIcons[other].app,
+        column: from.column,
+        row: from.row,
+      );
+    }
+    _desktopIcons[at] = (app: id, column: column, row: row);
+    notifyListeners();
+  }
+
+  /// Whether the apps put on the wallpaper show there.
+  bool get showDesktopIcons => _showDesktopIcons;
+  set showDesktopIcons(bool value) {
+    if (value == _showDesktopIcons) return;
+    _showDesktopIcons = value;
+    notifyListeners();
+  }
+
   String encode() => jsonEncode({
     'version': 1,
     'theme': theme.name,
@@ -481,6 +541,11 @@ class DesktopPreferences extends ChangeNotifier {
     'expand_on_go': expandOnGo,
     'unpinned': _unpinned.map((id) => id.value).toList(),
     'pinned': _pinned.map((id) => id.value).toList(),
+    'desktop_icons': [
+      for (final icon in _desktopIcons)
+        {'app': icon.app.value, 'column': icon.column, 'row': icon.row},
+    ],
+    'show_desktop_icons': showDesktopIcons,
     'keymap': keymap.toJson(),
   });
 
@@ -489,8 +554,10 @@ class DesktopPreferences extends ChangeNotifier {
   /// [snapshot] lacks keep their values.
   void apply(String snapshot) {
     final unpinned = Set.of(_unpinned), pinned = Set.of(_pinned);
+    final icons = List.of(_desktopIcons);
     _unpinned.clear();
     _pinned.clear();
+    _desktopIcons.clear();
     _restore(snapshot);
     if (_unpinned.isEmpty && !snapshot.contains('"unpinned"')) {
       _unpinned.addAll(unpinned);
@@ -498,7 +565,21 @@ class DesktopPreferences extends ChangeNotifier {
     if (_pinned.isEmpty && !snapshot.contains('"pinned"')) {
       _pinned.addAll(pinned);
     }
+    // Like the dock's apps, the wallpaper's stay when another host's
+    // snapshot leaves them out.
+    if (!snapshot.contains('"desktop_icons"')) _desktopIcons.addAll(icons);
     notifyListeners();
+  }
+
+  void _restoreIcons(List icons) {
+    final cells = <(int, int)>{};
+    for (final icon in icons) {
+      if (icon case {'app': String app, 'column': int column, 'row': int row}
+          when app.isNotEmpty && column >= 0 && row >= 0) {
+        if (onDesktop(AppId(app)) || !cells.add((column, row))) continue;
+        _desktopIcons.add((app: AppId(app), column: column, row: row));
+      }
+    }
   }
 
   void _restore(String? snapshot) {
@@ -552,6 +633,8 @@ class DesktopPreferences extends ChangeNotifier {
           items.whereType<String>().where((id) => id.isNotEmpty).map(AppId.new),
         );
       }
+      if (json['desktop_icons'] case List icons) _restoreIcons(icons);
+      if (json['show_desktop_icons'] case bool show) _showDesktopIcons = show;
       keymap.restore(json['keymap']);
     } on FormatException {
       // A truncated host preference should not keep the desktop from opening.
@@ -616,3 +699,7 @@ class DesktopPreferences extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// An app put on the wallpaper, in the cell at [column] and [row], counted
+/// from the top left.
+typedef DesktopIcon = ({AppId app, int column, int row});

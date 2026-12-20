@@ -99,6 +99,43 @@ _Item _pinChoice(_DesktopState shell, Application app) {
   );
 }
 
+/// Puts [app] on the wallpaper, or takes it off.
+_Item _desktopIconChoice(_DesktopState shell, Application app) {
+  final prefs = shell.preferences;
+  if (prefs.onDesktop(app.id)) {
+    return _choice(
+      desktopL10n().desktopIconRemove,
+      LucideIcons.squareMinus,
+      () => prefs.removeDesktopIcon(app.id),
+    );
+  }
+  return _choice(desktopL10n().desktopIconAdd, LucideIcons.squarePlus, () {
+    prefs
+      ..addDesktopIcon(app.id, rows: _DesktopIcons.rowsIn(shell._area.height))
+      ..showDesktopIcons = true;
+  });
+}
+
+/// An icon on the wallpaper: open its app, or take it off.
+void _desktopIconMenu(
+  BuildContext context,
+  _DesktopState shell,
+  Application app,
+  Offset point,
+) {
+  unawaited(
+    _showChoices(context, shell, point, app.title, [
+      _choice(
+        app.multiple ? desktopL10n().appOpenNewWindow : desktopL10n().appOpen,
+        LucideIcons.externalLink,
+        () => shell.launch(app.id),
+      ),
+      null,
+      _desktopIconChoice(shell, app),
+    ]),
+  );
+}
+
 void _appMenu(
   BuildContext context,
   _DesktopState shell,
@@ -113,6 +150,7 @@ void _appMenu(
         () => shell.launch(app.id),
       ),
       if (app.listed && app.docked) _pinChoice(shell, app),
+      if (app.listed) _desktopIconChoice(shell, app),
     ]),
   );
 }
@@ -145,6 +183,7 @@ void _windowMenu(
       if (hosted.isNotEmpty) ...[...hosted, null],
       if (dock && (app.listed || app.multiple)) ...[
         if (app.listed && app.docked) _pinChoice(shell, app),
+        if (app.listed) _desktopIconChoice(shell, app),
         if (app.multiple)
           _choice(
             desktopL10n().appOpenNewWindow,

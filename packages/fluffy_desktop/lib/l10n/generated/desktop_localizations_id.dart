@@ -117,6 +117,12 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Tambahkan ke desktop';
+
+  @override
+  String get desktopIconRemove => 'Hapus dari desktop';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Desktop $number dari $total';
   }
@@ -1513,6 +1519,12 @@ class DesktopLocalizationsId extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'desktop virtual indikator';
+
+  @override
+  String get settingsDesktopIcons => 'Tampilkan ikon desktop';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'aplikasi pintasan';
 
   @override
   String get settingsDockBehavior => 'Saat jendela menutupi Dock';

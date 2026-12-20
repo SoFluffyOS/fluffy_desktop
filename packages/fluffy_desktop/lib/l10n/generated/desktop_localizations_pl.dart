@@ -117,6 +117,12 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Dodaj do pulpitu';
+
+  @override
+  String get desktopIconRemove => 'Usuń z pulpitu';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Pulpit $number z $total';
   }
@@ -1587,6 +1593,12 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'pulpity wirtualne wskaźnik';
+
+  @override
+  String get settingsDesktopIcons => 'Pokazuj ikony na pulpicie';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'aplikacje skróty';
 
   @override
   String get settingsDockBehavior => 'Gdy okna zasłaniają Dock';

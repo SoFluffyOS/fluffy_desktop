@@ -117,6 +117,12 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Aggiungi al desktop';
+
+  @override
+  String get desktopIconRemove => 'Rimuovi dal desktop';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Desktop $number di $total';
   }
@@ -1517,6 +1523,12 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'desktop virtuali indicatore';
+
+  @override
+  String get settingsDesktopIcons => 'Mostra icone del desktop';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'app collegamenti';
 
   @override
   String get settingsDockBehavior => 'Quando le finestre coprono il Dock';

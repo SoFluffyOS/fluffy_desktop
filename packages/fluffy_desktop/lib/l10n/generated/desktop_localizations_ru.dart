@@ -117,6 +117,12 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Добавить на рабочий стол';
+
+  @override
+  String get desktopIconRemove => 'Убрать с рабочего стола';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Рабочий стол $number из $total';
   }
@@ -1591,6 +1597,12 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   @override
   String get settingsDesktopBadgeKeywords =>
       'виртуальные рабочие столы индикатор';
+
+  @override
+  String get settingsDesktopIcons => 'Показывать значки на рабочем столе';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'приложения ярлыки';
 
   @override
   String get settingsDockBehavior => 'Когда окна закрывают Dock';

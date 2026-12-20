@@ -117,6 +117,12 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => '添加到桌面';
+
+  @override
+  String get desktopIconRemove => '从桌面移除';
+
+  @override
   String desktopPosition(int number, int total) {
     return '第 $number 个桌面，共 $total 个';
   }
@@ -1492,6 +1498,12 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsDesktopBadgeKeywords => '虚拟桌面 指示';
 
   @override
+  String get settingsDesktopIcons => '显示桌面图标';
+
+  @override
+  String get settingsDesktopIconsKeywords => '应用 快捷方式';
+
+  @override
   String get settingsDockBehavior => '窗口遮挡程序坞时';
 
   @override
@@ -1909,6 +1921,12 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
   String desktopNumber(int number) {
     return '桌面 $number';
   }
+
+  @override
+  String get desktopIconAdd => '加入桌面';
+
+  @override
+  String get desktopIconRemove => '從桌面移除';
 
   @override
   String desktopPosition(int number, int total) {
@@ -3284,6 +3302,12 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get settingsDesktopBadgeKeywords => '虛擬桌面 指示';
+
+  @override
+  String get settingsDesktopIcons => '顯示桌面圖示';
+
+  @override
+  String get settingsDesktopIconsKeywords => '應用程式 捷徑';
 
   @override
   String get settingsDockBehavior => '視窗蓋住 Dock 時';

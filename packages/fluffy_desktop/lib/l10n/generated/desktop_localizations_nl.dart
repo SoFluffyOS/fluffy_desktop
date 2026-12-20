@@ -117,6 +117,12 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Aan bureaublad toevoegen';
+
+  @override
+  String get desktopIconRemove => 'Van bureaublad verwijderen';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Bureaublad $number van $total';
   }
@@ -1515,6 +1521,12 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'virtuele bureaubladen indicator';
+
+  @override
+  String get settingsDesktopIcons => 'Bureaubladpictogrammen tonen';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'apps snelkoppelingen';
 
   @override
   String get settingsDockBehavior => 'Als vensters het Dock bedekken';

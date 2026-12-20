@@ -117,6 +117,12 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'デスクトップに追加';
+
+  @override
+  String get desktopIconRemove => 'デスクトップから削除';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'デスクトップ $number/$total';
   }
@@ -1491,6 +1497,12 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => '仮想デスクトップ 表示';
+
+  @override
+  String get settingsDesktopIcons => 'デスクトップアイコンを表示';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'アプリ ショートカット';
 
   @override
   String get settingsDockBehavior => 'ウインドウが Dock に重なったとき';

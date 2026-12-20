@@ -23,18 +23,23 @@ class _Overview extends StatelessWidget {
           onDismiss: shell.toggleOverview,
           semanticsLabel: desktopL10n().overviewClose,
         ),
-        Semantics(
-          container: true,
-          label: desktopL10n().overview,
-          explicitChildNodes: true,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-            child: Column(
-              children: [
-                _DesktopStrip(shell: shell),
-                const SizedBox(height: 20),
-                Expanded(child: _WindowGrid(shell: shell)),
-              ],
+        Focus(
+          focusNode: shell._overviewFocus,
+          autofocus: true,
+          onKeyEvent: shell._overviewKey,
+          child: Semantics(
+            container: true,
+            label: desktopL10n().overview,
+            explicitChildNodes: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              child: Column(
+                children: [
+                  _DesktopStrip(shell: shell),
+                  const SizedBox(height: 20),
+                  Expanded(child: _WindowGrid(shell: shell)),
+                ],
+              ),
             ),
           ),
         ),
@@ -287,10 +292,7 @@ class _WindowGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = shell.controller;
-    final windows = [
-      for (final window in controller.windows.reversed)
-        if (window.onCurrentDesktop) window,
-    ];
+    final windows = shell._overviewWindows;
     if (windows.isEmpty) {
       return Center(
         child: Text(
@@ -307,6 +309,11 @@ class _WindowGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final width = _cardWidth(windows.length, aspect, box.biggest);
+        shell._overviewColumns = math.max(
+          1,
+          ((box.maxWidth + gap) / (width + gap)).floor(),
+        );
+        final chosen = shell._overviewIndex.clamp(0, windows.length - 1);
         return SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: box.maxHeight),
@@ -323,7 +330,8 @@ class _WindowGrid extends StatelessWidget {
                       window: window,
                       width: width,
                       aspect: aspect,
-                      first: index == 0,
+                      index: index,
+                      chosen: index == chosen,
                     ),
                 ],
               ),
@@ -358,15 +366,19 @@ class _WindowCard extends StatelessWidget {
     required this.window,
     required this.width,
     required this.aspect,
-    required this.first,
+    required this.index,
+    required this.chosen,
   });
   final _DesktopState shell;
   final DesktopWindow window;
   final double width, aspect;
 
-  /// Whether this is the front window's card, which takes the keyboard when
-  /// task view opens.
-  final bool first;
+  /// Where the card is, counted from the front window's.
+  final int index;
+
+  /// Whether the keys act on this card: Enter chooses it, Delete closes
+  /// its window.
+  final bool chosen;
 
   void _close() => shell.controller.requestClose(window.id);
 
@@ -426,36 +438,42 @@ class _WindowCard extends StatelessWidget {
       ),
     );
     void choose() => shell._chooseFromOverview(window.id);
-    final button = CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.delete): _close,
-        const SingleActivator(LogicalKeyboardKey.backspace): _close,
-        const SingleActivator(LogicalKeyboardKey.enter): choose,
-        const SingleActivator(LogicalKeyboardKey.space): choose,
-      },
-      // The front window's card takes the keys as task view opens; the
-      // arrows go on from there.
-      child: Focus(
-        focusNode: first ? shell._overviewFocus : null,
-        skipTraversal: true,
-        child: DesktopButton(
-          semanticLabel: name,
-          onPressed: choose,
-          radius: DesktopLook.of(context).radius,
-          padding: _WindowGrid.padding,
-          background: palette.surface.withValues(alpha: .9),
-          child: card,
+    final radius = DesktopLook.of(context).radius;
+    final button = MouseRegion(
+      // Pointing at a card chooses it, as the arrows do.
+      onEnter: (_) => shell._chooseCard(index),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: roundedDecoration(
+          BorderRadius.circular(radius),
+          side: chosen
+              ? BorderSide(color: palette.primary, width: 2)
+              : BorderSide.none,
+        ),
+        child: Semantics(
+          selected: chosen,
+          child: DesktopButton(
+            semanticLabel: name,
+            onPressed: choose,
+            radius: radius,
+            padding: _WindowGrid.padding,
+            background: palette.surface.withValues(alpha: .9),
+            child: card,
+          ),
         ),
       ),
     );
+    final picture = Size(math.min(width, 220), math.min(width, 220) / aspect);
     return Draggable<_DraggedWindow>(
       data: (window: window.id),
-      feedback: Opacity(
-        opacity: .85,
-        child: SizedBox(
-          width: math.min(width, 200),
-          child: AspectRatio(
-            aspectRatio: aspect,
+      // The picture follows the pointer, centred on it.
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      feedback: Transform.translate(
+        offset: Offset(-picture.width / 2, -picture.height / 2),
+        child: Opacity(
+          opacity: .85,
+          child: SizedBox.fromSize(
+            size: picture,
             child: _WindowPicture(shell: shell, window: window),
           ),
         ),

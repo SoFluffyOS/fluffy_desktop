@@ -117,6 +117,12 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'เพิ่มไปที่เดสก์ท็อป';
+
+  @override
+  String get desktopIconRemove => 'นำออกจากเดสก์ท็อป';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'เดสก์ท็อป $number จาก $total';
   }
@@ -1504,6 +1510,12 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'เดสก์ท็อปเสมือน ตัวบอก';
+
+  @override
+  String get settingsDesktopIcons => 'แสดงไอคอนบนเดสก์ท็อป';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'แอป ทางลัด';
 
   @override
   String get settingsDockBehavior => 'เมื่อหน้าต่างบัง Dock';

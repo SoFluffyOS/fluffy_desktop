@@ -100,6 +100,11 @@
       }
     }
   },
+  "desktopIconAdd": "Add to desktop",
+  "desktopIconRemove": "Remove from desktop",
+  "@desktopIconAdd": {
+    "description": "Menu choice: put the app's icon on the wallpaper"
+  },
   "desktopPosition": "Desktop {number} of {total}",
   "@desktopPosition": {
     "description": "Which virtual desktop shows, for the dock's desktop button and screen readers",
@@ -1623,6 +1628,11 @@
   "settingsDesktopBadge": "Name the desktop when switching",
   "settingsDesktopBadgeKeywords": "virtual desktops badge indicator",
   "@settingsDesktopBadgeKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "settingsDesktopIcons": "Show desktop icons",
+  "settingsDesktopIconsKeywords": "apps shortcuts",
+  "@settingsDesktopIconsKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
   "settingsDockBehavior": "When windows cover the dock",

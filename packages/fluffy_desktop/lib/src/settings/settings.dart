@@ -431,6 +431,15 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     );
     yield toggle(
       windows,
+      (l) => l.settingsDesktopIcons,
+      (l) => l.settingsDesktopIconsKeywords,
+      LucideIcons.layoutGrid,
+      prefs.showDesktopIcons,
+      initial.showDesktopIcons,
+      (v) => prefs.showDesktopIcons = v,
+    );
+    yield toggle(
+      windows,
       (l) => l.settingsDesktopBadge,
       (l) => l.settingsDesktopBadgeKeywords,
       LucideIcons.layers,

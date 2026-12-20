@@ -117,6 +117,12 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   }
 
   @override
+  String get desktopIconAdd => 'Thêm vào màn hình nền';
+
+  @override
+  String get desktopIconRemove => 'Gỡ khỏi màn hình nền';
+
+  @override
   String desktopPosition(int number, int total) {
     return 'Màn hình nền $number/$total';
   }
@@ -1468,6 +1474,12 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
 
   @override
   String get settingsDesktopBadgeKeywords => 'màn hình nền ảo chỉ báo';
+
+  @override
+  String get settingsDesktopIcons => 'Hiện biểu tượng trên màn hình nền';
+
+  @override
+  String get settingsDesktopIconsKeywords => 'ứng dụng lối tắt biểu tượng';
 
   @override
   String get settingsDockBehavior => 'Khi cửa sổ che dock';
