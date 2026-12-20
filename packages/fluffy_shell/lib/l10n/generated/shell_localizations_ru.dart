@@ -239,4 +239,41 @@ class ShellLocalizationsRu extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => 'Свернуть';
+
+  @override
+  String get notificationsOngoing => 'Текущие';
+
+  @override
+  String get mediaNowPlaying => 'Сейчас играет';
+
+  @override
+  String get mediaPlay => 'Воспроизвести';
+
+  @override
+  String get mediaPause => 'Пауза';
+
+  @override
+  String get mediaNext => 'Далее';
+
+  @override
+  String get mediaPrevious => 'Назад';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position из $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => 'Позиция';
+
+  @override
+  String notificationProgress(int percent) {
+    return 'Выполнено $percent %';
+  }
+
+  @override
+  String get notificationInProgress => 'Выполняется';
+
+  @override
+  String get mediaUnknownTitle => 'Неизвестное название';
 }

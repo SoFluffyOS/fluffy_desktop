@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, =1{Notificaciones, 1 nueva} other{Notificaciones, {count} nuevas}}",
   "batteryLabel": "Batería {level} %, {state}",
   "notificationsMoreFrom": "{count, plural, =1{1 más de {app}} other{{count} más de {app}}}",
-  "notificationsShowLess": "Mostrar menos"
+  "notificationsShowLess": "Mostrar menos",
+  "notificationsOngoing": "En curso",
+  "mediaNowPlaying": "Reproduciendo",
+  "mediaPlay": "Reproducir",
+  "mediaPause": "Pausar",
+  "mediaNext": "Siguiente",
+  "mediaPrevious": "Anterior",
+  "mediaPosition": "{position} de {duration}",
+  "mediaPositionLabel": "Posición",
+  "notificationProgress": "{percent} % completado",
+  "notificationInProgress": "En curso",
+  "mediaUnknownTitle": "Título desconocido"
 }

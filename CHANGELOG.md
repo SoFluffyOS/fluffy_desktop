@@ -16,6 +16,8 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🧷 A host can keep an app out of the dock when it shows the app there itself, as a tray button.
 - 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 🔁 A host can start an app again in the window it had, such as after its device came back.
+- 📌 **Ongoing notifications** sit apart at the top of the notification panel, with a progress bar for a download. They can't be dismissed, Clear all leaves them, and the bell doesn't count them.
+- 🎵 **A media control** shows what plays, with its cover, previous, play or pause, next and where it is, at the top of the notification panel. A host passes a `MediaProvider` as `media`, and can place `MediaControl` elsewhere too.
 - 🧩 `fluffy_shell`: the dock, launcher, switcher and notification panel as widgets that take plain data, for hosts with windows of their own.
 - ⚙️ Settings for the theme (light, dark or as the system), eight accent colours, wallpaper (built-in or a picture), glass, corners and spacing, the dock, and every shortcut, with profiles and conflict checks; hosts can add pages of their own.
 - 🗂️ A file manager with tabs, several sources in one window, copy and move across them, conflicts, trash and undo, and a local disk source in `fluffy_local_files`.

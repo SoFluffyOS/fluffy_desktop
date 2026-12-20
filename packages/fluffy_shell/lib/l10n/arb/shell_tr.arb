@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, other{Bildirimler, {count} yeni}}",
   "batteryLabel": "Pil %{level}, {state}",
   "notificationsMoreFrom": "{count, plural, other{{app} uygulamasından {count} tane daha}}",
-  "notificationsShowLess": "Daha az göster"
+  "notificationsShowLess": "Daha az göster",
+  "notificationsOngoing": "Devam eden",
+  "mediaNowPlaying": "Şimdi çalıyor",
+  "mediaPlay": "Oynat",
+  "mediaPause": "Duraklat",
+  "mediaNext": "Sonraki",
+  "mediaPrevious": "Önceki",
+  "mediaPosition": "{position} / {duration}",
+  "mediaPositionLabel": "Konum",
+  "notificationProgress": "%{percent} tamamlandı",
+  "notificationInProgress": "Sürüyor",
+  "mediaUnknownTitle": "Bilinmeyen başlık"
 }

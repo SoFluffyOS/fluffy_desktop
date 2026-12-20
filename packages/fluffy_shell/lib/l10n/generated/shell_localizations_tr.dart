@@ -220,4 +220,41 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => 'Daha az göster';
+
+  @override
+  String get notificationsOngoing => 'Devam eden';
+
+  @override
+  String get mediaNowPlaying => 'Şimdi çalıyor';
+
+  @override
+  String get mediaPlay => 'Oynat';
+
+  @override
+  String get mediaPause => 'Duraklat';
+
+  @override
+  String get mediaNext => 'Sonraki';
+
+  @override
+  String get mediaPrevious => 'Önceki';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => 'Konum';
+
+  @override
+  String notificationProgress(int percent) {
+    return '%$percent tamamlandı';
+  }
+
+  @override
+  String get notificationInProgress => 'Sürüyor';
+
+  @override
+  String get mediaUnknownTitle => 'Bilinmeyen başlık';
 }

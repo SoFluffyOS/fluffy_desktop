@@ -23,7 +23,7 @@ Your app wants a desktop: a phone that drives a monitor, a remote device shown o
 </p>
 
 - 🪟 **Windows.** Move, resize, snap to halves and quarters, maximize, minimize, and several windows of one app. Windows sit as rounded islands on glass, with continuous corners that nest.
-- 🧭 **A shell to get around.** A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies.
+- 🧭 **A shell to get around.** A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies, ongoing status with progress bars, and a media control for what plays.
 - ⚙️ **Settings people can change.** Theme, accent, wallpaper, glass, corner radius and spacing, the dock's edge, size and behaviour, and every shortcut, with profiles and conflict checks.
 - 🗂️ **A file manager.** Tabs, several sources in one window, copy and move across them, conflicts, trash and undo. The local disk comes built in; any other storage is one class away.
 - 👆 **Mouse, keyboard and touch.** Phone layouts, 40-point touch targets, keyboard paths through every menu, and screen reader labels.
@@ -108,10 +108,10 @@ class _MyDesktopState extends State<MyDesktop> {
 | Package | What it holds |
 | --- | --- |
 | [fluffy_desktop](packages/fluffy_desktop) | The desktop: windows, dock, panels, Settings, the file manager and small tools. Import `package:fluffy_desktop/fluffy_desktop.dart`; it re-exports what a host needs |
-| [fluffy_shell](packages/fluffy_shell) | The dock, launcher, window switcher and notification panel as widgets that take plain data, for a host with windows of its own. See [shell widgets](docs/design/shell-widgets.md) |
+| [fluffy_shell](packages/fluffy_shell) | The dock, launcher, window switcher, notification panel and media control as widgets that take plain data, for a host with windows of its own. See [shell widgets](docs/design/shell-widgets.md) |
 | [fluffy_window_manager](packages/fluffy_window_manager) | Window identity, stacking, focus, lifecycle, resizing and keymaps |
 | [fluffy_design](packages/fluffy_design) | The desktop's theme over sofluffy_ui, the app root, menus, glass panels, islands and wallpapers |
-| [fluffy_desktop_core](packages/fluffy_desktop_core) | Pure Dart: ids, events, the `FileSource` contract, notification and battery records, geometry and layouts |
+| [fluffy_desktop_core](packages/fluffy_desktop_core) | Pure Dart: ids, events, the `FileSource` contract, notification, media and battery records, geometry and layouts |
 | [fluffy_local_files](packages/fluffy_local_files) | A `FileSource` for the local disk: known folders, drives, trash, safe writes and streamed copies |
 | [fluffy_l10n](packages/fluffy_l10n) | The language list, picking the locale, and the checks every repository runs on its strings |
 

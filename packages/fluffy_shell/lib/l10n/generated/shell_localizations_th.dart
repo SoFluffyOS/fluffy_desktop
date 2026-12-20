@@ -220,4 +220,41 @@ class ShellLocalizationsTh extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => 'แสดงน้อยลง';
+
+  @override
+  String get notificationsOngoing => 'กำลังดำเนินอยู่';
+
+  @override
+  String get mediaNowPlaying => 'กำลังเล่น';
+
+  @override
+  String get mediaPlay => 'เล่น';
+
+  @override
+  String get mediaPause => 'หยุดชั่วคราว';
+
+  @override
+  String get mediaNext => 'ถัดไป';
+
+  @override
+  String get mediaPrevious => 'ก่อนหน้า';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position จาก $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => 'ตำแหน่ง';
+
+  @override
+  String notificationProgress(int percent) {
+    return 'เสร็จแล้ว $percent%';
+  }
+
+  @override
+  String get notificationInProgress => 'กำลังดำเนินการ';
+
+  @override
+  String get mediaUnknownTitle => 'ไม่ทราบชื่อ';
 }

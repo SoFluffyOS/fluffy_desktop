@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, other{Thông báo, {count} mới}}",
   "batteryLabel": "Pin {level}%, {state}",
   "notificationsMoreFrom": "{count, plural, other{Thêm {count} từ {app}}}",
-  "notificationsShowLess": "Thu gọn"
+  "notificationsShowLess": "Thu gọn",
+  "notificationsOngoing": "Đang diễn ra",
+  "mediaNowPlaying": "Đang phát",
+  "mediaPlay": "Phát",
+  "mediaPause": "Tạm dừng",
+  "mediaNext": "Tiếp theo",
+  "mediaPrevious": "Trước đó",
+  "mediaPosition": "{position} / {duration}",
+  "mediaPositionLabel": "Vị trí",
+  "notificationProgress": "Đã xong {percent}%",
+  "notificationInProgress": "Đang xử lý",
+  "mediaUnknownTitle": "Không rõ tên"
 }

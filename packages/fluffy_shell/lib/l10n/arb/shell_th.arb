@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, other{การแจ้งเตือน ใหม่ {count} รายการ}}",
   "batteryLabel": "แบตเตอรี่ {level}% {state}",
   "notificationsMoreFrom": "{count, plural, other{อีก {count} รายการจาก {app}}}",
-  "notificationsShowLess": "แสดงน้อยลง"
+  "notificationsShowLess": "แสดงน้อยลง",
+  "notificationsOngoing": "กำลังดำเนินอยู่",
+  "mediaNowPlaying": "กำลังเล่น",
+  "mediaPlay": "เล่น",
+  "mediaPause": "หยุดชั่วคราว",
+  "mediaNext": "ถัดไป",
+  "mediaPrevious": "ก่อนหน้า",
+  "mediaPosition": "{position} จาก {duration}",
+  "mediaPositionLabel": "ตำแหน่ง",
+  "notificationProgress": "เสร็จแล้ว {percent}%",
+  "notificationInProgress": "กำลังดำเนินการ",
+  "mediaUnknownTitle": "ไม่ทราบชื่อ"
 }

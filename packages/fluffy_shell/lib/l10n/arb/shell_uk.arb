@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, one{Сповіщення: {count} нове} few{Сповіщення: {count} нових} many{Сповіщення: {count} нових} other{Сповіщення: {count} нових}}",
   "batteryLabel": "Акумулятор {level} %, {state}",
   "notificationsMoreFrom": "{count, plural, one{Ще {count} від {app}} few{Ще {count} від {app}} many{Ще {count} від {app}} other{Ще {count} від {app}}}",
-  "notificationsShowLess": "Згорнути"
+  "notificationsShowLess": "Згорнути",
+  "notificationsOngoing": "Поточні",
+  "mediaNowPlaying": "Зараз грає",
+  "mediaPlay": "Відтворити",
+  "mediaPause": "Пауза",
+  "mediaNext": "Далі",
+  "mediaPrevious": "Назад",
+  "mediaPosition": "{position} з {duration}",
+  "mediaPositionLabel": "Позиція",
+  "notificationProgress": "Виконано {percent} %",
+  "notificationInProgress": "Виконується",
+  "mediaUnknownTitle": "Невідома назва"
 }

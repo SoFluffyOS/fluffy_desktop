@@ -35,6 +35,8 @@ class DesktopNotification {
     this.appName,
     this.summary,
     this.replyHint,
+    this.ongoing = false,
+    this.progress,
   }) : lines = List.unmodifiable(lines),
        actions = List.unmodifiable(actions) {
     if (this.lines.isEmpty) {
@@ -62,7 +64,43 @@ class DesktopNotification {
   /// Non-null when the provider accepts an inline reply.
   final String? replyHint;
 
+  /// Live status rather than news, such as a download, directions, a call
+  /// or a running service. It can't be dismissed, Clear all leaves it, and
+  /// it isn't counted as new.
+  final bool ongoing;
+
+  /// The bar of a download or other work under way, if it has one.
+  final NotificationProgress? progress;
+
   bool get canReply => replyHint != null;
+}
+
+/// How far a piece of work has come: [current] of [max], or under way
+/// without a known end.
+class NotificationProgress {
+  const NotificationProgress({required this.current, required this.max});
+
+  /// Work under way whose end isn't known.
+  const NotificationProgress.indeterminate() : current = 0, max = 0;
+
+  final int current, max;
+
+  bool get indeterminate => max <= 0;
+
+  /// From 0 to 1, or null when [indeterminate].
+  double? get fraction {
+    if (indeterminate) return null;
+    return (current / max).clamp(0, 1).toDouble();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationProgress &&
+      other.current == current &&
+      other.max == max;
+
+  @override
+  int get hashCode => Object.hash(current, max);
 }
 
 /// The power source of the device that runs the apps.

@@ -226,4 +226,41 @@ class ShellLocalizationsIt extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => 'Mostra meno';
+
+  @override
+  String get notificationsOngoing => 'In corso';
+
+  @override
+  String get mediaNowPlaying => 'In riproduzione';
+
+  @override
+  String get mediaPlay => 'Riproduci';
+
+  @override
+  String get mediaPause => 'Pausa';
+
+  @override
+  String get mediaNext => 'Successivo';
+
+  @override
+  String get mediaPrevious => 'Precedente';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position di $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => 'Posizione';
+
+  @override
+  String notificationProgress(int percent) {
+    return '$percent% completato';
+  }
+
+  @override
+  String get notificationInProgress => 'In corso';
+
+  @override
+  String get mediaUnknownTitle => 'Titolo sconosciuto';
 }

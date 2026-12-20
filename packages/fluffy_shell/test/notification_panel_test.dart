@@ -23,6 +23,8 @@ void main() {
   Future<List<DesktopNotification>> show(
     WidgetTester t, {
     String language = 'en',
+    MediaProvider? media,
+    bool settle = true,
   }) async {
     final opened = <DesktopNotification>[];
     await t.pumpWidget(
@@ -32,6 +34,7 @@ void main() {
         home: NotificationPanel(
           notifications: notifications,
           system: system,
+          media: media,
           appIcon: (app, size) => SizedBox.square(
             key: ValueKey('icon ${app.value}'),
             dimension: size,
@@ -42,7 +45,11 @@ void main() {
         ),
       ),
     );
-    await t.pumpAndSettle();
+    if (settle) {
+      await t.pumpAndSettle();
+    } else {
+      await t.pump(const Duration(milliseconds: 300));
+    }
     return opened;
   }
 
@@ -52,6 +59,8 @@ void main() {
     String? appName,
     String body = 'Lunch at noon?',
     String? replyHint,
+    bool ongoing = false,
+    NotificationProgress? progress,
   }) => DesktopNotification(
     id: NotificationId(id),
     app: AppId(app),
@@ -59,6 +68,8 @@ void main() {
     time: DateTime.now(),
     lines: [(title: 'Linh', body: body)],
     replyHint: replyHint,
+    ongoing: ongoing,
+    progress: progress,
   );
 
   testWidgets('lists the host\'s notifications with their apps\' names and '
@@ -147,5 +158,145 @@ void main() {
     expect(find.text('First'), findsOne);
     expect(find.text('On my way'), findsOne);
     expect(find.textContaining('more from'), findsNothing);
+  });
+
+  testWidgets('ongoing notifications sit apart at the top, with their '
+      'progress, and can\'t be dismissed', (t) async {
+    notifications
+      ..post(
+        message(
+          'download',
+          'files',
+          appName: 'Files',
+          body: 'Photos.zip',
+          ongoing: true,
+          progress: const NotificationProgress(current: 1, max: 4),
+        ),
+      )
+      ..post(message('1', 'chat', body: 'Hi'));
+    await show(t);
+
+    final heading = find.text('Ongoing');
+    expect(heading, findsOneWidget);
+    expect(
+      t.getTopLeft(heading).dy,
+      lessThan(t.getTopLeft(find.text('Photos.zip')).dy),
+    );
+    expect(
+      t.getTopLeft(find.text('Photos.zip')).dy,
+      lessThan(t.getTopLeft(find.text('Hi')).dy),
+      reason: 'above the news, though it is older',
+    );
+    expect(
+      find.bySemanticsLabel('Dismiss'),
+      findsOneWidget,
+      reason: 'only the message has one',
+    );
+
+    final bar = find.byKey(const ValueKey('notification progress'));
+    final fill = find.descendant(
+      of: bar,
+      matching: find.byKey(const ValueKey('progress fill')),
+    );
+    expect(t.getSize(bar).height, 4);
+    expect(t.getSize(fill).width, closeTo(t.getSize(bar).width / 4, .5));
+    // Even padding: the bar spans the card less its 12 a side.
+    final card = find
+        .ancestor(of: bar, matching: find.byType(DesktopButton))
+        .first;
+    expect(t.getTopLeft(bar).dx - t.getTopLeft(card).dx, 12);
+    expect(t.getTopRight(card).dx - t.getTopRight(bar).dx, 12);
+    expect(find.bySemanticsLabel(RegExp('25% done')), findsOneWidget);
+  });
+
+  testWidgets('Clear all leaves the ongoing ones, and shows only when there '
+      'is news', (t) async {
+    notifications.post(
+      message(
+        'nav',
+        'maps',
+        body: 'Turn left',
+        ongoing: true,
+        progress: const NotificationProgress.indeterminate(),
+      ),
+    );
+    // The bar of work with no known end keeps moving.
+    await show(t, settle: false);
+    expect(find.text('Clear all'), findsNothing);
+    expect(find.text('No notifications'), findsNothing);
+    final bar = find.byKey(const ValueKey('notification progress'));
+    expect(
+      t
+          .getSize(
+            find.descendant(
+              of: bar,
+              matching: find.byKey(const ValueKey('progress fill')),
+            ),
+          )
+          .width,
+      closeTo(t.getSize(bar).width * DesktopProgressBar.pieceFraction, .5),
+    );
+    notifications.dismiss(const NotificationId('nav'));
+    await t.pump();
+    expect(find.text('Turn left'), findsOneWidget, reason: 'not dismissable');
+
+    notifications.post(message('1', 'chat', body: 'Hi'));
+    await t.pump();
+    await t.tap(find.text('Clear all'));
+    await t.pump();
+    expect(find.text('Hi'), findsNothing);
+    expect(find.text('Turn left'), findsOneWidget);
+    expect(find.text('Clear all'), findsNothing);
+  });
+
+  testWidgets('what plays shows at the top, from the panel\'s provider or '
+      'the desktop\'s scope', (t) async {
+    final media = MemoryMedia(
+      nowPlaying: DesktopMedia(
+        app: const AppId('music'),
+        appName: 'Music',
+        title: 'Song',
+        artist: 'Band',
+        playing: false,
+      ),
+    );
+    addTearDown(media.dispose);
+    notifications.post(
+      message('nav', 'maps', body: 'Turn left', ongoing: true),
+    );
+    await show(t, media: media);
+    expect(
+      t.getTopLeft(find.text('Song')).dy,
+      lessThan(t.getTopLeft(find.text('Ongoing')).dy),
+    );
+
+    media.nowPlaying = null;
+    notifications.remove(const NotificationId('nav'));
+    await t.pump();
+    expect(find.text('Song'), findsNothing);
+    expect(find.text('No notifications'), findsOneWidget);
+
+    media.nowPlaying = DesktopMedia(
+      app: const AppId('music'),
+      title: 'Song',
+      playing: false,
+    );
+    await t.pumpWidget(
+      DesktopApp(
+        localizationsDelegates: shellLocalizationsDelegates,
+        home: DesktopMediaScope(
+          media: media,
+          child: NotificationPanel(
+            notifications: notifications,
+            appIcon: (app, size) => SizedBox.square(dimension: size),
+            onOpen: (_) {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Song'), findsOneWidget);
+    expect(find.text('No notifications'), findsNothing);
   });
 }

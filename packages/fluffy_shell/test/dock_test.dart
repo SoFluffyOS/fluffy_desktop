@@ -159,6 +159,39 @@ void main() {
     await t.pump();
     expect(find.text('1'), findsNWidgets(2), reason: 'a window and the badge');
   });
+
+  testWidgets('the bell counts news, not ongoing notifications', (t) async {
+    await show(t);
+    notifications.post(
+      DesktopNotification(
+        id: const NotificationId('download'),
+        app: chat.id,
+        time: DateTime.now(),
+        lines: const [(title: 'Photos.zip', body: '')],
+        ongoing: true,
+        progress: const NotificationProgress(current: 1, max: 4),
+      ),
+    );
+    await t.pump();
+    expect(findTooltipText('Notifications'), findsWidgets);
+    expect(find.text('1'), findsOneWidget, reason: 'only the window');
+
+    notifications.post(
+      DesktopNotification(
+        id: const NotificationId('message'),
+        app: chat.id,
+        time: DateTime.now(),
+        lines: const [(title: 'Linh', body: 'Hi')],
+      ),
+    );
+    await t.pump();
+    expect(findTooltipText('Notifications, 1 new'), findsWidgets);
+    expect(
+      find.text('1'),
+      findsNWidgets(2),
+      reason: 'the window and the badge',
+    );
+  });
 }
 
 /// A tooltip with [message], drawn by the kit.

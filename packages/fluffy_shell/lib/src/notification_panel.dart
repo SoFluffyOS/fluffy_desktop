@@ -9,10 +9,14 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'l10n.dart';
 import 'labels.dart';
+import 'media.dart';
+import 'media_control.dart';
 import 'notifications.dart';
 
 /// A full-height column beside the right edge. It lists the host's
 /// notifications, newest first, and the quick settings the host supports.
+/// What plays shows at its top, then the ongoing notifications, apart from
+/// the others.
 class NotificationPanel extends StatefulWidget {
   const NotificationPanel({
     super.key,
@@ -21,11 +25,16 @@ class NotificationPanel extends StatefulWidget {
     required this.onOpen,
     required this.onClose,
     this.system,
+    this.media,
     this.appTitle,
     this.glass = true,
   });
 
   final NotificationProvider notifications;
+
+  /// What plays, shown at the top. Null takes the one a
+  /// [DesktopMediaScope] above gives, if any.
+  final MediaProvider? media;
 
   /// The phone's or computer's battery, shown beside Do Not Disturb.
   final SystemStatus? system;
@@ -143,7 +152,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
       sending: _sending.contains(item.id),
       failed: _failed.contains(item.id),
       onOpen: () => widget.onOpen(item),
-      onDismiss: () => provider.dismiss(item.id),
+      onDismiss: item.ongoing ? null : () => provider.dismiss(item.id),
       onAction: (action) => provider.perform(item.id, action),
       onSend: () => _send(item),
     ),
@@ -236,7 +245,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
           explicitChildNodes: true,
           label: shellL10n().notifications,
           child: ListenableBuilder(
-            listenable: Listenable.merge([provider, ?widget.system]),
+            listenable: Listenable.merge([provider, ?widget.system, ?_media]),
             builder: _content,
           ),
         ),
@@ -244,9 +253,22 @@ class _NotificationPanelState extends State<NotificationPanel> {
     ),
   );
 
+  MediaProvider? get _media =>
+      widget.media ?? DesktopMediaScope.maybeOf(context);
+
   Widget _content(BuildContext context, Widget? _) {
     final items = provider.notifications;
     _prune(items);
+    final ongoing = [
+      for (final item in items)
+        if (item.ongoing) item,
+    ];
+    final news = [
+      for (final item in items)
+        if (!item.ongoing) item,
+    ];
+    final media = _media;
+    final playing = media?.nowPlaying != null;
     final colors = context.palette;
     final now = DateTime.now();
     final tiles = _QuickTiles(
@@ -268,7 +290,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
               ),
-              if (items.isNotEmpty)
+              if (news.isNotEmpty)
                 DesktopButton(
                   onPressed: provider.clear,
                   padding: const EdgeInsets.symmetric(
@@ -297,11 +319,23 @@ class _NotificationPanelState extends State<NotificationPanel> {
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             children: [
               if (tiles.visible) ...[tiles, const SizedBox(height: 10)],
-              if (items.isEmpty)
+              if (media != null && playing) ...[
+                MediaControl(
+                  media: media,
+                  appIcon: widget.appIcon,
+                  appTitle: widget.appTitle,
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (ongoing.isNotEmpty) ...[
+                _SectionHeading(shellL10n().notificationsOngoing),
+                for (final item in ongoing) _card(item, now),
+              ],
+              if (items.isEmpty && !playing)
                 const _EmptyNotifications()
               else
                 // An app's notifications together, where its newest is.
-                for (final group in _byApp(items))
+                for (final group in _byApp(news))
                   if (_shown(group) case final shown) ...[
                     for (final item in shown) _card(item, now),
                     ?_stackButton(group, shown.length),
@@ -321,6 +355,30 @@ class _NotificationPanelState extends State<NotificationPanel> {
       ],
     );
   }
+}
+
+/// The name of a part of the list, such as Ongoing.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: context.palette.secondaryText,
+        ),
+      ),
+    ),
+  );
 }
 
 class _EmptyNotifications extends StatelessWidget {
@@ -474,7 +532,10 @@ class _NotificationCard extends StatelessWidget {
   final Widget icon;
   final TextEditingController? draft;
   final bool sending, failed;
-  final VoidCallback onOpen, onDismiss, onSend;
+  final VoidCallback onOpen, onSend;
+
+  /// Null for an ongoing notification, which can't be dismissed.
+  final VoidCallback? onDismiss;
   final ValueChanged<String> onAction;
 
   @override
@@ -485,9 +546,15 @@ class _NotificationCard extends StatelessWidget {
       appTitle,
       for (final line in item.lines)
         [line.title, line.body].where((part) => part.isNotEmpty).join(': '),
+      if (item.progress?.fraction case final fraction?)
+        shellL10n().notificationProgress((fraction * 100).round())
+      else if (item.progress != null)
+        shellL10n().notificationInProgress,
       time,
     ].join(', ');
     final draft = this.draft;
+    final dismiss = onDismiss;
+    final progress = item.progress;
     return Container(
       decoration: roundedDecoration(
         BorderRadius.circular(14),
@@ -502,7 +569,12 @@ class _NotificationCard extends StatelessWidget {
                 onPressed: onOpen,
                 semanticLabel: spoken,
                 radius: 14,
-                padding: const EdgeInsets.fromLTRB(12, 10, 40, 12),
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  10,
+                  dismiss == null ? 12 : 40,
+                  12,
+                ),
                 child: ExcludeSemantics(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -566,21 +638,29 @@ class _NotificationCard extends StatelessWidget {
                             ),
                           ),
                       ],
+                      if (progress != null) ...[
+                        const SizedBox(height: 10),
+                        DesktopProgressBar(
+                          key: const ValueKey('notification progress'),
+                          value: progress.fraction,
+                        ),
+                      ],
                     ],
                   ),
                 ),
               ),
-              Positioned(
-                top: 5,
-                right: 4,
-                child: DesktopIconButton(
-                  label: shellL10n().notificationDismiss,
-                  icon: LucideIcons.x,
-                  size: 28,
-                  iconSize: 15,
-                  onPressed: onDismiss,
+              if (dismiss != null)
+                Positioned(
+                  top: 5,
+                  right: 4,
+                  child: DesktopIconButton(
+                    label: shellL10n().notificationDismiss,
+                    icon: LucideIcons.x,
+                    size: 28,
+                    iconSize: 15,
+                    onPressed: dismiss,
+                  ),
                 ),
-              ),
             ],
           ),
           if (draft != null)

@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, other{通知、{count}件の新着}}",
   "batteryLabel": "バッテリー {level}%、{state}",
   "notificationsMoreFrom": "{count, plural, other{{app} からあと {count} 件}}",
-  "notificationsShowLess": "表示を減らす"
+  "notificationsShowLess": "表示を減らす",
+  "notificationsOngoing": "進行中",
+  "mediaNowPlaying": "再生中",
+  "mediaPlay": "再生",
+  "mediaPause": "一時停止",
+  "mediaNext": "次へ",
+  "mediaPrevious": "前へ",
+  "mediaPosition": "{position} / {duration}",
+  "mediaPositionLabel": "再生位置",
+  "notificationProgress": "{percent}% 完了",
+  "notificationInProgress": "処理中",
+  "mediaUnknownTitle": "不明なタイトル"
 }

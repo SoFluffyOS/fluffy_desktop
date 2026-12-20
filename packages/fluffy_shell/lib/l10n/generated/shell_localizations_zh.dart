@@ -219,6 +219,43 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => '收起';
+
+  @override
+  String get notificationsOngoing => '进行中';
+
+  @override
+  String get mediaNowPlaying => '正在播放';
+
+  @override
+  String get mediaPlay => '播放';
+
+  @override
+  String get mediaPause => '暂停';
+
+  @override
+  String get mediaNext => '下一首';
+
+  @override
+  String get mediaPrevious => '上一首';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => '播放位置';
+
+  @override
+  String notificationProgress(int percent) {
+    return '已完成 $percent%';
+  }
+
+  @override
+  String get notificationInProgress => '进行中';
+
+  @override
+  String get mediaUnknownTitle => '未知标题';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -435,4 +472,41 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get notificationsShowLess => '收合';
+
+  @override
+  String get notificationsOngoing => '進行中';
+
+  @override
+  String get mediaNowPlaying => '正在播放';
+
+  @override
+  String get mediaPlay => '播放';
+
+  @override
+  String get mediaPause => '暫停';
+
+  @override
+  String get mediaNext => '下一首';
+
+  @override
+  String get mediaPrevious => '上一首';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => '播放位置';
+
+  @override
+  String notificationProgress(int percent) {
+    return '已完成 $percent%';
+  }
+
+  @override
+  String get notificationInProgress => '進行中';
+
+  @override
+  String get mediaUnknownTitle => '未知標題';
 }

@@ -219,4 +219,41 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => '간략히 보기';
+
+  @override
+  String get notificationsOngoing => '진행 중';
+
+  @override
+  String get mediaNowPlaying => '재생 중';
+
+  @override
+  String get mediaPlay => '재생';
+
+  @override
+  String get mediaPause => '일시정지';
+
+  @override
+  String get mediaNext => '다음';
+
+  @override
+  String get mediaPrevious => '이전';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => '재생 위치';
+
+  @override
+  String notificationProgress(int percent) {
+    return '$percent% 완료';
+  }
+
+  @override
+  String get notificationInProgress => '진행 중';
+
+  @override
+  String get mediaUnknownTitle => '알 수 없는 제목';
 }

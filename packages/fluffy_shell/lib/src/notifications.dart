@@ -22,7 +22,11 @@ abstract interface class NotificationProvider implements Listenable {
   /// Complete normally once the reply is sent. Throw to keep the draft in the
   /// panel and tell the user that it wasn't sent.
   Future<void> reply(NotificationId id, String text);
+
+  /// The panel never offers it for an ongoing notification.
   void dismiss(NotificationId id);
+
+  /// Clears every notification but the ongoing ones.
   void clear();
 }
 
@@ -104,18 +108,27 @@ class MemoryNotifications extends ChangeNotifier
     await onReply?.call(item, text);
   }
 
+  /// An ongoing notification stays: its host takes it away when it ends,
+  /// with [remove].
   @override
   void dismiss(NotificationId id) {
+    if (find(id) case final item? when !item.ongoing) remove(id);
+  }
+
+  /// Takes a notification away, ongoing or not, such as when what it was
+  /// about has ended.
+  void remove(NotificationId id) {
     final before = _items.length;
     _items.removeWhere((item) => item.id == id);
     if (_items.length != before) notifyListeners();
   }
 
+  /// Clears everything but the ongoing notifications.
   @override
   void clear() {
-    if (_items.isEmpty) return;
-    _items.clear();
-    notifyListeners();
+    final before = _items.length;
+    _items.removeWhere((item) => !item.ongoing);
+    if (_items.length != before) notifyListeners();
   }
 }
 

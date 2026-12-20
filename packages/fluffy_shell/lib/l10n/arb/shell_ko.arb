@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, other{알림, 새 알림 {count}개}}",
   "batteryLabel": "배터리 {level}%, {state}",
   "notificationsMoreFrom": "{count, plural, other{{app}에서 {count}개 더}}",
-  "notificationsShowLess": "간략히 보기"
+  "notificationsShowLess": "간략히 보기",
+  "notificationsOngoing": "진행 중",
+  "mediaNowPlaying": "재생 중",
+  "mediaPlay": "재생",
+  "mediaPause": "일시정지",
+  "mediaNext": "다음",
+  "mediaPrevious": "이전",
+  "mediaPosition": "{position} / {duration}",
+  "mediaPositionLabel": "재생 위치",
+  "notificationProgress": "{percent}% 완료",
+  "notificationInProgress": "진행 중",
+  "mediaUnknownTitle": "알 수 없는 제목"
 }

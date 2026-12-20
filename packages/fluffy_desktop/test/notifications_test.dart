@@ -95,6 +95,7 @@ void main() {
     WidgetTester t, {
     bool withInbox = true,
     Size size = const Size(1200, 800),
+    MediaProvider? media,
   }) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = size;
@@ -107,6 +108,7 @@ void main() {
           preferences: prefs,
           notifications: withInbox ? inbox : null,
           system: system,
+          media: media,
         ),
       ),
     );
@@ -190,6 +192,35 @@ void main() {
     expect(find.text('No notifications'), findsOneWidget);
     expect(find.text('Clear all'), findsNothing);
     expect(findTooltip('Notifications'), findsOneWidget);
+  });
+
+  testWidgets('what plays shows atop the panel, and the desktop hands it '
+      'to what it holds', (t) async {
+    final commands = <MediaCommand>[];
+    final media = MemoryMedia(
+      onCommand: commands.add,
+      nowPlaying: DesktopMedia(
+        app: const AppId('music'),
+        appName: 'Music',
+        title: 'Song',
+        artist: 'Band',
+        playing: true,
+        commands: const {MediaCommand.pause},
+      ),
+    );
+    addTearDown(media.dispose);
+    await start(t, media: media);
+    expect(
+      DesktopMediaScope.maybeOf(
+        t.element(find.byWidgetPredicate((w) => w is Dock).first),
+      ),
+      media,
+    );
+    await tap(t, findTooltip('Notifications'));
+    expect(find.text('Song'), findsOneWidget);
+    expect(find.text('No notifications'), findsNothing);
+    await tap(t, findTooltip('Pause'));
+    expect(commands, [MediaCommand.pause]);
   });
 
   testWidgets('Do Not Disturb is hidden when the host cannot change it', (

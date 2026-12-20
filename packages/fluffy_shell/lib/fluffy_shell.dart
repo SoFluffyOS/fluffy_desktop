@@ -8,6 +8,8 @@ export 'src/app_launcher.dart';
 export 'src/dock.dart';
 export 'src/l10n.dart';
 export 'src/labels.dart';
+export 'src/media.dart';
+export 'src/media_control.dart';
 export 'src/notification_panel.dart';
 export 'src/notifications.dart';
 export 'src/scroll_lane.dart';

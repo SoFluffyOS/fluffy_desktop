@@ -817,7 +817,10 @@ class _Bell extends StatelessWidget {
     listenable: provider,
     builder: (context, _) {
       final colors = context.palette;
-      final count = provider.notifications.length;
+      // Ongoing ones are status, not news.
+      final count = provider.notifications
+          .where((item) => !item.ongoing)
+          .length;
       final label = count == 0
           ? shellL10n().notifications
           : shellL10n().notificationsNew(count);

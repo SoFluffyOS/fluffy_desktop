@@ -219,4 +219,41 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => '表示を減らす';
+
+  @override
+  String get notificationsOngoing => '進行中';
+
+  @override
+  String get mediaNowPlaying => '再生中';
+
+  @override
+  String get mediaPlay => '再生';
+
+  @override
+  String get mediaPause => '一時停止';
+
+  @override
+  String get mediaNext => '次へ';
+
+  @override
+  String get mediaPrevious => '前へ';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => '再生位置';
+
+  @override
+  String notificationProgress(int percent) {
+    return '$percent% 完了';
+  }
+
+  @override
+  String get notificationInProgress => '処理中';
+
+  @override
+  String get mediaUnknownTitle => '不明なタイトル';
 }

@@ -220,4 +220,41 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => 'Thu gọn';
+
+  @override
+  String get notificationsOngoing => 'Đang diễn ra';
+
+  @override
+  String get mediaNowPlaying => 'Đang phát';
+
+  @override
+  String get mediaPlay => 'Phát';
+
+  @override
+  String get mediaPause => 'Tạm dừng';
+
+  @override
+  String get mediaNext => 'Tiếp theo';
+
+  @override
+  String get mediaPrevious => 'Trước đó';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => 'Vị trí';
+
+  @override
+  String notificationProgress(int percent) {
+    return 'Đã xong $percent%';
+  }
+
+  @override
+  String get notificationInProgress => 'Đang xử lý';
+
+  @override
+  String get mediaUnknownTitle => 'Không rõ tên';
 }

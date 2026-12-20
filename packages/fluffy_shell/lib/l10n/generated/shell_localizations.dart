@@ -431,6 +431,72 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get notificationsShowLess;
+
+  /// Heading over live notifications in the panel, such as a download, directions or a call
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get notificationsOngoing;
+
+  /// Name of the media control card that shows what plays
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get mediaNowPlaying;
+
+  /// Button of the media control: start playing (a verb)
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get mediaPlay;
+
+  /// Button of the media control: pause playing (a verb)
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get mediaPause;
+
+  /// Button of the media control: skip to the next track
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get mediaNext;
+
+  /// Button of the media control: go back to the previous track
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get mediaPrevious;
+
+  /// How far a track has played, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {duration}'**
+  String mediaPosition(String position, String duration);
+
+  /// Name of the media control's position line, which can be pressed to seek
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get mediaPositionLabel;
+
+  /// How far a download or other work has come, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% done'**
+  String notificationProgress(int percent);
+
+  /// A download or other work under way whose end isn't known, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get notificationInProgress;
+
+  /// Shown in the media control when the player gives no title
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown title'**
+  String get mediaUnknownTitle;
 }
 
 class _ShellLocalizationsDelegate

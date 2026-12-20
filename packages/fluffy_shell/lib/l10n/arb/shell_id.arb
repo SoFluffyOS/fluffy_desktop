@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, other{Notifikasi, {count} baru}}",
   "batteryLabel": "Baterai {level}%, {state}",
   "notificationsMoreFrom": "{count, plural, other{{count} lagi dari {app}}}",
-  "notificationsShowLess": "Tampilkan lebih sedikit"
+  "notificationsShowLess": "Tampilkan lebih sedikit",
+  "notificationsOngoing": "Sedang berlangsung",
+  "mediaNowPlaying": "Sedang diputar",
+  "mediaPlay": "Putar",
+  "mediaPause": "Jeda",
+  "mediaNext": "Berikutnya",
+  "mediaPrevious": "Sebelumnya",
+  "mediaPosition": "{position} dari {duration}",
+  "mediaPositionLabel": "Posisi",
+  "notificationProgress": "{percent}% selesai",
+  "notificationInProgress": "Sedang berjalan",
+  "mediaUnknownTitle": "Judul tidak dikenal"
 }

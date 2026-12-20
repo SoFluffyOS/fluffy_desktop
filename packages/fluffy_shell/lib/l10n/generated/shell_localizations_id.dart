@@ -220,4 +220,41 @@ class ShellLocalizationsId extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => 'Tampilkan lebih sedikit';
+
+  @override
+  String get notificationsOngoing => 'Sedang berlangsung';
+
+  @override
+  String get mediaNowPlaying => 'Sedang diputar';
+
+  @override
+  String get mediaPlay => 'Putar';
+
+  @override
+  String get mediaPause => 'Jeda';
+
+  @override
+  String get mediaNext => 'Berikutnya';
+
+  @override
+  String get mediaPrevious => 'Sebelumnya';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position dari $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => 'Posisi';
+
+  @override
+  String notificationProgress(int percent) {
+    return '$percent% selesai';
+  }
+
+  @override
+  String get notificationInProgress => 'Sedang berjalan';
+
+  @override
+  String get mediaUnknownTitle => 'Judul tidak dikenal';
 }

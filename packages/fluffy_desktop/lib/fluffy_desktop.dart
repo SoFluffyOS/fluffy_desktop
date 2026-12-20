@@ -90,6 +90,7 @@ class FluffyDesktop extends StatefulWidget {
     this.accessBuilder,
     this.notifications,
     this.system,
+    this.media,
   });
 
   final DesktopController controller;
@@ -122,6 +123,11 @@ class FluffyDesktop extends StatefulWidget {
 
   /// Shows battery status in the dock and the notification panel.
   final SystemStatus? system;
+
+  /// What plays, with its controls, at the top of the notification panel.
+  /// Everything inside the desktop finds it with [DesktopMediaScope.maybeOf],
+  /// such as a widget the host places on it.
+  final MediaProvider? media;
 
   /// Keep this desktop mounted offstage while another host is visible.
   final bool visible;
@@ -1037,11 +1043,17 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Localizations.override(
-    context: context,
-    delegates: desktopLocalizationsDelegates,
-    child: ListenableBuilder(listenable: preferences, builder: _build),
-  );
+  Widget build(BuildContext context) {
+    final desktop = Localizations.override(
+      context: context,
+      delegates: desktopLocalizationsDelegates,
+      child: ListenableBuilder(listenable: preferences, builder: _build),
+    );
+    if (widget.media case final media?) {
+      return DesktopMediaScope(media: media, child: desktop);
+    }
+    return desktop;
+  }
 
   /// Finger sizes with Touch mode on, or on a phone's small screen. A
   /// computer's window is never taken for a phone, however small. The host's

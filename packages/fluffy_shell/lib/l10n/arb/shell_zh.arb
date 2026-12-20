@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, other{通知，{count} 条新通知}}",
   "batteryLabel": "电量 {level}%，{state}",
   "notificationsMoreFrom": "{count, plural, other{另有 {count} 条来自 {app}}}",
-  "notificationsShowLess": "收起"
+  "notificationsShowLess": "收起",
+  "notificationsOngoing": "进行中",
+  "mediaNowPlaying": "正在播放",
+  "mediaPlay": "播放",
+  "mediaPause": "暂停",
+  "mediaNext": "下一首",
+  "mediaPrevious": "上一首",
+  "mediaPosition": "{position} / {duration}",
+  "mediaPositionLabel": "播放位置",
+  "notificationProgress": "已完成 {percent}%",
+  "notificationInProgress": "进行中",
+  "mediaUnknownTitle": "未知标题"
 }

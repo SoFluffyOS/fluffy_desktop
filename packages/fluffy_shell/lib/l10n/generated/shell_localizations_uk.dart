@@ -239,4 +239,41 @@ class ShellLocalizationsUk extends ShellLocalizations {
 
   @override
   String get notificationsShowLess => 'Згорнути';
+
+  @override
+  String get notificationsOngoing => 'Поточні';
+
+  @override
+  String get mediaNowPlaying => 'Зараз грає';
+
+  @override
+  String get mediaPlay => 'Відтворити';
+
+  @override
+  String get mediaPause => 'Пауза';
+
+  @override
+  String get mediaNext => 'Далі';
+
+  @override
+  String get mediaPrevious => 'Назад';
+
+  @override
+  String mediaPosition(String position, String duration) {
+    return '$position з $duration';
+  }
+
+  @override
+  String get mediaPositionLabel => 'Позиція';
+
+  @override
+  String notificationProgress(int percent) {
+    return 'Виконано $percent %';
+  }
+
+  @override
+  String get notificationInProgress => 'Виконується';
+
+  @override
+  String get mediaUnknownTitle => 'Невідома назва';
 }

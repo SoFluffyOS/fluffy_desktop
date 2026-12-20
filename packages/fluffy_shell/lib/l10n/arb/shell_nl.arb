@@ -51,5 +51,16 @@
   "notificationsNew": "{count, plural, =1{Meldingen, 1 nieuwe} other{Meldingen, {count} nieuwe}}",
   "batteryLabel": "Batterij {level}%, {state}",
   "notificationsMoreFrom": "{count, plural, =1{Nog 1 van {app}} other{Nog {count} van {app}}}",
-  "notificationsShowLess": "Minder tonen"
+  "notificationsShowLess": "Minder tonen",
+  "notificationsOngoing": "Actief",
+  "mediaNowPlaying": "Speelt nu",
+  "mediaPlay": "Afspelen",
+  "mediaPause": "Pauzeren",
+  "mediaNext": "Volgende",
+  "mediaPrevious": "Vorige",
+  "mediaPosition": "{position} van {duration}",
+  "mediaPositionLabel": "Positie",
+  "notificationProgress": "{percent}% klaar",
+  "notificationInProgress": "Bezig",
+  "mediaUnknownTitle": "Onbekende titel"
 }
