@@ -2145,6 +2145,18 @@ abstract class DesktopLocalizations {
   /// **'disable animations accessibility'**
   String get settingsReduceMotionKeywords;
 
+  /// A switch in Settings: sizes the desktop for a finger on any screen. Off, only a phone's small screen gets finger sizes
+  ///
+  /// In en, this message translates to:
+  /// **'Touch mode'**
+  String get settingsTouchMode;
+
+  /// Extra words, separated by spaces, that find the setting in a search
+  ///
+  /// In en, this message translates to:
+  /// **'touch screen finger tablet bigger buttons title bar'**
+  String get settingsTouchModeKeywords;
+
   /// No description provided for @settingsShowClock.
   ///
   /// In en, this message translates to:

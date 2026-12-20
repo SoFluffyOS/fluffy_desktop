@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "ช่องว่าง ระหว่าง ไอส์แลนด์ ระยะขอบ",
   "settingsReduceMotion": "ลดการเคลื่อนไหว",
   "settingsReduceMotionKeywords": "ปิด ภาพเคลื่อนไหว การช่วยการเข้าถึง",
+  "settingsTouchMode": "โหมดสัมผัส",
+  "settingsTouchModeKeywords": "หน้าจอสัมผัส นิ้ว แท็บเล็ต ปุ่มใหญ่ แถบชื่อเรื่อง",
   "settingsShowClock": "แสดงนาฬิกา",
   "settingsShowClockKeywords": "วันที่ เวลา",
   "settingsDockBehavior": "เมื่อหน้าต่างบัง Dock",

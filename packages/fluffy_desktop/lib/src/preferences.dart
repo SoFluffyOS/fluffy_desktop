@@ -141,6 +141,7 @@ class DesktopPreferences extends ChangeNotifier {
   bool _dockMagnify = false;
   bool _edgeSnap = true;
   bool _reduceMotion = false;
+  bool _touchMode = false;
   bool _translucent = true;
   bool _islands = true;
   double _cornerRadius = DesktopLook.defaultRadius;
@@ -386,6 +387,17 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the desktop is sized for a finger on any screen: title bars,
+  /// window controls and the dock, with room around every target. Off,
+  /// only a phone's small screen gets finger sizes; a computer keeps the
+  /// mouse's. Never turned on for the person.
+  bool get touchMode => _touchMode;
+  set touchMode(bool value) {
+    if (value == _touchMode) return;
+    _touchMode = value;
+    notifyListeners();
+  }
+
   /// Whether one click opens a file or folder, rather than two.
   bool get singleClick => _singleClick;
   set singleClick(bool value) {
@@ -445,6 +457,7 @@ class DesktopPreferences extends ChangeNotifier {
     },
     'edge_snap': edgeSnap,
     'reduce_motion': reduceMotion,
+    'touch_mode': touchMode,
     'translucent': translucent,
     'look': {
       'islands': islands,
@@ -498,6 +511,7 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['dock'] case Map dock) _restoreDock(dock);
       if (json['edge_snap'] case bool snap) _edgeSnap = snap;
       if (json['reduce_motion'] case bool reduce) _reduceMotion = reduce;
+      if (json['touch_mode'] case bool touch) _touchMode = touch;
       if (json['translucent'] case bool glass) _translucent = glass;
       if (json['look'] case Map look) _restoreLook(look);
       if (json['picture'] case Map picture) _restorePicture(picture);

@@ -69,12 +69,13 @@ void main() {
     bool snap = true,
     bool visible = true,
     double scale = 1,
+    Size size = const Size(800, 600),
   }) async {
     await t.pumpWidget(
       DesktopApp(
         home: MediaQuery(
           data: MediaQueryData(
-            size: const Size(800, 600),
+            size: size,
             textScaler: TextScaler.linear(scale),
           ),
           child: FluffyDesktop(
@@ -106,6 +107,36 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Pixel can\'t send more apps at once'), findsNothing);
     expect(find.textContaining('Content'), findsOne);
+  });
+
+  /// The title bar's height on the window last given a size, from what its
+  /// content was told it has.
+  Future<double> captionOf(WidgetTester t) async {
+    controller.open(files);
+    await t.pumpAndSettle();
+    final window = controller.windows.last;
+    return window.bounds.height -
+        apps.updates.last.height -
+        DesktopLook.defaultSpacing;
+  }
+
+  testWidgets('Touch mode gives a computer finger-sized title bars', (t) async {
+    prefs.touchMode = true;
+    await start(t);
+    expect(await captionOf(t), 44);
+  });
+
+  testWidgets('a small window on a computer keeps mouse sizes', (t) async {
+    await start(t, size: const Size(700, 500));
+    expect(await captionOf(t), DesktopStyle.captionHeight);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('a phone\'s small screen is finger-sized', (t) async {
+    await start(t, size: const Size(700, 500));
+    final scope = t.widget<FluffyDensityScope>(
+      find.byType(FluffyDensityScope).first,
+    );
+    expect(scope.density, FluffyDensity.compactTouch);
   });
 
   Future<void> tap(WidgetTester t, Finder finder) async {

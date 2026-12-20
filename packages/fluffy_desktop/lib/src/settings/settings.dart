@@ -420,6 +420,15 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       initial.reduceMotion,
       (v) => prefs.reduceMotion = v,
     );
+    yield toggle(
+      appearance,
+      (l) => l.settingsTouchMode,
+      (l) => l.settingsTouchModeKeywords,
+      LucideIcons.pointer,
+      prefs.touchMode,
+      initial.touchMode,
+      (v) => prefs.touchMode = v,
+    );
     if (widget.showClock) {
       yield toggle(
         windows,

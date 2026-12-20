@@ -96,7 +96,8 @@ void main() {
       ..spacing = 12
       ..glassWindows = false
       ..singleClick = true
-      ..expandOnGo = true;
+      ..expandOnGo = true
+      ..touchMode = true;
     final restored = DesktopPreferences(snapshot: prefs.encode());
     addTearDown(restored.dispose);
     expect(
@@ -105,6 +106,7 @@ void main() {
     );
     expect(restored.singleClick, isTrue);
     expect(restored.expandOnGo, isTrue);
+    expect(restored.touchMode, isTrue);
     final other = DesktopPreferences()..apply(prefs.encode());
     addTearDown(other.dispose);
     expect(other.encode(), prefs.encode(), reason: 'applied in place');

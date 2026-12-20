@@ -1604,6 +1604,14 @@
   "@settingsReduceMotionKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
+  "settingsTouchMode": "Touch mode",
+  "@settingsTouchMode": {
+    "description": "A switch in Settings: sizes the desktop for a finger on any screen. Off, only a phone's small screen gets finger sizes"
+  },
+  "settingsTouchModeKeywords": "touch screen finger tablet bigger buttons title bar",
+  "@settingsTouchModeKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
   "settingsShowClock": "Show clock",
   "settingsShowClockKeywords": "date time",
   "@settingsShowClockKeywords": {

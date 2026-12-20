@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "adalar arası boşluk dolgu",
   "settingsReduceMotion": "Hareketi azalt",
   "settingsReduceMotionKeywords": "animasyonları kapat erişilebilirlik",
+  "settingsTouchMode": "Dokunmatik mod",
+  "settingsTouchModeKeywords": "dokunmatik ekran parmak tablet büyük düğmeler başlık çubuğu",
   "settingsShowClock": "Saati göster",
   "settingsShowClockKeywords": "tarih saat",
   "settingsDockBehavior": "Pencereler Dock’u kapattığında",

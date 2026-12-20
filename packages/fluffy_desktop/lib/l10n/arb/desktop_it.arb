@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "spazio tra isole margine",
   "settingsReduceMotion": "Riduci movimento",
   "settingsReduceMotionKeywords": "disattiva animazioni accessibilità",
+  "settingsTouchMode": "Modalità touch",
+  "settingsTouchModeKeywords": "touchscreen dito tablet pulsanti grandi barra del titolo",
   "settingsShowClock": "Mostra orologio",
   "settingsShowClockKeywords": "data ora",
   "settingsDockBehavior": "Quando le finestre coprono il Dock",

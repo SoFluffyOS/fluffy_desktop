@@ -197,7 +197,7 @@ class _FrameState extends State<_Frame> {
     final bounds = window.bounds;
     final palette = context.palette;
     final full = window.placement == Placement.maximized;
-    final touch = MediaQuery.sizeOf(context).shortestSide < 540;
+    final touch = context.fluffyDensity.isTouch;
     final surface = window.surface;
     // Content that draws its own title bar takes the whole window.
     final caption = frameless

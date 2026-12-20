@@ -1443,6 +1443,13 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => 'tắt hiệu ứng trợ năng';
 
   @override
+  String get settingsTouchMode => 'Chế độ cảm ứng';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'màn hình cảm ứng ngón tay máy tính bảng nút lớn thanh tiêu đề';
+
+  @override
   String get settingsShowClock => 'Hiện đồng hồ';
 
   @override

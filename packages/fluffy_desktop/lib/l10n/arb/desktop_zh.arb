@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "浮岛 间隙 边距",
   "settingsReduceMotion": "减弱动态效果",
   "settingsReduceMotionKeywords": "关闭 动画 辅助功能",
+  "settingsTouchMode": "触控模式",
+  "settingsTouchModeKeywords": "触摸屏 手指 平板 大按钮 标题栏",
   "settingsShowClock": "显示时钟",
   "settingsShowClockKeywords": "日期 时间",
   "settingsDockBehavior": "窗口遮挡程序坞时",

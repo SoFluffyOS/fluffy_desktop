@@ -1491,6 +1491,13 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
       'animaties uitschakelen toegankelijkheid';
 
   @override
+  String get settingsTouchMode => 'Aanraakmodus';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'touchscreen vinger tablet grotere knoppen titelbalk';
+
+  @override
   String get settingsShowClock => 'Klok tonen';
 
   @override

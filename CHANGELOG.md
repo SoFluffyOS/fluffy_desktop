@@ -14,4 +14,5 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🗂️ A file manager with tabs, several sources in one window, copy and move across them, conflicts, trash and undo, and a local disk source in `fluffy_local_files`.
 - ⌨️ On a Mac, Option + Space opens the launcher, Option + Tab cycles windows and Control + Option + N opens notifications, and shortcuts show as the symbols on its keys (⌥Space).
 - 👆 Phone layouts, touch targets, keyboard paths, and a screen reader can open, switch and reach every menu from the dock and the launcher.
+- 👉 **Touch mode** in Settings gives a touch-screen computer finger-sized title bars, window controls and dock. It's off until you turn it on, and a small window on a computer keeps the mouse's sizes.
 - 🌐 English and Vietnamese everywhere, and 16 more languages a host can show the whole desktop in.

@@ -1489,6 +1489,13 @@ class DesktopLocalizationsId extends DesktopLocalizations {
       'nonaktifkan animasi aksesibilitas';
 
   @override
+  String get settingsTouchMode => 'Mode sentuh';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'layar sentuh jari tablet tombol besar bilah judul';
+
+  @override
   String get settingsShowClock => 'Tampilkan jam';
 
   @override

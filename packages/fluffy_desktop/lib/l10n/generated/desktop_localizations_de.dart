@@ -1495,6 +1495,13 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
       'animationen deaktivieren barrierefreiheit';
 
   @override
+  String get settingsTouchMode => 'Touch-Modus';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'touchscreen finger tablet größere tasten titelleiste';
+
+  @override
   String get settingsShowClock => 'Uhr anzeigen';
 
   @override

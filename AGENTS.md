@@ -66,7 +66,7 @@ The desktop follows Apple's design language: continuous corners, nested curves, 
 
 ### Touch
 
-17. **Fingers get room.** On a touch screen (shortest side under 540) targets are at least 40 points and the title bar is 44. A mouse gets the compact sizes.
+17. **Fingers get room.** On a phone or tablet's small screen (shortest side under 540), or with **Touch mode** on, targets are at least 40 points and the title bar is 44. A computer gets the mouse's compact sizes until the person turns Touch mode on: it's never turned on for them, and a small window is never taken for a phone.
 
 ### Text
 

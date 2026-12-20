@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "ruimte tussen eilanden opvulling",
   "settingsReduceMotion": "Beweging beperken",
   "settingsReduceMotionKeywords": "animaties uitschakelen toegankelijkheid",
+  "settingsTouchMode": "Aanraakmodus",
+  "settingsTouchModeKeywords": "touchscreen vinger tablet grotere knoppen titelbalk",
   "settingsShowClock": "Klok tonen",
   "settingsShowClockKeywords": "datum tijd",
   "settingsDockBehavior": "Als vensters het Dock bedekken",

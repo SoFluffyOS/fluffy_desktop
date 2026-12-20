@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "jarak antar pulau padding",
   "settingsReduceMotion": "Kurangi gerakan",
   "settingsReduceMotionKeywords": "nonaktifkan animasi aksesibilitas",
+  "settingsTouchMode": "Mode sentuh",
+  "settingsTouchModeKeywords": "layar sentuh jari tablet tombol besar bilah judul",
   "settingsShowClock": "Tampilkan jam",
   "settingsShowClockKeywords": "tanggal waktu",
   "settingsDockBehavior": "Saat jendela menutupi Dock",

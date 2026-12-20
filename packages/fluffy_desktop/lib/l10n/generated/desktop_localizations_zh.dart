@@ -1466,6 +1466,12 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => '关闭 动画 辅助功能';
 
   @override
+  String get settingsTouchMode => '触控模式';
+
+  @override
+  String get settingsTouchModeKeywords => '触摸屏 手指 平板 大按钮 标题栏';
+
+  @override
   String get settingsShowClock => '显示时钟';
 
   @override
@@ -3238,6 +3244,12 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get settingsReduceMotionKeywords => '關閉 動畫 輔助使用';
+
+  @override
+  String get settingsTouchMode => '觸控模式';
+
+  @override
+  String get settingsTouchModeKeywords => '觸控螢幕 手指 平板 大按鈕 標題列';
 
   @override
   String get settingsShowClock => '顯示時鐘';

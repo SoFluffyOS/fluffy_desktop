@@ -1479,6 +1479,13 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
       'ปิด ภาพเคลื่อนไหว การช่วยการเข้าถึง';
 
   @override
+  String get settingsTouchMode => 'โหมดสัมผัส';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'หน้าจอสัมผัส นิ้ว แท็บเล็ต ปุ่มใหญ่ แถบชื่อเรื่อง';
+
+  @override
   String get settingsShowClock => 'แสดงนาฬิกา';
 
   @override

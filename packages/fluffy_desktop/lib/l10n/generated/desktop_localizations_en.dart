@@ -1484,6 +1484,13 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => 'disable animations accessibility';
 
   @override
+  String get settingsTouchMode => 'Touch mode';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'touch screen finger tablet bigger buttons title bar';
+
+  @override
   String get settingsShowClock => 'Show clock';
 
   @override

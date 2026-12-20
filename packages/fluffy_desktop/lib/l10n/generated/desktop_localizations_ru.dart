@@ -1564,6 +1564,13 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
       'отключить анимацию специальные возможности';
 
   @override
+  String get settingsTouchMode => 'Сенсорный режим';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'сенсорный экран палец планшет крупные кнопки строка заголовка';
+
+  @override
   String get settingsShowClock => 'Показывать часы';
 
   @override

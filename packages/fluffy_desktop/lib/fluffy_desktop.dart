@@ -9,6 +9,7 @@ import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -750,6 +751,17 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     child: ListenableBuilder(listenable: preferences, builder: _build),
   );
 
+  /// Finger sizes with Touch mode on, or on a phone's small screen. A
+  /// computer's window is never taken for a phone, however small. The host's
+  /// own platform: the desktop's theme says Linux everywhere.
+  FluffyDensity _density(MediaQueryData media) {
+    if (preferences.touchMode) return FluffyDensity.compactTouch;
+    final phone =
+        FluffyDensity.forPlatform(defaultTargetPlatform).isTouch &&
+        media.size.shortestSide < 540;
+    return phone ? FluffyDensity.compactTouch : FluffyDensity.pointer;
+  }
+
   Widget _build(BuildContext context, Widget? _) {
     final media = MediaQuery.of(context);
     return MediaQuery(
@@ -767,9 +779,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
               keymap: shortcuts,
               child: _withPictures(
                 FluffyDensityScope(
-                  density: media.size.shortestSide < 540
-                      ? FluffyDensity.compactTouch
-                      : FluffyDensity.pointer,
+                  density: _density(media),
                   child: Offstage(
                     offstage: !widget.visible,
                     child: TickerMode(

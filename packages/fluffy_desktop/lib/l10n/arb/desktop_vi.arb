@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "khoảng trống giữa các khối lề",
   "settingsReduceMotion": "Giảm chuyển động",
   "settingsReduceMotionKeywords": "tắt hiệu ứng trợ năng",
+  "settingsTouchMode": "Chế độ cảm ứng",
+  "settingsTouchModeKeywords": "màn hình cảm ứng ngón tay máy tính bảng nút lớn thanh tiêu đề",
   "settingsShowClock": "Hiện đồng hồ",
   "settingsShowClockKeywords": "ngày giờ",
   "settingsDockBehavior": "Khi cửa sổ che dock",

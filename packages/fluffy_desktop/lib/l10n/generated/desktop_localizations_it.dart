@@ -1492,6 +1492,13 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
       'disattiva animazioni accessibilità';
 
   @override
+  String get settingsTouchMode => 'Modalità touch';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'touchscreen dito tablet pulsanti grandi barra del titolo';
+
+  @override
   String get settingsShowClock => 'Mostra orologio';
 
   @override

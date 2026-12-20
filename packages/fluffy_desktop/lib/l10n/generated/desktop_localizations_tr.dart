@@ -1482,6 +1482,13 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
       'animasyonları kapat erişilebilirlik';
 
   @override
+  String get settingsTouchMode => 'Dokunmatik mod';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'dokunmatik ekran parmak tablet büyük düğmeler başlık çubuğu';
+
+  @override
   String get settingsShowClock => 'Saati göster';
 
   @override

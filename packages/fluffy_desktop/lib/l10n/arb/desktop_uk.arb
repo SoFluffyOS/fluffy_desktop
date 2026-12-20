@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "відстань між острівцями відступ",
   "settingsReduceMotion": "Зменшити рух",
   "settingsReduceMotionKeywords": "вимкнути анімацію спеціальні можливості",
+  "settingsTouchMode": "Сенсорний режим",
+  "settingsTouchModeKeywords": "сенсорний екран палець планшет більші кнопки рядок заголовка",
   "settingsShowClock": "Показувати годинник",
   "settingsShowClockKeywords": "дата час",
   "settingsDockBehavior": "Коли вікна закривають Dock",

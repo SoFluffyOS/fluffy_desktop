@@ -1467,6 +1467,12 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => 'アニメーション オフ アクセシビリティ';
 
   @override
+  String get settingsTouchMode => 'タッチモード';
+
+  @override
+  String get settingsTouchModeKeywords => 'タッチスクリーン 指 タブレット 大きいボタン タイトルバー';
+
+  @override
   String get settingsShowClock => '時計を表示';
 
   @override

@@ -1562,6 +1562,13 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
       'wyłącz animacje ułatwienia dostępu';
 
   @override
+  String get settingsTouchMode => 'Tryb dotykowy';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'ekran dotykowy palec tablet większe przyciski pasek tytułu';
+
+  @override
   String get settingsShowClock => 'Pokaż zegar';
 
   @override

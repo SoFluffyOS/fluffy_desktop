@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "アイランド 間隔 余白",
   "settingsReduceMotion": "視差効果を減らす",
   "settingsReduceMotionKeywords": "アニメーション オフ アクセシビリティ",
+  "settingsTouchMode": "タッチモード",
+  "settingsTouchModeKeywords": "タッチスクリーン 指 タブレット 大きいボタン タイトルバー",
   "settingsShowClock": "時計を表示",
   "settingsShowClockKeywords": "日付 時刻",
   "settingsDockBehavior": "ウインドウが Dock に重なったとき",

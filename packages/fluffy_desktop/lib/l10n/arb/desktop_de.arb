@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "lücke zwischen inseln innenabstand",
   "settingsReduceMotion": "Bewegung reduzieren",
   "settingsReduceMotionKeywords": "animationen deaktivieren barrierefreiheit",
+  "settingsTouchMode": "Touch-Modus",
+  "settingsTouchModeKeywords": "touchscreen finger tablet größere tasten titelleiste",
   "settingsShowClock": "Uhr anzeigen",
   "settingsShowClockKeywords": "datum uhrzeit",
   "settingsDockBehavior": "Wenn Fenster das Dock verdecken",

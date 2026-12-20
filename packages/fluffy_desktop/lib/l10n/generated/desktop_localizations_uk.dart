@@ -1562,6 +1562,13 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
       'вимкнути анімацію спеціальні можливості';
 
   @override
+  String get settingsTouchMode => 'Сенсорний режим';
+
+  @override
+  String get settingsTouchModeKeywords =>
+      'сенсорний екран палець планшет більші кнопки рядок заголовка';
+
+  @override
   String get settingsShowClock => 'Показувати годинник';
 
   @override

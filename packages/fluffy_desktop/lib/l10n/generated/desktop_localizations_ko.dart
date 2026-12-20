@@ -1466,6 +1466,12 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get settingsReduceMotionKeywords => '애니메이션 끄기 손쉬운 사용 접근성';
 
   @override
+  String get settingsTouchMode => '터치 모드';
+
+  @override
+  String get settingsTouchModeKeywords => '터치스크린 손가락 태블릿 큰 버튼 제목 표시줄';
+
+  @override
   String get settingsShowClock => '시계 보기';
 
   @override

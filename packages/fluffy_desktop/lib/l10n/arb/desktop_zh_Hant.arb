@@ -337,6 +337,8 @@
   "settingsSpacingKeywords": "浮島 間隙 邊距",
   "settingsReduceMotion": "減少動態效果",
   "settingsReduceMotionKeywords": "關閉 動畫 輔助使用",
+  "settingsTouchMode": "觸控模式",
+  "settingsTouchModeKeywords": "觸控螢幕 手指 平板 大按鈕 標題列",
   "settingsShowClock": "顯示時鐘",
   "settingsShowClockKeywords": "日期 時間",
   "settingsDockBehavior": "視窗蓋住 Dock 時",
