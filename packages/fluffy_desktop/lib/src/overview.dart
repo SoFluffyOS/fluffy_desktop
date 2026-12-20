@@ -17,8 +17,8 @@ class _Overview extends StatelessWidget {
     builder: (context, _) => Stack(
       fit: StackFit.expand,
       children: [
+        _OverviewBackdrop(glass: shell.preferences.translucent),
         ModalBarrier(
-          color: const Color(0x66000000),
           dismissible: true,
           onDismiss: shell.toggleOverview,
           semanticsLabel: desktopL10n().overviewClose,
@@ -41,6 +41,25 @@ class _Overview extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Behind task view: the wallpaper, blurred and dimmed with glass on, or
+/// the theme's solid panel colour without it, so the cards stand out from it.
+class _OverviewBackdrop extends StatelessWidget {
+  const _OverviewBackdrop({required this.glass});
+  final bool glass;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    if (!glass) return ColoredBox(color: palette.solidPanel);
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+        child: ColoredBox(color: palette.surface.withValues(alpha: .5)),
+      ),
+    );
+  }
 }
 
 /// The desktops, each a small picture of where its windows are.
@@ -70,12 +89,12 @@ class _DesktopStrip extends StatelessWidget {
 }
 
 /// How wide a desktop's picture is in the strip.
-const double _desktopCardWidth = 168;
+const double _desktopCardWidth = 200;
 
 double _desktopCardHeight(DesktopController controller) {
   final area = controller.workArea;
-  if (area.width <= 0) return 96;
-  return (_desktopCardWidth * area.height / area.width).clamp(64.0, 112.0);
+  if (area.width <= 0) return 112;
+  return (_desktopCardWidth * area.height / area.width).clamp(72.0, 136.0);
 }
 
 class _DesktopCard extends StatelessWidget {
@@ -153,7 +172,9 @@ class _DesktopCard extends StatelessWidget {
   }
 }
 
-/// Where desktop [index]'s windows sit, small, each with its app's icon.
+/// Desktop [index] in small: its wallpaper and its windows where they sit,
+/// each showing what it last showed, or its app's icon before it has
+/// shown anything.
 class _MiniDesktop extends StatelessWidget {
   const _MiniDesktop({required this.shell, required this.index});
   final _DesktopState shell;
@@ -164,41 +185,52 @@ class _MiniDesktop extends StatelessWidget {
     final controller = shell.controller;
     final area = controller.workArea;
     final palette = context.palette;
-    return LayoutBuilder(
-      builder: (context, box) {
-        if (area.width <= 0 || area.height <= 0) {
-          return const SizedBox.shrink();
-        }
-        final scale = math.min(
-          box.maxWidth / area.width,
-          box.maxHeight / area.height,
-        );
-        return Stack(
-          children: [
-            for (final window in controller.windows)
-              if (window.desktop == index && !window.minimized)
-                Positioned(
-                  left: window.bounds.x * scale,
-                  top: window.bounds.y * scale,
-                  width: math.max(window.bounds.width * scale, 6),
-                  height: math.max(window.bounds.height * scale, 6),
-                  child: DecoratedBox(
-                    decoration: roundedDecoration(
-                      BorderRadius.circular(3),
-                      color: palette.surface,
-                      side: BorderSide(color: palette.hairline),
-                    ),
-                    child: Center(
-                      child: shell.icon(
-                        window.app.id,
-                        math.min(16, window.bounds.height * scale * .6),
+    final prefs = shell.preferences;
+    return ClipRSuperellipse(
+      borderRadius: BorderRadius.circular(10),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wallpaper = DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: prefs.wallpaper.preview(prefs.dark),
+            ),
+          );
+          if (area.width <= 0 || area.height <= 0) return wallpaper;
+          final scale = math.min(
+            box.maxWidth / area.width,
+            box.maxHeight / area.height,
+          );
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              wallpaper,
+              for (final window in controller.windows)
+                if (window.desktop == index && !window.minimized)
+                  Positioned(
+                    left: window.bounds.x * scale,
+                    top: window.bounds.y * scale,
+                    width: math.max(window.bounds.width * scale, 6),
+                    height: math.max(window.bounds.height * scale, 6),
+                    child: switch (shell._shots[window.id]) {
+                      final shot? => RawImage(image: shot, fit: BoxFit.fill),
+                      null => DecoratedBox(
+                        decoration: roundedDecoration(
+                          BorderRadius.circular(3),
+                          color: palette.surface,
+                        ),
+                        child: Center(
+                          child: shell.icon(
+                            window.app.id,
+                            math.min(16, window.bounds.height * scale * .6),
+                          ),
+                        ),
                       ),
-                    ),
+                    },
                   ),
-                ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -411,7 +443,7 @@ class _WindowCard extends StatelessWidget {
           onPressed: choose,
           radius: DesktopLook.of(context).radius,
           padding: _WindowGrid.padding,
-          background: palette.surface.withValues(alpha: .72),
+          background: palette.surface.withValues(alpha: .9),
           child: card,
         ),
       ),

@@ -190,4 +190,49 @@ void main() {
     await t.pumpAndSettle();
     expect(button('Desktop 1'), findsOneWidget);
   });
+
+  testWidgets('the windows make way for task view, and come back as it '
+      'closes', (t) async {
+    final a = controller.open(notes)!;
+    await start(t);
+    double windows() => t
+        .widget<AnimatedOpacity>(
+          find
+              .ancestor(
+                of: find.text('Content ${a.value}'),
+                matching: find.byType(AnimatedOpacity),
+              )
+              .last,
+        )
+        .opacity;
+    expect(windows(), 1);
+
+    await openTaskView(t);
+    expect(windows(), 0);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(windows(), 1);
+  });
+
+  testWidgets('a desktop left behind shows its windows\' pictures in its '
+      'card; one not seen yet, their icons', (t) async {
+    controller.open(notes);
+    final away = controller.open(files)!;
+    controller.moveToDesktop(away, 1);
+    await start(t);
+    Finder pictures(String desktop) =>
+        find.descendant(of: button(desktop), matching: find.byType(RawImage));
+
+    await openTaskView(t);
+    expect(pictures('Desktop 1'), findsOneWidget);
+    expect(pictures('Desktop 2'), findsNothing, reason: 'never shown yet');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    controller.showDesktop(1);
+    await t.pumpAndSettle();
+    controller.showDesktop(0);
+    await t.pumpAndSettle();
+    await openTaskView(t);
+    expect(pictures('Desktop 2'), findsOneWidget, reason: 'kept as it left');
+  });
 }

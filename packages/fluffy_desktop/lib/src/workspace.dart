@@ -158,34 +158,42 @@ class _Workspace extends StatelessWidget {
               if (under) dock,
               Positioned.fromRect(
                 rect: area,
-                child: ClipRect(
-                  key: shell._workspace,
-                  child: ExcludeFocus(
-                    excluding:
-                        shell._launcher ||
-                        shell._notifications ||
-                        shell._overview,
-                    child: _DesktopSlide(
-                      switches: shell._desktopSwitch,
-                      child: Stack(
-                        children: [
-                          for (final window in controller.windows)
-                            _Frame(
-                              key: ObjectKey(window),
-                              window: window,
-                              shell: shell,
-                            ),
-                          Positioned.fill(
-                            child: _SnapPreview(
-                              drop: shell._drop,
-                              area: (
-                                width: viewport.width,
-                                height: viewport.height,
+                // Task view takes the windows' place once it has their
+                // pictures.
+                child: AnimatedOpacity(
+                  opacity: shell._overview && shell._overviewShot ? 0 : 1,
+                  duration: prefs.reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 150),
+                  child: ClipRect(
+                    key: shell._workspace,
+                    child: ExcludeFocus(
+                      excluding:
+                          shell._launcher ||
+                          shell._notifications ||
+                          shell._overview,
+                      child: _DesktopSlide(
+                        switches: shell._desktopSwitch,
+                        child: Stack(
+                          children: [
+                            for (final window in controller.windows)
+                              _Frame(
+                                key: ObjectKey(window),
+                                window: window,
+                                shell: shell,
                               ),
-                              shortcut: shell.snapShortcut,
+                            Positioned.fill(
+                              child: _SnapPreview(
+                                drop: shell._drop,
+                                area: (
+                                  width: viewport.width,
+                                  height: viewport.height,
+                                ),
+                                shortcut: shell.snapShortcut,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

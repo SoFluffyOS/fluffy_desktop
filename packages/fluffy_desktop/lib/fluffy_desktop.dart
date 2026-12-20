@@ -4,7 +4,7 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui show Image;
+import 'dart:ui' as ui show Image, ImageFilter;
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
@@ -149,6 +149,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   /// Task view, and what each window showed as it opened.
   bool _overview = false;
+
+  /// Whether task view has its pictures of the windows, so the windows
+  /// themselves can make way for it.
+  bool _overviewShot = false;
   final _shots = <WindowId, ui.Image>{};
   final _overviewFocus = FocusNode(debugLabel: 'Task view');
   bool _reveal = false;
@@ -435,6 +439,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _scheduleCover();
     final desktop = controller.desktop;
     if (desktop != _desktopShown) {
+      // The desktop left still shows its last frame: keep it for its card
+      // in task view.
+      _takeShots(desktop: _desktopShown);
       _desktopSwitch.value = (
         number: desktop + 1,
         count: controller.desktops,
@@ -448,6 +455,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       if (controller.getWindow(drop.window) == null) _drop.value = null;
     }
     _shotKeys.removeWhere((id, _) => controller.getWindow(id) == null);
+    _shots.removeWhere((id, shot) {
+      if (controller.getWindow(id) != null) return false;
+      shot.dispose();
+      return true;
+    });
     if (_switcher.open && !_switcher.keepTo(controller)) {
       setState(_switcher.clear);
       _activity();
@@ -480,6 +492,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _launcher = false;
     _notifications = false;
     _overview = false;
+    _overviewShot = false;
     _clearShots();
     _reveal = false;
     _drop.value = null;
@@ -521,7 +534,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (_overview) {
       setState(() {
         _overview = false;
-        _clearShots();
+        _overviewShot = false;
       });
       _activity();
       _focusActiveAfterBuild();
@@ -538,7 +551,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     // cards, then give the front one's card the keys.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_overview) return;
-      setState(_takeShots);
+      setState(() {
+        _takeShots(desktop: controller.desktop);
+        _overviewShot = true;
+      });
       _overviewFocus.requestFocus();
     });
   }
@@ -548,19 +564,36 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   void _chooseFromOverview(WindowId id) {
     setState(() {
       _overview = false;
-      _clearShots();
+      _overviewShot = false;
     });
     selectWindow(id);
   }
 
-  void _takeShots() {
-    _clearShots();
+  /// Keeps what desktop [desktop]'s windows show now, for their cards and
+  /// the desktop's picture in task view. A minimized window keeps the one
+  /// it had.
+  void _takeShots({required int desktop}) {
     for (final window in controller.windows) {
-      if (!window.shown) continue;
+      if (window.desktop != desktop || window.minimized) continue;
       final boundary = _shotKeys[window.id]?.currentContext?.findRenderObject();
-      if (boundary is! RenderRepaintBoundary || !boundary.hasSize) continue;
+      if (boundary is! RenderRepaintBoundary ||
+          !boundary.hasSize ||
+          !_painted(boundary)) {
+        continue;
+      }
+      _shots.remove(window.id)?.dispose();
       _shots[window.id] = boundary.toImageSync(pixelRatio: .5);
     }
+  }
+
+  /// Whether [boundary] holds a whole frame to take a picture of.
+  static bool _painted(RenderRepaintBoundary boundary) {
+    var painted = true;
+    assert(() {
+      painted = !boundary.debugNeedsPaint;
+      return true;
+    }());
+    return painted;
   }
 
   void _clearShots() {
@@ -581,7 +614,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       _launcher = !_launcher;
       _notifications = false;
       _overview = false;
-      _clearShots();
+      _overviewShot = false;
       _switcher.clear();
     });
     _activity();
@@ -606,7 +639,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       _notifications = !_notifications;
       _launcher = false;
       _overview = false;
-      _clearShots();
+      _overviewShot = false;
       _switcher.clear();
     });
     _activity();
