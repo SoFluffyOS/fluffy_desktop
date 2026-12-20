@@ -1,4 +1,5 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -184,6 +185,31 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 50));
     expect(t.getTopLeft(find.text('Content ${window.value}')), rest);
+  });
+
+  testWidgets('two fingers swiped across the wallpaper go between desktops, '
+      'and a swipe up or a short one does nothing', (t) async {
+    await start(t);
+    controller.addDesktop();
+    await t.pumpAndSettle();
+    expect(controller.desktop, 0);
+    final pad = TestPointer(1, PointerDeviceKind.trackpad);
+    Future<void> swipe(Offset pan) async {
+      const at = Offset(400, 200);
+      await t.sendEventToBinding(pad.panZoomStart(at));
+      await t.sendEventToBinding(pad.panZoomUpdate(at, pan: pan));
+      await t.sendEventToBinding(pad.panZoomEnd());
+      await t.pumpAndSettle();
+    }
+
+    await swipe(const Offset(-60, 0));
+    expect(controller.desktop, 0, reason: 'too short');
+    await swipe(const Offset(-150, -200));
+    expect(controller.desktop, 0, reason: 'more up than across');
+    await swipe(const Offset(-200, 10));
+    expect(controller.desktop, 1);
+    await swipe(const Offset(200, 0));
+    expect(controller.desktop, 0);
   });
 
   testWidgets('the window menu moves a window to another desktop', (t) async {

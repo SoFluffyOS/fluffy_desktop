@@ -135,7 +135,10 @@ class _Workspace extends StatelessWidget {
                       ? (details) =>
                             _desktopMenu(context, shell, details.globalPosition)
                       : null,
-                  child: shell.widget.wallpaper ?? _wallpaper(context, prefs),
+                  child: _DesktopSwipe(
+                    shell: shell,
+                    child: shell.widget.wallpaper ?? _wallpaper(context, prefs),
+                  ),
                 ),
               ),
               if (!shell.available)

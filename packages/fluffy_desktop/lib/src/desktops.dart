@@ -252,3 +252,44 @@ class _DesktopsButton extends StatelessWidget {
     );
   }
 }
+
+/// Two fingers swiped sideways across the wallpaper on a trackpad go to the
+/// next or previous virtual desktop: left for the next, as on a Mac. A
+/// swipe that is more up and down than across, or too short, does nothing.
+class _DesktopSwipe extends StatefulWidget {
+  const _DesktopSwipe({required this.shell, required this.child});
+  final _DesktopState shell;
+  final Widget child;
+
+  /// How far the fingers travel across before a swipe counts.
+  static const distance = 120.0;
+
+  @override
+  State<_DesktopSwipe> createState() => _DesktopSwipeState();
+}
+
+class _DesktopSwipeState extends State<_DesktopSwipe> {
+  Offset _travel = Offset.zero;
+
+  void _update(PointerPanZoomUpdateEvent event) => _travel = event.pan;
+
+  void _end(PointerPanZoomEndEvent _) {
+    final travel = _travel;
+    _travel = Offset.zero;
+    if (travel.dx.abs() < _DesktopSwipe.distance ||
+        travel.dx.abs() < travel.dy.abs() * 2) {
+      return;
+    }
+    final shell = widget.shell;
+    final step = travel.dx < 0 ? 1 : -1;
+    shell.showDesktop(shell.controller.desktop + step);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerPanZoomStart: (_) => _travel = Offset.zero,
+    onPointerPanZoomUpdate: _update,
+    onPointerPanZoomEnd: _end,
+    child: widget.child,
+  );
+}
