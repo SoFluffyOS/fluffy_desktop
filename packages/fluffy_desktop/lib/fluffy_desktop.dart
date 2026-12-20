@@ -44,6 +44,7 @@ export 'l10n/generated/desktop_localizations.dart' show DesktopLocalizations;
 export 'src/l10n.dart'
     show DesktopL10nContext, desktopL10n, desktopLocalizationsDelegates;
 export 'src/labels.dart';
+export 'src/platform_menu.dart';
 export 'src/settings/settings.dart';
 export 'src/files/file_browser.dart';
 export 'src/files/shortcuts.dart';

@@ -152,6 +152,59 @@ abstract final class KeyChords {
     ].join('+');
   }
 
+  /// [chord] as a key a menu can show and answer, such as a Mac's menu
+  /// bar's; null for a key it can't name.
+  static SingleActivator? activator(String chord) {
+    final parts = normalize(chord).split('+');
+    final name = parts.last;
+    final key = _keys[name] ?? _printable(name);
+    if (key == null) return null;
+    return SingleActivator(
+      key,
+      control: parts.contains('ctrl'),
+      alt: parts.contains('alt'),
+      shift: parts.contains('shift'),
+    );
+  }
+
+  static const _keys = <String, LogicalKeyboardKey>{
+    'space': LogicalKeyboardKey.space,
+    'left': LogicalKeyboardKey.arrowLeft,
+    'right': LogicalKeyboardKey.arrowRight,
+    'up': LogicalKeyboardKey.arrowUp,
+    'down': LogicalKeyboardKey.arrowDown,
+    'pageup': LogicalKeyboardKey.pageUp,
+    'pagedown': LogicalKeyboardKey.pageDown,
+    'home': LogicalKeyboardKey.home,
+    'end': LogicalKeyboardKey.end,
+    'enter': LogicalKeyboardKey.enter,
+    'tab': LogicalKeyboardKey.tab,
+    'delete': LogicalKeyboardKey.delete,
+    'backspace': LogicalKeyboardKey.backspace,
+    'escape': LogicalKeyboardKey.escape,
+    'insert': LogicalKeyboardKey.insert,
+    'f1': LogicalKeyboardKey.f1,
+    'f2': LogicalKeyboardKey.f2,
+    'f3': LogicalKeyboardKey.f3,
+    'f4': LogicalKeyboardKey.f4,
+    'f5': LogicalKeyboardKey.f5,
+    'f6': LogicalKeyboardKey.f6,
+    'f7': LogicalKeyboardKey.f7,
+    'f8': LogicalKeyboardKey.f8,
+    'f9': LogicalKeyboardKey.f9,
+    'f10': LogicalKeyboardKey.f10,
+    'f11': LogicalKeyboardKey.f11,
+    'f12': LogicalKeyboardKey.f12,
+  };
+
+  /// A letter, digit or sign: its logical key is its character.
+  static LogicalKeyboardKey? _printable(String name) {
+    if (name.length != 1) return null;
+    final code = name.codeUnitAt(0);
+    if (code < 0x21 || code > 0x7e) return null;
+    return LogicalKeyboardKey(code);
+  }
+
   /// How a person reads [chord], such as `Ctrl + Shift + T`.
   ///
   /// On a Mac, modifiers are the symbols on its keys, run together as its

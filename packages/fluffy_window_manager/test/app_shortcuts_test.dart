@@ -371,4 +371,39 @@ void main() {
       expect(found, same(keys));
     });
   });
+
+  test('a chord becomes a key a menu can show, or null for one it cannot', () {
+    String? keys(SingleActivator? key) => key?.debugDescribeKeys();
+
+    expect(
+      keys(KeyChords.activator('ctrl+shift+d')),
+      keys(
+        const SingleActivator(
+          LogicalKeyboardKey.keyD,
+          control: true,
+          shift: true,
+        ),
+      ),
+    );
+    expect(
+      keys(KeyChords.activator('alt+space')),
+      keys(const SingleActivator(LogicalKeyboardKey.space, alt: true)),
+    );
+    expect(
+      keys(KeyChords.activator('ctrl+alt+shift+up')),
+      keys(
+        const SingleActivator(
+          LogicalKeyboardKey.arrowUp,
+          control: true,
+          alt: true,
+          shift: true,
+        ),
+      ),
+    );
+    expect(
+      keys(KeyChords.activator('ctrl+,')),
+      keys(const SingleActivator(LogicalKeyboardKey.comma, control: true)),
+    );
+    expect(KeyChords.activator('f13'), isNull);
+  });
 }
