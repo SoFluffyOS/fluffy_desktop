@@ -134,6 +134,24 @@ void main() {
     );
   });
 
+  testWidgets('a click in the top-right corner closes a maximized window, '
+      'not a floating one', (t) async {
+    await start(t);
+    controller.open(files);
+    await t.pumpAndSettle();
+    final window = controller.windows.single;
+    // Floating, the corner is the desktop's.
+    await t.tapAt(const Offset(799, 1));
+    await t.pumpAndSettle();
+    expect(controller.windows, hasLength(1));
+
+    controller.maximize(window.id);
+    await t.pumpAndSettle();
+    await t.tapAt(const Offset(799, 1));
+    await t.pumpAndSettle();
+    expect(controller.windows, isEmpty);
+  });
+
   testWidgets('Touch mode gives a computer finger-sized title bars', (t) async {
     prefs.touchMode = true;
     await start(t);

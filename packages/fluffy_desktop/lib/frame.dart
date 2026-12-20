@@ -193,6 +193,27 @@ class _FrameState extends State<_Frame> {
     },
   );
 
+  /// The strips above and beside the close button that click it, in the
+  /// window's own coordinates, when the window fills the desktop's top-right
+  /// corner: maximized or snapped there, never floating, where the corner
+  /// resizes.
+  List<Rect> _cornerClose(Bounds bounds, double caption, bool touch) {
+    final area = controller.workArea;
+    if (caption <= 0 ||
+        window.placement == Placement.floating ||
+        bounds.y > 0 ||
+        bounds.right < area.width - .5) {
+      return const [];
+    }
+    final button = touch ? 40.0 : 28.0;
+    final gap = (caption - button) / 2;
+    if (gap <= 0) return const [];
+    return [
+      Rect.fromLTWH(bounds.width - button - gap, 0, button + gap, gap),
+      Rect.fromLTWH(bounds.width - gap, gap, gap, caption - gap),
+    ];
+  }
+
   Widget _build(BuildContext context, bool frameless) {
     final bounds = window.bounds;
     final palette = context.palette;
@@ -335,6 +356,18 @@ class _FrameState extends State<_Frame> {
                               onStart: () => shell._gestureStarted(this),
                               onFinish: _flushSize,
                             ),
+                    // A window that fills the desktop's top-right corner
+                    // takes a click in the corner itself as its close
+                    // button's, as Windows does: fling the pointer there.
+                    for (final reach in _cornerClose(bounds, caption, touch))
+                      Positioned.fromRect(
+                        rect: reach,
+                        child: GestureDetector(
+                          excludeFromSemantics: true,
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => controller.requestClose(window.id),
+                        ),
+                      ),
                   ],
                 ),
               ),
