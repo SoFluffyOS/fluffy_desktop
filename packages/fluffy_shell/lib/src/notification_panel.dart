@@ -441,7 +441,9 @@ class _EmptyNotifications extends StatelessWidget {
   }
 }
 
-/// Do Not Disturb and battery, when the host supports them.
+/// Do Not Disturb and the battery, when the host has them: one compact row
+/// of tiles, as a Control Center's. Do Not Disturb is a tile to click,
+/// filled while it's on; the battery is its level and state on one line.
 class _QuickTiles extends StatelessWidget {
   const _QuickTiles({required this.provider, required this.battery});
   final NotificationProvider provider;
@@ -452,14 +454,14 @@ class _QuickTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final quiet = provider.doNotDisturb;
-    final source = provider.source;
     final level = battery;
     final tiles = [
       if (quiet != null)
         _Tile(
+          key: const ValueKey('do not disturb'),
           icon: LucideIcons.moon,
           title: shellL10n().doNotDisturb,
-          subtitle: switch ((quiet, source)) {
+          subtitle: switch ((quiet, provider.source)) {
             (true, final String device) => shellL10n().doNotDisturbSilencing(
               device,
             ),
@@ -469,76 +471,117 @@ class _QuickTiles extends StatelessWidget {
             ),
             (false, null) => shellL10n().doNotDisturbOff,
           },
-          trailing: SwitchToggle(
-            value: quiet,
-            onChanged: provider.setDoNotDisturb,
-            size: SwitchToggleSize.compact,
-            semanticLabel: shellL10n().doNotDisturb,
-          ),
+          on: quiet,
+          onPressed: () => provider.setDoNotDisturb(!quiet),
         ),
       if (level != null)
         _Tile(
+          key: const ValueKey('battery'),
           icon: batteryIcon(level),
-          title: shellL10n().battery,
+          title: shellL10n().batteryLevel(level.level),
           subtitle: level.description,
-          trailing: Text(
-            shellL10n().batteryLevel(level.level),
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          semanticLabel: shellL10n().batteryLabel(
+            level.level,
+            level.description,
           ),
         ),
     ];
-    return LayoutBuilder(
-      builder: (context, box) => box.maxWidth < 300 || tiles.length == 1
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: tiles,
-            )
-          : IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [for (final tile in tiles) Expanded(child: tile)],
-              ),
-            ),
+    return Row(
+      spacing: 8,
+      children: [for (final tile in tiles) Expanded(child: tile)],
     );
   }
 }
 
+/// A compact tile: its icon in a circle, a title and a line under it.
+/// With [onPressed] it is a switch, the circle filled while [on].
 class _Tile extends StatelessWidget {
   const _Tile({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.trailing,
+    this.on = false,
+    this.onPressed,
+    this.semanticLabel,
   });
   final IconData icon;
   final String title, subtitle;
-  final Widget trailing;
+  final bool on;
+  final VoidCallback? onPressed;
+  final String? semanticLabel;
+
+  /// The tile's height and the circle's.
+  static const height = 52.0, circle = 32.0;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-      decoration: roundedDecoration(
-        BorderRadius.circular(14),
-        color: colors.well,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [Icon(icon, size: 18), const Spacer(), trailing]),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    final content = Row(
+      spacing: 10,
+      children: [
+        Container(
+          width: circle,
+          height: circle,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on ? colors.primary : colors.well,
           ),
-          Text(
-            subtitle,
-            style: TextStyle(fontSize: 12, color: colors.secondaryText),
+          child: Icon(icon, size: 17, color: on ? FluffyColors.white : null),
+        ),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: colors.secondaryText),
+              ),
+            ],
           ),
-        ],
+        ),
+      ],
+    );
+    final onPressed = this.onPressed;
+    if (onPressed == null) {
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        excludeSemantics: semanticLabel != null,
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.all(10),
+          decoration: roundedDecoration(
+            BorderRadius.circular(14),
+            color: colors.well,
+          ),
+          child: content,
+        ),
+      );
+    }
+    return Semantics(
+      toggled: on,
+      child: DesktopButton(
+        semanticLabel: title,
+        onPressed: onPressed,
+        height: height,
+        radius: 14,
+        background: colors.well,
+        padding: const EdgeInsets.all(10),
+        child: content,
       ),
     );
   }

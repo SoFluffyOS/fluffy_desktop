@@ -181,7 +181,7 @@ void main() {
       lessThan(t.getTopLeft(find.text('Accounts payable')).dy),
     );
 
-    await tap(t, find.byType(SwitchToggle));
+    await tap(t, find.byKey(const ValueKey('do not disturb')));
     expect(inbox.doNotDisturb, isTrue);
     expect(find.text('Silencing Pixel 9'), findsOneWidget);
     expect(findTooltip('Notifications, 2 new'), findsOneWidget);
@@ -238,7 +238,7 @@ void main() {
     await start(t);
     await tap(t, findTooltip('Notifications'));
     expect(find.text('Do Not Disturb'), findsNothing);
-    expect(find.text('Battery'), findsOneWidget);
+    expect(find.byKey(const ValueKey('battery')), findsOneWidget);
     expect(find.text('No notifications'), findsOneWidget);
   });
 
@@ -415,7 +415,7 @@ void main() {
   });
 
   testWidgets('one status button holds the bell, the sound and the battery; '
-      'the battery\'s level shows when low or under the pointer', (t) async {
+      'the battery\'s level shows when low, never on hover', (t) async {
     final sound = MemorySound(playsHere: false);
     addTearDown(sound.dispose);
     inbox.post(message('chat'));
@@ -433,9 +433,11 @@ void main() {
     final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     addTearDown(mouse.removePointer);
+    final width = t.getSize(status).width;
     await mouse.moveTo(t.getCenter(status));
     await t.pump();
-    expect(find.text('82 %'), findsOne);
+    expect(find.text('82 %'), findsNothing, reason: 'nothing jumps');
+    expect(t.getSize(status).width, width);
     await mouse.moveTo(Offset.zero);
     await t.pump();
 

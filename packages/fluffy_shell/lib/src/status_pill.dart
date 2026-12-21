@@ -11,7 +11,8 @@ import 'sound.dart';
 
 /// The dock's status, in one button: the bell with what's new, the sound,
 /// and the battery. It opens the notification panel, which has them all.
-/// The battery's level shows only when it runs low, or under the pointer.
+/// The battery's level shows only when it runs low: the button never
+/// changes size under the pointer.
 class DockStatusPill extends StatefulWidget {
   const DockStatusPill({
     super.key,
@@ -52,8 +53,6 @@ class DockStatusPill extends StatefulWidget {
 }
 
 class _DockStatusPillState extends State<DockStatusPill> {
-  bool _hover = false;
-
   @override
   Widget build(BuildContext context) {
     final listenables = <Listenable>[
@@ -137,7 +136,7 @@ class _DockStatusPillState extends State<DockStatusPill> {
                   size: widget.iconSize,
                   color: low ? colors.error : null,
                 ),
-                if ((low || _hover) && !widget.vertical)
+                if (low && !widget.vertical)
                   Text(
                     shellL10n().batteryLevel(battery.level),
                     key: const ValueKey('status battery level'),
@@ -160,38 +159,31 @@ class _DockStatusPillState extends State<DockStatusPill> {
         };
         // Without notifications, it is the battery alone.
         final name = provider == null ? battery?.description : label;
-        return MouseRegion(
-          onEnter: (_) => setState(() => _hover = true),
-          onExit: (_) => setState(() => _hover = false),
-          child: Semantics(
-            // What's new, then the battery, read as one control.
-            label: [
-              ?(provider == null ? null : label),
-              ?batteryLabel,
-            ].join('. '),
-            button: provider != null,
-            excludeSemantics: true,
-            child: DesktopButton(
-              tooltip: switch ((widget.keys, provider)) {
-                (_, null) => name,
-                (final keys?, _) => shellL10n().withKeys(label, keys),
-                (null, _) => label,
-              },
-              semanticLabel: name,
-              height: widget.vertical ? null : widget.size,
-              width: widget.vertical ? widget.size : null,
-              radius: widget.radius,
-              padding: widget.vertical
-                  ? EdgeInsets.symmetric(vertical: widget.size / 4)
-                  : EdgeInsets.symmetric(horizontal: widget.size / 4),
-              background: widget.open ? colors.selected : null,
-              onPressed: provider == null ? null : widget.onPressed,
-              child: Flex(
-                direction: widget.vertical ? Axis.vertical : Axis.horizontal,
-                mainAxisSize: MainAxisSize.min,
-                spacing: widget.size / 4,
-                children: icons,
-              ),
+        return Semantics(
+          // What's new, then the battery, read as one control.
+          label: [?(provider == null ? null : label), ?batteryLabel].join('. '),
+          button: provider != null,
+          excludeSemantics: true,
+          child: DesktopButton(
+            tooltip: switch ((widget.keys, provider)) {
+              (_, null) => name,
+              (final keys?, _) => shellL10n().withKeys(label, keys),
+              (null, _) => label,
+            },
+            semanticLabel: name,
+            height: widget.vertical ? null : widget.size,
+            width: widget.vertical ? widget.size : null,
+            radius: widget.radius,
+            padding: widget.vertical
+                ? EdgeInsets.symmetric(vertical: widget.size / 4)
+                : EdgeInsets.symmetric(horizontal: widget.size / 4),
+            background: widget.open ? colors.selected : null,
+            onPressed: provider == null ? null : widget.onPressed,
+            child: Flex(
+              direction: widget.vertical ? Axis.vertical : Axis.horizontal,
+              mainAxisSize: MainAxisSize.min,
+              spacing: widget.size / 4,
+              children: icons,
             ),
           ),
         );

@@ -97,7 +97,13 @@ void main() {
     await show(t, language: 'vi');
     expect(find.text('Không có thông báo'), findsOneWidget);
     expect(find.text('82%'), findsOneWidget);
-    await t.tap(find.byType(SwitchToggle));
+    // One compact row: Do Not Disturb, a tile to click, and the battery.
+    final quiet = find.byKey(const ValueKey('do not disturb'));
+    final battery = find.byKey(const ValueKey('battery'));
+    expect(t.getRect(quiet).top, t.getRect(battery).top);
+    expect(t.getSize(quiet).height, 52);
+    expect(t.getSize(battery).height, 52);
+    await t.tap(quiet);
     await t.pumpAndSettle();
     expect(notifications.doNotDisturb, isTrue);
   });
