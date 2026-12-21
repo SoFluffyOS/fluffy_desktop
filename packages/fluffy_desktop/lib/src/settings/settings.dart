@@ -362,7 +362,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         (l) => l.settingsWallpaper,
         (l) => l.settingsWallpaperKeywords,
         extra: [
-          for (final wallpaper in DesktopWallpaper.values) wallpaper.label,
+          for (final wallpaper in prefs.wallpapers) wallpaper.label,
           for (final fit in WallpaperFit.values) fit.label,
         ].join(' '),
         _WallpaperPicker(prefs),

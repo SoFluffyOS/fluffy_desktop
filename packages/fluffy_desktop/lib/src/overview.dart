@@ -195,9 +195,16 @@ class _MiniDesktop extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       child: LayoutBuilder(
         builder: (context, box) {
-          final wallpaper = DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: prefs.wallpaper.preview(prefs.dark),
+          // The wallpaper drawn at the desktop's size, scaled to the card.
+          final wallpaper = ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: math.max(area.width, 1),
+                height: math.max(area.height, 1),
+                child: prefs.wallpaper.draw(context, prefs.dark),
+              ),
             ),
           );
           if (area.width <= 0 || area.height <= 0) return wallpaper;

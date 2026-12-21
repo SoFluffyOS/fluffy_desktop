@@ -159,7 +159,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
     final pictures = WallpaperScope.maybeOf(context);
     final palette = context.palette;
     final picked = pictures != null && prefs.showPicture;
-    final count = DesktopWallpaper.values.length + (pictures == null ? 0 : 1);
+    final count = prefs.wallpapers.length + (pictures == null ? 0 : 1);
     final l10n = context.desktopL10n;
     return SettingsField(
       title: l10n.settingsWallpaper,
@@ -176,7 +176,7 @@ class _WallpaperPickerState extends State<_WallpaperPicker> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final wallpaper in DesktopWallpaper.values)
+                  for (final wallpaper in prefs.wallpapers)
                     _WallpaperButton(
                       width: w,
                       wallpaper: wallpaper,
@@ -476,25 +476,45 @@ class _WallpaperButton extends StatelessWidget {
             children: [
               Container(
                 height: width * .59,
-                decoration: roundedDecoration(
+                // The wallpaper itself, drawn at a screen's size and scaled
+                // down, under its outline.
+                foregroundDecoration: roundedDecoration(
                   BorderRadius.circular(9),
-                  gradient: wallpaper.preview(dark),
                   side: BorderSide(
                     color: selected ? colors.primary : colors.hairline,
                     width: selected ? 2 : 1,
                   ),
                 ),
-                child: selected
-                    ? Center(
-                        child: Icon(
-                          LucideIcons.circleCheck,
-                          size: 20,
-                          color: dark
-                              ? FluffyColors.white
-                              : const Color(0xdd000000),
+                child: ClipRSuperellipse(
+                  borderRadius: BorderRadius.circular(9),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ExcludeSemantics(
+                        child: FittedBox(
+                          fit: BoxFit.cover,
+                          clipBehavior: Clip.hardEdge,
+                          child: SizedBox(
+                            width: 1280,
+                            height: 800,
+                            child: wallpaper.draw(context, dark),
+                          ),
                         ),
-                      )
-                    : null,
+                      ),
+                      if (selected)
+                        const Center(
+                          child: Icon(
+                            LucideIcons.circleCheck,
+                            size: 20,
+                            color: FluffyColors.white,
+                            shadows: [
+                              Shadow(color: Color(0x99000000), blurRadius: 6),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 5),
               Text(

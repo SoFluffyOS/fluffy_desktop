@@ -90,15 +90,18 @@ class DesktopPreferences extends ChangeNotifier {
     bool dark = true,
     DesktopTheme? theme,
     DesktopAccent accent = DesktopAccent.blue,
-    DesktopWallpaper wallpaper = DesktopWallpaper.aurora,
+    List<DesktopWallpaper> wallpapers = DesktopWallpaper.builtIn,
+    DesktopWallpaper? wallpaper,
     String? snapshot,
-  }) : _theme = theme ?? (dark ? DesktopTheme.dark : DesktopTheme.light),
+  }) : assert(wallpapers.isNotEmpty, 'A desktop needs a wallpaper'),
+       wallpapers = List.unmodifiable(wallpapers),
+       _theme = theme ?? (dark ? DesktopTheme.dark : DesktopTheme.light),
        _accent = accent,
-       _wallpaper = wallpaper,
+       _wallpaper = wallpaper ?? wallpapers.first,
        _start = (
          theme: theme ?? (dark ? DesktopTheme.dark : DesktopTheme.light),
          accent: accent,
-         wallpaper: wallpaper,
+         wallpaper: wallpaper ?? wallpapers.first,
        ) {
     // Before restoring, so Files' saved shortcuts have their commands.
     keymap.register(FileShortcuts.all);
@@ -115,8 +118,12 @@ class DesktopPreferences extends ChangeNotifier {
   DesktopPreferences fresh() => DesktopPreferences(
     theme: _start.theme,
     accent: _start.accent,
+    wallpapers: wallpapers,
     wallpaper: _start.wallpaper,
   );
+
+  /// The wallpapers to choose from: the host's, or Fluffy's own.
+  final List<DesktopWallpaper> wallpapers;
 
   final keymap = DesktopKeymap();
   final _unpinned = <AppId>{};
@@ -200,9 +207,11 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The built-in wallpaper. Choosing one shows it in place of a picture.
+  /// The wallpaper the desktop draws, one of [wallpapers]. Choosing one
+  /// shows it in place of a picture.
   DesktopWallpaper get wallpaper => _wallpaper;
   set wallpaper(DesktopWallpaper value) {
+    assert(wallpapers.contains(value), 'Not one of this desktop\'s wallpapers');
     if (value == _wallpaper && !_showPicture) return;
     _wallpaper = value;
     _showPicture = false;
@@ -623,7 +632,7 @@ class DesktopPreferences extends ChangeNotifier {
     // For a host that still reads the older key.
     'dark': dark,
     'accent': accent.name,
-    'wallpaper': wallpaper.name,
+    'wallpaper': wallpaper.id,
     'picture': {'id': picture, 'show': _showPicture, 'fit': pictureFit.name},
     'restore_on_start': restoreOnStart,
     'show_clock': showClock,
@@ -749,10 +758,9 @@ class DesktopPreferences extends ChangeNotifier {
               .where((v) => v.name == json['accent'])
               .firstOrNull ??
           _accent;
+      // One the host no longer offers leaves its default.
       _wallpaper =
-          DesktopWallpaper.values
-              .where((v) => v.name == json['wallpaper'])
-              .firstOrNull ??
+          wallpapers.where((v) => v.id == json['wallpaper']).firstOrNull ??
           _wallpaper;
       if (json['unpinned'] case List items) {
         _unpinned.addAll(

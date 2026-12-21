@@ -16,6 +16,31 @@ class Catalog implements ApplicationProvider {
 }
 
 void main() {
+  test('a host\'s own wallpapers replace Fluffy\'s, and a saved choice the '
+      'host no longer offers leaves its default', () {
+    final prefs = DesktopPreferences(
+      wallpapers: [DesktopWallpaper.dusk, ownWallpaper],
+      wallpaper: ownWallpaper,
+    );
+    addTearDown(prefs.dispose);
+    expect(prefs.wallpapers, [DesktopWallpaper.dusk, ownWallpaper]);
+    prefs.wallpaper = DesktopWallpaper.dusk;
+    final kept = DesktopPreferences(
+      wallpapers: [DesktopWallpaper.dusk, ownWallpaper],
+      wallpaper: ownWallpaper,
+      snapshot: prefs.encode(),
+    );
+    addTearDown(kept.dispose);
+    expect(kept.wallpaper, DesktopWallpaper.dusk);
+    final gone = DesktopPreferences(
+      wallpapers: [ownWallpaper],
+      snapshot: prefs.encode(),
+    );
+    addTearDown(gone.dispose);
+    expect(gone.wallpaper, ownWallpaper);
+    expect(prefs.fresh().wallpapers, prefs.wallpapers);
+  });
+
   group('preferences', () {
     test('keep the picture, whether it shows and how it fits', () {
       final prefs = DesktopPreferences()
@@ -72,7 +97,9 @@ void main() {
 
     setUp(() {
       controller = DesktopController(Catalog());
-      prefs = DesktopPreferences();
+      prefs = DesktopPreferences(
+        wallpapers: [ownWallpaper, ...DesktopWallpaper.builtIn],
+      );
       store = MemoryWallpaperStore();
     });
     tearDown(() {
@@ -108,7 +135,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(PictureWallpaper),
-          matching: find.byType(Aurora),
+          matching: find.byKey(ownWallpaperKey),
         ),
         findsNothing,
       );
@@ -117,14 +144,14 @@ void main() {
     testWidgets('keeps its own wallpaper when the picture is gone', (t) async {
       prefs.usePicture('1');
       await mount(t, pictures: store);
-      expect(find.byType(Aurora), findsOneWidget);
+      expect(find.byKey(ownWallpaperKey), findsOneWidget);
     });
 
     testWidgets('without a store, a saved picture shows nothing', (t) async {
       prefs.usePicture('1');
       await mount(t);
       expect(find.byType(PictureWallpaper), findsNothing);
-      expect(find.byType(Aurora), findsOneWidget);
+      expect(find.byKey(ownWallpaperKey), findsOneWidget);
     });
 
     testWidgets('Settings takes a picture from the host', (t) async {
@@ -228,3 +255,17 @@ void main() {
     });
   });
 }
+
+const ownWallpaperKey = ValueKey('own wallpaper');
+
+/// A wallpaper of the host's own, to find where the desktop draws it.
+const ownWallpaper = DesktopWallpaper(
+  id: 'own',
+  label: _ownLabel,
+  draw: _ownDraw,
+  backdrop: _ownBackdrop,
+);
+String _ownLabel() => 'Own';
+Widget _ownDraw(BuildContext context, bool dark) =>
+    const SizedBox.expand(key: ownWallpaperKey);
+Color _ownBackdrop(bool dark) => const Color(0xff000000);

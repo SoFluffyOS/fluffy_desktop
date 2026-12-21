@@ -9,23 +9,19 @@ class _Workspace extends StatelessWidget {
   final _DesktopState shell;
 
   Widget _wallpaper(BuildContext context, DesktopPreferences prefs) {
-    final aurora = Aurora(
-      wallpaper: prefs.wallpaper,
-      interactive: !prefs.reduceMotion,
+    final wallpaper = prefs.wallpaper;
+    final drawn = ExcludeSemantics(
+      child: RepaintBoundary(child: wallpaper.draw(context, prefs.dark)),
     );
     final store = shell.widget.wallpaperStore;
     final picture = prefs.picture;
-    if (store == null || picture == null || !prefs.showPicture) return aurora;
+    if (store == null || picture == null || !prefs.showPicture) return drawn;
     return PictureWallpaper(
       store: store,
       picture: picture,
       fit: prefs.pictureFit.boxFit,
-      fallback: aurora,
-      backdrop: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: prefs.wallpaper.preview(prefs.dark),
-        ),
-      ),
+      fallback: drawn,
+      backdrop: ColoredBox(color: wallpaper.backdrop(prefs.dark)),
     );
   }
 
