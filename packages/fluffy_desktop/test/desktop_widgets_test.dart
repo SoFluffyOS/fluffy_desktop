@@ -67,21 +67,27 @@ void main() {
   Finder card(DesktopWidgetKind kind) =>
       find.byKey(ValueKey('widget ${kind.name}'));
 
-  test('widgets, each in its corner, round-trip, and an older media '
+  test('widgets and where they were put round-trip, and an older media '
       'widget comes along', () {
     expect(prefs.desktopWidgets, isEmpty, reason: 'added, not given');
     prefs
       ..addWidget(DesktopWidgetKind.clock)
-      ..addWidget(DesktopWidgetKind.media, corner: DesktopCorner.bottomLeft)
+      ..addWidget(DesktopWidgetKind.media)
       ..addWidget(DesktopWidgetKind.clock);
     expect(prefs.desktopWidgets, hasLength(2), reason: 'one of each');
-    prefs.moveWidget(DesktopWidgetKind.clock, DesktopCorner.bottomLeft);
+    prefs.placeWidget(
+      DesktopWidgetKind.clock,
+      const Rect.fromLTWH(40, 300, 420, 180),
+    );
 
     final restored = DesktopPreferences(snapshot: prefs.encode());
     addTearDown(restored.dispose);
     expect(restored.desktopWidgets, [
-      (kind: DesktopWidgetKind.media, corner: DesktopCorner.bottomLeft),
-      (kind: DesktopWidgetKind.clock, corner: DesktopCorner.bottomLeft),
+      (
+        kind: DesktopWidgetKind.clock,
+        frame: const Rect.fromLTWH(40, 300, 420, 180),
+      ),
+      (kind: DesktopWidgetKind.media, frame: null),
     ]);
 
     final older = DesktopPreferences(
@@ -90,12 +96,8 @@ void main() {
     );
     addTearDown(older.dispose);
     expect(older.desktopWidgets, [
-      (kind: DesktopWidgetKind.media, corner: DesktopCorner.topLeft),
+      (kind: DesktopWidgetKind.media, frame: null),
     ]);
-    expect(
-      DesktopCorner.nearest(const Alignment(-.2, .7)),
-      DesktopCorner.bottomLeft,
-    );
   });
 
   testWidgets('Widgets in the wallpaper\'s menu lists every kind, and adds '
@@ -113,10 +115,11 @@ void main() {
     final media = t.getRect(card(DesktopWidgetKind.media));
     final clock = t.getRect(card(DesktopWidgetKind.clock));
     final calendar = t.getRect(card(DesktopWidgetKind.calendar));
-    expect(media.width, 340);
+    expect(media.size, const Size(340, 96));
     expect(media.top, 16, reason: 'its margin from the top');
     expect(1200 - media.right, 16, reason: 'and from the right');
     expect(clock.top - media.bottom, 12, reason: 'the gap between them');
+    expect(1200 - clock.right, 16);
     expect(calendar.top, greaterThan(clock.bottom));
     expect(
       find.descendant(
@@ -163,23 +166,79 @@ void main() {
     expect(find.descendant(of: widget, matching: find.text('$last')), findsOne);
   });
 
-  testWidgets('dragged, a widget goes to the nearest corner; right-click '
-      'removes it', (t) async {
+  testWidgets('dragged, a widget goes where it is dropped; dragged by its '
+      'corner, it resizes, its content with it; right-click removes it', (
+    t,
+  ) async {
     prefs.addWidget(DesktopWidgetKind.clock);
     await start(t);
-    final from = t.getRect(card(DesktopWidgetKind.clock));
-    await t.drag(card(DesktopWidgetKind.clock), const Offset(-900, 600));
+    final widget = card(DesktopWidgetKind.clock);
+    final from = t.getRect(widget);
+    await t.drag(widget, const Offset(-500, 300));
     await t.pumpAndSettle();
-    expect(prefs.desktopWidgets.single.corner, DesktopCorner.bottomLeft);
-    final to = t.getRect(card(DesktopWidgetKind.clock));
-    expect(to.left, 16);
-    expect(to.height, from.height);
+    final moved = t.getRect(widget);
+    expect(moved.topLeft, from.topLeft + const Offset(-500, 300));
+    expect(prefs.desktopWidgets.single.frame, isNotNull, reason: 'kept');
 
-    await t.tapAt(to.center, buttons: kSecondaryButton);
+    final text = find.descendant(of: widget, matching: find.byType(Text));
+    final small = t.getRect(text.first);
+    await t.drag(
+      find.byKey(const ValueKey('resize clock')),
+      const Offset(260, 120),
+    );
+    await t.pumpAndSettle();
+    final resized = t.getRect(widget);
+    expect(resized.topLeft, moved.topLeft, reason: 'its corner moves only');
+    expect(resized.width, closeTo(moved.width + 260, .01));
+    expect(resized.height, closeTo(moved.height + 120, .01));
+    expect(t.getRect(text.first).width, greaterThan(small.width * 1.5));
+
+    await t.drag(widget, const Offset(5000, 5000));
+    await t.pumpAndSettle();
+    expect(t.getRect(widget).bottomRight.dx, lessThanOrEqualTo(1200));
+
+    await t.tapAt(t.getRect(widget).center, buttons: kSecondaryButton);
     await t.pumpAndSettle();
     await t.tap(find.text('Remove widget'));
     await t.pumpAndSettle();
     expect(prefs.desktopWidgets, isEmpty);
-    expect(card(DesktopWidgetKind.clock), findsNothing);
+    expect(widget, findsNothing);
   });
+
+  testWidgets('the wallpaper\'s icons keep clear of a widget', (t) async {
+    prefs
+      ..addDesktopIcon(const AppId('notes'))
+      ..addWidget(DesktopWidgetKind.clock);
+    controller.dispose();
+    controller = DesktopController(_OneApp());
+    await start(t);
+    final icon = find.bySemanticsLabel('Notes');
+    expect(icon, findsOne);
+    expect(
+      t.getRect(icon).overlaps(t.getRect(card(DesktopWidgetKind.clock))),
+      isFalse,
+    );
+
+    prefs.placeWidget(
+      DesktopWidgetKind.clock,
+      const Rect.fromLTWH(0, 0, 300, 200),
+    );
+    await t.pumpAndSettle();
+    final clear = t.getRect(icon);
+    expect(
+      clear.overlaps(t.getRect(card(DesktopWidgetKind.clock))),
+      isFalse,
+      reason: 'it moved out from under the widget',
+    );
+  });
+}
+
+class _OneApp implements ApplicationProvider {
+  @override
+  Iterable<Application> applications = const [
+    Application(AppId('notes'), 'Notes'),
+  ];
+  @override
+  Future<WindowSurface> launch(AppId app, WindowId window) async =>
+      WindowSurface(Text('Content ${window.value}'));
 }

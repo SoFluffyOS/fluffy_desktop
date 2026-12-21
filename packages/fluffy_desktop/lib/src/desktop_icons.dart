@@ -41,8 +41,25 @@ class _DesktopIcons extends StatelessWidget {
             1,
             ((box.maxWidth - margin * 2) / cell.width).floor(),
           );
-          // An icon whose cell is off this screen takes the next free one.
-          final taken = <(int, int)>{};
+          // Cells a widget covers are kept clear: an icon whose cell is
+          // there, or off this screen, takes the next free one.
+          final widgets = [
+            for (final widget in _DesktopWidgets.frames(shell, box.biggest))
+              widget.frame.inflate(_DesktopWidgets.gap / 2),
+          ];
+          final taken = <(int, int)>{
+            for (var column = 0; column < columns; column++)
+              for (var row = 0; row < rows; row++)
+                if (widgets.any(
+                  Rect.fromLTWH(
+                    margin + column * cell.width,
+                    margin + row * cell.height,
+                    cell.width,
+                    cell.height,
+                  ).overlaps,
+                ))
+                  (column, row),
+          };
           final placed = <({DesktopIcon icon, Application app, int at})>[];
           final late = <({DesktopIcon icon, Application app})>[];
           for (final entry in icons) {

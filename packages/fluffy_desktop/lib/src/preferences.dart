@@ -7,7 +7,7 @@ import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show Alignment, BoxFit, Size;
+import 'package:flutter/painting.dart' show BoxFit, Rect, Size;
 
 import 'files/shortcuts.dart';
 import 'l10n.dart';
@@ -129,7 +129,7 @@ class DesktopPreferences extends ChangeNotifier {
   bool _showDesktopIcons = true;
   DesktopIconSize _desktopIconSize = DesktopIconSize.medium;
 
-  /// The widgets on the wallpaper, each in its corner, in the order added.
+  /// The widgets on the wallpaper, in the order added.
   final _widgets = <DesktopWidget>[];
   DesktopTheme _theme;
   bool _systemDark = true;
@@ -517,21 +517,19 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The widgets on the wallpaper, each in its corner, in the order they
-  /// were added: a corner stacks its widgets in that order.
+  /// The widgets on the wallpaper, in the order they were added. One the
+  /// person hasn't moved has no frame: it waits at the top right, under
+  /// the others.
   List<DesktopWidget> get desktopWidgets => List.unmodifiable(_widgets);
 
   /// Whether [kind] is on the wallpaper.
   bool hasWidget(DesktopWidgetKind kind) =>
       _widgets.any((widget) => widget.kind == kind);
 
-  /// Puts [kind] on the wallpaper, in [corner]; one of each kind.
-  void addWidget(
-    DesktopWidgetKind kind, {
-    DesktopCorner corner = DesktopCorner.topRight,
-  }) {
+  /// Puts [kind] on the wallpaper; one of each kind.
+  void addWidget(DesktopWidgetKind kind) {
     if (hasWidget(kind)) return;
-    _widgets.add((kind: kind, corner: corner));
+    _widgets.add((kind: kind, frame: null));
     notifyListeners();
   }
 
@@ -541,13 +539,12 @@ class DesktopPreferences extends ChangeNotifier {
     if (_widgets.length != before) notifyListeners();
   }
 
-  /// Moves [kind] to [corner], last in the stack there.
-  void moveWidget(DesktopWidgetKind kind, DesktopCorner corner) {
+  /// Puts [kind] at [frame], in the wallpaper's points from its top left,
+  /// where the person moved or resized it.
+  void placeWidget(DesktopWidgetKind kind, Rect frame) {
     final index = _widgets.indexWhere((widget) => widget.kind == kind);
-    if (index < 0) return;
-    _widgets
-      ..removeAt(index)
-      ..add((kind: kind, corner: corner));
+    if (index < 0 || _widgets[index].frame == frame) return;
+    _widgets[index] = (kind: kind, frame: frame);
     notifyListeners();
   }
 
@@ -601,7 +598,11 @@ class DesktopPreferences extends ChangeNotifier {
     'desktop_icon_size': desktopIconSize.name,
     'widgets': [
       for (final widget in _widgets)
-        {'kind': widget.kind.name, 'corner': widget.corner.name},
+        {
+          'kind': widget.kind.name,
+          if (widget.frame case final frame?)
+            'frame': [frame.left, frame.top, frame.width, frame.height],
+        },
     ],
     'keymap': keymap.toJson(),
   });
@@ -721,21 +722,29 @@ class DesktopPreferences extends ChangeNotifier {
           .where((kind) => kind.name == entry['kind'])
           .firstOrNull;
       if (kind == null || hasWidget(kind)) continue;
-      _widgets.add((kind: kind, corner: _cornerOf(entry['corner'])));
+      _widgets.add((kind: kind, frame: _frameOf(entry['frame'])));
     }
   }
 
+  /// Before there were widgets, only the media controls, in a corner: it
+  /// waits at the top right.
   void _restoreMediaWidget(Map media) {
     if (media['show'] != true) return;
-    _widgets.add((
-      kind: DesktopWidgetKind.media,
-      corner: _cornerOf(media['corner']),
-    ));
+    _widgets.add((kind: DesktopWidgetKind.media, frame: null));
   }
 
-  static DesktopCorner _cornerOf(Object? name) =>
-      DesktopCorner.values.where((corner) => corner.name == name).firstOrNull ??
-      DesktopCorner.topRight;
+  static Rect? _frameOf(Object? frame) {
+    if (frame case [num left, num top, num width, num height]
+        when width > 0 && height > 0 && width < 1e5 && height < 1e5) {
+      return Rect.fromLTWH(
+        left.toDouble(),
+        top.toDouble(),
+        width.toDouble(),
+        height.toDouble(),
+      );
+    }
+    return null;
+  }
 
   void _restorePicture(Map picture) {
     _picture = switch (picture['id']) {
@@ -822,8 +831,9 @@ enum DesktopIconSize {
   }
 }
 
-/// A widget on the wallpaper, and the corner it sits in.
-typedef DesktopWidget = ({DesktopWidgetKind kind, DesktopCorner corner});
+/// A widget on the wallpaper, and where it is: null until the person
+/// moves or resizes it.
+typedef DesktopWidget = ({DesktopWidgetKind kind, Rect? frame});
 
 /// What a widget on the wallpaper shows.
 enum DesktopWidgetKind {
@@ -838,23 +848,4 @@ enum DesktopWidgetKind {
 
   /// The device's battery.
   battery,
-}
-
-/// A corner of the wallpaper, for what sits in one.
-enum DesktopCorner {
-  topLeft(Alignment.topLeft),
-  topRight(Alignment.topRight),
-  bottomLeft(Alignment.bottomLeft),
-  bottomRight(Alignment.bottomRight);
-
-  const DesktopCorner(this.alignment);
-  final Alignment alignment;
-
-  /// The corner nearest to [at], an alignment inside the wallpaper.
-  static DesktopCorner nearest(Alignment at) => switch ((at.x < 0, at.y < 0)) {
-    (true, true) => topLeft,
-    (false, true) => topRight,
-    (true, false) => bottomLeft,
-    (false, false) => bottomRight,
-  };
 }
