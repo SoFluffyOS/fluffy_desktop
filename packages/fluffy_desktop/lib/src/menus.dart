@@ -462,35 +462,39 @@ Widget _launcherPanel(BuildContext context, _DesktopState shell) {
 
   return LauncherPanel(
     glass: shell.preferences.translucent,
-    child:
-        shell.widget.launcherBuilder?.call(context, shell.launch) ??
-        AppLauncher<WindowId>(
-          apps: shell.controller.provider.applications.toList(),
-          windows: [
-            for (final window in shell.controller.windows.reversed)
-              LauncherWindow(
-                id: window.id,
-                app: window.app,
-                label: shellL10n().windowNumbered(
-                  window.app.title,
-                  window.number,
+    // The host's row may change while the launcher shows.
+    child: ListenableBuilder(
+      listenable: Listenable.merge([?shell.widget.launcherSectionChanges]),
+      builder: (context, _) =>
+          shell.widget.launcherBuilder?.call(context, shell.launch) ??
+          AppLauncher<WindowId>(
+            apps: shell.controller.provider.applications.toList(),
+            windows: [
+              for (final window in shell.controller.windows.reversed)
+                LauncherWindow(
+                  id: window.id,
+                  app: window.app,
+                  label: shellL10n().windowNumbered(
+                    window.app.title,
+                    window.number,
+                  ),
                 ),
-              ),
-          ],
-          recent: shell.controller.recentApps.toList(),
-          section: shell.widget.launcherSection?.call(),
-          appIcon: shell.icon,
-          onLaunch: launch,
-          onSelectWindow: shell.selectWindow,
-          isPinned: (app) =>
-              app.docked &&
-              shell.preferences.isPinned(
-                app.id,
-                byDefault: app.pinnedByDefault,
-              ),
-          onAppMenu: (context, app, point) =>
-              _appMenu(context, shell, app, point),
-          shortcut: binding == null ? null : DesktopKeymap.describe(binding),
-        ),
+            ],
+            recent: shell.controller.recentApps.toList(),
+            section: shell.widget.launcherSection?.call(),
+            appIcon: shell.icon,
+            onLaunch: launch,
+            onSelectWindow: shell.selectWindow,
+            isPinned: (app) =>
+                app.docked &&
+                shell.preferences.isPinned(
+                  app.id,
+                  byDefault: app.pinnedByDefault,
+                ),
+            onAppMenu: (context, app, point) =>
+                _appMenu(context, shell, app, point),
+            shortcut: binding == null ? null : DesktopKeymap.describe(binding),
+          ),
+    ),
   );
 }

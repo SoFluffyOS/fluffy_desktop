@@ -80,6 +80,14 @@ Widget _dock(
     notificationsOpen: shell._notifications,
     system: shell.widget.system,
     sound: shell.widget.sound,
+    onSettings: switch (shell.widget.settingsId) {
+      final settings? => () => shell.launch(settings),
+      null => null,
+    },
+    settingsOpen: shell.controller.windows.any(
+      (window) => window.app.id == shell.widget.settingsId,
+    ),
+    settingsKeys: _keys(shell, DesktopCommand.settings),
     showClock: shell.widget.showClock && prefs.showClock,
     tray: shell.widget.systemTrayBuilder,
     status: available && shell.controller.desktops > 1

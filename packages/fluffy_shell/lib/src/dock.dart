@@ -150,6 +150,9 @@ class Dock<T> extends StatefulWidget {
     this.notificationsOpen = false,
     this.system,
     this.sound,
+    this.onSettings,
+    this.settingsOpen = false,
+    this.settingsKeys,
     this.showClock = true,
     this.tray,
     this.status,
@@ -216,6 +219,12 @@ class Dock<T> extends StatefulWidget {
 
   /// The device's sound, shown in the status button.
   final SoundOutput? sound;
+
+  /// Opens the desktop's Settings. Its gear is in the notification panel;
+  /// the dock shows one only where there is no panel to hold it.
+  final VoidCallback? onSettings;
+  final bool settingsOpen;
+  final String? settingsKeys;
   final bool showClock;
 
   /// The host's own controls beside the clock, placed in a [DockTray].
@@ -512,6 +521,17 @@ class _Panel<T> extends StatelessWidget {
           iconSize: button.iconSize,
           radius: button.radius,
           vertical: vertical,
+        ),
+      if ((notifications, dock.onSettings) case (null, final onSettings?))
+        DesktopIconButton(
+          label: shellL10n().panelSettings,
+          tooltip: _withKeys(shellL10n().panelSettings, dock.settingsKeys),
+          icon: LucideIcons.settings,
+          size: button.size,
+          iconSize: button.iconSize,
+          radius: button.radius,
+          background: dock.settingsOpen ? colors.selected : null,
+          onPressed: onSettings,
         ),
     ];
     // The icon lane scrolls on its own. The launcher and tray never scroll

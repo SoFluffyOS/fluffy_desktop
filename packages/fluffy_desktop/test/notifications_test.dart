@@ -447,6 +447,23 @@ void main() {
     expect(find.text('Clear all'), findsOne, reason: 'it opens the panel');
   });
 
+  testWidgets('without a panel, the dock holds Settings\' gear itself', (
+    t,
+  ) async {
+    await start(t, withInbox: false, settingsId: chat);
+    final gear = find.bySemanticsLabel('Settings');
+    expect(gear, findsOne);
+    await tap(t, gear);
+    expect(controller.active?.app.id, chat);
+
+    await start(t, settingsId: chat);
+    expect(
+      find.bySemanticsLabel('Settings'),
+      findsNothing,
+      reason: 'the panel has it',
+    );
+  });
+
   testWidgets('the panel\'s gear opens the desktop\'s Settings', (t) async {
     await start(t, settingsId: chat);
     await tap(t, findTooltip('Notifications'));
