@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -187,6 +189,43 @@ void main() {
     expect(
       t.getRect(islands.last).left - t.getRect(islands.first).right,
       DesktopLook.defaultSpacing,
+    );
+  });
+
+  testWidgets('in settings, what sits in an island\'s corner nests in it: '
+      'the selected page, the search and each group', (t) async {
+    t.view.physicalSize = const Size(1200, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    controller.open(settings);
+    await start(t);
+    final island = DesktopLook.of(t.element(find.byType(DesktopSettings)))
+        .islandRadius;
+    double nested(double gap) => math.max(6, island - gap);
+    final islands = find.descendant(
+      of: find.byType(DesktopSettings),
+      matching: find.byType(DesktopIsland),
+    );
+    final rail = t.getRect(islands.first);
+
+    // The selected page: the same gap at its top and sides, its corners
+    // the rail's less that gap.
+    final page = find
+        .ancestor(
+          of: find.text('Appearance').first,
+          matching: find.byType(DesktopButton),
+        )
+        .first;
+    final at = t.getRect(page);
+    expect(at.left - rail.left, at.top - rail.top, reason: 'even gaps');
+    expect(t.widget<DesktopButton>(page).radius, nested(at.left - rail.left));
+
+    // The search and the groups, inset in the content island.
+    final content = t.getRect(islands.last);
+    final search = t.getRect(find.byType(DesktopSearch));
+    expect(
+      t.widget<DesktopSearch>(find.byType(DesktopSearch)).radius,
+      nested(search.left - content.left),
     );
   });
 

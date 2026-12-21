@@ -18,16 +18,37 @@ typedef _Placed = ({
 /// top right.
 class _HomeGrid {
   _HomeGrid(_DesktopState shell, Size room, {_Placed? first})
-    : cell = shell.preferences.desktopIconSize.cell,
-      columns = math.max(
+    : this._sized(shell, room, shell.preferences.desktopIconSize.cell, first);
+
+  _HomeGrid._sized(_DesktopState shell, Size room, Size natural, _Placed? first)
+    : columns = math.max(
         1,
-        ((room.width - _DesktopIcons.margin * 2) /
-                shell.preferences.desktopIconSize.cell.width)
-            .floor(),
+        ((room.width - _DesktopIcons.margin * 2) / natural.width).floor(),
       ),
       rows = _DesktopIcons.rowsIn(
         room.height,
         shell.preferences.desktopIconSize,
+      ),
+      // As many whole cells as fit, stretched a little to reach both
+      // edges: nothing is left over on the right or at the bottom.
+      cell = Size(
+        math.max(
+          natural.width,
+          (room.width - _DesktopIcons.margin * 2) /
+              math.max(
+                1,
+                ((room.width - _DesktopIcons.margin * 2) / natural.width)
+                    .floor(),
+              ),
+        ),
+        math.max(
+          natural.height,
+          (room.height - _DesktopIcons.margin * 2) /
+              _DesktopIcons.rowsIn(
+                room.height,
+                shell.preferences.desktopIconSize,
+              ),
+        ),
       ) {
     final kinds = _DesktopWidgets.available(shell);
     if (first != null && kinds.contains(first.kind)) {
@@ -193,6 +214,7 @@ class _DesktopWidgetsState extends State<_DesktopWidgets> {
         final grid = _HomeGrid(widget.shell, room, first: drag);
         final still = widget.shell.preferences.reduceMotion;
         return Stack(
+          key: const ValueKey('home grid'),
           children: [
             if ((drag, _moving) case (final drag?, final moving?)
                 when drag.kind == moving)

@@ -34,21 +34,19 @@ class _DesktopIcons extends StatelessWidget {
         return const SizedBox.shrink();
       }
       final size = prefs.desktopIconSize;
-      final cell = size.cell;
       return LayoutBuilder(
         builder: (context, box) {
-          final rows = rowsIn(box.maxHeight, size);
-          final columns = math.max(
-            1,
-            ((box.maxWidth - margin * 2) / cell.width).floor(),
-          );
-          // Cells a widget takes are kept clear: an icon whose cell is
-          // there, or off this screen, takes the next free one.
+          // The grid shared with the widgets, its cells stretched to reach
+          // both edges. Cells a widget takes are kept clear: an icon whose
+          // cell is there, or off this screen, takes the next free one.
           final grid = _HomeGrid(
             shell,
             box.biggest,
             first: shell._widgetDrag.value,
           );
+          final cell = grid.cell;
+          final rows = grid.rows;
+          final columns = grid.columns;
           final taken = <(int, int)>{
             for (var column = 0; column < columns; column++)
               for (var row = 0; row < rows; row++)
@@ -105,10 +103,17 @@ class _DesktopIcons extends StatelessWidget {
                         ? Duration.zero
                         : _DesktopWidgets.making,
                     curve: Curves.easeOutCubic,
-                    left: margin + (entry.at ~/ rows) * cell.width,
-                    top: margin + (entry.at % rows) * cell.height,
-                    width: cell.width,
-                    height: cell.height,
+                    // Its own size, in the middle of its stretched cell.
+                    left:
+                        margin +
+                        (entry.at ~/ rows) * cell.width +
+                        (cell.width - size.cell.width) / 2,
+                    top:
+                        margin +
+                        (entry.at % rows) * cell.height +
+                        (cell.height - size.cell.height) / 2,
+                    width: size.cell.width,
+                    height: size.cell.height,
                     child: _DesktopIcon(
                       shell: shell,
                       app: entry.app,

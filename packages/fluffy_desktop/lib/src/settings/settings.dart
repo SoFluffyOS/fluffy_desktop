@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
@@ -745,6 +746,15 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     }
   }
 
+  /// Whether Settings sits on islands of its own: only where its window
+  /// gives it the whole body.
+  bool get _onIslands =>
+      DesktopLook.of(context).islands &&
+      (WindowSurface.maybeOf(context)?.islands ?? true);
+
+  /// The gap round the sidebar's pages, the same on every side.
+  static const _railGap = 10.0;
+
   Widget _navigation(bool rail, {bool plain = false}) {
     final colors = context.palette;
     final links = [
@@ -760,6 +770,11 @@ class _DesktopSettingsState extends State<DesktopSettings> {
                 ? colors.selected
                 : null,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            // On islands, nested in the sidebar's corners, the same gap on
+            // every side.
+            radius: _onIslands
+                ? math.max(6.0, DesktopLook.of(context).islandRadius - _railGap)
+                : 10,
             child: Row(
               spacing: 8,
               children: [
@@ -795,7 +810,9 @@ class _DesktopSettingsState extends State<DesktopSettings> {
               ),
         child: SingleChildScrollView(
           primary: false,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+          padding: _onIslands
+              ? const EdgeInsets.all(_railGap)
+              : const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 5,
@@ -891,6 +908,11 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     final short = box.maxHeight < (largeText ? 310 : 222);
     final inset = box.maxWidth < 340 ? 10.0 : 16.0;
     final colors = context.palette;
+    // On islands, what sits [inset] in from the content island's corners
+    // takes its radius less that gap, so the corners nest.
+    final nested = _onIslands
+        ? math.max(6.0, DesktopLook.of(context).islandRadius - inset)
+        : null;
     final terms = _query
         .split(RegExp(r'[\s+]+'))
         .where((v) => v.isNotEmpty)
@@ -915,6 +937,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
           controller: _search,
           focusNode: _focus,
           hint: context.desktopL10n.settingsSearch,
+          radius: nested,
         ),
         if (!rail && _query.isEmpty) _navigation(false),
       ],
@@ -951,6 +974,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
               ),
             const SizedBox(height: 8),
             _SettingsGroup(
+              radius: nested ?? 13,
               children: [
                 for (final item in items.where((e) => e.page == page))
                   _Marked(setting: item),
@@ -990,8 +1014,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     );
     final look = DesktopLook.of(context);
     // Islands of its own only where its window gives it the whole body.
-    final apart =
-        look.islands && (WindowSurface.maybeOf(context)?.islands ?? true);
+    final apart = _onIslands;
     if (!apart) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1148,7 +1171,8 @@ class _ResetPage extends StatelessWidget {
 }
 
 class _SettingsGroup extends StatelessWidget {
-  const _SettingsGroup({required this.children});
+  const _SettingsGroup({required this.radius, required this.children});
+  final double radius;
   final List<Widget> children;
 
   @override
@@ -1157,7 +1181,7 @@ class _SettingsGroup extends StatelessWidget {
     final islands = DesktopLook.of(context).islands;
     return Container(
       decoration: roundedDecoration(
-        BorderRadius.circular(13),
+        BorderRadius.circular(radius),
         color: colors.sidebar,
         side: islands ? BorderSide.none : BorderSide(color: colors.hairline),
       ),

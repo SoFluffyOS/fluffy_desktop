@@ -23,7 +23,8 @@ void main() {
   late MemoryMedia media;
   late MemorySystemStatus system;
   late List<MediaCommand> commands;
-  final cell = DesktopIconSize.medium.cell;
+  // The grid's cell: as many whole ones as fit, stretched to the edges.
+  late Size cell;
   DesktopMedia song({Uint8List? artwork}) => DesktopMedia(
     app: const AppId('music'),
     appName: 'Music',
@@ -75,6 +76,11 @@ void main() {
       ),
     );
     await settleDock(t);
+    final room = t.getSize(find.byKey(const ValueKey('home grid')));
+    final natural = DesktopIconSize.medium.cell;
+    final columns = ((room.width - 24) / natural.width).floor();
+    final rows = ((room.height - 24) / natural.height).floor();
+    cell = Size((room.width - 24) / columns, (room.height - 24) / rows);
   }
 
   Finder card(DesktopWidgetKind kind) =>
@@ -143,8 +149,9 @@ void main() {
       }
     }
     final media = t.getRect(card(DesktopWidgetKind.media));
-    expect(media.width, cell.width * 4 - 8, reason: 'four cells, inset');
-    expect(media.height, cell.height - 8);
+    expect(media.width, closeTo(cell.width * 4 - 8, .01), reason: 'four cells');
+    expect(media.height, closeTo(cell.height - 8, .01));
+    expect(1200 - media.right, closeTo(12 + 4, .01), reason: 'to the edge');
     expect(
       inside(DesktopWidgetKind.media, find.text('Nothing playing')),
       findsOne,
