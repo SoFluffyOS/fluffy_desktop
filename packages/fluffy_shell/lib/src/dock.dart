@@ -610,6 +610,11 @@ class _Panel<T> extends StatelessWidget {
           },
           onPressed: dock.onHide,
         ),
+      // The status button and the tray's are smaller than the apps: the
+      // difference at the end keeps their gap to the dock's edge the same
+      // as to its top and bottom, so their hover nests in its corner.
+      if (status.isNotEmpty || traySlot != null || canHide)
+        SizedBox.square(dimension: (chip - button.size) / 2),
     ];
     final most = math.max(length, minimum);
     final least = math.min(fill * space, most);

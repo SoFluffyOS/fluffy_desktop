@@ -170,9 +170,10 @@ void main() {
 
     expect(find.text('Notifications'), findsOneWidget);
     expect(find.text('Clear all'), findsOneWidget);
-    expect(find.text('Do Not Disturb'), findsOneWidget);
-    expect(find.text('Off on Pixel 9'), findsOneWidget);
-    expect(find.text('Charging over USB'), findsOneWidget);
+    // Squares, their words in their tooltips.
+    expect(findTooltip('Do Not Disturb · Off on Pixel 9'), findsOneWidget);
+    expect(findTooltip('Charging over USB'), findsOneWidget);
+    expect(find.text('82 %'), findsOneWidget);
     expect(find.text('2 min'), findsOneWidget);
     expect(find.text('14 min'), findsOneWidget);
     expect(
@@ -182,7 +183,7 @@ void main() {
 
     await tap(t, find.byKey(const ValueKey('do not disturb')));
     expect(inbox.doNotDisturb, isTrue);
-    expect(find.text('Silencing Pixel 9'), findsOneWidget);
+    expect(findTooltip('Do Not Disturb · Silencing Pixel 9'), findsOneWidget);
     expect(findTooltip('Notifications, 2 new'), findsOneWidget);
 
     await tap(t, find.text('Archive'));
@@ -236,7 +237,7 @@ void main() {
     inbox = MemoryNotifications();
     await start(t);
     await tap(t, findTooltip('Notifications'));
-    expect(find.text('Do Not Disturb'), findsNothing);
+    expect(find.byKey(const ValueKey('do not disturb')), findsNothing);
     expect(find.byKey(const ValueKey('battery')), findsOneWidget);
     expect(find.text('No notifications'), findsOneWidget);
   });
@@ -446,6 +447,25 @@ void main() {
 
     await tap(t, findTooltip('Notifications, 1 new'));
     expect(find.text('Clear all'), findsOne, reason: 'it opens the panel');
+  });
+
+  testWidgets('the status button sits as far from the dock\'s end as from '
+      'its top and bottom, so its hover nests in the corner', (t) async {
+    // Last in the dock, as on a phone's desktop, with no clock after it.
+    prefs.showClock = false;
+    await start(t);
+    final status = t.getRect(find.byType(DockStatusPill));
+    final dock = t.getRect(
+      find
+          .ancestor(
+            of: find.byType(DockStatusPill),
+            matching: find.byType(GlassPanel),
+          )
+          .first,
+    );
+    final top = status.top - dock.top;
+    expect(status.bottom, closeTo(dock.bottom - top, .5));
+    expect(dock.right - status.right, closeTo(top, .5));
   });
 
   testWidgets('without a panel, the dock holds Settings\' gear itself', (

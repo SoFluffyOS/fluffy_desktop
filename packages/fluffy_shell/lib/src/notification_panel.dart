@@ -287,6 +287,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
     final tiles = _QuickTiles(
       provider: provider,
       battery: widget.system?.battery,
+      sound: widget.sound,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,10 +348,6 @@ class _NotificationPanelState extends State<NotificationPanel> {
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             children: [
               if (tiles.visible) ...[tiles, const SizedBox(height: 10)],
-              if (widget.sound case final sound?) ...[
-                _SoundRow(sound: sound),
-                const SizedBox(height: 10),
-              ],
               if (media != null && playing) ...[
                 MediaControl(
                   media: media,
@@ -441,147 +438,104 @@ class _EmptyNotifications extends StatelessWidget {
   }
 }
 
-/// Do Not Disturb and the battery, when the host has them: one compact row
-/// of tiles, as a Control Center's. Do Not Disturb is a tile to click,
-/// filled while it's on; the battery is its level and state on one line.
+/// The quick settings in one row, as a Control Center's: Do Not Disturb
+/// and the battery as squares, then the sound across the rest. Do Not
+/// Disturb is a square to click, filled while it's on; the battery is its
+/// level, with what it does in its tooltip.
 class _QuickTiles extends StatelessWidget {
-  const _QuickTiles({required this.provider, required this.battery});
+  const _QuickTiles({
+    required this.provider,
+    required this.battery,
+    required this.sound,
+  });
   final NotificationProvider provider;
   final BatteryStatus? battery;
+  final SoundOutput? sound;
 
-  bool get visible => provider.doNotDisturb != null || battery != null;
+  /// Every tile's height, and a square's side.
+  static const height = 52.0;
 
-  @override
-  Widget build(BuildContext context) {
-    final quiet = provider.doNotDisturb;
-    final level = battery;
-    final tiles = [
-      if (quiet != null)
-        _Tile(
-          key: const ValueKey('do not disturb'),
-          icon: LucideIcons.moon,
-          title: shellL10n().doNotDisturb,
-          subtitle: switch ((quiet, provider.source)) {
-            (true, final String device) => shellL10n().doNotDisturbSilencing(
-              device,
-            ),
-            (true, null) => shellL10n().doNotDisturbOn,
-            (false, final String device) => shellL10n().doNotDisturbOffOn(
-              device,
-            ),
-            (false, null) => shellL10n().doNotDisturbOff,
-          },
-          on: quiet,
-          onPressed: () => provider.setDoNotDisturb(!quiet),
-        ),
-      if (level != null)
-        _Tile(
-          key: const ValueKey('battery'),
-          icon: batteryIcon(level),
-          title: shellL10n().batteryLevel(level.level),
-          subtitle: level.description,
-          semanticLabel: shellL10n().batteryLabel(
-            level.level,
-            level.description,
-          ),
-        ),
-    ];
-    return Row(
-      spacing: 8,
-      children: [for (final tile in tiles) Expanded(child: tile)],
-    );
-  }
-}
-
-/// A compact tile: its icon in a circle, a title and a line under it.
-/// With [onPressed] it is a switch, the circle filled while [on].
-class _Tile extends StatelessWidget {
-  const _Tile({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.on = false,
-    this.onPressed,
-    this.semanticLabel,
-  });
-  final IconData icon;
-  final String title, subtitle;
-  final bool on;
-  final VoidCallback? onPressed;
-  final String? semanticLabel;
-
-  /// The tile's height and the circle's.
-  static const height = 52.0, circle = 32.0;
+  bool get visible =>
+      provider.doNotDisturb != null || battery != null || sound != null;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
-    final content = Row(
-      spacing: 10,
-      children: [
-        Container(
-          width: circle,
-          height: circle,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: on ? colors.primary : colors.well,
-          ),
-          child: Icon(icon, size: 17, color: on ? FluffyColors.white : null),
-        ),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: [FontFeature.tabularFigures()],
+    final quiet = provider.doNotDisturb;
+    final level = battery;
+    final sound = this.sound;
+    final quietLabel = switch ((quiet, provider.source)) {
+      (true, final String device) => shellL10n().doNotDisturbSilencing(device),
+      (true, null) => shellL10n().doNotDisturbOn,
+      (false, final String device) => shellL10n().doNotDisturbOffOn(device),
+      _ => shellL10n().doNotDisturbOff,
+    };
+    return SizedBox(
+      height: height,
+      child: Row(
+        spacing: 8,
+        children: [
+          if (quiet != null)
+            Semantics(
+              toggled: quiet,
+              child: DesktopButton(
+                key: const ValueKey('do not disturb'),
+                tooltip: '${shellL10n().doNotDisturb} · $quietLabel',
+                semanticLabel: shellL10n().doNotDisturb,
+                width: height,
+                height: height,
+                radius: 14,
+                background: quiet ? colors.primary : colors.well,
+                onPressed: () => provider.setDoNotDisturb(!quiet),
+                child: Icon(
+                  LucideIcons.moon,
+                  size: 20,
+                  color: quiet ? FluffyColors.white : null,
                 ),
               ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: colors.secondaryText),
+            ),
+          if (level != null)
+            Semantics(
+              container: true,
+              label: shellL10n().batteryLabel(level.level, level.description),
+              excludeSemantics: true,
+              child: FluffyTooltip(
+                message: level.description,
+                child: Container(
+                  key: const ValueKey('battery'),
+                  width: height,
+                  height: height,
+                  decoration: roundedDecoration(
+                    BorderRadius.circular(14),
+                    color: colors.well,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 2,
+                    children: [
+                      Icon(
+                        batteryIcon(level),
+                        size: 18,
+                        color: !level.charging && level.level < 20
+                            ? colors.error
+                            : null,
+                      ),
+                      Text(
+                        shellL10n().batteryLevel(level.level),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ],
-          ),
-        ),
-      ],
-    );
-    final onPressed = this.onPressed;
-    if (onPressed == null) {
-      return Semantics(
-        container: true,
-        label: semanticLabel,
-        excludeSemantics: semanticLabel != null,
-        child: Container(
-          height: height,
-          padding: const EdgeInsets.all(10),
-          decoration: roundedDecoration(
-            BorderRadius.circular(14),
-            color: colors.well,
-          ),
-          child: content,
-        ),
-      );
-    }
-    return Semantics(
-      toggled: on,
-      child: DesktopButton(
-        semanticLabel: title,
-        onPressed: onPressed,
-        height: height,
-        radius: 14,
-        background: colors.well,
-        padding: const EdgeInsets.all(10),
-        child: content,
+            ),
+          if (sound != null) Expanded(child: _SoundRow(sound: sound)),
+        ],
       ),
     );
   }
@@ -821,7 +775,8 @@ class _SoundRow extends StatelessWidget {
       final silent = here == false || sound.volume == 0;
       return Container(
         key: const ValueKey('sound'),
-        padding: const EdgeInsets.all(8),
+        height: _QuickTiles.height,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: roundedDecoration(
           BorderRadius.circular(14),
           color: colors.well,
