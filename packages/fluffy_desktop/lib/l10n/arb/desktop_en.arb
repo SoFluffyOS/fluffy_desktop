@@ -1651,6 +1651,9 @@
   },
   "desktopWidgets": "Widgets",
   "widgetMediaControls": "Media controls",
+  "widgetClock": "Clock",
+  "widgetCalendar": "Calendar",
+  "widgetBattery": "Battery",
   "widgetNothingPlaying": "Nothing playing",
   "widgetRemove": "Remove widget",
   "@widgetRemove": {

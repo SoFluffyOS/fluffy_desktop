@@ -1532,6 +1532,15 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get widgetMediaControls => '미디어 컨트롤';
 
   @override
+  String get widgetClock => '시계';
+
+  @override
+  String get widgetCalendar => '캘린더';
+
+  @override
+  String get widgetBattery => '배터리';
+
+  @override
   String get widgetNothingPlaying => '재생 중인 항목 없음';
 
   @override

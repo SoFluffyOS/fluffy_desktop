@@ -1549,6 +1549,15 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get widgetMediaControls => 'Medya denetimleri';
 
   @override
+  String get widgetClock => 'Saat';
+
+  @override
+  String get widgetCalendar => 'Takvim';
+
+  @override
+  String get widgetBattery => 'Pil';
+
+  @override
   String get widgetNothingPlaying => 'Çalan bir şey yok';
 
   @override

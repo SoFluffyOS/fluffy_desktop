@@ -327,17 +327,19 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
           preferences.showDesktopIcons,
         ),
       ]),
-      if (shell.widget.media != null)
-        _submenu(desktopL10n().desktopWidgets, LucideIcons.layoutDashboard, [
+      _submenu(desktopL10n().desktopWidgets, LucideIcons.layoutDashboard, [
+        for (final kind in _DesktopWidgets.available(shell))
           _choice(
-            desktopL10n().widgetMediaControls,
-            LucideIcons.music,
-            () => preferences.showMediaWidget = !preferences.showMediaWidget,
+            kind.label,
+            kind.icon,
+            () => preferences.hasWidget(kind)
+                ? preferences.removeWidget(kind)
+                : preferences.addWidget(kind),
             null,
             null,
-            preferences.showMediaWidget,
+            preferences.hasWidget(kind),
           ),
-        ]),
+      ]),
       _submenu(desktopL10n().desktopArrange, LucideIcons.columns2, [
         if (shell.widget.allowSnap &&
             visible.length >= 2 &&

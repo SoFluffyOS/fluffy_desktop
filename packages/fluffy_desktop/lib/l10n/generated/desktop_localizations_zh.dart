@@ -1532,6 +1532,15 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get widgetMediaControls => '媒体控制';
 
   @override
+  String get widgetClock => '时钟';
+
+  @override
+  String get widgetCalendar => '日历';
+
+  @override
+  String get widgetBattery => '电池';
+
+  @override
   String get widgetNothingPlaying => '没有正在播放的内容';
 
   @override
@@ -3382,6 +3391,15 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get widgetMediaControls => '媒體控制';
+
+  @override
+  String get widgetClock => '時鐘';
+
+  @override
+  String get widgetCalendar => '日曆';
+
+  @override
+  String get widgetBattery => '電池';
 
   @override
   String get widgetNothingPlaying => '沒有正在播放的內容';

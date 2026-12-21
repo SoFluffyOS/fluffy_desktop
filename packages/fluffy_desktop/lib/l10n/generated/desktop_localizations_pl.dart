@@ -1629,6 +1629,15 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get widgetMediaControls => 'Sterowanie multimediami';
 
   @override
+  String get widgetClock => 'Zegar';
+
+  @override
+  String get widgetCalendar => 'Kalendarz';
+
+  @override
+  String get widgetBattery => 'Bateria';
+
+  @override
   String get widgetNothingPlaying => 'Nic nie jest odtwarzane';
 
   @override

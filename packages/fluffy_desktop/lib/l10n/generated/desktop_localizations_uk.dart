@@ -1631,6 +1631,15 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get widgetMediaControls => 'Керування медіа';
 
   @override
+  String get widgetClock => 'Годинник';
+
+  @override
+  String get widgetCalendar => 'Календар';
+
+  @override
+  String get widgetBattery => 'Акумулятор';
+
+  @override
   String get widgetNothingPlaying => 'Нічого не відтворюється';
 
   @override

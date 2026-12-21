@@ -1510,6 +1510,15 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get widgetMediaControls => 'Điều khiển phương tiện';
 
   @override
+  String get widgetClock => 'Đồng hồ';
+
+  @override
+  String get widgetCalendar => 'Lịch';
+
+  @override
+  String get widgetBattery => 'Pin';
+
+  @override
   String get widgetNothingPlaying => 'Không có gì đang phát';
 
   @override

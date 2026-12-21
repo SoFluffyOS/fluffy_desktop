@@ -15,6 +15,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:fluffy_l10n/fluffy_l10n.dart' show FluffyL10n;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -22,7 +24,8 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'src/files/file_browser.dart' show FileOpenScope;
 import 'src/files/shortcuts.dart';
 import 'src/l10n.dart';
-import 'src/labels.dart' show DesktopCommandLabel, DesktopIconSizeLabel;
+import 'src/labels.dart'
+    show DesktopCommandLabel, DesktopIconSizeLabel, DesktopWidgetKindLabel;
 import 'src/picture_wallpaper.dart';
 import 'src/preferences.dart';
 
@@ -55,7 +58,7 @@ part 'dock.dart';
 part 'frame.dart';
 part 'src/desktop_icons.dart';
 part 'src/desktops.dart';
-part 'src/media_widget.dart';
+part 'src/desktop_widgets.dart';
 part 'src/menus.dart';
 part 'src/overview.dart';
 part 'src/switcher.dart';

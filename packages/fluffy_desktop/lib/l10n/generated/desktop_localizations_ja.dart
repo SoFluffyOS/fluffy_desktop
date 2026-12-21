@@ -1533,6 +1533,15 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get widgetMediaControls => 'メディアコントロール';
 
   @override
+  String get widgetClock => '時計';
+
+  @override
+  String get widgetCalendar => 'カレンダー';
+
+  @override
+  String get widgetBattery => 'バッテリー';
+
+  @override
   String get widgetNothingPlaying => '再生中のものはありません';
 
   @override

@@ -21,6 +21,15 @@ extension DesktopIconSizeLabel on DesktopIconSize {
   };
 }
 
+extension DesktopWidgetKindLabel on DesktopWidgetKind {
+  String get label => switch (this) {
+    DesktopWidgetKind.media => desktopL10n().widgetMediaControls,
+    DesktopWidgetKind.clock => desktopL10n().widgetClock,
+    DesktopWidgetKind.calendar => desktopL10n().widgetCalendar,
+    DesktopWidgetKind.battery => desktopL10n().widgetBattery,
+  };
+}
+
 extension DesktopCommandLabel on DesktopCommand {
   /// The command's name, such as Snap left.
   String get label => labelIn(desktopL10n());

@@ -1555,6 +1555,15 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get widgetMediaControls => 'Kontrol media';
 
   @override
+  String get widgetClock => 'Jam';
+
+  @override
+  String get widgetCalendar => 'Kalender';
+
+  @override
+  String get widgetBattery => 'Baterai';
+
+  @override
   String get widgetNothingPlaying => 'Tidak ada yang diputar';
 
   @override

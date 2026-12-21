@@ -1633,6 +1633,15 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get widgetMediaControls => 'Управление медиа';
 
   @override
+  String get widgetClock => 'Часы';
+
+  @override
+  String get widgetCalendar => 'Календарь';
+
+  @override
+  String get widgetBattery => 'Батарея';
+
+  @override
   String get widgetNothingPlaying => 'Ничего не воспроизводится';
 
   @override

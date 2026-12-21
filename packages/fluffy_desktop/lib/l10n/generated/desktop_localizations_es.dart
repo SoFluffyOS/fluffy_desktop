@@ -1557,6 +1557,15 @@ class DesktopLocalizationsEs extends DesktopLocalizations {
   String get widgetMediaControls => 'Controles multimedia';
 
   @override
+  String get widgetClock => 'Reloj';
+
+  @override
+  String get widgetCalendar => 'Calendario';
+
+  @override
+  String get widgetBattery => 'Batería';
+
+  @override
   String get widgetNothingPlaying => 'No se reproduce nada';
 
   @override

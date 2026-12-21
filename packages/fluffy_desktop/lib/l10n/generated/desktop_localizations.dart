@@ -2289,6 +2289,24 @@ abstract class DesktopLocalizations {
   /// **'Media controls'**
   String get widgetMediaControls;
 
+  /// No description provided for @widgetClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock'**
+  String get widgetClock;
+
+  /// No description provided for @widgetCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get widgetCalendar;
+
+  /// No description provided for @widgetBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get widgetBattery;
+
   /// No description provided for @widgetNothingPlaying.
   ///
   /// In en, this message translates to:

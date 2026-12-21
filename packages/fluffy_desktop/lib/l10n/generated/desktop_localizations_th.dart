@@ -1546,6 +1546,15 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get widgetMediaControls => 'ตัวควบคุมสื่อ';
 
   @override
+  String get widgetClock => 'นาฬิกา';
+
+  @override
+  String get widgetCalendar => 'ปฏิทิน';
+
+  @override
+  String get widgetBattery => 'แบตเตอรี่';
+
+  @override
   String get widgetNothingPlaying => 'ไม่มีอะไรกำลังเล่น';
 
   @override

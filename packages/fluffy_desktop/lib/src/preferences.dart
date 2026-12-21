@@ -128,8 +128,9 @@ class DesktopPreferences extends ChangeNotifier {
   final _desktopIcons = <DesktopIcon>[];
   bool _showDesktopIcons = true;
   DesktopIconSize _desktopIconSize = DesktopIconSize.medium;
-  bool _showMediaWidget = false;
-  DesktopCorner _mediaWidgetCorner = DesktopCorner.topRight;
+
+  /// The widgets on the wallpaper, each in its corner, in the order added.
+  final _widgets = <DesktopWidget>[];
   DesktopTheme _theme;
   bool _systemDark = true;
   DesktopAccent _accent;
@@ -516,22 +517,45 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether the media controls widget is on the wallpaper. Off until it
-  /// is added from Widgets in the wallpaper's menu.
-  bool get showMediaWidget => _showMediaWidget;
-  set showMediaWidget(bool value) {
-    if (value == _showMediaWidget) return;
-    _showMediaWidget = value;
+  /// The widgets on the wallpaper, each in its corner, in the order they
+  /// were added: a corner stacks its widgets in that order.
+  List<DesktopWidget> get desktopWidgets => List.unmodifiable(_widgets);
+
+  /// Whether [kind] is on the wallpaper.
+  bool hasWidget(DesktopWidgetKind kind) =>
+      _widgets.any((widget) => widget.kind == kind);
+
+  /// Puts [kind] on the wallpaper, in [corner]; one of each kind.
+  void addWidget(
+    DesktopWidgetKind kind, {
+    DesktopCorner corner = DesktopCorner.topRight,
+  }) {
+    if (hasWidget(kind)) return;
+    _widgets.add((kind: kind, corner: corner));
     notifyListeners();
   }
 
-  /// The wallpaper's corner the media controls sit in.
-  DesktopCorner get mediaWidgetCorner => _mediaWidgetCorner;
-  set mediaWidgetCorner(DesktopCorner value) {
-    if (value == _mediaWidgetCorner) return;
-    _mediaWidgetCorner = value;
+  void removeWidget(DesktopWidgetKind kind) {
+    final before = _widgets.length;
+    _widgets.removeWhere((widget) => widget.kind == kind);
+    if (_widgets.length != before) notifyListeners();
+  }
+
+  /// Moves [kind] to [corner], last in the stack there.
+  void moveWidget(DesktopWidgetKind kind, DesktopCorner corner) {
+    final index = _widgets.indexWhere((widget) => widget.kind == kind);
+    if (index < 0) return;
+    _widgets
+      ..removeAt(index)
+      ..add((kind: kind, corner: corner));
     notifyListeners();
   }
+
+  /// Whether the media controls widget is on the wallpaper.
+  bool get showMediaWidget => hasWidget(DesktopWidgetKind.media);
+  set showMediaWidget(bool value) => value
+      ? addWidget(DesktopWidgetKind.media)
+      : removeWidget(DesktopWidgetKind.media);
 
   String encode() => jsonEncode({
     'version': 1,
@@ -575,7 +599,10 @@ class DesktopPreferences extends ChangeNotifier {
     ],
     'show_desktop_icons': showDesktopIcons,
     'desktop_icon_size': desktopIconSize.name,
-    'media_widget': {'show': showMediaWidget, 'corner': mediaWidgetCorner.name},
+    'widgets': [
+      for (final widget in _widgets)
+        {'kind': widget.kind.name, 'corner': widget.corner.name},
+    ],
     'keymap': keymap.toJson(),
   });
 
@@ -585,9 +612,11 @@ class DesktopPreferences extends ChangeNotifier {
   void apply(String snapshot) {
     final unpinned = Set.of(_unpinned), pinned = Set.of(_pinned);
     final icons = List.of(_desktopIcons);
+    final widgets = List.of(_widgets);
     _unpinned.clear();
     _pinned.clear();
     _desktopIcons.clear();
+    _widgets.clear();
     _restore(snapshot);
     if (_unpinned.isEmpty && !snapshot.contains('"unpinned"')) {
       _unpinned.addAll(unpinned);
@@ -598,6 +627,10 @@ class DesktopPreferences extends ChangeNotifier {
     // Like the dock's apps, the wallpaper's stay when another host's
     // snapshot leaves them out.
     if (!snapshot.contains('"desktop_icons"')) _desktopIcons.addAll(icons);
+    if (!snapshot.contains('"widgets"') &&
+        !snapshot.contains('"media_widget"')) {
+      _widgets.addAll(widgets);
+    }
     notifyListeners();
   }
 
@@ -670,21 +703,39 @@ class DesktopPreferences extends ChangeNotifier {
               .where((size) => size.name == json['desktop_icon_size'])
               .firstOrNull ??
           _desktopIconSize;
-      if (json['media_widget'] case Map media) _restoreMediaWidget(media);
+      if (json['widgets'] case List widgets) _restoreWidgets(widgets);
+      // Before there were widgets, only the media controls.
+      if (json['media_widget'] case Map media when json['widgets'] == null) {
+        _restoreMediaWidget(media);
+      }
       keymap.restore(json['keymap']);
     } on FormatException {
       // A truncated host preference should not keep the desktop from opening.
     }
   }
 
-  void _restoreMediaWidget(Map media) {
-    if (media['show'] case bool show) _showMediaWidget = show;
-    _mediaWidgetCorner =
-        DesktopCorner.values
-            .where((corner) => corner.name == media['corner'])
-            .firstOrNull ??
-        _mediaWidgetCorner;
+  void _restoreWidgets(List widgets) {
+    for (final entry in widgets) {
+      if (entry is! Map) continue;
+      final kind = DesktopWidgetKind.values
+          .where((kind) => kind.name == entry['kind'])
+          .firstOrNull;
+      if (kind == null || hasWidget(kind)) continue;
+      _widgets.add((kind: kind, corner: _cornerOf(entry['corner'])));
+    }
   }
+
+  void _restoreMediaWidget(Map media) {
+    if (media['show'] != true) return;
+    _widgets.add((
+      kind: DesktopWidgetKind.media,
+      corner: _cornerOf(media['corner']),
+    ));
+  }
+
+  static DesktopCorner _cornerOf(Object? name) =>
+      DesktopCorner.values.where((corner) => corner.name == name).firstOrNull ??
+      DesktopCorner.topRight;
 
   void _restorePicture(Map picture) {
     _picture = switch (picture['id']) {
@@ -769,6 +820,24 @@ enum DesktopIconSize {
     if (to < 0 || to >= values.length) return null;
     return values[to];
   }
+}
+
+/// A widget on the wallpaper, and the corner it sits in.
+typedef DesktopWidget = ({DesktopWidgetKind kind, DesktopCorner corner});
+
+/// What a widget on the wallpaper shows.
+enum DesktopWidgetKind {
+  /// What plays, with its controls.
+  media,
+
+  /// The time and the date.
+  clock,
+
+  /// This month, with today marked.
+  calendar,
+
+  /// The device's battery.
+  battery,
 }
 
 /// A corner of the wallpaper, for what sits in one.
