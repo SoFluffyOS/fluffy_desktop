@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/widgets.dart';
@@ -7,7 +9,9 @@ import 'support.dart';
 
 class Apps implements ApplicationProvider {
   @override
-  Iterable<Application> applications = const [];
+  Iterable<Application> applications = const [
+    Application(AppId('notes'), 'Notes'),
+  ];
   @override
   Future<WindowSurface> launch(AppId app, WindowId window) async =>
       WindowSurface(Text('Content ${window.value}'));
@@ -19,13 +23,22 @@ void main() {
   late MemoryMedia media;
   late MemorySystemStatus system;
   late List<MediaCommand> commands;
-  final song = DesktopMedia(
+  final cell = DesktopIconSize.medium.cell;
+  DesktopMedia song({Uint8List? artwork}) => DesktopMedia(
     app: const AppId('music'),
     appName: 'Music',
     title: 'Song',
     artist: 'Band',
     playing: true,
-    commands: const {MediaCommand.pause, MediaCommand.next},
+    artwork: artwork,
+    position: Duration.zero,
+    duration: const Duration(minutes: 4),
+    commands: const {
+      MediaCommand.pause,
+      MediaCommand.next,
+      MediaCommand.previous,
+      MediaCommand.seek,
+    },
   );
   setUp(() {
     controller = DesktopController(Apps());
@@ -66,18 +79,23 @@ void main() {
 
   Finder card(DesktopWidgetKind kind) =>
       find.byKey(ValueKey('widget ${kind.name}'));
+  Finder inside(DesktopWidgetKind kind, Finder finder) =>
+      find.descendant(of: card(kind), matching: finder);
 
-  test('widgets and where they were put round-trip, and an older media '
-      'widget comes along', () {
+  test('widgets keep their cells and sizes; older ones come along', () {
     expect(prefs.desktopWidgets, isEmpty, reason: 'added, not given');
     prefs
       ..addWidget(DesktopWidgetKind.clock)
       ..addWidget(DesktopWidgetKind.media)
       ..addWidget(DesktopWidgetKind.clock);
     expect(prefs.desktopWidgets, hasLength(2), reason: 'one of each');
+    expect(prefs.desktopWidgets.first.columns, 2);
     prefs.placeWidget(
       DesktopWidgetKind.clock,
-      const Rect.fromLTWH(40, 300, 420, 180),
+      column: 3,
+      row: 1,
+      columns: 2,
+      rows: 2,
     );
 
     final restored = DesktopPreferences(snapshot: prefs.encode());
@@ -85,160 +103,209 @@ void main() {
     expect(restored.desktopWidgets, [
       (
         kind: DesktopWidgetKind.clock,
-        frame: const Rect.fromLTWH(40, 300, 420, 180),
+        cell: (column: 3, row: 1),
+        columns: 2,
+        rows: 2,
       ),
-      (kind: DesktopWidgetKind.media, frame: null),
+      (kind: DesktopWidgetKind.media, cell: null, columns: 4, rows: 1),
     ]);
 
     final older = DesktopPreferences(
       snapshot:
-          '{"version": 1, "media_widget": {"show": true, "corner": "topLeft"}}',
+          '{"version": 1, "widgets": [{"kind": "clock", '
+          '"frame": [40, 300, 420, 180]}], '
+          '"media_widget": {"show": true}}',
     );
     addTearDown(older.dispose);
     expect(older.desktopWidgets, [
-      (kind: DesktopWidgetKind.media, frame: null),
+      (kind: DesktopWidgetKind.clock, cell: null, columns: 2, rows: 1),
     ]);
   });
 
-  testWidgets('Widgets in the wallpaper\'s menu lists every kind, and adds '
-      'them to the top right, one under the other', (t) async {
+  testWidgets('Widgets in the wallpaper\'s menu adds each kind to free '
+      'cells from the top right, and the icons keep clear', (t) async {
+    prefs.addDesktopIcon(const AppId('notes'));
     await start(t);
     for (final label in ['Media controls', 'Clock', 'Calendar', 'Battery']) {
-      await t.tapAt(const Offset(40, 500), buttons: kSecondaryButton);
+      await t.tapAt(const Offset(40, 600), buttons: kSecondaryButton);
       await t.pumpAndSettle();
       await openSubmenu(t, 'Widgets');
       await t.tap(find.text(label).last);
       await t.pumpAndSettle();
     }
 
-    expect(prefs.desktopWidgets, hasLength(4));
+    final rects = [
+      for (final kind in DesktopWidgetKind.values) t.getRect(card(kind)),
+    ];
+    for (final (i, a) in rects.indexed) {
+      for (final b in rects.skip(i + 1)) {
+        expect(a.overlaps(b), isFalse, reason: 'each its own cells');
+      }
+    }
     final media = t.getRect(card(DesktopWidgetKind.media));
-    final clock = t.getRect(card(DesktopWidgetKind.clock));
-    final calendar = t.getRect(card(DesktopWidgetKind.calendar));
-    expect(media.size, const Size(340, 96));
-    expect(media.top, 16, reason: 'its margin from the top');
-    expect(1200 - media.right, 16, reason: 'and from the right');
-    expect(clock.top - media.bottom, 12, reason: 'the gap between them');
-    expect(1200 - clock.right, 16);
-    expect(calendar.top, greaterThan(clock.bottom));
+    expect(media.width, cell.width * 4 - 8, reason: 'four cells, inset');
+    expect(media.height, cell.height - 8);
     expect(
-      find.descendant(
-        of: card(DesktopWidgetKind.media),
-        matching: find.text('Nothing playing'),
-      ),
+      inside(DesktopWidgetKind.media, find.text('Nothing playing')),
       findsOne,
     );
-    expect(
-      find.descendant(
-        of: card(DesktopWidgetKind.battery),
-        matching: find.text('64 %'),
-      ),
-      findsOne,
-    );
+    final icon = t.getRect(find.bySemanticsLabel('Notes'));
+    for (final rect in rects) {
+      expect(icon.overlaps(rect), isFalse);
+    }
   });
 
-  testWidgets('the media widget\'s buttons control the player', (t) async {
-    prefs.addWidget(DesktopWidgetKind.media);
-    media.nowPlaying = song;
-    await start(t);
-    await t.pumpAndSettle();
-    final widget = card(DesktopWidgetKind.media);
-    expect(find.descendant(of: widget, matching: find.text('Song')), findsOne);
-    await t.tap(
-      find.descendant(of: widget, matching: find.bySemanticsLabel('Pause')),
-    );
-    await t.tap(
-      find.descendant(of: widget, matching: find.bySemanticsLabel('Next')),
-    );
-    expect(commands, [MediaCommand.pause, MediaCommand.next]);
-  });
-
-  testWidgets('the calendar marks today, in this month', (t) async {
-    prefs.addWidget(DesktopWidgetKind.calendar);
-    await start(t);
-    final today = DateTime.now();
-    final widget = card(DesktopWidgetKind.calendar);
-    expect(
-      find.descendant(of: widget, matching: find.text('${today.day}')),
-      findsOne,
-    );
-    final last = DateTime(today.year, today.month + 1, 0).day;
-    expect(find.descendant(of: widget, matching: find.text('$last')), findsOne);
-  });
-
-  testWidgets('dragged, a widget goes where it is dropped; dragged by its '
-      'corner, it resizes, its content with it; right-click removes it', (
-    t,
-  ) async {
+  testWidgets('dragged, a widget follows the pointer, shows where it will '
+      'land, and snaps to those cells', (t) async {
     prefs.addWidget(DesktopWidgetKind.clock);
     await start(t);
     final widget = card(DesktopWidgetKind.clock);
     final from = t.getRect(widget);
-    await t.drag(widget, const Offset(-500, 300));
-    await t.pumpAndSettle();
-    final moved = t.getRect(widget);
-    expect(moved.topLeft, from.topLeft + const Offset(-500, 300));
-    expect(prefs.desktopWidgets.single.frame, isNotNull, reason: 'kept');
 
-    final text = find.descendant(of: widget, matching: find.byType(Text));
-    final small = t.getRect(text.first);
+    final gesture = await t.startGesture(from.center);
+    await gesture.moveBy(Offset(-cell.width * 3 - 20, cell.height * 2 + 30));
+    await t.pump();
+    expect(find.byKey(const ValueKey('widget landing')), findsOne);
+    final landing = t.getRect(find.byKey(const ValueKey('widget landing')));
+    expect(
+      landing.topLeft,
+      from.topLeft + Offset(-cell.width * 3, cell.height * 2),
+    );
+    await gesture.up();
+    await t.pumpAndSettle();
+
+    expect(t.getRect(widget).topLeft, landing.topLeft);
+    expect(find.byKey(const ValueKey('widget landing')), findsNothing);
+    expect(prefs.desktopWidgets.single.cell, isNotNull);
+  });
+
+  testWidgets('dragged by its corner, a widget grows by whole cells, and '
+      'lays itself out for them', (t) async {
+    prefs
+      ..addWidget(DesktopWidgetKind.battery)
+      ..placeWidget(
+        DesktopWidgetKind.battery,
+        column: 2,
+        row: 2,
+        columns: 1,
+        rows: 1,
+      );
+    await start(t);
+    expect(
+      inside(DesktopWidgetKind.battery, find.text('64')),
+      findsOne,
+      reason: 'a ring round its level',
+    );
+    final from = t.getRect(card(DesktopWidgetKind.battery));
+
     await t.drag(
-      find.byKey(const ValueKey('resize clock')),
-      const Offset(260, 120),
+      find.byKey(const ValueKey('resize battery')),
+      Offset(cell.width * 1.2, 10),
     );
     await t.pumpAndSettle();
-    final resized = t.getRect(widget);
-    expect(resized.topLeft, moved.topLeft, reason: 'its corner moves only');
-    expect(resized.width, closeTo(moved.width + 260, .01));
-    expect(resized.height, closeTo(moved.height + 120, .01));
-    expect(t.getRect(text.first).width, greaterThan(small.width * 1.5));
 
-    await t.drag(widget, const Offset(5000, 5000));
+    final to = t.getRect(card(DesktopWidgetKind.battery));
+    expect(to.width, from.width + cell.width, reason: 'one more cell');
+    expect(to.height, from.height);
+    expect(prefs.desktopWidgets.single.columns, 2);
+    expect(
+      inside(DesktopWidgetKind.battery, find.text('64 %')),
+      findsOne,
+      reason: 'wider, its level beside a bar',
+    );
+  });
+
+  testWidgets('the calendar shows today when small and the month when '
+      'large', (t) async {
+    prefs
+      ..addWidget(DesktopWidgetKind.calendar)
+      ..placeWidget(
+        DesktopWidgetKind.calendar,
+        column: 1,
+        row: 1,
+        columns: 1,
+        rows: 1,
+      );
+    await start(t);
+    final today = DateTime.now();
+    final last = DateTime(today.year, today.month + 1, 0).day;
+    expect(
+      inside(DesktopWidgetKind.calendar, find.text('$last')),
+      last == today.day ? findsOne : findsNothing,
+    );
+
+    prefs.placeWidget(
+      DesktopWidgetKind.calendar,
+      column: 1,
+      row: 1,
+      columns: 3,
+      rows: 3,
+    );
     await t.pumpAndSettle();
-    expect(t.getRect(widget).bottomRight.dx, lessThanOrEqualTo(1200));
+    expect(inside(DesktopWidgetKind.calendar, find.text('$last')), findsOne);
+  });
 
-    await t.tapAt(t.getRect(widget).center, buttons: kSecondaryButton);
+  testWidgets('the media widget lays out its cover, titles and buttons for '
+      'its size; its bar seeks when dragged, and the widget stays', (t) async {
+    prefs
+      ..addWidget(DesktopWidgetKind.media)
+      ..placeWidget(
+        DesktopWidgetKind.media,
+        column: 1,
+        row: 1,
+        columns: 4,
+        rows: 1,
+      );
+    media.nowPlaying = song(artwork: onePixelPng);
+    await start(t);
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('media short')), findsOne);
+    await t.tap(
+      inside(DesktopWidgetKind.media, find.bySemanticsLabel('Pause')),
+    );
+    expect(commands, [MediaCommand.pause]);
+
+    prefs.placeWidget(
+      DesktopWidgetKind.media,
+      column: 1,
+      row: 1,
+      columns: 4,
+      rows: 2,
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('media large')), findsOne);
+    final at = t.getRect(card(DesktopWidgetKind.media));
+    final bar = t.getRect(find.byKey(const ValueKey('media seek')));
+    await t.dragFrom(
+      bar.centerLeft + const Offset(4, 0),
+      Offset(bar.width / 2, 0),
+    );
+    await t.pumpAndSettle();
+    expect(media.lastSeek?.inSeconds, inInclusiveRange(100, 140));
+    expect(t.getRect(card(DesktopWidgetKind.media)), at);
+
+    prefs.placeWidget(
+      DesktopWidgetKind.media,
+      column: 1,
+      row: 1,
+      columns: 2,
+      rows: 2,
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('media narrow')), findsOne);
+  });
+
+  testWidgets('right-click removes a widget', (t) async {
+    prefs.addWidget(DesktopWidgetKind.clock);
+    await start(t);
+    await t.tapAt(
+      t.getRect(card(DesktopWidgetKind.clock)).center,
+      buttons: kSecondaryButton,
+    );
     await t.pumpAndSettle();
     await t.tap(find.text('Remove widget'));
     await t.pumpAndSettle();
     expect(prefs.desktopWidgets, isEmpty);
-    expect(widget, findsNothing);
+    expect(card(DesktopWidgetKind.clock), findsNothing);
   });
-
-  testWidgets('the wallpaper\'s icons keep clear of a widget', (t) async {
-    prefs
-      ..addDesktopIcon(const AppId('notes'))
-      ..addWidget(DesktopWidgetKind.clock);
-    controller.dispose();
-    controller = DesktopController(_OneApp());
-    await start(t);
-    final icon = find.bySemanticsLabel('Notes');
-    expect(icon, findsOne);
-    expect(
-      t.getRect(icon).overlaps(t.getRect(card(DesktopWidgetKind.clock))),
-      isFalse,
-    );
-
-    prefs.placeWidget(
-      DesktopWidgetKind.clock,
-      const Rect.fromLTWH(0, 0, 300, 200),
-    );
-    await t.pumpAndSettle();
-    final clear = t.getRect(icon);
-    expect(
-      clear.overlaps(t.getRect(card(DesktopWidgetKind.clock))),
-      isFalse,
-      reason: 'it moved out from under the widget',
-    );
-  });
-}
-
-class _OneApp implements ApplicationProvider {
-  @override
-  Iterable<Application> applications = const [
-    Application(AppId('notes'), 'Notes'),
-  ];
-  @override
-  Future<WindowSurface> launch(AppId app, WindowId window) async =>
-      WindowSurface(Text('Content ${window.value}'));
 }

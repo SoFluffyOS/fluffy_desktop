@@ -7,7 +7,7 @@ import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show BoxFit, Rect, Size;
+import 'package:flutter/painting.dart' show BoxFit, Size;
 
 import 'files/shortcuts.dart';
 import 'l10n.dart';
@@ -517,19 +517,24 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The widgets on the wallpaper, in the order they were added. One the
-  /// person hasn't moved has no frame: it waits at the top right, under
-  /// the others.
+  /// The widgets on the wallpaper, in the order they were added, each on
+  /// the icons' grid. One the person hasn't moved has no cell: it takes
+  /// the first free one from the top right.
   List<DesktopWidget> get desktopWidgets => List.unmodifiable(_widgets);
 
   /// Whether [kind] is on the wallpaper.
   bool hasWidget(DesktopWidgetKind kind) =>
       _widgets.any((widget) => widget.kind == kind);
 
-  /// Puts [kind] on the wallpaper; one of each kind.
+  /// Puts [kind] on the wallpaper at its own size; one of each kind.
   void addWidget(DesktopWidgetKind kind) {
     if (hasWidget(kind)) return;
-    _widgets.add((kind: kind, frame: null));
+    _widgets.add((
+      kind: kind,
+      cell: null,
+      columns: kind.columns,
+      rows: kind.rows,
+    ));
     notifyListeners();
   }
 
@@ -539,12 +544,27 @@ class DesktopPreferences extends ChangeNotifier {
     if (_widgets.length != before) notifyListeners();
   }
 
-  /// Puts [kind] at [frame], in the wallpaper's points from its top left,
-  /// where the person moved or resized it.
-  void placeWidget(DesktopWidgetKind kind, Rect frame) {
+  /// Puts [kind] at [column] and [row] of the icons' grid, [columns] by
+  /// [rows] cells, where the person moved or resized it.
+  void placeWidget(
+    DesktopWidgetKind kind, {
+    required int column,
+    required int row,
+    required int columns,
+    required int rows,
+  }) {
     final index = _widgets.indexWhere((widget) => widget.kind == kind);
-    if (index < 0 || _widgets[index].frame == frame) return;
-    _widgets[index] = (kind: kind, frame: frame);
+    if (index < 0 || column < 0 || row < 0 || columns < 1 || rows < 1) {
+      return;
+    }
+    final placed = (
+      kind: kind,
+      cell: (column: column, row: row),
+      columns: columns,
+      rows: rows,
+    );
+    if (_widgets[index] == placed) return;
+    _widgets[index] = placed;
     notifyListeners();
   }
 
@@ -600,8 +620,8 @@ class DesktopPreferences extends ChangeNotifier {
       for (final widget in _widgets)
         {
           'kind': widget.kind.name,
-          if (widget.frame case final frame?)
-            'frame': [frame.left, frame.top, frame.width, frame.height],
+          if (widget.cell case final cell?) 'cell': [cell.column, cell.row],
+          'span': [widget.columns, widget.rows],
         },
     ],
     'keymap': keymap.toJson(),
@@ -722,28 +742,37 @@ class DesktopPreferences extends ChangeNotifier {
           .where((kind) => kind.name == entry['kind'])
           .firstOrNull;
       if (kind == null || hasWidget(kind)) continue;
-      _widgets.add((kind: kind, frame: _frameOf(entry['frame'])));
+      final (columns, rows) = switch (entry['span']) {
+        [int columns, int rows]
+            when columns > 0 && rows > 0 && columns <= 64 && rows <= 64 =>
+          (columns, rows),
+        _ => (kind.columns, kind.rows),
+      };
+      _widgets.add((
+        kind: kind,
+        cell: switch (entry['cell']) {
+          [int column, int row]
+              when column >= 0 && row >= 0 && column < 256 && row < 256 =>
+            (column: column, row: row),
+          _ => null,
+        },
+        columns: columns,
+        rows: rows,
+      ));
     }
   }
 
   /// Before there were widgets, only the media controls, in a corner: it
-  /// waits at the top right.
+  /// takes the first free cells.
   void _restoreMediaWidget(Map media) {
     if (media['show'] != true) return;
-    _widgets.add((kind: DesktopWidgetKind.media, frame: null));
-  }
-
-  static Rect? _frameOf(Object? frame) {
-    if (frame case [num left, num top, num width, num height]
-        when width > 0 && height > 0 && width < 1e5 && height < 1e5) {
-      return Rect.fromLTWH(
-        left.toDouble(),
-        top.toDouble(),
-        width.toDouble(),
-        height.toDouble(),
-      );
-    }
-    return null;
+    final kind = DesktopWidgetKind.media;
+    _widgets.add((
+      kind: kind,
+      cell: null,
+      columns: kind.columns,
+      rows: kind.rows,
+    ));
   }
 
   void _restorePicture(Map picture) {
@@ -831,21 +860,32 @@ enum DesktopIconSize {
   }
 }
 
-/// A widget on the wallpaper, and where it is: null until the person
-/// moves or resizes it.
-typedef DesktopWidget = ({DesktopWidgetKind kind, Rect? frame});
+/// A cell of the wallpaper's icon grid.
+typedef DesktopCell = ({int column, int row});
 
-/// What a widget on the wallpaper shows.
+/// A widget on the wallpaper: its first cell, null until the person moves
+/// it, and how many cells it spans.
+typedef DesktopWidget = ({
+  DesktopWidgetKind kind,
+  DesktopCell? cell,
+  int columns,
+  int rows,
+});
+
+/// What a widget on the wallpaper shows, and the cells it starts with.
 enum DesktopWidgetKind {
   /// What plays, with its controls.
-  media,
+  media(4, 1),
 
   /// The time and the date.
-  clock,
+  clock(2, 1),
 
   /// This month, with today marked.
-  calendar,
+  calendar(3, 2),
 
   /// The device's battery.
-  battery,
+  battery(1, 1);
+
+  const DesktopWidgetKind(this.columns, this.rows);
+  final int columns, rows;
 }
