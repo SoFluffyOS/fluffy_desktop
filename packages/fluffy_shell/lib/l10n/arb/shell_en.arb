@@ -297,5 +297,9 @@
   "soundPlayHere": "Play sound here",
   "@soundPlayHere": {
     "description": "The speaker button in the notification panel: plays the device's sound on this computer, or leaves it on the device"
+  },
+  "panelSettings": "Settings",
+  "@panelSettings": {
+    "description": "The gear in the notification panel's header: opens the desktop's Settings"
   }
 }

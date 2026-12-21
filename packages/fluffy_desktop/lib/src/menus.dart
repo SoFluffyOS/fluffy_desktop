@@ -478,6 +478,7 @@ Widget _launcherPanel(BuildContext context, _DesktopState shell) {
               ),
           ],
           recent: shell.controller.recentApps.toList(),
+          section: shell.widget.launcherSection?.call(),
           appIcon: shell.icon,
           onLaunch: launch,
           onSelectWindow: shell.selectWindow,

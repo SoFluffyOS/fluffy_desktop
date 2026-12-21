@@ -509,6 +509,12 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Play sound here'**
   String get soundPlayHere;
+
+  /// The gear in the notification panel's header: opens the desktop's Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get panelSettings;
 }
 
 class _ShellLocalizationsDelegate

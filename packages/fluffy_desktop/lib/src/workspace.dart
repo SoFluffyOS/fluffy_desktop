@@ -261,6 +261,14 @@ class _Workspace extends StatelessWidget {
                     notifications: shell.widget.notifications!,
                     system: shell.widget.system,
                     sound: shell.widget.sound,
+                    onSettings: switch (shell.widget.settingsId) {
+                      final settings? => () {
+                        shell.toggleNotifications();
+                        shell.launch(settings);
+                      },
+                      null => null,
+                    },
+                    settingsKeys: _keys(shell, DesktopCommand.settings),
                     appIcon: shell.icon,
                     appTitle: (id) => shell.controller.provider.applications
                         .where((app) => app.id == id)

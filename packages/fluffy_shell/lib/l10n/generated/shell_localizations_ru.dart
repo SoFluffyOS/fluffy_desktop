@@ -282,4 +282,7 @@ class ShellLocalizationsRu extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'Воспроизводить звук здесь';
+
+  @override
+  String get panelSettings => 'Настройки';
 }

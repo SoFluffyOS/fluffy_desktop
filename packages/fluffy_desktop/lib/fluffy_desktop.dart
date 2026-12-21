@@ -85,6 +85,7 @@ class FluffyDesktop extends StatefulWidget {
     this.systemTrayBuilder,
     this.launcherBuilder,
     this.settingsId,
+    this.launcherSection,
     this.wallpaper,
     this.wallpaperStore,
     this.chooseWallpaper,
@@ -111,6 +112,10 @@ class FluffyDesktop extends StatefulWidget {
   final WidgetBuilder? systemTrayBuilder;
   final LauncherBuilder? launcherBuilder;
   final AppId? settingsId;
+
+  /// A row of the host's own at the top of the launcher, such as the apps
+  /// open on a phone. Asked each time the launcher shows.
+  final LauncherSection? Function()? launcherSection;
   final Widget? wallpaper;
 
   /// Keeps a picture the person takes as the wallpaper, from Files or

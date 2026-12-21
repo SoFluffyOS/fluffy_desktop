@@ -11,9 +11,10 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'centre_of.dart';
 import 'l10n.dart';
-import 'labels.dart';
 import 'notifications.dart';
 import 'scroll_lane.dart';
+import 'sound.dart';
+import 'status_pill.dart';
 
 /// An app or one of its windows, as the dock shows it, with the host's own
 /// window id of type [T].
@@ -148,6 +149,7 @@ class Dock<T> extends StatefulWidget {
     this.notificationsKeys,
     this.notificationsOpen = false,
     this.system,
+    this.sound,
     this.showClock = true,
     this.tray,
     this.status,
@@ -211,6 +213,9 @@ class Dock<T> extends StatefulWidget {
 
   /// The battery shown beside the clock.
   final SystemStatus? system;
+
+  /// The device's sound, shown in the status button.
+  final SoundOutput? sound;
   final bool showClock;
 
   /// The host's own controls beside the clock, placed in a [DockTray].
@@ -495,18 +500,19 @@ class _Panel<T> extends StatelessWidget {
     final system = dock.system;
     final status = [
       ...?dock.status?.call(button),
-      if (notifications != null)
-        _Bell(
-          provider: notifications,
+      if (notifications != null || system?.battery != null)
+        DockStatusPill(
+          notifications: notifications,
+          system: compact ? null : system,
+          sound: dock.sound,
           open: dock.notificationsOpen,
           onPressed: dock.onNotifications,
           keys: dock.notificationsKeys,
           size: button.size,
           iconSize: button.iconSize,
           radius: button.radius,
+          vertical: vertical,
         ),
-      if (system != null && !compact)
-        _Battery(status: system, iconOnly: vertical),
     ];
     // The icon lane scrolls on its own. The launcher and tray never scroll
     // offscreen, even with many independent instances of the same app.
@@ -793,136 +799,6 @@ class _DockIconState<T> extends State<_DockIcon<T>> {
       ),
     );
   }
-}
-
-/// Opens the notification panel. Only the bell rebuilds as notifications
-/// arrive.
-class _Bell extends StatelessWidget {
-  const _Bell({
-    required this.provider,
-    required this.open,
-    required this.onPressed,
-    required this.size,
-    required this.iconSize,
-    required this.radius,
-    this.keys,
-  });
-  final NotificationProvider provider;
-  final bool open;
-  final VoidCallback? onPressed;
-  final String? keys;
-  final double size, iconSize, radius;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: provider,
-    builder: (context, _) {
-      final colors = context.palette;
-      // Ongoing ones are status, not news.
-      final count = provider.notifications
-          .where((item) => !item.ongoing)
-          .length;
-      final label = count == 0
-          ? shellL10n().notifications
-          : shellL10n().notificationsNew(count);
-      // On the strip the badge shrinks with the bell, to leave it readable.
-      final badge = size < 36 ? 13.0 : 17.0;
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          DesktopIconButton(
-            label: label,
-            tooltip: _withKeys(label, keys),
-            icon: provider.doNotDisturb ?? false
-                ? LucideIcons.bellOff
-                : LucideIcons.bell,
-            onPressed: onPressed,
-            size: size,
-            iconSize: iconSize,
-            radius: radius,
-            background: open ? colors.selected : null,
-          ),
-          if (count > 0)
-            Positioned(
-              top: size < 36 ? 1 : 3,
-              right: size < 36 ? 0 : 2,
-              child: IgnorePointer(
-                child: Container(
-                  constraints: BoxConstraints(minWidth: badge),
-                  height: badge,
-                  padding: EdgeInsets.symmetric(horizontal: badge / 4),
-                  alignment: Alignment.center,
-                  decoration: roundedDecoration(
-                    BorderRadius.circular(9),
-                    color: const Color(0xffd93a2f),
-                    side: BorderSide(color: colors.surface, width: 1.5),
-                  ),
-                  child: Text(
-                    count > 9 ? '9+' : '$count',
-                    semanticsLabel: '',
-                    style: TextStyle(
-                      color: FluffyColors.white,
-                      fontSize: badge < 17 ? 8 : 10,
-                      height: 1,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      );
-    },
-  );
-}
-
-class _Battery extends StatelessWidget {
-  const _Battery({required this.status, this.iconOnly = false});
-  final SystemStatus status;
-
-  /// Leaves the level to the tooltip, in a strip or down a side.
-  final bool iconOnly;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: status,
-    builder: (context, _) {
-      final battery = status.battery;
-      if (battery == null) return const SizedBox.shrink();
-      final low = !battery.charging && battery.level < 15;
-      return Semantics(
-        container: true,
-        label: shellL10n().batteryLabel(battery.level, battery.description),
-        excludeSemantics: true,
-        child: FluffyTooltip(
-          message: battery.description,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 5,
-              children: [
-                Icon(
-                  batteryIcon(battery),
-                  size: 19,
-                  color: low ? context.palette.error : null,
-                ),
-                if (!iconOnly)
-                  Text(
-                    shellL10n().batteryLevel(battery.level),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
 }
 
 class _Clock extends StatefulWidget {

@@ -262,6 +262,9 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String get soundPlayHere => '在这里播放声音';
+
+  @override
+  String get panelSettings => '设置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -521,4 +524,7 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get soundPlayHere => '在這裡播放聲音';
+
+  @override
+  String get panelSettings => '設定';
 }

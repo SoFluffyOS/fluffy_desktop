@@ -282,4 +282,7 @@ class ShellLocalizationsPl extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'Odtwarzaj dźwięk tutaj';
+
+  @override
+  String get panelSettings => 'Ustawienia';
 }

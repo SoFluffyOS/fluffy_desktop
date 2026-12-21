@@ -27,6 +27,8 @@ class NotificationPanel extends StatefulWidget {
     required this.onClose,
     this.system,
     this.sound,
+    this.onSettings,
+    this.settingsKeys,
     this.media,
     this.appTitle,
     this.glass = true,
@@ -43,6 +45,12 @@ class NotificationPanel extends StatefulWidget {
 
   /// The device's sound here: its volume, and where it plays.
   final SoundOutput? sound;
+
+  /// Opens the desktop's Settings, from a gear beside the close button.
+  final VoidCallback? onSettings;
+
+  /// The keys that open Settings, for the gear's tooltip.
+  final String? settingsKeys;
 
   /// An app's icon at a size in points.
   final Widget Function(AppId app, double size) appIcon;
@@ -307,6 +315,21 @@ class _NotificationPanelState extends State<NotificationPanel> {
                     shellL10n().notificationsClearAll,
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
+                ),
+              if (widget.onSettings case final onSettings?)
+                DesktopIconButton(
+                  label: shellL10n().panelSettings,
+                  tooltip: switch (widget.settingsKeys) {
+                    final keys? => shellL10n().withKeys(
+                      shellL10n().panelSettings,
+                      keys,
+                    ),
+                    null => null,
+                  },
+                  icon: LucideIcons.settings,
+                  size: 32,
+                  iconSize: 17,
+                  onPressed: onSettings,
                 ),
               DesktopIconButton(
                 label: shellL10n().notificationsClose,

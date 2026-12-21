@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'centre_of.dart';
@@ -69,7 +71,12 @@ class AppLauncher<T> extends StatefulWidget {
     this.isPinned,
     this.onAppMenu,
     this.shortcut,
+    this.section,
   });
+
+  /// The host's own row, above the open windows, such as the apps open on
+  /// a phone. Hidden while searching.
+  final LauncherSection? section;
 
   /// Every app; the ones that aren't listed stay out.
   final List<Application> apps;
@@ -213,6 +220,58 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
     ),
   );
 
+  /// One of the host's apps: pressed, it runs; ✕ closes it; right-click or
+  /// a long press opens its menu.
+  Widget _item(LauncherItem item) {
+    final colors = context.palette;
+    void menu(Offset point) {
+      if (item.menu.isEmpty) return;
+      unawaited(
+        showDesktopMenu(
+          context,
+          position: point,
+          label: item.label,
+          entries: item.menu,
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onSecondaryTapUp: (details) => menu(details.globalPosition),
+      onLongPressStart: (details) => menu(details.globalPosition),
+      child: DesktopButton(
+        onPressed: item.onPressed,
+        semanticLabel: item.label,
+        background: colors.well,
+        padding: EdgeInsets.fromLTRB(7, 6, item.onClose == null ? 12 : 4, 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            widget.appIcon(item.app, 26),
+            Flexible(
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13),
+              ),
+            ),
+            if (item.onClose case final onClose?)
+              DesktopIconButton(
+                label: item.closeLabel ?? shellL10n().notificationsClose,
+                icon: LucideIcons.x,
+                size: 22,
+                iconSize: 13,
+                radius: 7,
+                onPressed: onClose,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _chip(Application app, VoidCallback onPressed, {String? label}) {
     final colors = context.palette;
     final title = label ?? app.title;
@@ -355,6 +414,17 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (widget.section case final section?
+                          when _filter.isEmpty && section.items.isNotEmpty) ...[
+                        _heading(section.title),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final item in section.items) _item(item),
+                          ],
+                        ),
+                      ],
                       if (_filter.isEmpty &&
                           running.isNotEmpty &&
                           box.maxHeight >= 260) ...[
@@ -447,4 +517,37 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
       },
     );
   }
+}
+
+/// A row of the host's own in the launcher, above the open windows.
+@immutable
+class LauncherSection {
+  const LauncherSection({required this.title, required this.items});
+  final String title;
+  final List<LauncherItem> items;
+}
+
+/// One app in a [LauncherSection], such as one open on a phone.
+@immutable
+class LauncherItem {
+  const LauncherItem({
+    required this.app,
+    required this.label,
+    required this.onPressed,
+    this.onClose,
+    this.closeLabel,
+    this.menu = const [],
+  });
+
+  /// Its icon comes from the launcher's own.
+  final AppId app;
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Shows a ✕, named [closeLabel], that runs it.
+  final VoidCallback? onClose;
+  final String? closeLabel;
+
+  /// What right-click or a long press offers.
+  final List<MenuEntry> menu;
 }

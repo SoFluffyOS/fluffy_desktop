@@ -64,5 +64,6 @@
   "notificationInProgress": "Sedang berjalan",
   "mediaUnknownTitle": "Judul tidak dikenal",
   "soundVolume": "Volume",
-  "soundPlayHere": "Putar suara di sini"
+  "soundPlayHere": "Putar suara di sini",
+  "panelSettings": "Setelan"
 }

@@ -263,4 +263,7 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'Sesi burada çal';
+
+  @override
+  String get panelSettings => 'Ayarlar';
 }

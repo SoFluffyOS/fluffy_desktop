@@ -263,4 +263,7 @@ class ShellLocalizationsId extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'Putar suara di sini';
+
+  @override
+  String get panelSettings => 'Setelan';
 }

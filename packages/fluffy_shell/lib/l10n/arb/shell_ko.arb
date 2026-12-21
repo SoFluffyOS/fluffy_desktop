@@ -64,5 +64,6 @@
   "notificationInProgress": "진행 중",
   "mediaUnknownTitle": "알 수 없는 제목",
   "soundVolume": "볼륨",
-  "soundPlayHere": "여기서 소리 재생"
+  "soundPlayHere": "여기서 소리 재생",
+  "panelSettings": "설정"
 }

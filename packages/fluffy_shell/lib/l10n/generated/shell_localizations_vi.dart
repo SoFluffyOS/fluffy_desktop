@@ -263,4 +263,7 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'Phát âm thanh ở đây';
+
+  @override
+  String get panelSettings => 'Cài đặt';
 }

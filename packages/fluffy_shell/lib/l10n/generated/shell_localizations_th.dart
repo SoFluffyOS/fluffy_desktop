@@ -263,4 +263,7 @@ class ShellLocalizationsTh extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'เล่นเสียงที่นี่';
+
+  @override
+  String get panelSettings => 'การตั้งค่า';
 }

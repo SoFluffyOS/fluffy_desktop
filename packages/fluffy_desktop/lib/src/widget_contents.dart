@@ -321,7 +321,8 @@ class _BatteryWidget extends StatelessWidget {
         final color = low ? palette.error : palette.primary;
         return LayoutBuilder(
           builder: (context, box) {
-            if (box.maxWidth < 120) {
+            // Small or squarish: the ring; wide: the level beside a bar.
+            if (box.maxWidth < 120 || box.maxWidth < box.maxHeight * 1.3) {
               return Center(
                 key: const ValueKey('battery'),
                 child: _BatteryRing(battery: battery, color: color),
@@ -351,7 +352,9 @@ class _BatteryWidget extends StatelessWidget {
                     Text(
                       shellL10n().batteryLevel(battery.level),
                       style: TextStyle(
-                        fontSize: box.maxHeight > 140 ? 34 : 20,
+                        fontSize: box.maxHeight > 140 && box.maxWidth > 240
+                            ? 34
+                            : 20,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -383,17 +386,27 @@ class _BatteryRing extends StatelessWidget {
         color: color,
         track: context.palette.onSurface.withValues(alpha: .14),
       ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (battery.charging) const Icon(LucideIcons.zap, size: 12),
-            Text(
-              '${battery.level}',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      // Its text grows with the ring.
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final across = math.min(box.maxWidth, box.maxHeight);
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (battery.charging) Icon(LucideIcons.zap, size: across * .16),
+                Text(
+                  '${battery.level}',
+                  style: TextStyle(
+                    fontSize: across * .26,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     ),
   );
@@ -537,6 +550,31 @@ class _MediaWidget extends StatelessWidget {
       ],
     );
     final hasPosition = (media.duration ?? Duration.zero) > Duration.zero;
+    // One cell: the cover, with play or pause over it.
+    if (size.width < 120) {
+      return Stack(
+        key: const ValueKey('media tiny'),
+        alignment: Alignment.center,
+        children: [
+          _Cover(media: media, size: math.min(size.width, size.height)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: FluffyColors.black.withValues(alpha: .35),
+              shape: BoxShape.circle,
+            ),
+            child: IconTheme.merge(
+              data: const IconThemeData(color: FluffyColors.white),
+              child: _MediaButtons(
+                media: media,
+                provider: provider,
+                previous: false,
+                next: false,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     // Short: one row.
     if (size.height < 110) {
       return Row(
@@ -549,18 +587,29 @@ class _MediaWidget extends StatelessWidget {
             media: media,
             provider: provider,
             previous: size.width > 300,
+            next: size.width > 200,
           ),
         ],
       );
     }
-    // Narrow: the cover over the title and the buttons.
-    if (size.width < size.height * 1.4) {
+    // Narrow: the cover over the title and the buttons. Side by side needs
+    // room beside the cover for the titles and three buttons.
+    if (size.width - size.height < 150) {
       return Column(
         key: const ValueKey('media narrow'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Cover(media: media, size: math.min(size.height * .45, 96)),
-          const Spacer(),
+          // As large as the titles, bar and buttons under it leave room.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Center(
+                child: _Cover(
+                  media: media,
+                  size: math.max(0, math.min(box.maxWidth, box.maxHeight - 8)),
+                ),
+              ),
+            ),
+          ),
           titles,
           if (hasPosition && size.height > 170)
             _SeekBar(media: media, provider: provider),
@@ -636,10 +685,11 @@ class _MediaButtons extends StatelessWidget {
     required this.media,
     required this.provider,
     this.previous = true,
+    this.next = true,
   });
   final DesktopMedia media;
   final MediaProvider provider;
-  final bool previous;
+  final bool previous, next;
 
   @override
   Widget build(BuildContext context) {
@@ -671,11 +721,12 @@ class _MediaButtons extends StatelessWidget {
               ? (playing ? provider.pause : provider.play)
               : null,
         ),
-        button(
-          shellL10n().mediaNext,
-          LucideIcons.skipForward,
-          media.can(MediaCommand.next) ? provider.next : null,
-        ),
+        if (next)
+          button(
+            shellL10n().mediaNext,
+            LucideIcons.skipForward,
+            media.can(MediaCommand.next) ? provider.next : null,
+          ),
       ],
     );
   }

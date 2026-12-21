@@ -293,6 +293,96 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('media narrow')), findsOne);
+
+    for (final columns in [1, 2, 3]) {
+      prefs.placeWidget(
+        DesktopWidgetKind.media,
+        column: 1,
+        row: 1,
+        columns: columns,
+        rows: 1,
+      );
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull, reason: '$columns cells fit');
+    }
+    expect(find.byKey(const ValueKey('media short')), findsOne);
+    prefs.placeWidget(
+      DesktopWidgetKind.media,
+      column: 1,
+      row: 1,
+      columns: 1,
+      rows: 1,
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('media tiny')), findsOne);
+    expect(
+      inside(DesktopWidgetKind.media, find.bySemanticsLabel('Pause')),
+      findsOne,
+    );
+  });
+
+  testWidgets('every widget lays itself out in every size, from one cell '
+      'to many, with nothing cut off', (t) async {
+    for (final kind in DesktopWidgetKind.values) {
+      prefs.addWidget(kind);
+    }
+    media.nowPlaying = song(artwork: onePixelPng);
+    await start(t);
+    const spans = [
+      (1, 1),
+      (2, 1),
+      (1, 2),
+      (2, 2),
+      (3, 1),
+      (3, 2),
+      (4, 1),
+      (4, 2),
+      (2, 4),
+      (3, 5),
+      (4, 4),
+      (6, 3),
+    ];
+    for (final kind in DesktopWidgetKind.values) {
+      for (final other in DesktopWidgetKind.values) {
+        if (other != kind) prefs.removeWidget(other);
+      }
+      prefs.addWidget(kind);
+      for (final (columns, rows) in spans) {
+        prefs.placeWidget(
+          kind,
+          column: 0,
+          row: 0,
+          columns: columns,
+          rows: rows,
+        );
+        await t.pumpAndSettle();
+        expect(
+          t.takeException(),
+          isNull,
+          reason: '${kind.name} at $columns×$rows',
+        );
+      }
+    }
+  });
+
+  testWidgets('a tall media widget shows its cover large', (t) async {
+    prefs
+      ..addWidget(DesktopWidgetKind.media)
+      ..placeWidget(
+        DesktopWidgetKind.media,
+        column: 0,
+        row: 0,
+        columns: 3,
+        rows: 5,
+      );
+    media.nowPlaying = song(artwork: onePixelPng);
+    await start(t);
+    await t.pumpAndSettle();
+    final widget = t.getRect(card(DesktopWidgetKind.media));
+    final cover = t.getRect(
+      inside(DesktopWidgetKind.media, find.byType(ClipRSuperellipse)).last,
+    );
+    expect(cover.width, greaterThan(widget.width * .7));
   });
 
   testWidgets('right-click removes a widget', (t) async {

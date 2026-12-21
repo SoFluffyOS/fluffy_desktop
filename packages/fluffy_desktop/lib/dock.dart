@@ -79,6 +79,7 @@ Widget _dock(
     notificationsKeys: _keys(shell, DesktopCommand.notifications),
     notificationsOpen: shell._notifications,
     system: shell.widget.system,
+    sound: shell.widget.sound,
     showClock: shell.widget.showClock && prefs.showClock,
     tray: shell.widget.systemTrayBuilder,
     status: available && shell.controller.desktops > 1

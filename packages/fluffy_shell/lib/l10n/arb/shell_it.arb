@@ -64,5 +64,6 @@
   "notificationInProgress": "In corso",
   "mediaUnknownTitle": "Titolo sconosciuto",
   "soundVolume": "Volume",
-  "soundPlayHere": "Riproduci l’audio qui"
+  "soundPlayHere": "Riproduci l’audio qui",
+  "panelSettings": "Impostazioni"
 }

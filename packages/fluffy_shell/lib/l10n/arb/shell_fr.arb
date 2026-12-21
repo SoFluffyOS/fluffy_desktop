@@ -64,5 +64,6 @@
   "notificationInProgress": "En cours",
   "mediaUnknownTitle": "Titre inconnu",
   "soundVolume": "Volume",
-  "soundPlayHere": "Lire le son ici"
+  "soundPlayHere": "Lire le son ici",
+  "panelSettings": "Paramètres"
 }

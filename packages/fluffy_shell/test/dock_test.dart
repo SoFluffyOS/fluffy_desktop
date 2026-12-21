@@ -130,14 +130,14 @@ void main() {
       ),
     );
     expect(launcher.semanticLabel, 'Launcher');
-    final bell = t.widget<DesktopIconButton>(
+    // The bell is in the status button now, with its keys.
+    final status = t.widget<DesktopButton>(
       find.byWidgetPredicate(
         (w) =>
-            w is DesktopIconButton &&
-            w.tooltip == 'Notifications (Ctrl+Shift+O)',
+            w is DesktopButton && w.tooltip == 'Notifications (Ctrl+Shift+O)',
       ),
     );
-    expect(bell.label, 'Notifications');
+    expect(status.semanticLabel, 'Notifications');
   });
 
   testWidgets('the launcher button and the bell show when the host gives '

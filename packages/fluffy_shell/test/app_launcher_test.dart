@@ -19,6 +19,7 @@ void main() {
     WidgetTester t, {
     List<Application> apps = apps,
     void Function(Application app)? onMenu,
+    LauncherSection? section,
   }) async {
     final launched = <AppId>[];
     final selected = <int>[];
@@ -42,6 +43,7 @@ void main() {
               null => null,
             },
             shortcut: 'Alt + Space',
+            section: section,
           ),
         ),
       ),
@@ -139,5 +141,38 @@ void main() {
       reason: 'a word of Google Maps starts with m, after a whole name',
     );
     expect(left('Google Maps'), lessThan(left('Gmail')));
+  });
+
+  testWidgets('the host\'s own row sits on top, each app with its ✕, and '
+      'goes while searching', (t) async {
+    final log = <String>[];
+    await show(
+      t,
+      section: LauncherSection(
+        title: 'On Pixel 7',
+        items: [
+          LauncherItem(
+            app: const AppId('maps'),
+            label: 'Maps',
+            onPressed: () => log.add('move maps'),
+            onClose: () => log.add('close maps'),
+            closeLabel: 'Close Maps',
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('On Pixel 7'), findsOne);
+    expect(
+      t.getTopLeft(find.text('On Pixel 7')).dy,
+      lessThan(t.getTopLeft(find.text('Open windows')).dy),
+    );
+    await t.tap(find.bySemanticsLabel('Close Maps'));
+    await t.tap(find.text('Maps').first);
+    expect(log, ['close maps', 'move maps']);
+
+    await t.enterText(find.byType(EditableText), 'ma');
+    await t.pumpAndSettle();
+    expect(find.text('On Pixel 7'), findsNothing);
   });
 }

@@ -269,4 +269,7 @@ class ShellLocalizationsFr extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'Lire le son ici';
+
+  @override
+  String get panelSettings => 'Paramètres';
 }

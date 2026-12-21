@@ -262,4 +262,7 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String get soundPlayHere => '여기서 소리 재생';
+
+  @override
+  String get panelSettings => '설정';
 }

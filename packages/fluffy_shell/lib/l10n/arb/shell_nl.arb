@@ -64,5 +64,6 @@
   "notificationInProgress": "Bezig",
   "mediaUnknownTitle": "Onbekende titel",
   "soundVolume": "Volume",
-  "soundPlayHere": "Geluid hier afspelen"
+  "soundPlayHere": "Geluid hier afspelen",
+  "panelSettings": "Instellingen"
 }

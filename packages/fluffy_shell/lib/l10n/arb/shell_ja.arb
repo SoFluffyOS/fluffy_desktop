@@ -64,5 +64,6 @@
   "notificationInProgress": "処理中",
   "mediaUnknownTitle": "不明なタイトル",
   "soundVolume": "音量",
-  "soundPlayHere": "ここで音を再生"
+  "soundPlayHere": "ここで音を再生",
+  "panelSettings": "設定"
 }

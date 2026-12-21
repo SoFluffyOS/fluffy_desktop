@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'support.dart';
@@ -96,6 +98,8 @@ void main() {
     bool withInbox = true,
     Size size = const Size(1200, 800),
     MediaProvider? media,
+    SoundOutput? sound,
+    AppId? settingsId,
   }) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = size;
@@ -109,6 +113,8 @@ void main() {
           notifications: withInbox ? inbox : null,
           system: system,
           media: media,
+          sound: sound,
+          settingsId: settingsId,
         ),
       ),
     );
@@ -134,7 +140,7 @@ void main() {
   ) async {
     await start(t, withInbox: false);
     expect(findTooltip('Notifications'), findsNothing);
-    expect(find.text('82 %'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.bell), findsNothing);
     expect(find.bySemanticsLabel('Battery 82 %, Charging over USB'), findsOne);
 
     await start(t);
@@ -406,6 +412,47 @@ void main() {
     await gesture.up();
     await t.pumpAndSettle();
     expect(controller.active?.placement, Placement.right);
+  });
+
+  testWidgets('one status button holds the bell, the sound and the battery; '
+      'the battery\'s level shows when low or under the pointer', (t) async {
+    final sound = MemorySound(playsHere: false);
+    addTearDown(sound.dispose);
+    inbox.post(message('chat'));
+    await start(t, sound: sound);
+
+    final status = find.byType(DockStatusPill);
+    expect(status, findsOne);
+    expect(
+      find.descendant(of: status, matching: find.byIcon(LucideIcons.volumeX)),
+      findsOne,
+      reason: 'the sound stays on the device',
+    );
+    expect(find.text('82 %'), findsNothing, reason: 'not low: the icon only');
+
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(t.getCenter(status));
+    await t.pump();
+    expect(find.text('82 %'), findsOne);
+    await mouse.moveTo(Offset.zero);
+    await t.pump();
+
+    system.battery = (level: 12, power: PowerSource.battery);
+    await t.pump();
+    expect(find.text('12 %'), findsOne, reason: 'low: always');
+
+    await tap(t, findTooltip('Notifications, 1 new'));
+    expect(find.text('Clear all'), findsOne, reason: 'it opens the panel');
+  });
+
+  testWidgets('the panel\'s gear opens the desktop\'s Settings', (t) async {
+    await start(t, settingsId: chat);
+    await tap(t, findTooltip('Notifications'));
+    await tap(t, find.bySemanticsLabel('Settings'));
+    expect(find.text('Clear all'), findsNothing);
+    expect(controller.active?.app.id, chat);
   });
 }
 

@@ -64,5 +64,6 @@
   "notificationInProgress": "Виконується",
   "mediaUnknownTitle": "Невідома назва",
   "soundVolume": "Гучність",
-  "soundPlayHere": "Відтворювати звук тут"
+  "soundPlayHere": "Відтворювати звук тут",
+  "panelSettings": "Налаштування"
 }

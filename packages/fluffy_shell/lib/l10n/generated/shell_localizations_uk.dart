@@ -282,4 +282,7 @@ class ShellLocalizationsUk extends ShellLocalizations {
 
   @override
   String get soundPlayHere => 'Відтворювати звук тут';
+
+  @override
+  String get panelSettings => 'Налаштування';
 }
