@@ -1,6 +1,7 @@
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -23,6 +24,7 @@ void main() {
     VoidCallback? onLauncher,
     String? launcherKeys,
     String? notificationsKeys,
+    ValueChanged<List<AppId>>? onReorder,
   }) async {
     final pressed = <DockEntry<int>>[];
     final bounds = <Rect>[];
@@ -53,6 +55,7 @@ void main() {
                   dimension: size,
                 ),
                 onPress: pressed.add,
+                onReorder: onReorder,
                 metrics: DockMetrics.sized(
                   size: 48,
                   dockedSize: 24,
@@ -114,6 +117,50 @@ void main() {
     expect(findTooltipText('Hide dock'), findsWidgets);
     expect(bounds, isNotEmpty);
     expect(bounds.last.bottom, closeTo(600 - DockMetrics.margin, .5));
+  });
+
+  testWidgets('dragging an app along the dock puts it in a new place, and '
+      'an open one dropped among the pinned is pinned there', (t) async {
+    final orders = <List<AppId>>[];
+    final (:pressed, bounds: _, hides: _) = await show(
+      t,
+      onReorder: orders.add,
+    );
+    final maps = find.byKey(const ValueKey('icon maps'));
+    final mail = find.byKey(const ValueKey('icon mail'));
+    final slot = t.getCenter(maps).dx - t.getCenter(mail).dx;
+
+    // Halfway, Mail has made room, and Maps follows the pointer.
+    final drag = await t.startGesture(
+      t.getCenter(maps),
+      kind: PointerDeviceKind.mouse,
+    );
+    await drag.moveBy(Offset(-slot * .4, 0));
+    await drag.moveBy(Offset(-slot * .4, 0));
+    await t.pumpAndSettle();
+    expect(t.getCenter(mail).dx, greaterThan(t.getCenter(maps).dx));
+    await drag.up();
+    await t.pumpAndSettle();
+    expect(orders.single, const [AppId('maps'), AppId('mail')]);
+    expect(pressed, isEmpty, reason: 'a drag is not a press');
+
+    final chat = find.byKey(const ValueKey('icon chat')).first;
+    await t.drag(chat, Offset(-slot * 1.2, 0), kind: PointerDeviceKind.mouse);
+    await t.pumpAndSettle();
+    expect(orders.last, const [AppId('mail'), AppId('chat'), AppId('maps')]);
+  });
+
+  testWidgets('without a host to keep the order, the icons stay put', (
+    t,
+  ) async {
+    await show(t);
+    final maps = find.byKey(const ValueKey('icon maps'));
+    final before = t.getCenter(maps);
+    final drag = await t.startGesture(before, kind: PointerDeviceKind.mouse);
+    await drag.moveBy(const Offset(-80, 0));
+    await t.pump();
+    expect(t.getCenter(maps), before);
+    await drag.up();
   });
 
   testWidgets('the launcher and the bell name their keys on hover, and only '

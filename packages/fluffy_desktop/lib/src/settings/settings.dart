@@ -611,10 +611,10 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         prefs.isPinned(app.id, byDefault: app.pinnedByDefault);
     // Apps that start out of the dock show here once pinned, so a host's
     // dozens of installed programs don't crowd the row.
-    final apps = [
+    final apps = prefs.inDockOrder([
       for (final app in widget.controller.provider.applications)
         if (app.pinnedByDefault || pinned(app)) app,
-    ];
+    ]);
     if (apps.isNotEmpty) {
       final changed = apps
           .where((app) => pinned(app) != app.pinnedByDefault)

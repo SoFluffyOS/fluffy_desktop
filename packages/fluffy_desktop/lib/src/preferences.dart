@@ -124,6 +124,9 @@ class DesktopPreferences extends ChangeNotifier {
   /// Apps pinned that start out of the dock.
   final _pinned = <AppId>{};
 
+  /// The dock's apps in the order the person put them.
+  final _dockOrder = <AppId>[];
+
   /// The apps on the wallpaper, each in its cell.
   final _desktopIcons = <DesktopIcon>[];
   bool _showDesktopIcons = true;
@@ -454,6 +457,33 @@ class DesktopPreferences extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
+  /// [apps] in the dock's order: those the person placed first, where they
+  /// put them, then the rest as they came.
+  List<Application> inDockOrder(Iterable<Application> apps) {
+    int rank(Application app) {
+      final at = _dockOrder.indexOf(app.id);
+      return at < 0 ? _dockOrder.length : at;
+    }
+
+    final list = apps.toList();
+    // Stable, so the apps not placed keep the order they came in.
+    mergeSort(list, compare: (a, b) => rank(a) - rank(b));
+    return list;
+  }
+
+  /// Puts the dock's pinned apps in the order of [apps], pinning any that
+  /// weren't, as dragging one along the dock does.
+  void orderDock(List<AppId> apps) {
+    for (final id in apps) {
+      _unpinned.remove(id);
+      _pinned.add(id);
+    }
+    _dockOrder
+      ..removeWhere(apps.contains)
+      ..insertAll(0, apps);
+    notifyListeners();
+  }
+
   /// The apps on the wallpaper, in the cells they were put in.
   List<DesktopIcon> get desktopIcons => List.unmodifiable(_desktopIcons);
 
@@ -623,6 +653,7 @@ class DesktopPreferences extends ChangeNotifier {
     'expand_on_go': expandOnGo,
     'unpinned': _unpinned.map((id) => id.value).toList(),
     'pinned': _pinned.map((id) => id.value).toList(),
+    'dock_order': _dockOrder.map((id) => id.value).toList(),
     'desktop_icons': [
       for (final icon in _desktopIcons)
         {'app': icon.app.value, 'column': icon.column, 'row': icon.row},
@@ -645,10 +676,12 @@ class DesktopPreferences extends ChangeNotifier {
   /// [snapshot] lacks keep their values.
   void apply(String snapshot) {
     final unpinned = Set.of(_unpinned), pinned = Set.of(_pinned);
+    final order = List.of(_dockOrder);
     final icons = List.of(_desktopIcons);
     final widgets = List.of(_widgets);
     _unpinned.clear();
     _pinned.clear();
+    _dockOrder.clear();
     _desktopIcons.clear();
     _widgets.clear();
     _restore(snapshot);
@@ -658,6 +691,7 @@ class DesktopPreferences extends ChangeNotifier {
     if (_pinned.isEmpty && !snapshot.contains('"pinned"')) {
       _pinned.addAll(pinned);
     }
+    if (!snapshot.contains('"dock_order"')) _dockOrder.addAll(order);
     // Like the dock's apps, the wallpaper's stay when another host's
     // snapshot leaves them out.
     if (!snapshot.contains('"desktop_icons"')) _desktopIcons.addAll(icons);
@@ -729,6 +763,13 @@ class DesktopPreferences extends ChangeNotifier {
         _pinned.addAll(
           items.whereType<String>().where((id) => id.isNotEmpty).map(AppId.new),
         );
+      }
+      if (json['dock_order'] case List items) {
+        for (final id in items.whereType<String>()) {
+          if (id.isNotEmpty && !_dockOrder.contains(AppId(id))) {
+            _dockOrder.add(AppId(id));
+          }
+        }
       }
       if (json['desktop_icons'] case List icons) _restoreIcons(icons);
       if (json['show_desktop_icons'] case bool show) _showDesktopIcons = show;

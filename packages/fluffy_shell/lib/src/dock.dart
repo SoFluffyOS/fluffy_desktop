@@ -4,12 +4,15 @@ import 'dart:math' as math;
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_l10n/fluffy_l10n.dart';
+import 'package:flutter/gestures.dart'
+    show DragStartBehavior, PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'centre_of.dart';
+import 'dock_reorder.dart';
 import 'l10n.dart';
 import 'notifications.dart';
 import 'scroll_lane.dart';
@@ -136,6 +139,7 @@ class Dock<T> extends StatefulWidget {
     required this.metrics,
     required this.edge,
     this.onMenu,
+    this.onReorder,
     this.docked = false,
     this.dockedStyle = DockedStyle.fit,
     this.magnify = false,
@@ -178,6 +182,11 @@ class Dock<T> extends StatefulWidget {
   /// long press.
   final void Function(BuildContext context, DockEntry<T> entry, Offset point)?
   onMenu;
+
+  /// Puts the pinned apps in a new order, after one was dragged along the
+  /// dock; an open app dropped among them comes in the list to be pinned.
+  /// Null keeps the icons where they are.
+  final ValueChanged<List<AppId>>? onReorder;
 
   final DockMetrics metrics;
   final DockEdge edge;
@@ -275,9 +284,12 @@ class _DockState<T> extends State<Dock<T>> with SingleTickerProviderStateMixin {
     }
   }
 
+  final _reorder = DockReorder();
+
   @override
   void dispose() {
     _docking.dispose();
+    _reorder.dispose();
     super.dispose();
   }
 
@@ -361,6 +373,7 @@ class _DockState<T> extends State<Dock<T>> with SingleTickerProviderStateMixin {
         },
         child: _Panel<T>(
           dock: widget,
+          reorder: _reorder,
           panelKey: t == 1 && MediaQuery.disableAnimationsOf(context)
               ? _strip
               : _panel,
@@ -382,6 +395,7 @@ class _DockState<T> extends State<Dock<T>> with SingleTickerProviderStateMixin {
 class _Panel<T> extends StatelessWidget {
   const _Panel({
     required this.dock,
+    required this.reorder,
     required this.panelKey,
     required this.edge,
     required this.icon,
@@ -394,6 +408,7 @@ class _Panel<T> extends StatelessWidget {
     required this.magnify,
   });
   final Dock<T> dock;
+  final DockReorder reorder;
   final GlobalKey panelKey;
   final DockEdge edge;
 
@@ -430,12 +445,26 @@ class _Panel<T> extends StatelessWidget {
     final showClock = dock.showClock;
     final pinned = dock.pinned;
     final running = dock.running;
+    // Each app once, with how many icons it shows: one per window.
+    List<(AppId, int)> apps(List<DockEntry<T>> entries) {
+      final counts = <AppId, int>{};
+      for (final entry in entries) {
+        counts.update(entry.app.id, (n) => n + 1, ifAbsent: () => 1);
+      }
+      return [
+        for (final MapEntry(:key, :value) in counts.entries) (key, value),
+      ];
+    }
+
+    final pinnedApps = apps(pinned);
+    reorder.lay([...pinnedApps, ...apps(running)], pinnedApps.length);
     _DockIcon<T> tile(DockEntry<T> entry) => _DockIcon<T>(
       key: switch (entry.window) {
         null => ValueKey(entry.app.id.value),
         final window => ValueKey<T>(window),
       },
       dock: dock,
+      reorder: dock.onReorder == null ? null : reorder,
       entry: entry,
       edge: edge,
       icon: icon,
@@ -662,6 +691,7 @@ class _DockIcon<T> extends StatefulWidget {
   const _DockIcon({
     super.key,
     required this.dock,
+    required this.reorder,
     required this.entry,
     required this.edge,
     required this.icon,
@@ -671,6 +701,9 @@ class _DockIcon<T> extends StatefulWidget {
     this.magnify = false,
   });
   final Dock<T> dock;
+
+  /// Drags the app along the dock; null when it can't move.
+  final DockReorder? reorder;
   final DockEntry<T> entry;
   final DockEdge edge;
   final double icon, chip, thickness;
@@ -685,6 +718,58 @@ class _DockIcon<T> extends StatefulWidget {
 class _DockIconState<T> extends State<_DockIcon<T>> {
   bool _selected = false;
   bool _hover = false;
+  double _from = 0;
+
+  double _along(Offset point) => widget.edge.vertical ? point.dy : point.dx;
+
+  /// A drag that never got past the slop was a click with a shaky hand.
+  void _drop(DockReorder reorder) {
+    final (:moved, :pinned) = reorder.end();
+    if (!moved) widget.dock.onPress(widget.entry);
+    if (pinned != null) widget.dock.onReorder?.call(pinned);
+  }
+
+  /// The icon, moved along the dock while it or another is dragged.
+  Widget _shifted(Widget child) {
+    final reorder = widget.reorder;
+    if (reorder == null) return child;
+    final app = widget.entry.app.id;
+    final vertical = widget.edge.vertical;
+    // A mouse drags the app along the dock. A finger's drag scrolls it,
+    // and its long press opens the menu.
+    return GestureDetector(
+      supportedDevices: const {PointerDeviceKind.mouse},
+      dragStartBehavior: DragStartBehavior.down,
+      onPanStart: (details) {
+        _from = _along(details.localPosition);
+        reorder.start(app, widget.chip + 4);
+      },
+      onPanUpdate: (details) =>
+          reorder.update(_along(details.localPosition) - _from),
+      onPanEnd: (_) => _drop(reorder),
+      onPanCancel: reorder.cancel,
+      child: ListenableBuilder(
+        listenable: reorder,
+        child: child,
+        builder: (context, child) => TweenAnimationBuilder<double>(
+          tween: Tween(end: reorder.shift(app)),
+          duration:
+              reorder.dragging == app ||
+                  reorder.settling ||
+                  MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : DesktopStyle.motion,
+          curve: Curves.easeOutCubic,
+          child: child,
+          builder: (context, shift, child) => Transform.translate(
+            offset: vertical ? Offset(0, shift) : Offset(shift, 0),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dock = widget.dock;
@@ -719,105 +804,107 @@ class _DockIconState<T> extends State<_DockIcon<T>> {
         excludeFromSemantics: true,
         onSecondaryTapUp: (details) => menu(details.globalPosition),
         onLongPressStart: (details) => menu(details.globalPosition),
-        child: Semantics(
-          label: label,
-          selected: selected,
-          onLongPress: switch (dock.onMenu) {
-            null => null,
-            _ => () => menu(centreOf(context)),
-          },
-          hint: !open
-              ? shellL10n().appLaunch
-              : entry.minimized
-              ? shellL10n().windowRestore
-              : entry.active && !dock.launcherOpen
-              ? shellL10n().windowMinimize
-              : shellL10n().windowActivate,
-          child: SizedBox(
-            width: vertical ? widget.thickness : chip + 4,
-            height: vertical ? chip + 4 : widget.thickness,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                _Magnify(
-                  enabled: widget.magnify,
-                  hover: _hover,
-                  onHover: (hover) => setState(() => _hover = hover),
-                  child: DesktopButton(
-                    width: chip,
-                    height: chip,
-                    radius: widget.radius,
-                    background: selected ? colors.well : null,
-                    onPressed: () => dock.onPress(entry),
-                    // Android can expose a tooltip separately from the button
-                    // name. Keep this copy purely visual on every platform.
-                    child: ExcludeSemantics(
-                      child: FluffyTooltip(
-                        message: label,
-                        child: SizedBox.square(
-                          dimension: chip,
-                          child: Center(
-                            child: dock.appIcon(app.id, widget.icon),
+        child: _shifted(
+          Semantics(
+            label: label,
+            selected: selected,
+            onLongPress: switch (dock.onMenu) {
+              null => null,
+              _ => () => menu(centreOf(context)),
+            },
+            hint: !open
+                ? shellL10n().appLaunch
+                : entry.minimized
+                ? shellL10n().windowRestore
+                : entry.active && !dock.launcherOpen
+                ? shellL10n().windowMinimize
+                : shellL10n().windowActivate,
+            child: SizedBox(
+              width: vertical ? widget.thickness : chip + 4,
+              height: vertical ? chip + 4 : widget.thickness,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  _Magnify(
+                    enabled: widget.magnify,
+                    hover: _hover,
+                    onHover: (hover) => setState(() => _hover = hover),
+                    child: DesktopButton(
+                      width: chip,
+                      height: chip,
+                      radius: widget.radius,
+                      background: selected ? colors.well : null,
+                      onPressed: () => dock.onPress(entry),
+                      // Android can expose a tooltip separately from the button
+                      // name. Keep this copy purely visual on every platform.
+                      child: ExcludeSemantics(
+                        child: FluffyTooltip(
+                          message: label,
+                          child: SizedBox.square(
+                            dimension: chip,
+                            child: Center(
+                              child: dock.appIcon(app.id, widget.icon),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                // Below 24 points the window number would cover the icon.
-                if (entry.multiple && open && widget.icon >= 24)
-                  Positioned(
-                    top: 3,
-                    right: 0,
-                    child: IgnorePointer(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 1,
-                        ),
-                        decoration: roundedDecoration(
-                          BorderRadius.circular(6),
-                          color: colors.raised,
-                          side: BorderSide(color: colors.hairline),
-                        ),
-                        child: Text(
-                          '${entry.number}',
-                          semanticsLabel: '',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                  // Below 24 points the window number would cover the icon.
+                  if (entry.multiple && open && widget.icon >= 24)
+                    Positioned(
+                      top: 3,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
+                          decoration: roundedDecoration(
+                            BorderRadius.circular(6),
+                            color: colors.raised,
+                            side: BorderSide(color: colors.hairline),
+                          ),
+                          child: Text(
+                            '${entry.number}',
+                            semanticsLabel: '',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                if (open)
-                  Positioned(
-                    bottom: edge == DockEdge.bottom ? 2 : null,
-                    left: edge == DockEdge.left ? 2 : null,
-                    right: edge == DockEdge.right ? 2 : null,
-                    child: IgnorePointer(
-                      child: AnimatedContainer(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : DesktopStyle.motion,
-                        width: vertical ? 4 : length,
-                        height: vertical ? length : 4,
-                        decoration: roundedDecoration(
-                          BorderRadius.circular(4),
-                          color: entry.minimized
-                              ? FluffyColors.transparent
-                              : selected
-                              ? colors.primary
-                              : colors.onSurface,
-                          side: entry.minimized
-                              ? BorderSide(color: colors.secondaryText)
-                              : BorderSide.none,
+                  if (open)
+                    Positioned(
+                      bottom: edge == DockEdge.bottom ? 2 : null,
+                      left: edge == DockEdge.left ? 2 : null,
+                      right: edge == DockEdge.right ? 2 : null,
+                      child: IgnorePointer(
+                        child: AnimatedContainer(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : DesktopStyle.motion,
+                          width: vertical ? 4 : length,
+                          height: vertical ? length : 4,
+                          decoration: roundedDecoration(
+                            BorderRadius.circular(4),
+                            color: entry.minimized
+                                ? FluffyColors.transparent
+                                : selected
+                                ? colors.primary
+                                : colors.onSurface,
+                            side: entry.minimized
+                                ? BorderSide(color: colors.secondaryText)
+                                : BorderSide.none,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

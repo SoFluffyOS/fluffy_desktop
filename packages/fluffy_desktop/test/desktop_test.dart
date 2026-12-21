@@ -895,6 +895,37 @@ void main() {
     );
   });
 
+  test('the dock keeps the order the apps were dragged into, and pins an '
+      'app dropped among them', () {
+    const a = Application(AppId('a'), 'A');
+    const b = Application(AppId('b'), 'B');
+    const c = Application(AppId('c'), 'C', pinnedByDefault: false);
+    const d = Application(AppId('d'), 'D');
+    final prefs = DesktopPreferences();
+    addTearDown(prefs.dispose);
+    expect(prefs.inDockOrder([a, b, d]), [a, b, d]);
+
+    prefs.orderDock(const [AppId('b'), AppId('c'), AppId('a')]);
+    expect(prefs.isPinned(c.id, byDefault: false), isTrue);
+    expect(prefs.inDockOrder([a, b, c, d]), [
+      b,
+      c,
+      a,
+      d,
+    ], reason: 'one never placed comes after, as it came');
+
+    final copy = DesktopPreferences(snapshot: prefs.encode());
+    addTearDown(copy.dispose);
+    expect(copy.inDockOrder([a, b, c, d]), [b, c, a, d]);
+    prefs.apply('{"version":1}');
+    expect(prefs.inDockOrder([a, b, c, d]), [
+      b,
+      c,
+      a,
+      d,
+    ], reason: 'a snapshot without an order keeps it');
+  });
+
   testWidgets('an unlisted app shows in the dock while open, but not in '
       'the launcher, and offers no pin', (t) async {
     const dialog = AppId('dialog');

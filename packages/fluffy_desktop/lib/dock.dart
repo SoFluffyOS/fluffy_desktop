@@ -38,7 +38,7 @@ Widget _dock(
   ];
 
   return Dock<WindowId>(
-    pinned: entries(applications.where(pinned)),
+    pinned: entries(prefs.inDockOrder(applications.where(pinned))),
     running: entries(
       applications.where(
         (app) => app.docked && !pinned(app) && windows.containsKey(app.id),
@@ -64,6 +64,7 @@ Widget _dock(
         _windowMenu(context, shell, window, point, dock: true);
       }
     },
+    onReorder: available ? prefs.orderDock : null,
     metrics: metrics,
     edge: edge,
     docked: docked,
