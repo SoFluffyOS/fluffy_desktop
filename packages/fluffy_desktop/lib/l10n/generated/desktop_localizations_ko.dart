@@ -1526,6 +1526,15 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => '앱 바로 가기';
 
   @override
+  String get settingsMediaWidget => '미디어 컨트롤 표시';
+
+  @override
+  String get settingsMediaWidgetKeywords => '음악 노래 플레이어 재생 중';
+
+  @override
+  String get mediaWidgetHide => '미디어 컨트롤 숨기기';
+
+  @override
   String get settingsDesktopIconSize => '데스크톱 아이콘 크기';
 
   @override

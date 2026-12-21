@@ -7,7 +7,7 @@ import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show BoxFit, Size;
+import 'package:flutter/painting.dart' show Alignment, BoxFit, Size;
 
 import 'files/shortcuts.dart';
 import 'l10n.dart';
@@ -128,6 +128,8 @@ class DesktopPreferences extends ChangeNotifier {
   final _desktopIcons = <DesktopIcon>[];
   bool _showDesktopIcons = true;
   DesktopIconSize _desktopIconSize = DesktopIconSize.medium;
+  bool _showMediaWidget = true;
+  DesktopCorner _mediaWidgetCorner = DesktopCorner.topRight;
   DesktopTheme _theme;
   bool _systemDark = true;
   DesktopAccent _accent;
@@ -514,6 +516,22 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether what plays shows on the wallpaper, with its controls.
+  bool get showMediaWidget => _showMediaWidget;
+  set showMediaWidget(bool value) {
+    if (value == _showMediaWidget) return;
+    _showMediaWidget = value;
+    notifyListeners();
+  }
+
+  /// The wallpaper's corner the media controls sit in.
+  DesktopCorner get mediaWidgetCorner => _mediaWidgetCorner;
+  set mediaWidgetCorner(DesktopCorner value) {
+    if (value == _mediaWidgetCorner) return;
+    _mediaWidgetCorner = value;
+    notifyListeners();
+  }
+
   String encode() => jsonEncode({
     'version': 1,
     'theme': theme.name,
@@ -556,6 +574,7 @@ class DesktopPreferences extends ChangeNotifier {
     ],
     'show_desktop_icons': showDesktopIcons,
     'desktop_icon_size': desktopIconSize.name,
+    'media_widget': {'show': showMediaWidget, 'corner': mediaWidgetCorner.name},
     'keymap': keymap.toJson(),
   });
 
@@ -650,10 +669,20 @@ class DesktopPreferences extends ChangeNotifier {
               .where((size) => size.name == json['desktop_icon_size'])
               .firstOrNull ??
           _desktopIconSize;
+      if (json['media_widget'] case Map media) _restoreMediaWidget(media);
       keymap.restore(json['keymap']);
     } on FormatException {
       // A truncated host preference should not keep the desktop from opening.
     }
+  }
+
+  void _restoreMediaWidget(Map media) {
+    if (media['show'] case bool show) _showMediaWidget = show;
+    _mediaWidgetCorner =
+        DesktopCorner.values
+            .where((corner) => corner.name == media['corner'])
+            .firstOrNull ??
+        _mediaWidgetCorner;
   }
 
   void _restorePicture(Map picture) {
@@ -739,4 +768,23 @@ enum DesktopIconSize {
     if (to < 0 || to >= values.length) return null;
     return values[to];
   }
+}
+
+/// A corner of the wallpaper, for what sits in one.
+enum DesktopCorner {
+  topLeft(Alignment.topLeft),
+  topRight(Alignment.topRight),
+  bottomLeft(Alignment.bottomLeft),
+  bottomRight(Alignment.bottomRight);
+
+  const DesktopCorner(this.alignment);
+  final Alignment alignment;
+
+  /// The corner nearest to [at], an alignment inside the wallpaper.
+  static DesktopCorner nearest(Alignment at) => switch ((at.x < 0, at.y < 0)) {
+    (true, true) => topLeft,
+    (false, true) => topRight,
+    (true, false) => bottomLeft,
+    (false, false) => bottomRight,
+  };
 }

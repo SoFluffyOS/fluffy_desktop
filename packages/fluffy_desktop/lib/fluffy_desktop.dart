@@ -55,6 +55,7 @@ part 'dock.dart';
 part 'frame.dart';
 part 'src/desktop_icons.dart';
 part 'src/desktops.dart';
+part 'src/media_widget.dart';
 part 'src/menus.dart';
 part 'src/overview.dart';
 part 'src/switcher.dart';

@@ -326,6 +326,15 @@ void _desktopMenu(BuildContext context, _DesktopState shell, Offset point) {
           null,
           preferences.showDesktopIcons,
         ),
+        if (shell.widget.media != null)
+          _choice(
+            desktopL10n().settingsMediaWidget,
+            null,
+            () => preferences.showMediaWidget = !preferences.showMediaWidget,
+            null,
+            null,
+            preferences.showMediaWidget,
+          ),
       ]),
       _submenu(desktopL10n().desktopArrange, LucideIcons.columns2, [
         if (shell.widget.allowSnap &&

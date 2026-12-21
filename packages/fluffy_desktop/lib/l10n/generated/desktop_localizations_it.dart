@@ -1553,6 +1553,15 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'app collegamenti';
 
   @override
+  String get settingsMediaWidget => 'Mostra controlli multimediali';
+
+  @override
+  String get settingsMediaWidgetKeywords => 'musica brano lettore riproduzione';
+
+  @override
+  String get mediaWidgetHide => 'Nascondi controlli multimediali';
+
+  @override
   String get settingsDesktopIconSize => 'Dimensione delle icone del desktop';
 
   @override

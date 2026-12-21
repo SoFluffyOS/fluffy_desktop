@@ -2277,6 +2277,24 @@ abstract class DesktopLocalizations {
   /// **'apps shortcuts'**
   String get settingsDesktopIconsKeywords;
 
+  /// No description provided for @settingsMediaWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Show media controls'**
+  String get settingsMediaWidget;
+
+  /// Extra words, separated by spaces, that find the setting in a search
+  ///
+  /// In en, this message translates to:
+  /// **'music song player playing'**
+  String get settingsMediaWidgetKeywords;
+
+  /// In the menu of the media controls on the wallpaper: stops showing them there
+  ///
+  /// In en, this message translates to:
+  /// **'Hide media controls'**
+  String get mediaWidgetHide;
+
   /// No description provided for @settingsDesktopIconSize.
   ///
   /// In en, this message translates to:

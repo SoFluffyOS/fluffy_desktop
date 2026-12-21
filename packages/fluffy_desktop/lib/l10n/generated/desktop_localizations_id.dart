@@ -1549,6 +1549,15 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'aplikasi pintasan';
 
   @override
+  String get settingsMediaWidget => 'Tampilkan kontrol media';
+
+  @override
+  String get settingsMediaWidgetKeywords => 'musik lagu pemutar diputar';
+
+  @override
+  String get mediaWidgetHide => 'Sembunyikan kontrol media';
+
+  @override
   String get settingsDesktopIconSize => 'Ukuran ikon desktop';
 
   @override

@@ -1556,6 +1556,15 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'Apps Verknüpfungen';
 
   @override
+  String get settingsMediaWidget => 'Mediensteuerung anzeigen';
+
+  @override
+  String get settingsMediaWidgetKeywords => 'Musik Lied Player Wiedergabe';
+
+  @override
+  String get mediaWidgetHide => 'Mediensteuerung ausblenden';
+
+  @override
   String get settingsDesktopIconSize => 'Größe der Desktopsymbole';
 
   @override

@@ -1551,6 +1551,15 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'apps snelkoppelingen';
 
   @override
+  String get settingsMediaWidget => 'Mediabediening tonen';
+
+  @override
+  String get settingsMediaWidgetKeywords => 'muziek nummer speler afspelen';
+
+  @override
+  String get mediaWidgetHide => 'Mediabediening verbergen';
+
+  @override
   String get settingsDesktopIconSize => 'Grootte van bureaubladpictogrammen';
 
   @override

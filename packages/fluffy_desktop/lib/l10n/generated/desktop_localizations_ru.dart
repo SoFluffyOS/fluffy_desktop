@@ -1627,6 +1627,16 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'приложения ярлыки';
 
   @override
+  String get settingsMediaWidget => 'Показывать управление медиа';
+
+  @override
+  String get settingsMediaWidgetKeywords =>
+      'музыка песня плеер воспроизведение';
+
+  @override
+  String get mediaWidgetHide => 'Скрыть управление медиа';
+
+  @override
   String get settingsDesktopIconSize => 'Размер значков рабочего стола';
 
   @override

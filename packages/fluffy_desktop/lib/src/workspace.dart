@@ -150,6 +150,12 @@ class _Workspace extends StatelessWidget {
                   rect: area,
                   child: _DesktopIcons(shell: shell),
                 ),
+              if (shell.widget.media case final media?
+                  when shell.available && prefs.showMediaWidget)
+                Positioned.fromRect(
+                  rect: area,
+                  child: _MediaWidget(shell: shell, media: media),
+                ),
               Positioned.fill(
                 child: _RefreshRipple(
                   refreshes: shell._refreshes,

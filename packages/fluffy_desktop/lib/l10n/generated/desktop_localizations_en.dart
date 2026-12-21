@@ -1545,6 +1545,15 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'apps shortcuts';
 
   @override
+  String get settingsMediaWidget => 'Show media controls';
+
+  @override
+  String get settingsMediaWidgetKeywords => 'music song player playing';
+
+  @override
+  String get mediaWidgetHide => 'Hide media controls';
+
+  @override
   String get settingsDesktopIconSize => 'Desktop icon size';
 
   @override

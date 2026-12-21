@@ -1649,6 +1649,15 @@
   "@settingsDesktopIconsKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
+  "settingsMediaWidget": "Show media controls",
+  "settingsMediaWidgetKeywords": "music song player playing",
+  "@settingsMediaWidgetKeywords": {
+    "description": "Extra words, separated by spaces, that find the setting in a search"
+  },
+  "mediaWidgetHide": "Hide media controls",
+  "@mediaWidgetHide": {
+    "description": "In the menu of the media controls on the wallpaper: stops showing them there"
+  },
   "settingsDesktopIconSize": "Desktop icon size",
   "settingsDesktopIconSizeKeywords": "bigger smaller",
   "@settingsDesktopIconSizeKeywords": {

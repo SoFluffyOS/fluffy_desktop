@@ -84,6 +84,7 @@ class DesktopSettings extends StatefulWidget {
     this.allowWallpaper = true,
     this.allowStartupRestore = false,
     this.allowNotifications = false,
+    this.allowMedia = false,
     this.allowLanguage = true,
     this.sections = const [],
   });
@@ -98,6 +99,10 @@ class DesktopSettings extends StatefulWidget {
   /// Enable when the desktop has a notification provider, to list its
   /// shortcut.
   final bool allowNotifications;
+
+  /// Enable when the desktop has a media provider, to offer its controls on
+  /// the wallpaper.
+  final bool allowMedia;
 
   /// Lists **Language**. The host shows [DesktopPreferences.language] by
   /// passing it to its app root, such as `DesktopApp(language:)`. Turn it
@@ -448,6 +453,17 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       initial.desktopIconSize,
       (v) => prefs.desktopIconSize = v,
     );
+    if (widget.allowMedia) {
+      yield toggle(
+        windows,
+        (l) => l.settingsMediaWidget,
+        (l) => l.settingsMediaWidgetKeywords,
+        LucideIcons.music,
+        prefs.showMediaWidget,
+        initial.showMediaWidget,
+        (v) => prefs.showMediaWidget = v,
+      );
+    }
     yield toggle(
       windows,
       (l) => l.settingsDesktopBadge,

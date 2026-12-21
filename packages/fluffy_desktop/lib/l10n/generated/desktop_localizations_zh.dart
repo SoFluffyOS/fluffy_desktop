@@ -1526,6 +1526,15 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => '应用 快捷方式';
 
   @override
+  String get settingsMediaWidget => '显示媒体控制';
+
+  @override
+  String get settingsMediaWidgetKeywords => '音乐 歌曲 播放器 正在播放';
+
+  @override
+  String get mediaWidgetHide => '隐藏媒体控制';
+
+  @override
   String get settingsDesktopIconSize => '桌面图标大小';
 
   @override
@@ -3358,6 +3367,15 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get settingsDesktopIconsKeywords => '應用程式 捷徑';
+
+  @override
+  String get settingsMediaWidget => '顯示媒體控制';
+
+  @override
+  String get settingsMediaWidgetKeywords => '音樂 歌曲 播放器 正在播放';
+
+  @override
+  String get mediaWidgetHide => '隱藏媒體控制';
 
   @override
   String get settingsDesktopIconSize => '桌面圖示大小';

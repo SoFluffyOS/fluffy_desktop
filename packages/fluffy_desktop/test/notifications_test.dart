@@ -217,9 +217,10 @@ void main() {
       media,
     );
     await tap(t, findTooltip('Notifications'));
-    expect(find.text('Song'), findsOneWidget);
+    final panel = find.byType(NotificationPanel);
+    expect(find.descendant(of: panel, matching: find.text('Song')), findsOne);
     expect(find.text('No notifications'), findsNothing);
-    await tap(t, findTooltip('Pause'));
+    await tap(t, find.descendant(of: panel, matching: findTooltip('Pause')));
     expect(commands, [MediaCommand.pause]);
   });
 
