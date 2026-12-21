@@ -1526,13 +1526,22 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => '应用 快捷方式';
 
   @override
+  String get desktopWidgets => '小组件';
+
+  @override
+  String get widgetMediaControls => '媒体控制';
+
+  @override
+  String get widgetNothingPlaying => '没有正在播放的内容';
+
+  @override
+  String get widgetRemove => '移除小组件';
+
+  @override
   String get settingsMediaWidget => '显示媒体控制';
 
   @override
   String get settingsMediaWidgetKeywords => '音乐 歌曲 播放器 正在播放';
-
-  @override
-  String get mediaWidgetHide => '隐藏媒体控制';
 
   @override
   String get settingsDesktopIconSize => '桌面图标大小';
@@ -3369,13 +3378,22 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
   String get settingsDesktopIconsKeywords => '應用程式 捷徑';
 
   @override
+  String get desktopWidgets => '小工具';
+
+  @override
+  String get widgetMediaControls => '媒體控制';
+
+  @override
+  String get widgetNothingPlaying => '沒有正在播放的內容';
+
+  @override
+  String get widgetRemove => '移除小工具';
+
+  @override
   String get settingsMediaWidget => '顯示媒體控制';
 
   @override
   String get settingsMediaWidgetKeywords => '音樂 歌曲 播放器 正在播放';
-
-  @override
-  String get mediaWidgetHide => '隱藏媒體控制';
 
   @override
   String get settingsDesktopIconSize => '桌面圖示大小';

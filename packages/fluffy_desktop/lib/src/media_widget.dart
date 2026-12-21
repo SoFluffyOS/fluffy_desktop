@@ -1,8 +1,9 @@
 part of '../fluffy_desktop.dart';
 
-/// What plays, with its controls, on glass in a corner of the wallpaper,
-/// under the windows. It shows only while something plays. Drag it and it
-/// settles in the nearest corner; right-click it to hide it.
+/// The media controls widget: what plays, with its controls, on glass in
+/// a corner of the wallpaper, under the windows. Added from Widgets in the
+/// wallpaper's menu, it stays, saying when nothing plays. Drag it and it
+/// settles in the nearest corner; right-click it to remove it.
 class _MediaWidget extends StatefulWidget {
   const _MediaWidget({required this.shell, required this.media});
   final _DesktopState shell;
@@ -77,8 +78,8 @@ class _MediaWidgetState extends State<_MediaWidget> {
   void _menu(Offset point) => unawaited(
     _showChoices(context, widget.shell, point, desktopL10n().desktop, [
       _choice(
-        desktopL10n().mediaWidgetHide,
-        LucideIcons.eyeOff,
+        desktopL10n().widgetRemove,
+        LucideIcons.x,
         () => widget.shell.preferences.showMediaWidget = false,
       ),
     ]),
@@ -88,7 +89,6 @@ class _MediaWidgetState extends State<_MediaWidget> {
   Widget build(BuildContext context) {
     final shell = widget.shell;
     final prefs = shell.preferences;
-    if (widget.media.nowPlaying == null) return const SizedBox.shrink();
     final still = prefs.reduceMotion;
     final apps = {
       for (final app in shell.controller.provider.applications) app.id: app,
@@ -105,11 +105,13 @@ class _MediaWidgetState extends State<_MediaWidget> {
           blur: prefs.translucent,
           child: Padding(
             padding: const EdgeInsets.all(_MediaWidget.inset),
-            child: MediaControl(
-              media: widget.media,
-              appIcon: (app, size) => shell.icon(app, size),
-              appTitle: (app) => apps[app]?.title,
-            ),
+            child: widget.media.nowPlaying == null
+                ? const _NothingPlaying()
+                : MediaControl(
+                    media: widget.media,
+                    appIcon: (app, size) => shell.icon(app, size),
+                    appTitle: (app) => apps[app]?.title,
+                  ),
           ),
         ),
       ),
@@ -145,6 +147,51 @@ class _MediaWidgetState extends State<_MediaWidget> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The widget while nothing plays: it keeps its place, and says so.
+class _NothingPlaying extends StatelessWidget {
+  const _NothingPlaying();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      key: const ValueKey('nothing playing'),
+      padding: const EdgeInsets.all(MediaControl.padding),
+      decoration: roundedDecoration(
+        BorderRadius.circular(MediaControl.radius),
+        color: palette.well,
+      ),
+      child: Row(
+        spacing: 10,
+        children: [
+          SizedBox.square(
+            dimension: MediaControl.artworkSize,
+            child: DecoratedBox(
+              decoration: roundedDecoration(
+                BorderRadius.circular(MediaControl.artworkRadius),
+                color: palette.well,
+              ),
+              child: Icon(
+                LucideIcons.music,
+                size: 24,
+                color: palette.secondaryText,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              desktopL10n().widgetNothingPlaying,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: palette.secondaryText),
+            ),
+          ),
+        ],
       ),
     );
   }

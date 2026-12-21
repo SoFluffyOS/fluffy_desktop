@@ -1540,13 +1540,22 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'แอป ทางลัด';
 
   @override
+  String get desktopWidgets => 'วิดเจ็ต';
+
+  @override
+  String get widgetMediaControls => 'ตัวควบคุมสื่อ';
+
+  @override
+  String get widgetNothingPlaying => 'ไม่มีอะไรกำลังเล่น';
+
+  @override
+  String get widgetRemove => 'นำวิดเจ็ตออก';
+
+  @override
   String get settingsMediaWidget => 'แสดงตัวควบคุมสื่อ';
 
   @override
   String get settingsMediaWidgetKeywords => 'เพลง เครื่องเล่น กำลังเล่น';
-
-  @override
-  String get mediaWidgetHide => 'ซ่อนตัวควบคุมสื่อ';
 
   @override
   String get settingsDesktopIconSize => 'ขนาดไอคอนบนเดสก์ท็อป';

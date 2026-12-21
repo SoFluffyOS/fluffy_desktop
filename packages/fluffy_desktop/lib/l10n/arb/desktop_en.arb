@@ -1649,14 +1649,17 @@
   "@settingsDesktopIconsKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
   },
+  "desktopWidgets": "Widgets",
+  "widgetMediaControls": "Media controls",
+  "widgetNothingPlaying": "Nothing playing",
+  "widgetRemove": "Remove widget",
+  "@widgetRemove": {
+    "description": "In the menu of a widget on the wallpaper: takes it off the wallpaper"
+  },
   "settingsMediaWidget": "Show media controls",
   "settingsMediaWidgetKeywords": "music song player playing",
   "@settingsMediaWidgetKeywords": {
     "description": "Extra words, separated by spaces, that find the setting in a search"
-  },
-  "mediaWidgetHide": "Hide media controls",
-  "@mediaWidgetHide": {
-    "description": "In the menu of the media controls on the wallpaper: stops showing them there"
   },
   "settingsDesktopIconSize": "Desktop icon size",
   "settingsDesktopIconSizeKeywords": "bigger smaller",

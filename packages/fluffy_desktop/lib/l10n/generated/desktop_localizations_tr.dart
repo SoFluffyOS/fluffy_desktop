@@ -1543,13 +1543,22 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'uygulamalar kısayollar';
 
   @override
+  String get desktopWidgets => 'Widget\'lar';
+
+  @override
+  String get widgetMediaControls => 'Medya denetimleri';
+
+  @override
+  String get widgetNothingPlaying => 'Çalan bir şey yok';
+
+  @override
+  String get widgetRemove => 'Widget\'ı kaldır';
+
+  @override
   String get settingsMediaWidget => 'Medya denetimlerini göster';
 
   @override
   String get settingsMediaWidgetKeywords => 'müzik şarkı oynatıcı çalan';
-
-  @override
-  String get mediaWidgetHide => 'Medya denetimlerini gizle';
 
   @override
   String get settingsDesktopIconSize => 'Masaüstü simge boyutu';

@@ -1551,13 +1551,22 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'apps raccourcis icônes';
 
   @override
+  String get desktopWidgets => 'Widgets';
+
+  @override
+  String get widgetMediaControls => 'Commandes multimédia';
+
+  @override
+  String get widgetNothingPlaying => 'Aucune lecture en cours';
+
+  @override
+  String get widgetRemove => 'Retirer le widget';
+
+  @override
   String get settingsMediaWidget => 'Afficher les commandes multimédia';
 
   @override
   String get settingsMediaWidgetKeywords => 'musique chanson lecteur lecture';
-
-  @override
-  String get mediaWidgetHide => 'Masquer les commandes multimédia';
 
   @override
   String get settingsDesktopIconSize => 'Taille des icônes du bureau';

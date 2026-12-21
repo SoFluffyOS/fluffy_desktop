@@ -1504,13 +1504,22 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'ứng dụng lối tắt biểu tượng';
 
   @override
+  String get desktopWidgets => 'Tiện ích';
+
+  @override
+  String get widgetMediaControls => 'Điều khiển phương tiện';
+
+  @override
+  String get widgetNothingPlaying => 'Không có gì đang phát';
+
+  @override
+  String get widgetRemove => 'Gỡ tiện ích';
+
+  @override
   String get settingsMediaWidget => 'Hiện điều khiển phương tiện';
 
   @override
   String get settingsMediaWidgetKeywords => 'nhạc bài hát trình phát đang phát';
-
-  @override
-  String get mediaWidgetHide => 'Ẩn điều khiển phương tiện';
 
   @override
   String get settingsDesktopIconSize => 'Cỡ biểu tượng trên màn hình nền';

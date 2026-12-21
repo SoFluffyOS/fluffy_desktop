@@ -1625,13 +1625,22 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'застосунки ярлики';
 
   @override
+  String get desktopWidgets => 'Віджети';
+
+  @override
+  String get widgetMediaControls => 'Керування медіа';
+
+  @override
+  String get widgetNothingPlaying => 'Нічого не відтворюється';
+
+  @override
+  String get widgetRemove => 'Вилучити віджет';
+
+  @override
   String get settingsMediaWidget => 'Показувати керування медіа';
 
   @override
   String get settingsMediaWidgetKeywords => 'музика пісня плеєр відтворення';
-
-  @override
-  String get mediaWidgetHide => 'Сховати керування медіа';
 
   @override
   String get settingsDesktopIconSize => 'Розмір значків робочого столу';

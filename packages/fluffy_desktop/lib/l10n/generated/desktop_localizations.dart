@@ -2277,6 +2277,30 @@ abstract class DesktopLocalizations {
   /// **'apps shortcuts'**
   String get settingsDesktopIconsKeywords;
 
+  /// No description provided for @desktopWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets'**
+  String get desktopWidgets;
+
+  /// No description provided for @widgetMediaControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Media controls'**
+  String get widgetMediaControls;
+
+  /// No description provided for @widgetNothingPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing playing'**
+  String get widgetNothingPlaying;
+
+  /// In the menu of a widget on the wallpaper: takes it off the wallpaper
+  ///
+  /// In en, this message translates to:
+  /// **'Remove widget'**
+  String get widgetRemove;
+
   /// No description provided for @settingsMediaWidget.
   ///
   /// In en, this message translates to:
@@ -2288,12 +2312,6 @@ abstract class DesktopLocalizations {
   /// In en, this message translates to:
   /// **'music song player playing'**
   String get settingsMediaWidgetKeywords;
-
-  /// In the menu of the media controls on the wallpaper: stops showing them there
-  ///
-  /// In en, this message translates to:
-  /// **'Hide media controls'**
-  String get mediaWidgetHide;
 
   /// No description provided for @settingsDesktopIconSize.
   ///

@@ -1623,14 +1623,23 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'aplikacje skróty';
 
   @override
+  String get desktopWidgets => 'Widżety';
+
+  @override
+  String get widgetMediaControls => 'Sterowanie multimediami';
+
+  @override
+  String get widgetNothingPlaying => 'Nic nie jest odtwarzane';
+
+  @override
+  String get widgetRemove => 'Usuń widżet';
+
+  @override
   String get settingsMediaWidget => 'Pokaż sterowanie multimediami';
 
   @override
   String get settingsMediaWidgetKeywords =>
       'muzyka utwór odtwarzacz odtwarzanie';
-
-  @override
-  String get mediaWidgetHide => 'Ukryj sterowanie multimediami';
 
   @override
   String get settingsDesktopIconSize => 'Rozmiar ikon na pulpicie';

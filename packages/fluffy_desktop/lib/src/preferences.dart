@@ -128,7 +128,7 @@ class DesktopPreferences extends ChangeNotifier {
   final _desktopIcons = <DesktopIcon>[];
   bool _showDesktopIcons = true;
   DesktopIconSize _desktopIconSize = DesktopIconSize.medium;
-  bool _showMediaWidget = true;
+  bool _showMediaWidget = false;
   DesktopCorner _mediaWidgetCorner = DesktopCorner.topRight;
   DesktopTheme _theme;
   bool _systemDark = true;
@@ -516,7 +516,8 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether what plays shows on the wallpaper, with its controls.
+  /// Whether the media controls widget is on the wallpaper. Off until it
+  /// is added from Widgets in the wallpaper's menu.
   bool get showMediaWidget => _showMediaWidget;
   set showMediaWidget(bool value) {
     if (value == _showMediaWidget) return;

@@ -1527,13 +1527,22 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'アプリ ショートカット';
 
   @override
+  String get desktopWidgets => 'ウィジェット';
+
+  @override
+  String get widgetMediaControls => 'メディアコントロール';
+
+  @override
+  String get widgetNothingPlaying => '再生中のものはありません';
+
+  @override
+  String get widgetRemove => 'ウィジェットを削除';
+
+  @override
   String get settingsMediaWidget => 'メディアコントロールを表示';
 
   @override
   String get settingsMediaWidgetKeywords => '音楽 曲 プレーヤー 再生中';
-
-  @override
-  String get mediaWidgetHide => 'メディアコントロールを隠す';
 
   @override
   String get settingsDesktopIconSize => 'デスクトップアイコンのサイズ';

@@ -1551,14 +1551,23 @@ class DesktopLocalizationsEs extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'apps accesos directos';
 
   @override
+  String get desktopWidgets => 'Widgets';
+
+  @override
+  String get widgetMediaControls => 'Controles multimedia';
+
+  @override
+  String get widgetNothingPlaying => 'No se reproduce nada';
+
+  @override
+  String get widgetRemove => 'Quitar widget';
+
+  @override
   String get settingsMediaWidget => 'Mostrar controles multimedia';
 
   @override
   String get settingsMediaWidgetKeywords =>
       'música canción reproductor reproduciendo';
-
-  @override
-  String get mediaWidgetHide => 'Ocultar controles multimedia';
 
   @override
   String get settingsDesktopIconSize => 'Tamaño de los iconos del escritorio';

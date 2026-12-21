@@ -57,14 +57,14 @@ void main() {
   final card = find.byKey(const ValueKey('media widget'));
 
   test('whether it shows and its corner round-trip', () {
-    expect(prefs.showMediaWidget, isTrue);
+    expect(prefs.showMediaWidget, isFalse, reason: 'added, not given');
     expect(prefs.mediaWidgetCorner, DesktopCorner.topRight);
     prefs
-      ..showMediaWidget = false
+      ..showMediaWidget = true
       ..mediaWidgetCorner = DesktopCorner.bottomLeft;
     final restored = DesktopPreferences(snapshot: prefs.encode());
     addTearDown(restored.dispose);
-    expect(restored.showMediaWidget, isFalse);
+    expect(restored.showMediaWidget, isTrue);
     expect(restored.mediaWidgetCorner, DesktopCorner.bottomLeft);
     expect(
       DesktopCorner.nearest(const Alignment(-.2, .7)),
@@ -72,10 +72,15 @@ void main() {
     );
   });
 
-  testWidgets('it shows on the wallpaper\'s top right only while something '
-      'plays, and its buttons control the player', (t) async {
+  testWidgets('added, it sits on the wallpaper\'s top right, says when '
+      'nothing plays, and its buttons control the player', (t) async {
+    prefs.showMediaWidget = true;
     await start(t);
-    expect(card, findsNothing);
+    expect(card, findsOneWidget, reason: 'it stays, to be found');
+    expect(
+      find.descendant(of: card, matching: find.text('Nothing playing')),
+      findsOne,
+    );
 
     media.nowPlaying = song;
     await t.pumpAndSettle();
@@ -96,10 +101,11 @@ void main() {
 
     media.nowPlaying = null;
     await t.pumpAndSettle();
-    expect(card, findsNothing);
+    expect(find.text('Nothing playing'), findsOne);
   });
 
   testWidgets('dragged, it settles in the nearest corner', (t) async {
+    prefs.showMediaWidget = true;
     media.nowPlaying = song;
     await start(t);
     await t.pumpAndSettle();
@@ -116,27 +122,29 @@ void main() {
     expect(to.bottom, greaterThan(400));
   });
 
-  testWidgets('right-click hides it, and the wallpaper\'s View menu shows '
-      'it again', (t) async {
-    media.nowPlaying = song;
+  testWidgets('Widgets in the wallpaper\'s menu adds it, and right-click '
+      'removes it', (t) async {
     await start(t);
-    await t.pumpAndSettle();
-    await t.tapAt(
-      t.getCenter(find.descendant(of: card, matching: find.text('Song'))),
-      buttons: kSecondaryButton,
-    );
-    await t.pumpAndSettle();
-    await t.tap(find.text('Hide media controls'));
-    await t.pumpAndSettle();
-    expect(prefs.showMediaWidget, isFalse);
     expect(card, findsNothing);
 
     await t.tapAt(const Offset(40, 400), buttons: kSecondaryButton);
     await t.pumpAndSettle();
-    await openSubmenu(t, 'View');
-    await t.tap(find.text('Show media controls'));
+    await openSubmenu(t, 'Widgets');
+    await t.tap(find.text('Media controls'));
     await t.pumpAndSettle();
     expect(prefs.showMediaWidget, isTrue);
     expect(card, findsOneWidget);
+
+    await t.tapAt(
+      t.getCenter(
+        find.descendant(of: card, matching: find.text('Nothing playing')),
+      ),
+      buttons: kSecondaryButton,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Remove widget'));
+    await t.pumpAndSettle();
+    expect(prefs.showMediaWidget, isFalse);
+    expect(card, findsNothing);
   });
 }

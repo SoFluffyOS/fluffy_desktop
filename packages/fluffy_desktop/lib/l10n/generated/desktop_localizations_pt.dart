@@ -1551,13 +1551,22 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   String get settingsDesktopIconsKeywords => 'apps atalhos';
 
   @override
+  String get desktopWidgets => 'Widgets';
+
+  @override
+  String get widgetMediaControls => 'Controles de mídia';
+
+  @override
+  String get widgetNothingPlaying => 'Nada tocando';
+
+  @override
+  String get widgetRemove => 'Remover widget';
+
+  @override
   String get settingsMediaWidget => 'Mostrar controles de mídia';
 
   @override
   String get settingsMediaWidgetKeywords => 'música faixa player tocando';
-
-  @override
-  String get mediaWidgetHide => 'Ocultar controles de mídia';
 
   @override
   String get settingsDesktopIconSize =>
