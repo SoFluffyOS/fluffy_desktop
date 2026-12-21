@@ -114,6 +114,25 @@ void main() {
     expect(launched, [const AppId('mail')], reason: 'Mail sorts before Maps');
   });
 
+  testWidgets('while searching, Left and Right move through the results; '
+      'with Shift they edit the search', (t) async {
+    final (launched, _) = await show(t);
+    await t.enterText(find.byType(EditableText), 'ma');
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.pump();
+    final search = t.widget<EditableText>(find.byType(EditableText));
+    expect(
+      search.controller.selection,
+      const TextSelection(baseOffset: 2, extentOffset: 1),
+    );
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(launched, [const AppId('maps')]);
+  });
+
   testWidgets('a name that starts with the search comes before one that '
       'only holds it', (t) async {
     final (launched, _) = await show(

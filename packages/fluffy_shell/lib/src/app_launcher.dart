@@ -183,10 +183,13 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
     if (event is KeyUpEvent || !_query.value.composing.isCollapsed) {
       return KeyEventResult.ignored;
     }
+    // With a modifier, the arrows edit the search: Shift selects, Alt and
+    // Cmd move by word and to the ends.
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isControlPressed ||
         keyboard.isAltPressed ||
-        keyboard.isMetaPressed) {
+        keyboard.isMetaPressed ||
+        keyboard.isShiftPressed) {
       return KeyEventResult.ignored;
     }
     if (event.logicalKey == LogicalKeyboardKey.enter ||
@@ -197,8 +200,8 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
     final step = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowDown => _columns,
       LogicalKeyboardKey.arrowUp => -_columns,
-      LogicalKeyboardKey.arrowLeft when _filter.isEmpty => -1,
-      LogicalKeyboardKey.arrowRight when _filter.isEmpty => 1,
+      LogicalKeyboardKey.arrowLeft => -1,
+      LogicalKeyboardKey.arrowRight => 1,
       _ => 0,
     };
     if (step == 0) return KeyEventResult.ignored;
