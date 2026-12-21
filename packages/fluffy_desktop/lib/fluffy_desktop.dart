@@ -91,6 +91,7 @@ class FluffyDesktop extends StatefulWidget {
     this.accessBuilder,
     this.notifications,
     this.system,
+    this.sound,
     this.media,
   });
 
@@ -124,6 +125,9 @@ class FluffyDesktop extends StatefulWidget {
 
   /// Shows battery status in the dock and the notification panel.
   final SystemStatus? system;
+
+  /// The device's sound here, with its volume, in the notification panel.
+  final SoundOutput? sound;
 
   /// What plays, with its controls, at the top of the notification panel.
   /// Everything inside the desktop finds it with [DesktopMediaScope.maybeOf],

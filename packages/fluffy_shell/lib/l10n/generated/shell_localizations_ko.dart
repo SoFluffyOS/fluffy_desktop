@@ -256,4 +256,10 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => '알 수 없는 제목';
+
+  @override
+  String get soundVolume => '볼륨';
+
+  @override
+  String get soundPlayHere => '여기서 소리 재생';
 }

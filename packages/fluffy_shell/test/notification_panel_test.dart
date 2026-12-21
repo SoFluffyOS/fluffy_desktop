@@ -3,6 +3,7 @@ import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 void main() {
@@ -24,6 +25,7 @@ void main() {
     WidgetTester t, {
     String language = 'en',
     MediaProvider? media,
+    SoundOutput? sound,
     bool settle = true,
   }) async {
     final opened = <DesktopNotification>[];
@@ -34,6 +36,7 @@ void main() {
         home: NotificationPanel(
           notifications: notifications,
           system: system,
+          sound: sound,
           media: media,
           appIcon: (app, size) => SizedBox.square(
             key: ValueKey('icon ${app.value}'),
@@ -298,5 +301,26 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Song'), findsOneWidget);
     expect(find.text('No notifications'), findsNothing);
+  });
+
+  testWidgets('the device\'s sound: the speaker plays it here or leaves it '
+      'there, and the slider sets its volume', (t) async {
+    await show(t);
+    expect(find.byKey(const ValueKey('sound')), findsNothing);
+
+    final sound = MemorySound(volume: .5);
+    addTearDown(sound.dispose);
+    await show(t, sound: sound);
+    final speaker = find.bySemanticsLabel('Play sound here');
+    expect(speaker, findsOne);
+    await t.tap(speaker);
+    await t.pump();
+    expect(sound.playsHere, isFalse);
+    expect(find.byIcon(LucideIcons.volumeX), findsOne);
+
+    final slider = find.byType(FluffySlider);
+    await t.tapAt(t.getTopRight(slider) - const Offset(2, -8));
+    await t.pump();
+    expect(sound.volume, greaterThan(.9));
   });
 }

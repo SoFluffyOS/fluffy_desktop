@@ -13,4 +13,5 @@ export 'src/media_control.dart';
 export 'src/notification_panel.dart';
 export 'src/notifications.dart';
 export 'src/scroll_lane.dart';
+export 'src/sound.dart';
 export 'src/window_switcher.dart';

@@ -62,5 +62,7 @@
   "mediaPositionLabel": "Posisi",
   "notificationProgress": "{percent}% selesai",
   "notificationInProgress": "Sedang berjalan",
-  "mediaUnknownTitle": "Judul tidak dikenal"
+  "mediaUnknownTitle": "Judul tidak dikenal",
+  "soundVolume": "Volume",
+  "soundPlayHere": "Putar suara di sini"
 }

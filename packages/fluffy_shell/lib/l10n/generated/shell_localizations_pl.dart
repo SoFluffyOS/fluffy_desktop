@@ -276,4 +276,10 @@ class ShellLocalizationsPl extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => 'Nieznany tytuł';
+
+  @override
+  String get soundVolume => 'Głośność';
+
+  @override
+  String get soundPlayHere => 'Odtwarzaj dźwięk tutaj';
 }

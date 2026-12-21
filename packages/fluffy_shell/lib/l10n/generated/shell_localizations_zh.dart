@@ -256,6 +256,12 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => '未知标题';
+
+  @override
+  String get soundVolume => '音量';
+
+  @override
+  String get soundPlayHere => '在这里播放声音';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -509,4 +515,10 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get mediaUnknownTitle => '未知標題';
+
+  @override
+  String get soundVolume => '音量';
+
+  @override
+  String get soundPlayHere => '在這裡播放聲音';
 }

@@ -261,6 +261,7 @@ class _Workspace extends StatelessWidget {
                   child: NotificationPanel(
                     notifications: shell.widget.notifications!,
                     system: shell.widget.system,
+                    sound: shell.widget.sound,
                     appIcon: shell.icon,
                     appTitle: (id) => shell.controller.provider.applications
                         .where((app) => app.id == id)

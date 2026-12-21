@@ -62,5 +62,7 @@
   "mediaPositionLabel": "Vị trí",
   "notificationProgress": "Đã xong {percent}%",
   "notificationInProgress": "Đang xử lý",
-  "mediaUnknownTitle": "Không rõ tên"
+  "mediaUnknownTitle": "Không rõ tên",
+  "soundVolume": "Âm lượng",
+  "soundPlayHere": "Phát âm thanh ở đây"
 }

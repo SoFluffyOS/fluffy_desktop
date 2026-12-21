@@ -497,6 +497,18 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Unknown title'**
   String get mediaUnknownTitle;
+
+  /// No description provided for @soundVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get soundVolume;
+
+  /// The speaker button in the notification panel: plays the device's sound on this computer, or leaves it on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Play sound here'**
+  String get soundPlayHere;
 }
 
 class _ShellLocalizationsDelegate

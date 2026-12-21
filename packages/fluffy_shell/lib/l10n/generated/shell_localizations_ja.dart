@@ -256,4 +256,10 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => '不明なタイトル';
+
+  @override
+  String get soundVolume => '音量';
+
+  @override
+  String get soundPlayHere => 'ここで音を再生';
 }

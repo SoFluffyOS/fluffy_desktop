@@ -11,6 +11,7 @@ import 'l10n.dart';
 import 'labels.dart';
 import 'media.dart';
 import 'media_control.dart';
+import 'sound.dart';
 import 'notifications.dart';
 
 /// A full-height column beside the right edge. It lists the host's
@@ -25,6 +26,7 @@ class NotificationPanel extends StatefulWidget {
     required this.onOpen,
     required this.onClose,
     this.system,
+    this.sound,
     this.media,
     this.appTitle,
     this.glass = true,
@@ -38,6 +40,9 @@ class NotificationPanel extends StatefulWidget {
 
   /// The phone's or computer's battery, shown beside Do Not Disturb.
   final SystemStatus? system;
+
+  /// The device's sound here: its volume, and where it plays.
+  final SoundOutput? sound;
 
   /// An app's icon at a size in points.
   final Widget Function(AppId app, double size) appIcon;
@@ -319,6 +324,10 @@ class _NotificationPanelState extends State<NotificationPanel> {
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             children: [
               if (tiles.visible) ...[tiles, const SizedBox(height: 10)],
+              if (widget.sound case final sound?) ...[
+                _SoundRow(sound: sound),
+                const SizedBox(height: 10),
+              ],
               if (media != null && playing) ...[
                 MediaControl(
                   media: media,
@@ -729,4 +738,56 @@ class _NotificationCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The device's sound: a speaker that plays it here or leaves it on the
+/// device, when the host can change that, and its volume.
+class _SoundRow extends StatelessWidget {
+  const _SoundRow({required this.sound});
+  final SoundOutput sound;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: sound,
+    builder: (context, _) {
+      final colors = context.palette;
+      final here = sound.playsHere;
+      final silent = here == false || sound.volume == 0;
+      return Container(
+        key: const ValueKey('sound'),
+        padding: const EdgeInsets.all(8),
+        decoration: roundedDecoration(
+          BorderRadius.circular(14),
+          color: colors.well,
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Semantics(
+              toggled: here,
+              child: DesktopIconButton(
+                label: shellL10n().soundPlayHere,
+                icon: silent ? LucideIcons.volumeX : LucideIcons.volume2,
+                size: 32,
+                iconSize: 18,
+                onPressed: switch (here) {
+                  final here? => () => sound.setPlaysHere(!here),
+                  null => null,
+                },
+              ),
+            ),
+            Expanded(
+              child: Semantics(
+                label: shellL10n().soundVolume,
+                child: FluffySlider(
+                  value: sound.volume,
+                  onChanged: sound.setVolume,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

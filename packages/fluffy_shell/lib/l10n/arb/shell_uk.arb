@@ -62,5 +62,7 @@
   "mediaPositionLabel": "Позиція",
   "notificationProgress": "Виконано {percent} %",
   "notificationInProgress": "Виконується",
-  "mediaUnknownTitle": "Невідома назва"
+  "mediaUnknownTitle": "Невідома назва",
+  "soundVolume": "Гучність",
+  "soundPlayHere": "Відтворювати звук тут"
 }

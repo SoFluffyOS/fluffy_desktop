@@ -257,4 +257,10 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => 'Không rõ tên';
+
+  @override
+  String get soundVolume => 'Âm lượng';
+
+  @override
+  String get soundPlayHere => 'Phát âm thanh ở đây';
 }

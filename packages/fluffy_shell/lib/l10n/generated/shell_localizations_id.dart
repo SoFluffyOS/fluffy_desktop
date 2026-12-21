@@ -257,4 +257,10 @@ class ShellLocalizationsId extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => 'Judul tidak dikenal';
+
+  @override
+  String get soundVolume => 'Volume';
+
+  @override
+  String get soundPlayHere => 'Putar suara di sini';
 }

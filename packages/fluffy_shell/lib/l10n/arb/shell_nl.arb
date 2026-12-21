@@ -62,5 +62,7 @@
   "mediaPositionLabel": "Positie",
   "notificationProgress": "{percent}% klaar",
   "notificationInProgress": "Bezig",
-  "mediaUnknownTitle": "Onbekende titel"
+  "mediaUnknownTitle": "Onbekende titel",
+  "soundVolume": "Volume",
+  "soundPlayHere": "Geluid hier afspelen"
 }

@@ -62,5 +62,7 @@
   "mediaPositionLabel": "Konum",
   "notificationProgress": "%{percent} tamamlandı",
   "notificationInProgress": "Sürüyor",
-  "mediaUnknownTitle": "Bilinmeyen başlık"
+  "mediaUnknownTitle": "Bilinmeyen başlık",
+  "soundVolume": "Ses düzeyi",
+  "soundPlayHere": "Sesi burada çal"
 }

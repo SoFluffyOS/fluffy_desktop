@@ -62,5 +62,7 @@
   "mediaPositionLabel": "播放位置",
   "notificationProgress": "已完成 {percent}%",
   "notificationInProgress": "进行中",
-  "mediaUnknownTitle": "未知标题"
+  "mediaUnknownTitle": "未知标题",
+  "soundVolume": "音量",
+  "soundPlayHere": "在这里播放声音"
 }

@@ -257,4 +257,10 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => 'Bilinmeyen başlık';
+
+  @override
+  String get soundVolume => 'Ses düzeyi';
+
+  @override
+  String get soundPlayHere => 'Sesi burada çal';
 }

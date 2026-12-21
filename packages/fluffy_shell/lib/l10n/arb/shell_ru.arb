@@ -62,5 +62,7 @@
   "mediaPositionLabel": "Позиция",
   "notificationProgress": "Выполнено {percent} %",
   "notificationInProgress": "Выполняется",
-  "mediaUnknownTitle": "Неизвестное название"
+  "mediaUnknownTitle": "Неизвестное название",
+  "soundVolume": "Громкость",
+  "soundPlayHere": "Воспроизводить звук здесь"
 }

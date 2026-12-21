@@ -62,5 +62,7 @@
   "mediaPositionLabel": "Posição",
   "notificationProgress": "{percent}% concluído",
   "notificationInProgress": "Em andamento",
-  "mediaUnknownTitle": "Título desconhecido"
+  "mediaUnknownTitle": "Título desconhecido",
+  "soundVolume": "Volume",
+  "soundPlayHere": "Tocar o som aqui"
 }

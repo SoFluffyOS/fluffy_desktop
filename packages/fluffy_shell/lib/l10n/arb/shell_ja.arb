@@ -62,5 +62,7 @@
   "mediaPositionLabel": "再生位置",
   "notificationProgress": "{percent}% 完了",
   "notificationInProgress": "処理中",
-  "mediaUnknownTitle": "不明なタイトル"
+  "mediaUnknownTitle": "不明なタイトル",
+  "soundVolume": "音量",
+  "soundPlayHere": "ここで音を再生"
 }

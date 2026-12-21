@@ -62,5 +62,7 @@
   "mediaPositionLabel": "ตำแหน่ง",
   "notificationProgress": "เสร็จแล้ว {percent}%",
   "notificationInProgress": "กำลังดำเนินการ",
-  "mediaUnknownTitle": "ไม่ทราบชื่อ"
+  "mediaUnknownTitle": "ไม่ทราบชื่อ",
+  "soundVolume": "ระดับเสียง",
+  "soundPlayHere": "เล่นเสียงที่นี่"
 }

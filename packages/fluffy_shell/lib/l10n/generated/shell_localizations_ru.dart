@@ -276,4 +276,10 @@ class ShellLocalizationsRu extends ShellLocalizations {
 
   @override
   String get mediaUnknownTitle => 'Неизвестное название';
+
+  @override
+  String get soundVolume => 'Громкость';
+
+  @override
+  String get soundPlayHere => 'Воспроизводить звук здесь';
 }

@@ -292,5 +292,10 @@
   "mediaUnknownTitle": "Unknown title",
   "@mediaUnknownTitle": {
     "description": "Shown in the media control when the player gives no title"
+  },
+  "soundVolume": "Volume",
+  "soundPlayHere": "Play sound here",
+  "@soundPlayHere": {
+    "description": "The speaker button in the notification panel: plays the device's sound on this computer, or leaves it on the device"
   }
 }
