@@ -132,6 +132,10 @@ class _DesktopIconState extends State<_DesktopIcon> {
   final _focus = FocusNode();
   bool _hover = false;
 
+  /// How far a refresh dims and shrinks an icon, for a moment: a soft
+  /// pulse, never a blink.
+  static const refreshOpacity = .45, refreshScale = .92;
+
   /// Whether a refresh has taken the icon away for a moment.
   bool _away = false;
   Timer? _back;
@@ -261,13 +265,13 @@ class _DesktopIconState extends State<_DesktopIcon> {
                   childWhenDragging: Opacity(opacity: .35, child: tile),
                   child: AnimatedScale(
                     // Back from a refresh, it pops up from a little smaller.
-                    scale: _away ? .82 : 1,
+                    scale: _away ? refreshScale : 1,
                     curve: Curves.easeOutBack,
                     duration: _away || widget.shell.preferences.reduceMotion
                         ? Duration.zero
                         : const Duration(milliseconds: 260),
                     child: AnimatedOpacity(
-                      opacity: _away ? 0 : 1,
+                      opacity: _away ? refreshOpacity : 1,
                       duration: _away || widget.shell.preferences.reduceMotion
                           ? Duration.zero
                           : const Duration(milliseconds: 180),
@@ -365,8 +369,8 @@ class _RipplePainter extends CustomPainter {
   final double progress;
   final Offset? centre;
 
-  /// How wide the ring of light is.
-  static const band = 90.0;
+  /// How wide the ring of light is, and how bright at its start.
+  static const band = 90.0, strength = .1;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -379,7 +383,9 @@ class _RipplePainter extends CustomPainter {
     ].map((corner) => (corner - from).distance).reduce(math.max);
     final radius = reach * progress + band;
     final edge = (1 - band / radius).clamp(0.0, 1.0);
-    final light = FluffyColors.white.withValues(alpha: .22 * (1 - progress));
+    final light = FluffyColors.white.withValues(
+      alpha: strength * (1 - progress),
+    );
     canvas.drawCircle(
       from,
       radius,

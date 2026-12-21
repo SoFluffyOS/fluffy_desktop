@@ -187,7 +187,7 @@ void main() {
   });
 
   testWidgets('Refresh, from the menu or F5 on the wallpaper, changes '
-      'nothing but blinks the icons back', (t) async {
+      'nothing but pulses the icons softly, never a blink', (t) async {
     prefs.addDesktopIcon(files);
     await start(t);
     double shown() => t
@@ -213,7 +213,7 @@ void main() {
     );
     await t.tap(find.text('Refresh'));
     await t.pump();
-    expect(shown(), 0);
+    expect(shown(), .45, reason: 'dimmed, still there');
     final ripple = find.byWidgetPredicate(
       (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_RipplePainter',
     );
@@ -228,7 +228,7 @@ void main() {
     await t.pump();
     await t.sendKeyEvent(LogicalKeyboardKey.f5);
     await t.pump();
-    expect(shown(), 0);
+    expect(shown(), .45);
     await t.pumpAndSettle(const Duration(milliseconds: 100));
     expect(shown(), 1);
   });
