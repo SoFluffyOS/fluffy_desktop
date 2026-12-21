@@ -287,6 +287,19 @@ void main() {
     expect(find.text('chat 1'), findsOneWidget);
   });
 
+  testWidgets('a host that brings up what a notification is about itself '
+      'gets it, and the shell opens nothing', (t) async {
+    inbox.dispose();
+    inbox = _OpensItself()..post(message('chat'));
+    await start(t);
+    await tap(t, findTooltip('Notifications, 1 new'));
+    await tap(t, find.text('Still on for 7? I booked the table.'));
+
+    expect((inbox as _OpensItself).opened, ['chat']);
+    expect(find.text('Clear all'), findsNothing, reason: 'the panel closes');
+    expect(controller.windows, isEmpty);
+  });
+
   testWidgets('shortcut, Escape, launcher and disconnect close the panel', (
     t,
   ) async {
@@ -394,4 +407,15 @@ void main() {
     await t.pumpAndSettle();
     expect(controller.active?.placement, Placement.right);
   });
+}
+
+/// A host that opens what a notification is about itself, as a phone does.
+class _OpensItself extends MemoryNotifications {
+  final List<String> opened = [];
+
+  @override
+  bool open(NotificationId id) {
+    opened.add(id.value);
+    return true;
+  }
 }

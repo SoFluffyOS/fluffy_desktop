@@ -14,9 +14,11 @@ abstract interface class NotificationProvider implements Listenable {
   bool? get doNotDisturb;
   void setDoNotDisturb(bool value);
 
-  /// Called when the user selects a notification. The shell then activates
-  /// its app. The host decides whether to dismiss it.
-  void open(NotificationId id);
+  /// Called when the user selects a notification. Returns true when the
+  /// host brings up what it is about itself, such as a phone that runs the
+  /// notification's own tap; false lets the shell activate its app. The
+  /// host decides whether to dismiss it.
+  bool open(NotificationId id);
   void perform(NotificationId id, String action);
 
   /// Complete normally once the reply is sent. Throw to keep the draft in the
@@ -87,11 +89,12 @@ class MemoryNotifications extends ChangeNotifier
   }
 
   @override
-  void open(NotificationId id) {
+  bool open(NotificationId id) {
     final item = find(id);
-    if (item == null) return;
+    if (item == null) return false;
     onOpen?.call(item);
     if (dismissOnOpen) dismiss(id);
+    return false;
   }
 
   @override

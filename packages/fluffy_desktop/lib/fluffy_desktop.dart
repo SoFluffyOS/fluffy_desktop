@@ -749,10 +749,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   }
 
   /// Bring the notification's app forward when this desktop offers it,
-  /// reusing its most recent window.
+  /// reusing its most recent window, unless the host brings it up itself.
   void openNotification(DesktopNotification notification) {
-    widget.notifications?.open(notification.id);
+    final handled = widget.notifications?.open(notification.id) ?? false;
     if (_notifications) toggleNotifications();
+    if (handled) return;
     final recent = controller.windows
         .where((window) => window.app.id == notification.app)
         .lastOrNull;
