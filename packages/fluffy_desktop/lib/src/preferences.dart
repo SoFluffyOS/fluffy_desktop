@@ -544,6 +544,19 @@ class DesktopPreferences extends ChangeNotifier {
     if (_widgets.length != before) notifyListeners();
   }
 
+  /// Puts every widget in [widgets] where it says, at once: where they
+  /// went as one was moved or resized and the others made room.
+  void placeWidgets(List<DesktopWidget> widgets) {
+    var changed = false;
+    for (final placed in widgets) {
+      final index = _widgets.indexWhere((widget) => widget.kind == placed.kind);
+      if (index < 0 || _widgets[index] == placed) continue;
+      _widgets[index] = placed;
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
+
   /// Puts [kind] at [column] and [row] of the icons' grid, [columns] by
   /// [rows] cells, where the person moved or resized it.
   void placeWidget(

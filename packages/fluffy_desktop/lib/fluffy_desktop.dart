@@ -181,6 +181,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   /// Counts refreshes, for the icons and the wallpaper to show one.
   final _refreshes = ValueNotifier<int>(0);
 
+  /// Where a widget being moved or resized would go: the others and the
+  /// icons make room for it, live.
+  final _widgetDrag = ValueNotifier<_Placed?>(null);
+
   /// The card task view has chosen, counted from the front window's, and
   /// how many cards its grid has in a row.
   int _overviewIndex = 0;
@@ -562,6 +566,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _drop.dispose();
     _desktopSwitch.dispose();
     _refreshes.dispose();
+    _widgetDrag.dispose();
     _owned?.dispose();
     super.dispose();
   }

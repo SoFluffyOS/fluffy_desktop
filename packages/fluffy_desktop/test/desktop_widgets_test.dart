@@ -199,7 +199,7 @@ void main() {
     final from = t.getRect(card(DesktopWidgetKind.battery));
 
     await t.drag(
-      find.byKey(const ValueKey('resize battery')),
+      find.byKey(const ValueKey('resize battery bottom right')),
       Offset(cell.width * 1.2, 10),
     );
     await t.pumpAndSettle();
@@ -383,6 +383,116 @@ void main() {
       inside(DesktopWidgetKind.media, find.byType(ClipRSuperellipse)).last,
     );
     expect(cover.width, greaterThan(widget.width * .7));
+  });
+
+  testWidgets('pulled by its left or top edge, a widget grows that way, '
+      'its other edges staying', (t) async {
+    prefs
+      ..addWidget(DesktopWidgetKind.clock)
+      ..placeWidget(
+        DesktopWidgetKind.clock,
+        column: 4,
+        row: 3,
+        columns: 2,
+        rows: 1,
+      );
+    await start(t);
+    final from = t.getRect(card(DesktopWidgetKind.clock));
+
+    await t.drag(
+      find.byKey(const ValueKey('resize clock left')),
+      Offset(-cell.width * 2, 0),
+    );
+    await t.pumpAndSettle();
+    await t.drag(
+      find.byKey(const ValueKey('resize clock top')),
+      Offset(0, -cell.height),
+    );
+    await t.pumpAndSettle();
+
+    final to = t.getRect(card(DesktopWidgetKind.clock));
+    expect(to.right, from.right);
+    expect(to.bottom, from.bottom);
+    expect(to.left, from.left - cell.width * 2);
+    expect(to.top, from.top - cell.height);
+    expect(prefs.desktopWidgets.single.columns, 4);
+    expect(prefs.desktopWidgets.single.rows, 2);
+  });
+
+  testWidgets('resized over another widget, it pushes that one aside, live, '
+      'and the icons too; where they went is kept', (t) async {
+    prefs
+      ..addDesktopIcon(const AppId('notes'))
+      ..addWidget(DesktopWidgetKind.clock)
+      ..addWidget(DesktopWidgetKind.battery)
+      ..placeWidget(
+        DesktopWidgetKind.clock,
+        column: 0,
+        row: 1,
+        columns: 2,
+        rows: 1,
+      )
+      ..placeWidget(
+        DesktopWidgetKind.battery,
+        column: 2,
+        row: 1,
+        columns: 1,
+        rows: 1,
+      );
+    await start(t);
+    final icon = find.bySemanticsLabel('Notes');
+    final battery = t.getRect(card(DesktopWidgetKind.battery));
+
+    final gesture = await t.startGesture(
+      t.getRect(card(DesktopWidgetKind.clock)).bottomRight - const Offset(4, 4),
+    );
+    await gesture.moveBy(Offset(cell.width * 1.2, -cell.height * 1.1));
+    await t.pumpAndSettle();
+    final clock = t.getRect(card(DesktopWidgetKind.clock));
+    expect(clock.width, greaterThan(cell.width * 2.5), reason: 'it grew');
+    expect(
+      t.getRect(card(DesktopWidgetKind.battery)),
+      isNot(battery),
+      reason: 'the battery made room',
+    );
+    expect(t.getRect(card(DesktopWidgetKind.battery)).overlaps(clock), isFalse);
+    expect(t.getRect(icon).overlaps(clock), isFalse, reason: 'so did Notes');
+    await gesture.up();
+    await t.pumpAndSettle();
+
+    final kept = {
+      for (final widget in prefs.desktopWidgets) widget.kind: widget,
+    };
+    expect(kept[DesktopWidgetKind.clock]?.columns, 3);
+    expect(kept[DesktopWidgetKind.battery]?.cell, isNot((column: 2, row: 1)));
+  });
+
+  testWidgets('moved onto another widget, it pushes that one aside', (t) async {
+    prefs
+      ..addWidget(DesktopWidgetKind.clock)
+      ..addWidget(DesktopWidgetKind.battery)
+      ..placeWidget(
+        DesktopWidgetKind.clock,
+        column: 0,
+        row: 3,
+        columns: 2,
+        rows: 1,
+      )
+      ..placeWidget(
+        DesktopWidgetKind.battery,
+        column: 3,
+        row: 3,
+        columns: 1,
+        rows: 1,
+      );
+    await start(t);
+    await t.drag(card(DesktopWidgetKind.clock), Offset(cell.width * 2, 0));
+    await t.pumpAndSettle();
+
+    final clock = t.getRect(card(DesktopWidgetKind.clock));
+    final battery = t.getRect(card(DesktopWidgetKind.battery));
+    expect(clock.left, greaterThan(cell.width * 2));
+    expect(clock.overlaps(battery), isFalse);
   });
 
   testWidgets('right-click removes a widget', (t) async {

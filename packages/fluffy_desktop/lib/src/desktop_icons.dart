@@ -19,7 +19,8 @@ class _DesktopIcons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: shell.preferences,
+    // A widget being moved or resized pushes the icons along, live.
+    listenable: Listenable.merge([shell.preferences, shell._widgetDrag]),
     builder: (context, _) {
       final prefs = shell.preferences;
       final apps = {
@@ -43,7 +44,11 @@ class _DesktopIcons extends StatelessWidget {
           );
           // Cells a widget takes are kept clear: an icon whose cell is
           // there, or off this screen, takes the next free one.
-          final grid = _HomeGrid(shell, box.biggest);
+          final grid = _HomeGrid(
+            shell,
+            box.biggest,
+            first: shell._widgetDrag.value,
+          );
           final taken = <(int, int)>{
             for (var column = 0; column < columns; column++)
               for (var row = 0; row < rows; row++)
@@ -94,8 +99,12 @@ class _DesktopIcons extends StatelessWidget {
             builder: (context, _, _) => Stack(
               children: [
                 for (final entry in placed)
-                  Positioned(
+                  AnimatedPositioned(
                     key: ValueKey(entry.app.id),
+                    duration: prefs.reduceMotion
+                        ? Duration.zero
+                        : _DesktopWidgets.making,
+                    curve: Curves.easeOutCubic,
                     left: margin + (entry.at ~/ rows) * cell.width,
                     top: margin + (entry.at % rows) * cell.height,
                     width: cell.width,

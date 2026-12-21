@@ -10,11 +10,14 @@ typedef _Placed = ({
 });
 
 /// The wallpaper's grid, shared by its icons and widgets: the cells, and
-/// which ones each widget takes. A widget never moved takes the first free
-/// cells from the top right; one that no longer fits, such as on a smaller
-/// screen, takes the first free ones too.
+/// which ones each widget takes.
+///
+/// A widget being moved or resized, [first], takes its cells before the
+/// others: each of them keeps its own when they're free, or takes the
+/// nearest free ones. One never placed takes the first free cells from the
+/// top right.
 class _HomeGrid {
-  _HomeGrid(_DesktopState shell, Size room)
+  _HomeGrid(_DesktopState shell, Size room, {_Placed? first})
     : cell = shell.preferences.desktopIconSize.cell,
       columns = math.max(
         1,
@@ -27,23 +30,27 @@ class _HomeGrid {
         shell.preferences.desktopIconSize,
       ) {
     final kinds = _DesktopWidgets.available(shell);
-    final waiting = <DesktopWidget>[];
+    if (first != null && kinds.contains(first.kind)) {
+      final span = _clampSpan(first.columns, first.rows);
+      _take(
+        first.kind,
+        first.column.clamp(0, columns - span.columns),
+        first.row.clamp(0, rows - span.rows),
+        span.columns,
+        span.rows,
+      );
+    }
     for (final widget in shell.preferences.desktopWidgets) {
-      if (!kinds.contains(widget.kind)) continue;
-      final span = _clampSpan(widget.columns, widget.rows);
-      final cell = widget.cell;
-      if (cell != null &&
-          _fits(cell.column, cell.row, span.columns, span.rows, except: null)) {
-        _take(widget.kind, cell.column, cell.row, span.columns, span.rows);
+      if (!kinds.contains(widget.kind) || widget.kind == first?.kind) {
         continue;
       }
-      waiting.add(widget);
-    }
-    for (final widget in waiting) {
       final span = _clampSpan(widget.columns, widget.rows);
-      final free = _firstFree(span.columns, span.rows);
-      if (free == null) continue;
-      _take(widget.kind, free.column, free.row, span.columns, span.rows);
+      final cell = switch (widget.cell) {
+        final cell? => _nearestFree(cell, span.columns, span.rows),
+        null => _firstFree(span.columns, span.rows),
+      };
+      if (cell == null) continue;
+      _take(widget.kind, cell.column, cell.row, span.columns, span.rows);
     }
   }
 
@@ -58,21 +65,14 @@ class _HomeGrid {
       widgets.add((kind: kind, column: column, row: row, columns: c, rows: r));
 
   /// Whether [columns] by [rows] cells from [column] and [row] are on the
-  /// grid and free of widgets but [except].
-  bool _fits(
-    int column,
-    int row,
-    int columns,
-    int rows, {
-    required DesktopWidgetKind? except,
-  }) {
+  /// grid and free of widgets.
+  bool _fits(int column, int row, int columns, int rows) {
     if (column < 0 || row < 0) return false;
     if (column + columns > this.columns || row + rows > this.rows) {
       return false;
     }
     return !widgets.any(
       (widget) =>
-          widget.kind != except &&
           column < widget.column + widget.columns &&
           widget.column < column + columns &&
           row < widget.row + widget.rows &&
@@ -80,21 +80,36 @@ class _HomeGrid {
     );
   }
 
-  /// Whether [kind] may go there, wherever it is now.
-  bool fits(DesktopWidgetKind kind, int column, int row, int c, int r) =>
-      _fits(column, row, c, r, except: kind);
-
-  /// The first free cells for a widget, from the top right, down each
-  /// column, then leftwards.
+  /// The first free cells from the top right, down each column, then
+  /// leftwards.
   DesktopCell? _firstFree(int columns, int rows) {
     for (var column = this.columns - columns; column >= 0; column--) {
       for (var row = 0; row + rows <= this.rows; row++) {
-        if (_fits(column, row, columns, rows, except: null)) {
+        if (_fits(column, row, columns, rows)) {
           return (column: column, row: row);
         }
       }
     }
     return null;
+  }
+
+  /// [cell] itself when free, or the free cells nearest it.
+  DesktopCell? _nearestFree(DesktopCell cell, int columns, int rows) {
+    if (_fits(cell.column, cell.row, columns, rows)) return cell;
+    DesktopCell? best;
+    var bestDistance = 1 << 30;
+    for (var column = 0; column + columns <= this.columns; column++) {
+      for (var row = 0; row + rows <= this.rows; row++) {
+        final distance =
+            (column - cell.column) * (column - cell.column) +
+            (row - cell.row) * (row - cell.row);
+        if (distance < bestDistance && _fits(column, row, columns, rows)) {
+          best = (column: column, row: row);
+          bestDistance = distance;
+        }
+      }
+    }
+    return best;
   }
 
   /// Whether a widget takes the cell at [column] and [row].
@@ -114,18 +129,29 @@ class _HomeGrid {
     rows * cell.height,
   );
 
-  /// The cell whose top left is nearest [point].
-  DesktopCell nearest(Offset point) => (
-    column: ((point.dx - _DesktopIcons.margin) / cell.width).round(),
-    row: ((point.dy - _DesktopIcons.margin) / cell.height).round(),
-  );
+  /// The column and the row whose start is nearest [x] and [y].
+  int columnAt(double x) =>
+      ((x - _DesktopIcons.margin) / cell.width).round().clamp(0, columns);
+  int rowAt(double y) =>
+      ((y - _DesktopIcons.margin) / cell.height).round().clamp(0, rows);
+
+  /// Every widget where this grid put it, to keep.
+  List<DesktopWidget> get kept => [
+    for (final widget in widgets)
+      (
+        kind: widget.kind,
+        cell: (column: widget.column, row: widget.row),
+        columns: widget.columns,
+        rows: widget.rows,
+      ),
+  ];
 }
 
 /// The widgets on the wallpaper, under the windows, added from Widgets in
-/// the wallpaper's menu. They take whole cells of the icons' grid: drag one
-/// and it snaps to the cells outlined; drag its corner and it grows or
-/// shrinks by cells, laying itself out for its size. Right-click one to
-/// remove it. The icons keep clear of them.
+/// the wallpaper's menu. They take whole cells of the icons' grid. Drag one
+/// and it snaps to the cells outlined; drag any edge or corner and it grows
+/// or shrinks by cells, laying itself out for its size. The other widgets
+/// and the icons make room as it goes. Right-click one to remove it.
 class _DesktopWidgets extends StatefulWidget {
   const _DesktopWidgets({required this.shell});
   final _DesktopState shell;
@@ -133,6 +159,9 @@ class _DesktopWidgets extends StatefulWidget {
   /// The gap between a widget and its cells' edges, half the gap between
   /// two widgets side by side.
   static const inset = 4.0;
+
+  /// How long the others take to make room.
+  static const making = Duration(milliseconds: 180);
 
   /// The kinds this desktop can show: media needs a player, the battery a
   /// device with one.
@@ -148,20 +177,29 @@ class _DesktopWidgets extends StatefulWidget {
 }
 
 class _DesktopWidgetsState extends State<_DesktopWidgets> {
-  /// Where a widget being moved would land, outlined.
-  Rect? _landing;
+  /// The widget being moved, whose landing is outlined.
+  DesktopWidgetKind? _moving;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.shell.preferences,
+    listenable: Listenable.merge([
+      widget.shell.preferences,
+      widget.shell._widgetDrag,
+    ]),
     builder: (context, _) => LayoutBuilder(
       builder: (context, box) {
-        final grid = _HomeGrid(widget.shell, box.biggest);
+        final room = box.biggest;
+        final drag = widget.shell._widgetDrag.value;
+        final grid = _HomeGrid(widget.shell, room, first: drag);
+        final still = widget.shell.preferences.reduceMotion;
         return Stack(
           children: [
-            if (_landing case final landing?)
+            if ((drag, _moving) case (final drag?, final moving?)
+                when drag.kind == moving)
               Positioned.fromRect(
-                rect: landing.deflate(_DesktopWidgets.inset),
+                rect: grid
+                    .rect(drag.column, drag.row, drag.columns, drag.rows)
+                    .deflate(_DesktopWidgets.inset),
                 child: IgnorePointer(
                   child: CustomPaint(
                     key: const ValueKey('widget landing'),
@@ -175,7 +213,10 @@ class _DesktopWidgetsState extends State<_DesktopWidgets> {
                 shell: widget.shell,
                 grid: grid,
                 placed: placed,
-                onLanding: (landing) => setState(() => _landing = landing),
+                room: room,
+                still: still,
+                onMoving: (moving) =>
+                    setState(() => _moving = moving ? placed.kind : null),
               ),
           ],
         );
@@ -212,122 +253,121 @@ class _LandingPainter extends CustomPainter {
   bool shouldRepaint(_LandingPainter old) => false;
 }
 
-/// One widget on glass. Dragged, it follows the pointer and lands on the
-/// cells outlined, when they're free. Dragged by its corner, it takes as
-/// many cells as reach the pointer, and lays itself out for them.
+/// Which edges a resize handle moves.
+typedef _Edges = ({bool left, bool top, bool right, bool bottom});
+
+/// One widget on glass. Dragged, it follows the pointer; dragged by an edge
+/// or corner, it takes as many cells as reach the pointer, and lays itself
+/// out for them. Either way the others make room, and where they all end
+/// up is kept when it's let go.
 class _WidgetCard extends StatefulWidget {
   const _WidgetCard({
     super.key,
     required this.shell,
     required this.grid,
     required this.placed,
-    required this.onLanding,
+    required this.room,
+    required this.still,
+    required this.onMoving,
   });
   final _DesktopState shell;
   final _HomeGrid grid;
   final _Placed placed;
-  final ValueChanged<Rect?> onLanding;
+  final Size room;
+  final bool still;
+  final ValueChanged<bool> onMoving;
 
   /// The glass's corners.
   static const radius = 20.0;
 
-  /// The corner a person drags to resize.
-  static const grip = 22.0;
+  /// How thick an edge's handle is, and how big a corner's.
+  static const edge = 8.0, corner = 18.0;
 
   @override
   State<_WidgetCard> createState() => _WidgetCardState();
 }
 
 class _WidgetCardState extends State<_WidgetCard> {
-  /// How far the pointer moved the widget, while it's dragged.
-  Offset? _moved;
-
-  /// Where it would land.
-  DesktopCell? _landing;
-
-  /// How far the pointer pulled its corner, and the cells that reach,
-  /// while it's resized.
-  Offset? _pulled;
-  ({int columns, int rows})? _span;
-
+  /// Where it was when a move or resize started, and how far the pointer
+  /// went since.
+  Rect? _start;
+  Offset _travel = Offset.zero;
+  bool _moving = false;
   bool _hover = false;
 
   _Placed get placed => widget.placed;
   DesktopWidgetKind get kind => placed.kind;
   _HomeGrid get grid => widget.grid;
 
-  Rect get _home =>
+  ValueNotifier<_Placed?> get _drag => widget.shell._widgetDrag;
+
+  Rect get _here =>
       grid.rect(placed.column, placed.row, placed.columns, placed.rows);
 
+  void _begin({required bool moving}) {
+    _start = _here;
+    _travel = Offset.zero;
+    _moving = moving;
+    if (moving) widget.onMoving(true);
+  }
+
   void _move(DragUpdateDetails details) {
-    final moved = (_moved ?? Offset.zero) + details.delta;
-    final cell = grid.nearest(_home.topLeft + moved);
-    final fits = grid.fits(
-      kind,
-      cell.column,
-      cell.row,
-      placed.columns,
-      placed.rows,
-    );
-    setState(() {
-      _moved = moved;
-      _landing = fits ? cell : null;
-    });
-    widget.onLanding(
-      fits
-          ? grid.rect(cell.column, cell.row, placed.columns, placed.rows)
-          : null,
+    if (_start == null) _begin(moving: true);
+    final start = _start;
+    if (start == null) return;
+    setState(() => _travel += details.delta);
+    final at = start.topLeft + _travel;
+    _drag.value = (
+      kind: kind,
+      column: grid.columnAt(at.dx),
+      row: grid.rowAt(at.dy),
+      columns: placed.columns,
+      rows: placed.rows,
     );
   }
 
-  void _moveEnded() {
-    if (_landing case final cell?) {
-      widget.shell.preferences.placeWidget(
-        kind,
-        column: cell.column,
-        row: cell.row,
-        columns: placed.columns,
-        rows: placed.rows,
-      );
+  void _resize(_Edges edges, DragUpdateDetails details) {
+    if (_start == null) _begin(moving: false);
+    final start = _start;
+    if (start == null) return;
+    _travel += details.delta;
+    final dx = _travel.dx, dy = _travel.dy;
+    var left = grid.columnAt(start.left + (edges.left ? dx : 0));
+    var right = grid.columnAt(start.right + (edges.right ? dx : 0));
+    var top = grid.rowAt(start.top + (edges.top ? dy : 0));
+    var bottom = grid.rowAt(start.bottom + (edges.bottom ? dy : 0));
+    // At least a cell: the edge being pulled stops at the other.
+    if (right - left < 1) {
+      if (edges.left) left = right - 1;
+      if (!edges.left) right = left + 1;
     }
-    widget.onLanding(null);
-    setState(() {
-      _moved = null;
-      _landing = null;
-    });
-  }
-
-  void _resize(DragUpdateDetails details) {
-    final pulled = (_pulled ?? Offset.zero) + details.delta;
-    final size = _home.size;
-    final columns = math.max(
-      1,
-      ((size.width + pulled.dx) / grid.cell.width).round(),
-    );
-    final rows = math.max(
-      1,
-      ((size.height + pulled.dy) / grid.cell.height).round(),
-    );
-    final fits = grid.fits(kind, placed.column, placed.row, columns, rows);
-    setState(() {
-      _pulled = pulled;
-      if (fits) _span = (columns: columns, rows: rows);
-    });
-  }
-
-  void _resizeEnded() {
-    if (_span case final span?) {
-      widget.shell.preferences.placeWidget(
-        kind,
-        column: placed.column,
-        row: placed.row,
-        columns: span.columns,
-        rows: span.rows,
-      );
+    if (bottom - top < 1) {
+      if (edges.top) top = bottom - 1;
+      if (!edges.top) bottom = top + 1;
     }
+    _drag.value = (
+      kind: kind,
+      column: left,
+      row: top,
+      columns: right - left,
+      rows: bottom - top,
+    );
+  }
+
+  /// Keeps where every widget went, this one first.
+  void _end() {
+    final drag = _drag.value;
+    if (drag != null && drag.kind == kind) {
+      widget.shell.preferences.placeWidgets(
+        _HomeGrid(widget.shell, widget.room, first: drag).kept,
+      );
+      _drag.value = null;
+    }
+    if (_moving) widget.onMoving(false);
     setState(() {
-      _pulled = null;
-      _span = null;
+      _start = null;
+      _travel = Offset.zero;
+      _moving = false;
     });
   }
 
@@ -341,14 +381,35 @@ class _WidgetCardState extends State<_WidgetCard> {
     ]),
   );
 
+  /// A handle on an edge or a corner, pulling [edges].
+  Widget _handle(_Edges edges, MouseCursor cursor, String name) {
+    final corner = (edges.left || edges.right) && (edges.top || edges.bottom);
+    final size = corner ? _WidgetCard.corner : _WidgetCard.edge;
+    return Positioned(
+      left: edges.right ? null : 0,
+      right: edges.left ? null : 0,
+      top: edges.bottom ? null : 0,
+      bottom: edges.top ? null : 0,
+      width: edges.left || edges.right ? size : null,
+      height: edges.top || edges.bottom ? size : null,
+      child: MouseRegion(
+        cursor: cursor,
+        child: GestureDetector(
+          key: ValueKey('resize ${kind.name} $name'),
+          behavior: HitTestBehavior.opaque,
+          dragStartBehavior: DragStartBehavior.down,
+          onPanUpdate: (details) => _resize(edges, details),
+          onPanEnd: (_) => _end(),
+          onPanCancel: _end,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final span = _span;
-    var frame = span == null
-        ? _home
-        : grid.rect(placed.column, placed.row, span.columns, span.rows);
-    if (_moved case final moved?) frame = frame.shift(moved);
-    final lifted = _moved != null;
+    final start = _start;
+    final frame = _moving && start != null ? start.shift(_travel) : _here;
     final palette = context.palette;
     final content = switch (kind) {
       DesktopWidgetKind.media => _MediaWidget(shell: widget.shell),
@@ -358,8 +419,14 @@ class _WidgetCardState extends State<_WidgetCard> {
         child: _BatteryWidget(system: widget.shell.widget.system),
       ),
     };
-    return Positioned.fromRect(
+    const no = false, yes = true;
+    return AnimatedPositioned.fromRect(
       rect: frame.deflate(_DesktopWidgets.inset),
+      // It follows the pointer; the others glide out of its way.
+      duration: _start != null || widget.still
+          ? Duration.zero
+          : _DesktopWidgets.making,
+      curve: Curves.easeOutCubic,
       child: Semantics(
         container: true,
         label: kind.label,
@@ -371,13 +438,13 @@ class _WidgetCardState extends State<_WidgetCard> {
             // From where it was pressed, so it stays under the pointer.
             dragStartBehavior: DragStartBehavior.down,
             onPanUpdate: _move,
-            onPanEnd: (_) => _moveEnded(),
-            onPanCancel: _moveEnded,
+            onPanEnd: (_) => _end(),
+            onPanCancel: _end,
             onSecondaryTapUp: (details) => _menu(details.globalPosition),
             onLongPressStart: (details) => _menu(details.globalPosition),
             child: AnimatedScale(
-              scale: lifted ? 1.03 : 1,
-              duration: widget.shell.preferences.reduceMotion
+              scale: _moving ? 1.03 : 1,
+              duration: widget.still
                   ? Duration.zero
                   : const Duration(milliseconds: 150),
               child: Stack(
@@ -388,31 +455,63 @@ class _WidgetCardState extends State<_WidgetCard> {
                     blur: widget.shell.preferences.translucent,
                     child: content,
                   ),
+                  // The corner's mark, under the pointer or while resized.
                   Positioned(
                     right: 0,
                     bottom: 0,
-                    width: _WidgetCard.grip,
-                    height: _WidgetCard.grip,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.resizeDownRight,
-                      child: GestureDetector(
-                        key: ValueKey('resize ${kind.name}'),
-                        behavior: HitTestBehavior.opaque,
-                        dragStartBehavior: DragStartBehavior.down,
-                        onPanUpdate: _resize,
-                        onPanEnd: (_) => _resizeEnded(),
-                        onPanCancel: _resizeEnded,
-                        child: AnimatedOpacity(
-                          opacity: _hover || _span != null ? 1 : 0,
-                          duration: widget.shell.preferences.reduceMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 150),
-                          child: CustomPaint(
-                            painter: _GripPainter(palette.secondaryText),
-                          ),
+                    width: _WidgetCard.corner,
+                    height: _WidgetCard.corner,
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _hover || (_start != null && !_moving) ? 1 : 0,
+                        duration: widget.still
+                            ? Duration.zero
+                            : const Duration(milliseconds: 150),
+                        child: CustomPaint(
+                          painter: _GripPainter(palette.secondaryText),
                         ),
                       ),
                     ),
+                  ),
+                  _handle(
+                    (left: yes, top: no, right: no, bottom: no),
+                    SystemMouseCursors.resizeLeftRight,
+                    'left',
+                  ),
+                  _handle(
+                    (left: no, top: no, right: yes, bottom: no),
+                    SystemMouseCursors.resizeLeftRight,
+                    'right',
+                  ),
+                  _handle(
+                    (left: no, top: yes, right: no, bottom: no),
+                    SystemMouseCursors.resizeUpDown,
+                    'top',
+                  ),
+                  _handle(
+                    (left: no, top: no, right: no, bottom: yes),
+                    SystemMouseCursors.resizeUpDown,
+                    'bottom',
+                  ),
+                  _handle(
+                    (left: yes, top: yes, right: no, bottom: no),
+                    SystemMouseCursors.resizeUpLeftDownRight,
+                    'top left',
+                  ),
+                  _handle(
+                    (left: no, top: yes, right: yes, bottom: no),
+                    SystemMouseCursors.resizeUpRightDownLeft,
+                    'top right',
+                  ),
+                  _handle(
+                    (left: yes, top: no, right: no, bottom: yes),
+                    SystemMouseCursors.resizeUpRightDownLeft,
+                    'bottom left',
+                  ),
+                  _handle(
+                    (left: no, top: no, right: yes, bottom: yes),
+                    SystemMouseCursors.resizeUpLeftDownRight,
+                    'bottom right',
                   ),
                 ],
               ),
