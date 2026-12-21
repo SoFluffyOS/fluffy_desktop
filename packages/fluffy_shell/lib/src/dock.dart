@@ -451,6 +451,11 @@ class _Panel<T> extends StatelessWidget {
 
     final length = math.max(1.0, space - 2 * inset);
     final showTime = showClock && length >= (canHide ? 420 : 332);
+    final DockButtonSize button = (
+      size: docked ? chip : chip - 8,
+      iconSize: math.max(14.0, icon / 2),
+      radius: radiusFor(docked ? chip : chip - 8),
+    );
     final trayBuilder = dock.tray;
     final tray = trayBuilder == null
         ? null
@@ -458,6 +463,7 @@ class _Panel<T> extends StatelessWidget {
             axis: axis,
             docked: docked,
             edge: edge,
+            button: button,
             child: Builder(builder: trayBuilder),
           );
     final traySlot = tray == null
@@ -487,11 +493,6 @@ class _Panel<T> extends StatelessWidget {
           );
     final notifications = dock.notifications;
     final system = dock.system;
-    final DockButtonSize button = (
-      size: docked ? chip : chip - 8,
-      iconSize: math.max(14.0, icon / 2),
-      radius: radiusFor(docked ? chip : chip - 8),
-    );
     final status = [
       ...?dock.status?.call(button),
       if (notifications != null)
@@ -1068,8 +1069,14 @@ class DockTray extends InheritedWidget {
     required this.axis,
     required this.docked,
     this.edge = DockEdge.bottom,
+    this.button,
     required super.child,
   });
+
+  /// The size, icon size and corner radius of the dock's own buttons, such
+  /// as its bell: a tray's buttons take them, so their hover nests in the
+  /// dock's corners as the bell's does.
+  final DockButtonSize? button;
 
   /// The screen edge the dock is on. A control that marks something open
   /// puts its dot on this side, as the dock's icons do.
@@ -1089,6 +1096,7 @@ class DockTray extends InheritedWidget {
   bool updateShouldNotify(DockTray oldWidget) =>
       axis != oldWidget.axis ||
       docked != oldWidget.docked ||
+      button != oldWidget.button ||
       edge != oldWidget.edge;
 }
 

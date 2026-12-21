@@ -368,6 +368,12 @@ void main() {
     expect(seen?.axis, Axis.vertical);
     expect(seen?.edge, DockEdge.left);
     expect(seen?.docked, isFalse);
+    final button = seen?.button;
+    expect(button, isNotNull, reason: 'its buttons match the dock\'s own');
+    if (button != null) {
+      expect(button.radius, lessThan(button.size / 2));
+      expect(button.radius, greaterThan(0));
+    }
     prefs.dockBehavior = DockBehavior.docked;
     await settleDock(t);
     expect(seen?.docked, isTrue);
