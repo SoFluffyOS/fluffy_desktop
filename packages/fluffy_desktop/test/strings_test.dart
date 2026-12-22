@@ -20,6 +20,7 @@ void main() {
         _root,
         [
           'packages/fluffy_design/lib',
+          'packages/fluffy_files/lib',
           'packages/fluffy_shell/lib',
           'packages/fluffy_desktop/lib',
         ],
@@ -37,11 +38,13 @@ void main() {
         _root,
         [
           'packages/fluffy_design/lib/l10n/arb',
+          'packages/fluffy_files/lib/l10n/arb',
           'packages/fluffy_shell/lib/l10n/arb',
           'packages/fluffy_desktop/lib/l10n/arb',
         ],
         more: {
           'packages/fluffy_design/lib/l10n/arb': _ferret,
+          'packages/fluffy_files/lib/l10n/arb': _ferret,
           'packages/fluffy_shell/lib/l10n/arb': _ferret,
           'packages/fluffy_desktop/lib/l10n/arb': _ferret,
         },

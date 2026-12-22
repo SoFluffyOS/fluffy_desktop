@@ -1,0 +1,972 @@
+import 'dart:async';
+
+import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_files/fluffy_files.dart';
+import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+import 'memory_source.dart';
+import 'support.dart';
+
+void main() {
+  late MemorySource phone;
+  late MemorySource laptop;
+  late FileWorkspace workspace;
+
+  setUp(() {
+    phone = MemorySource(
+      'Phone',
+      tree: {
+        'Documents': {'Letter.txt': 'A short message', 'Plan.txt': 'Step one'},
+        'Pictures': <String, Object>{},
+        'Notes.txt': 'Remember the tide table',
+        'Zebra.txt': 'z',
+        '.hidden': 'secret',
+      },
+    );
+    laptop = MemorySource('Laptop', tree: {'Inbox': <String, Object>{}});
+    workspace = FileWorkspace(sources: [phone, laptop]);
+  });
+
+  tearDown(() => workspace.dispose());
+
+  Future<void> mount(
+    WidgetTester t, {
+    Size size = const Size(1200, 800),
+    ValueChanged<String>? onEditCopy,
+    FileOpener? onOpenFile,
+    FluffyDensity density = FluffyDensity.pointer,
+    DesktopLook look = DesktopLook.plain,
+    bool singleClick = false,
+    bool expandOnGo = false,
+    Future<bool> Function(Uint8List bytes)? useWallpaper,
+    DesktopKeymap? keymap,
+    String language = 'system',
+  }) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Widget browser = DesktopFileBrowser(
+      workspace: workspace,
+      onEditCopy: onEditCopy,
+      onOpenFile: onOpenFile,
+    );
+    if (keymap != null) {
+      browser = KeymapScope(keymap: keymap, child: browser);
+    }
+    if (useWallpaper != null) {
+      browser = FileWallpaperScope(
+        use: useWallpaper,
+        maxBytes: 64 * 1024 * 1024,
+        child: browser,
+      );
+    }
+    await t.pumpWidget(
+      DesktopApp(
+        language: language,
+        home: DesktopLookScope(
+          look: look,
+          child: FileOpenScope(
+            singleClick: singleClick,
+            expandOnGo: expandOnGo,
+            child: FluffyDensityScope(density: density, child: browser),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> settle(WidgetTester t) async {
+    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+  }
+
+  /// A tile or row in the folder view.
+  Finder item(String name) =>
+      find.bySemanticsLabel(RegExp('^${RegExp.escape(name)},'));
+
+  Future<void> click(
+    WidgetTester t,
+    Finder finder, {
+    bool twice = false,
+  }) async {
+    await t.tap(finder, kind: PointerDeviceKind.mouse);
+    if (twice) {
+      await t.pump(const Duration(milliseconds: 50));
+      await t.tap(finder, kind: PointerDeviceKind.mouse);
+    }
+    await settle(t);
+  }
+
+  Future<void> press(WidgetTester t, String tooltip) async {
+    await t.tap(findTooltip(tooltip));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 1));
+  }
+
+  Future<void> keys(WidgetTester t, List<LogicalKeyboardKey> chord) async {
+    for (final key in chord) {
+      await t.sendKeyDownEvent(key);
+    }
+    for (final key in chord.reversed) {
+      await t.sendKeyUpEvent(key);
+    }
+    await settle(t);
+  }
+
+  const ctrl = LogicalKeyboardKey.controlLeft;
+  const shift = LogicalKeyboardKey.shiftLeft;
+
+  testWidgets('lists folders first, opens folders and walks history', (
+    t,
+  ) async {
+    await mount(t);
+    expect(find.text('Documents'), findsWidgets);
+    expect(find.text('.hidden'), findsNothing);
+    expect(find.text('4 items · 1 hidden'), findsOneWidget);
+    final documents = t.getTopLeft(item('Documents'));
+    final notes = t.getTopLeft(item('Notes.txt'));
+    expect(documents.dy < notes.dy || documents.dx < notes.dx, isTrue);
+
+    await click(t, item('Documents'), twice: true);
+    expect(item('Letter.txt'), findsOneWidget);
+    expect(find.text('2 items'), findsOneWidget);
+
+    await press(t, 'Back (Alt+Left)');
+    expect(item('Notes.txt'), findsOneWidget);
+    await press(t, 'Forward (Alt+Right)');
+    expect(item('Letter.txt'), findsOneWidget);
+    await press(t, 'Up one level (Alt+Up)');
+    expect(item('Notes.txt'), findsOneWidget);
+    // Coming back up selects the folder you were in.
+    expect(find.text('1 of 4 items selected'), findsOneWidget);
+
+    await keys(t, [ctrl, LogicalKeyboardKey.keyH]);
+    expect(find.text('.hidden'), findsOneWidget);
+  });
+
+  testWidgets('selects with clicks, modifiers, keys and typing', (t) async {
+    await mount(t);
+    await click(t, item('Notes.txt'));
+    expect(find.textContaining('1 of 4 items selected'), findsOneWidget);
+    await t.sendKeyDownEvent(ctrl);
+    await click(t, item('Zebra.txt'));
+    await t.sendKeyUpEvent(ctrl);
+    expect(find.textContaining('2 of 4 items selected'), findsOneWidget);
+    // The range runs from the last clicked item, Zebra.txt.
+    await t.sendKeyDownEvent(shift);
+    await click(t, item('Pictures'));
+    await t.sendKeyUpEvent(shift);
+    expect(find.textContaining('3 of 4 items selected'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyA]);
+    expect(find.textContaining('4 of 4 items selected'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.escape]);
+    expect(find.text('4 items · 1 hidden'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.keyZ]);
+    expect(find.textContaining('1 of 4 items selected'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.enter]);
+    // Zebra.txt has no host opener, so it previews.
+    expect(find.text('z'), findsOneWidget);
+  });
+
+  testWidgets('tabs open, close to the last used one and reopen', (t) async {
+    await mount(t);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+    await click(t, item('Documents'), twice: true);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+    await press(t, 'Up one level (Alt+Up)');
+    await click(t, item('Pictures'), twice: true);
+    expect(find.bySemanticsLabel(RegExp(r'tab \d of 3$')), findsNWidgets(3));
+    // Go to the first tab, then close it: the last used tab comes back.
+    await keys(t, [ctrl, LogicalKeyboardKey.digit1]);
+    expect(item('Notes.txt'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyW]);
+    expect(find.text('This folder is empty'), findsOneWidget);
+    await keys(t, [ctrl, shift, LogicalKeyboardKey.keyT]);
+    expect(item('Notes.txt'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.tab]);
+    expect(find.bySemanticsLabel(RegExp(r'tab \d of 3$')), findsNWidgets(3));
+  });
+
+  testWidgets('keys follow the keymap a person set', (t) async {
+    final keymap = DesktopKeymap()..register(FileShortcuts.all);
+    addTearDown(keymap.dispose);
+    const files = FileShortcuts.all;
+    keymap
+      ..assignApp(files, FileShortcuts.rename, 'f3')
+      ..assignApp(files, FileShortcuts.back, 'alt+b');
+    await mount(t, keymap: keymap);
+    expect(findTooltip('Back (Alt+B)'), findsOneWidget);
+
+    await click(t, item('Notes.txt'));
+    final fields = find.byType(EditableText).evaluate().length;
+    await keys(t, [LogicalKeyboardKey.f2]);
+    expect(find.byType(EditableText).evaluate().length, fields);
+    await keys(t, [LogicalKeyboardKey.f3]);
+    expect(find.byType(EditableText).evaluate().length, fields + 1);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+
+    // Changes reach an open window.
+    keymap.unbindApp(FileShortcuts.back);
+    await settle(t);
+    expect(findTooltip('Back'), findsOneWidget);
+  });
+
+  testWidgets('Files speaks the language on screen', (t) async {
+    phone.places = const [
+      FilePlace(
+        'Documents',
+        ResourceId('/Documents'),
+        icon: PlaceIcon.documents,
+      ),
+      FilePlace('DCIM', ResourceId('/Pictures'), icon: PlaceIcon.pictures),
+    ];
+    await mount(t, language: 'vi');
+    expect(find.text('Tài liệu'), findsOneWidget, reason: 'a known folder');
+    expect(find.text('DCIM'), findsOneWidget, reason: 'a name of its own');
+    expect(find.text('Thư mục mới'), findsOneWidget, reason: 'the toolbar');
+    expect(find.text('4 mục · 1 mục ẩn'), findsOneWidget);
+    expect(findTooltip('Quay lại (Alt+Left)'), findsOneWidget);
+    expect(item('Notes.txt'), findsOneWidget, reason: 'names stay');
+
+    await click(t, item('Notes.txt'));
+    expect(find.text('Đã chọn 1/4 mục · 23 B'), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.delete]);
+    expect(find.text('Hoàn tác chuyển vào thùng rác'), findsOneWidget);
+  });
+
+  testWidgets('new folder and rename edit names in place', (t) async {
+    await mount(t);
+    await keys(t, [ctrl, shift, LogicalKeyboardKey.keyN]);
+    expect(phone.has('/New folder'), isTrue);
+    await t.enterText(find.byType(EditableText).last, 'Trips');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(phone.has('/Trips'), isTrue);
+    expect(phone.has('/New folder'), isFalse);
+
+    await click(t, item('Notes.txt'));
+    await keys(t, [LogicalKeyboardKey.f2]);
+    final field = find.byType(EditableText).last;
+    final editable = t.widget<EditableText>(field);
+    // The extension stays out of the first selection.
+    expect(
+      editable.controller.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 5),
+    );
+    await t.enterText(field, 'Zebra.txt');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(find.textContaining('is already there'), findsOneWidget);
+    expect(phone.has('/Notes.txt'), isTrue);
+  });
+
+  testWidgets('copy and paste across sources asks about conflicts', (t) async {
+    await mount(t);
+    await click(t, item('Notes.txt'));
+    await keys(t, [ctrl, LogicalKeyboardKey.keyC]);
+    await t.tap(find.bySemanticsLabel('All files').last);
+    await settle(t);
+    expect(item('Inbox'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyV]);
+    expect(laptop.text('/Notes.txt'), 'Remember the tide table');
+    expect(item('Notes.txt'), findsOneWidget);
+
+    await keys(t, [ctrl, LogicalKeyboardKey.keyV]);
+    expect(
+      find.text('An item named "Notes.txt" is already here'),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Keep both'));
+    await settle(t);
+    expect(laptop.has('/Notes (2).txt'), isTrue);
+  });
+
+  testWidgets('trash, undo, trash view and restore', (t) async {
+    await mount(t);
+    await click(t, item('Zebra.txt'));
+    await keys(t, [LogicalKeyboardKey.delete]);
+    expect(phone.has('/Zebra.txt'), isFalse);
+    expect(item('Zebra.txt'), findsNothing);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyZ]);
+    expect(phone.has('/Zebra.txt'), isTrue);
+
+    await click(t, item('Zebra.txt'));
+    await keys(t, [LogicalKeyboardKey.delete]);
+    await t.tap(find.bySemanticsLabel('Trash').first);
+    await settle(t);
+    expect(item('Zebra.txt'), findsOneWidget);
+    await click(t, item('Zebra.txt'));
+    await t.tap(find.text('Restore'));
+    await settle(t);
+    expect(phone.has('/Zebra.txt'), isTrue);
+    expect(find.text('The trash is empty'), findsOneWidget);
+  });
+
+  testWidgets('delete permanently asks first', (t) async {
+    await mount(t);
+    await click(t, item('Zebra.txt'));
+    await keys(t, [shift, LogicalKeyboardKey.delete]);
+    expect(find.text('Delete "Zebra.txt" for good?'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(phone.has('/Zebra.txt'), isTrue);
+    await keys(t, [shift, LogicalKeyboardKey.delete]);
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    expect(phone.has('/Zebra.txt'), isFalse);
+  });
+
+  testWidgets('a read-only source offers no changes', (t) async {
+    workspace.removeSource(phone.id);
+    workspace.removeSource(laptop.id);
+    workspace.addSource(
+      MemorySource('Archive', writable: false, tree: {'Old.txt': 'x'}),
+    );
+    await mount(t);
+    expect(find.text('Read only'), findsOneWidget);
+    expect(find.text('New folder'), findsNothing);
+    await click(t, item('Old.txt'));
+    expect(find.text('Copy'), findsOneWidget);
+    expect(find.text('Cut'), findsNothing);
+    expect(find.text('Move to trash'), findsNothing);
+    await keys(t, [LogicalKeyboardKey.delete]);
+    expect(find.textContaining('for good'), findsNothing);
+  });
+
+  testWidgets('preview shows text and offers an edited copy', (t) async {
+    String? copied;
+    await mount(t, onEditCopy: (text) => copied = text);
+    await click(t, item('Notes.txt'));
+    await keys(t, [LogicalKeyboardKey.space]);
+    expect(find.text('Remember the tide table'), findsOneWidget);
+    await t.tap(find.text('Edit a copy'));
+    await t.pumpAndSettle();
+    expect(copied, 'Remember the tide table');
+    await keys(t, [LogicalKeyboardKey.escape]);
+    expect(find.text('Remember the tide table'), findsNothing);
+  });
+
+  testWidgets('the host opens files first', (t) async {
+    final opened = <String>[];
+    await mount(
+      t,
+      onOpenFile: (file) async {
+        opened.add(file.entry.name);
+        return true;
+      },
+    );
+    await click(t, item('Notes.txt'), twice: true);
+    expect(opened, ['Notes.txt']);
+    expect(find.text('Remember the tide table'), findsNothing);
+  });
+
+  testWidgets('filter narrows the folder', (t) async {
+    await mount(t);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyF]);
+    await t.enterText(find.byType(EditableText).last, 'zeb');
+    await t.pumpAndSettle();
+    expect(item('Zebra.txt'), findsOneWidget);
+    expect(item('Notes.txt'), findsNothing);
+    await keys(t, [LogicalKeyboardKey.escape]);
+    expect(item('Notes.txt'), findsOneWidget);
+  });
+
+  testWidgets('reloads of a slow folder never pile up', (t) async {
+    await mount(t);
+    final before = phone.listed.length;
+    final hold = phone.holdList = Completer<void>();
+    for (var i = 0; i < 4; i++) {
+      await keys(t, [LogicalKeyboardKey.f5]);
+    }
+    expect(phone.listed.length, before + 1);
+    phone.holdList = null;
+    hold.complete();
+    await settle(t);
+    // The presses during the slow reload became one more reload.
+    expect(phone.listed.length, before + 2);
+    expect(item('Notes.txt'), findsOneWidget);
+  });
+
+  testWidgets('errors and missing access explain what to do', (t) async {
+    phone.failNext = const FileProblem(FileProblemKind.denied);
+    await mount(t);
+    expect(
+      find.text("You don't have permission to open this folder"),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Try again'));
+    await t.pumpAndSettle();
+    expect(item('Notes.txt'), findsOneWidget);
+    expect(find.textContaining(' items'), findsOneWidget);
+    expect(find.bySemanticsLabel('New folder'), findsWidgets);
+
+    var asked = 0;
+    workspace.setStatus(phone.id, SourceStatus.needsAccess(fix: () => asked++));
+    await t.pumpAndSettle();
+    expect(find.text('Phone needs your permission'), findsOneWidget);
+    // Nothing from the folder shows or can be changed meanwhile.
+    expect(find.textContaining(' items'), findsNothing);
+    expect(find.bySemanticsLabel('New folder'), findsNothing);
+    await t.tap(find.text('Allow access').first);
+    await t.pumpAndSettle();
+    expect(asked, 1);
+
+    // Once access is allowed, the folder loads again by itself.
+    final before = phone.listed.length;
+    workspace.setStatus(phone.id, const SourceStatus.ready());
+    await settle(t);
+    expect(phone.listed.length, greaterThan(before));
+    expect(item('Notes.txt'), findsOneWidget);
+  });
+
+  testWidgets('a phone width uses a tab button and touch selection', (t) async {
+    await mount(t, size: const Size(390, 760), density: FluffyDensity.touch);
+    expect(find.bySemanticsLabel('1 tab'), findsOneWidget);
+    expect(find.text('Phone'), findsWidgets);
+    final at = t.getRect(item('Notes.txt'));
+    await t.longPress(item('Notes.txt'));
+    await t.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(t.getRect(item('Notes.txt')), at, reason: 'selecting moves nothing');
+    await t.tap(item('Zebra.txt'));
+    await t.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+    await press(t, 'Clear selection');
+    expect(find.text('2 selected'), findsNothing);
+    expect(t.getRect(item('Notes.txt')), at);
+
+    await press(t, 'Places');
+    expect(find.text('Laptop'), findsWidgets);
+  });
+
+  testWidgets('with islands, the sidebar and the folder sit apart', (t) async {
+    await mount(t, look: const DesktopLook());
+    final islands = find.byType(DesktopIsland);
+    expect(islands, findsNWidgets(2));
+    final sidebar = t.getRect(islands.first);
+    final folder = t.getRect(islands.last);
+    expect(folder.left - sidebar.right, DesktopLook.defaultSpacing);
+    expect(sidebar.left, DesktopLook.defaultSpacing);
+  });
+
+  testWidgets('one column still sits in an island', (t) async {
+    await mount(t, size: const Size(520, 700), look: const DesktopLook());
+    final island = find.byType(DesktopIsland);
+    expect(island, findsOneWidget);
+    expect(t.getRect(island).left, DesktopLook.defaultSpacing);
+    expect(t.getRect(island).bottom, 700 - DesktopLook.defaultSpacing);
+  });
+
+  testWidgets('a tap selects and a double tap opens, as in Explorer', (
+    t,
+  ) async {
+    await mount(t);
+    await t.tap(item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsNothing, reason: 'one tap selects');
+    expect(find.textContaining('1 of'), findsOneWidget);
+    await t.tap(item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsOneWidget);
+  });
+
+  testWidgets('one click opens when set to', (t) async {
+    await mount(t, singleClick: true);
+    await click(t, item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsOneWidget);
+    await press(t, 'Back (Alt+Left)');
+    await t.tap(item('Documents'));
+    await settle(t);
+    expect(item('Letter.txt'), findsOneWidget, reason: 'and one tap');
+  });
+
+  testWidgets('opening the filter moves nothing below it', (t) async {
+    await mount(t);
+    final at = t.getRect(item('Notes.txt'));
+    await press(t, 'Filter this folder (Ctrl+F)');
+    expect(find.bySemanticsLabel(RegExp('^Filter')), findsWidgets);
+    expect(t.getRect(item('Notes.txt')), at);
+  });
+
+  testWidgets('in a narrow window, clicking to select moves nothing', (
+    t,
+  ) async {
+    await mount(t, size: const Size(600, 700));
+    final at = t.getRect(item('Notes.txt'));
+    await click(t, item('Notes.txt'));
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(t.getRect(item('Notes.txt')), at);
+    await press(t, 'Clear selection');
+    expect(find.text('1 selected'), findsNothing);
+    expect(t.getRect(item('Notes.txt')), at);
+  });
+
+  testWidgets('the toolbar shows whole actions and keeps the rest in More', (
+    t,
+  ) async {
+    await mount(t, size: const Size(700, 700));
+    await click(t, item('Notes.txt'));
+    final lane = find.ancestor(
+      of: find.bySemanticsLabel('Open').first,
+      matching: find.byType(Scrollable),
+    );
+    final edge = t.getRect(lane.first).right;
+    final buttons = find.descendant(
+      of: lane.first,
+      matching: find.byType(DesktopButton),
+    );
+    expect(buttons, findsWidgets);
+    for (final button in buttons.evaluate()) {
+      final box = button.renderObject! as RenderBox;
+      final right = box.localToGlobal(box.size.bottomRight(Offset.zero)).dx;
+      expect(right, lessThanOrEqualTo(edge));
+    }
+  });
+
+  /// Files over a phone with one picture.
+  void usePictures() {
+    workspace.dispose();
+    workspace = FileWorkspace(
+      sources: [
+        MemorySource(
+          'Phone',
+          tree: {
+            'Pictures': <String, Object>{'Shore.png': onePixelPng},
+            'Notes.txt': 'Remember the tide table',
+          },
+        ),
+      ],
+    );
+  }
+
+  testWidgets('a picture can become the wallpaper', (t) async {
+    usePictures();
+    final used = <Uint8List>[];
+    var usable = true;
+    await mount(
+      t,
+      useWallpaper: (bytes) async {
+        used.add(bytes);
+        return usable;
+      },
+    );
+    Future<void> menu(String name) async {
+      await t.tapAt(
+        t.getCenter(item(name)),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+    }
+
+    await menu('Notes.txt');
+    expect(find.text('Set as wallpaper'), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+
+    await click(t, item('Pictures'), twice: true);
+    await menu('Shore.png');
+    await t.tap(find.text('Set as wallpaper').last);
+    await t.pumpAndSettle();
+    expect(used.single, onePixelPng);
+
+    usable = false;
+    await menu('Shore.png');
+    await t.tap(find.text('Set as wallpaper').last);
+    await t.pumpAndSettle();
+    expect(
+      find.text("Shore.png can't be used as a wallpaper."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('without a wallpaper scope, pictures offer no wallpaper', (
+    t,
+  ) async {
+    usePictures();
+    await mount(t);
+    await click(t, item('Pictures'), twice: true);
+    await t.tapAt(
+      t.getCenter(item('Shore.png')),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Set as wallpaper'), findsNothing);
+  });
+
+  testWidgets('pins persist with the workspace', (t) async {
+    await mount(t);
+    await t.tapAt(
+      t.getCenter(item('Documents')),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Pin to sidebar'));
+    await t.pumpAndSettle();
+    expect(find.text('Pinned'), findsOneWidget);
+    final restored = FileWorkspace(
+      sources: [phone, laptop],
+      snapshot: workspace.encode(),
+    );
+    addTearDown(restored.dispose);
+    expect(restored.pins.single.label, 'Documents');
+  });
+  group('sidebar folder tree', () {
+    /// The sidebar row named [label]. Folder view items carry more in their
+    /// labels, so an exact match finds only sidebar rows.
+    Finder row(String label) => find.bySemanticsLabel(label);
+
+    /// The chevron of the sidebar row with [key].
+    Finder chevron(String key) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Icon &&
+            (w.icon == LucideIcons.chevronRight ||
+                w.icon == LucideIcons.chevronDown),
+      ),
+    );
+
+    const phoneRoot = 'phone\u0000phone\u0000/';
+
+    testWidgets('opens folders in place, goes to them and follows changes', (
+      t,
+    ) async {
+      await phone.createFolder(const ResourceId('/'), '.git');
+      await mount(t);
+      expect(row('Documents'), findsNothing);
+
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      expect(row('Documents'), findsOneWidget);
+      expect(row('Pictures'), findsOneWidget);
+      expect(row('Notes.txt'), findsNothing, reason: 'folders only');
+      expect(row('.git'), findsNothing, reason: 'hidden folders stay hidden');
+      // Opening a row does not go there.
+      expect(item('Notes.txt'), findsOneWidget);
+
+      await t.tap(row('Documents'));
+      await settle(t);
+      expect(item('Letter.txt'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('$phoneRoot\u0000/Documents')),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && (w.properties.selected ?? false),
+          ),
+        ),
+        findsOneWidget,
+        reason: 'the current folder is highlighted',
+      );
+
+      await keys(t, [ctrl, LogicalKeyboardKey.keyH]);
+      expect(row('.git'), findsOneWidget);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyH]);
+      expect(row('.git'), findsNothing);
+
+      await phone.createFolder(const ResourceId('/'), 'Music');
+      await t.pump(const Duration(milliseconds: 300));
+      await settle(t);
+      expect(row('Music'), findsOneWidget);
+
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      expect(
+        find.byKey(const ValueKey('$phoneRoot\u0000/Pictures')),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'a folder with nothing to open keeps its chevron and its place',
+      (t) async {
+        await mount(t);
+        await t.tap(chevron(phoneRoot));
+        await settle(t);
+        const documents = '$phoneRoot\u0000/Documents';
+        final name = t.getRect(find.text('Documents').first);
+        final below = t.getRect(row('Pictures'));
+        await t.tap(chevron(documents));
+        await settle(t);
+        expect(chevron(documents), findsOneWidget);
+        expect(t.getRect(find.text('Documents').first), name);
+        expect(t.getRect(row('Pictures')), below);
+      },
+    );
+
+    testWidgets('a listing folder breathes in place', (t) async {
+      await mount(t);
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      const documents = '$phoneRoot\u0000/Documents';
+      final below = t.getRect(row('Pictures'));
+      double fade() => t
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: chevron(documents),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      final hold = phone.holdList = Completer<void>();
+      await t.tap(chevron(documents));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 350));
+      expect(fade(), lessThan(1));
+      expect(t.getRect(row('Pictures')), below);
+      phone.holdList = null;
+      hold.complete();
+      await settle(t);
+      expect(fade(), 1);
+    });
+
+    testWidgets('can open a folder in the tree as it goes there', (t) async {
+      await mount(t, expandOnGo: true);
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      const documents = '$phoneRoot\u0000/Documents';
+      double turns() => t
+          .widget<AnimatedRotation>(
+            find.ancestor(
+              of: chevron(documents),
+              matching: find.byType(AnimatedRotation),
+            ),
+          )
+          .turns;
+      expect(turns(), 0);
+      await t.tap(row('Documents'));
+      await settle(t);
+      expect(item('Letter.txt'), findsOneWidget, reason: 'it went there');
+      expect(turns(), isNot(0), reason: 'and opened in the tree');
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey(documents)),
+          matching: find.text('Documents'),
+        ),
+      );
+      await settle(t);
+      expect(turns(), 0, reason: 'a second click closes it');
+      expect(item('Letter.txt'), findsOneWidget);
+    });
+
+    testWidgets('stays open across tabs', (t) async {
+      await mount(t);
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+      expect(row('Pictures'), findsOneWidget);
+    });
+
+    testWidgets('says when a folder cannot be listed and tries again', (
+      t,
+    ) async {
+      await mount(t);
+      phone.failNext = const FileProblem(
+        FileProblemKind.denied,
+        ResourceId('/'),
+      );
+      await t.tap(chevron(phoneRoot));
+      await settle(t);
+      expect(find.text("Couldn't open this folder"), findsOneWidget);
+
+      await t.tap(find.text("Couldn't open this folder"));
+      await settle(t);
+      expect(find.text("Couldn't open this folder"), findsNothing);
+      expect(row('Documents'), findsOneWidget);
+    });
+  });
+
+  group('location bar', () {
+    Finder field() => find.descendant(
+      of: find.bySemanticsLabel('Location').hitTestable(),
+      matching: find.byType(EditableText),
+    );
+
+    testWidgets('a click beside the last folder edits the path', (t) async {
+      await mount(t);
+      await click(t, item('Documents'), twice: true);
+      final bar = t.getRect(find.bySemanticsLabel('Location').last);
+      await t.tapAt(bar.centerRight - const Offset(12, 0));
+      await settle(t);
+      final editor = find.byType(EditableText).first;
+      expect((t.widget(editor) as EditableText).controller.text, '/Documents');
+      await t.enterText(editor, '/Pictures');
+      await t.testTextInput.receiveAction(TextInputAction.go);
+      await settle(t);
+      expect(phone.listed.last, const ResourceId('/Pictures'));
+      expect(item('Letter.txt'), findsNothing);
+      expect(field(), findsNothing);
+    });
+
+    testWidgets('a chevron lists the folders beside, to filter and go', (
+      t,
+    ) async {
+      await mount(t);
+      await click(t, item('Pictures'), twice: true);
+      Future<void> openPicker() async {
+        await t.tap(find.bySemanticsLabel(RegExp('^Folders in ')).first);
+        await settle(t);
+      }
+
+      await openPicker();
+      expect(find.text('Filter folders'), findsOneWidget);
+      expect(find.byIcon(LucideIcons.check), findsOneWidget);
+      // The keyboard starts on the folder you are in, the second here.
+      phone.listed.clear();
+      await keys(t, [LogicalKeyboardKey.enter]);
+      expect(find.text('Filter folders'), findsNothing);
+      expect(phone.listed, everyElement(const ResourceId('/Pictures')));
+
+      await openPicker();
+      await keys(t, [LogicalKeyboardKey.escape]);
+      expect(find.text('Filter folders'), findsNothing);
+
+      await openPicker();
+      await t.enterText(find.byType(EditableText).last, 'doc');
+      await t.pump();
+      expect(find.byIcon(LucideIcons.check), findsNothing);
+      await keys(t, [LogicalKeyboardKey.enter]);
+      expect(find.text('Filter folders'), findsNothing);
+      expect(item('Letter.txt'), findsOneWidget);
+    });
+  });
+
+  group('tab strip', () {
+    Finder tabNamed(String name, int index, int count) =>
+        find.bySemanticsLabel('$name, tab $index of $count');
+
+    Future<void> twoTabs(WidgetTester t) async {
+      await mount(t);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+      await click(t, item('Documents'), twice: true);
+      expect(tabNamed('Documents', 2, 2), findsOneWidget);
+    }
+
+    testWidgets('dragging a tab moves it along and drops it in place', (
+      t,
+    ) async {
+      await twoTabs(t);
+      final first = find.bySemanticsLabel(RegExp(r', tab 1 of 2$'));
+      final name = t.getSemantics(first).label.split(',').first;
+      final width = t.getSize(first).width;
+      final gesture = await t.startGesture(
+        t.getCenter(first),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(Offset(width / 6, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await t.pumpAndSettle();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(tabNamed('Documents', 1, 2), findsOneWidget);
+      expect(tabNamed(name, 2, 2), findsOneWidget);
+      // The folder shown is still the one that was active.
+      expect(item('Letter.txt'), findsOneWidget);
+    });
+
+    testWidgets('a press that wobbles a little still selects the tab', (
+      t,
+    ) async {
+      await twoTabs(t);
+      final first = find.bySemanticsLabel(RegExp(r', tab 1 of 2$'));
+      final gesture = await t.startGesture(
+        t.getCenter(first),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(3, 0));
+      await gesture.up();
+      await settle(t);
+      expect(item('Notes.txt'), findsOneWidget);
+    });
+  });
+
+  group('sidebar split', () {
+    Finder sidebar() => find.bySemanticsLabel('All files');
+
+    testWidgets('the sidebar hides and comes back', (t) async {
+      await mount(t);
+      expect(sidebar(), findsWidgets);
+      await press(t, 'Hide sidebar');
+      expect(sidebar(), findsNothing);
+      await press(t, 'Show sidebar');
+      expect(sidebar(), findsWidgets);
+    });
+
+    testWidgets('dragging the sidebar narrower than it goes hides it', (
+      t,
+    ) async {
+      await mount(t);
+      // The sidebar starts 220 points wide, the split just after it.
+      const split = 220.5;
+      final gesture = await t.startGesture(
+        Offset(split, 400),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(const Offset(-20, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(sidebar(), findsNothing);
+      expect(findTooltip('Show sidebar'), findsOneWidget);
+    });
+
+    testWidgets('the widths carry to the next window and the snapshot', (
+      t,
+    ) async {
+      await mount(t);
+      final gesture = await t.startGesture(
+        const Offset(220.5, 400),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var i = 0; i < 6; i++) {
+        await gesture.moveBy(const Offset(10, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(workspace.panes.sidebar, 220, reason: 'kept once released');
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(workspace.panes.sidebar, 280);
+      await press(t, 'Hide sidebar');
+      expect(workspace.panes.sidebarShown, isFalse);
+
+      final restored = FileWorkspace(
+        sources: [phone, laptop],
+        snapshot: workspace.encode(),
+      );
+      expect(restored.panes, workspace.panes);
+      await t.pumpWidget(const SizedBox());
+      workspace.dispose();
+      // The next window opens with the sidebar shown and as wide as left.
+      workspace = restored..panes = restored.panes.copyWith(sidebarShown: true);
+      await mount(t);
+      expect(sidebar(), findsWidgets);
+      expect(t.getTopLeft(findTooltip('Hide sidebar')).dx, greaterThan(280));
+    });
+
+    test('odd widths in a snapshot are kept within bounds', () {
+      expect(
+        FilePanes.fromJson({'sidebar': 9000, 'preview': 'wide'}),
+        const FilePanes(sidebar: 360),
+      );
+    });
+  });
+}

@@ -1,0 +1,1141 @@
+{
+  "@@locale": "en",
+  "withKeys": "{name} ({keys})",
+  "@withKeys": {
+    "description": "A tooltip: a command's name, then its keyboard shortcut",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rename"
+      },
+      "keys": {
+        "type": "String",
+        "example": "F2"
+      }
+    }
+  },
+  "filesTitle": "Files",
+  "@filesTitle": {
+    "description": "The file manager app's name"
+  },
+  "filesNewTab": "New tab",
+  "@filesNewTab": {
+    "description": "Command: open a new tab"
+  },
+  "filesCloseTab": "Close tab",
+  "@filesCloseTab": {
+    "description": "Command"
+  },
+  "filesReopenTab": "Reopen closed tab",
+  "@filesReopenTab": {
+    "description": "Command"
+  },
+  "filesNextTab": "Next tab",
+  "@filesNextTab": {
+    "description": "Command: go to the next tab"
+  },
+  "filesPreviousTab": "Previous tab",
+  "@filesPreviousTab": {
+    "description": "Command: go to the previous tab"
+  },
+  "filesOpenFolderInNewTab": "Open folder in new tab",
+  "@filesOpenFolderInNewTab": {
+    "description": "Command"
+  },
+  "filesFilterFolder": "Filter this folder",
+  "@filesFilterFolder": {
+    "description": "Command: show only the items whose names match what you type"
+  },
+  "filesTypeLocation": "Type a location",
+  "@filesTypeLocation": {
+    "description": "Command: type a folder's path to go there"
+  },
+  "filesBack": "Back",
+  "@filesBack": {
+    "description": "Go to the folder shown before"
+  },
+  "filesForward": "Forward",
+  "@filesForward": {
+    "description": "Go to the folder shown after, once you went back"
+  },
+  "filesUpOneLevel": "Up one level",
+  "@filesUpOneLevel": {
+    "description": "Go to the folder that holds this one"
+  },
+  "filesOpen": "Open",
+  "@filesOpen": {
+    "description": "Action on a file or folder (verb)"
+  },
+  "filesOpenInNewTab": "{count, plural, =1{Open in new tab} other{Open in new tabs}}",
+  "@filesOpenInNewTab": {
+    "description": "Action: open the selected folders, each in a tab of its own",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesPreview": "Preview",
+  "@filesPreview": {
+    "description": "Action: show the file's contents beside the list (verb)"
+  },
+  "filesSetAsWallpaper": "Set as wallpaper",
+  "@filesSetAsWallpaper": {
+    "description": "Action on a picture"
+  },
+  "filesCut": "Cut",
+  "@filesCut": {
+    "description": "Action: copy the items and remove them once they're pasted (verb)"
+  },
+  "filesCopy": "Copy",
+  "@filesCopy": {
+    "description": "Action (verb)"
+  },
+  "filesPaste": "Paste",
+  "@filesPaste": {
+    "description": "Action (verb)"
+  },
+  "filesPasteNamed": "Paste \"{name}\"",
+  "@filesPasteNamed": {
+    "description": "Action: paste the one item copied",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesPasteCount": "{count, plural, =1{Paste 1 item} other{Paste {count} items}}",
+  "@filesPasteCount": {
+    "description": "Action: paste the items copied",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesPasteIntoFolder": "Paste into folder",
+  "@filesPasteIntoFolder": {
+    "description": "Action on a folder"
+  },
+  "filesRename": "Rename",
+  "@filesRename": {
+    "description": "Action (verb)"
+  },
+  "filesMoveToTrash": "Move to trash",
+  "@filesMoveToTrash": {
+    "description": "Action"
+  },
+  "filesMoveToRecycleBin": "Move to Recycle Bin",
+  "@filesMoveToRecycleBin": {
+    "description": "Action: move to the Windows Recycle Bin, which Undo can't reach"
+  },
+  "filesDeletePermanently": "Delete permanently",
+  "@filesDeletePermanently": {
+    "description": "Action"
+  },
+  "filesDelete": "Delete",
+  "@filesDelete": {
+    "description": "Button that deletes for good (verb)"
+  },
+  "filesPinToSidebar": "Pin to sidebar",
+  "@filesPinToSidebar": {
+    "description": "Action on a folder"
+  },
+  "filesUnpinFromSidebar": "Unpin from sidebar",
+  "@filesUnpinFromSidebar": {
+    "description": "Action on a folder"
+  },
+  "filesCopyPath": "Copy path",
+  "@filesCopyPath": {
+    "description": "Action: copy where the item is on disk, such as C:\\Users\\Mai\\Report.pdf"
+  },
+  "filesRestore": "Restore",
+  "@filesRestore": {
+    "description": "Action: put an item from the trash back where it was (verb)"
+  },
+  "filesEmptyTrash": "Empty trash",
+  "@filesEmptyTrash": {
+    "description": "Action: delete everything in the trash for good"
+  },
+  "filesRefresh": "Refresh",
+  "@filesRefresh": {
+    "description": "Action: read the folder again (verb)"
+  },
+  "filesNewFolder": "New folder",
+  "@filesNewFolder": {
+    "description": "Action: make a folder"
+  },
+  "filesNewFolderName": "New folder",
+  "@filesNewFolderName": {
+    "description": "The name a new folder gets before you rename it"
+  },
+  "filesNewFolderNumbered": "New folder ({number})",
+  "@filesNewFolderNumbered": {
+    "description": "The name a new folder gets when New folder is taken",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "filesUndo": "Undo",
+  "@filesUndo": {
+    "description": "Action (verb)"
+  },
+  "filesUndoNewFolder": "Undo new folder",
+  "@filesUndoNewFolder": {
+    "description": "Action: take back the folder just made"
+  },
+  "filesUndoRename": "Undo rename",
+  "@filesUndoRename": {
+    "description": "Action"
+  },
+  "filesUndoTrash": "Undo move to trash",
+  "@filesUndoTrash": {
+    "description": "Action"
+  },
+  "filesUndoMove": "Undo move",
+  "@filesUndoMove": {
+    "description": "Action"
+  },
+  "filesUndoCopy": "Undo copy",
+  "@filesUndoCopy": {
+    "description": "Action"
+  },
+  "filesUndoFailed": "That change can't be undone anymore. {problem}",
+  "@filesUndoFailed": {
+    "description": "Undo failed; the second sentence says why",
+    "placeholders": {
+      "problem": {
+        "type": "String",
+        "example": "You don't have permission to do that here."
+      }
+    }
+  },
+  "filesSelectAll": "Select all",
+  "@filesSelectAll": {
+    "description": "Action"
+  },
+  "filesViewList": "List",
+  "@filesViewList": {
+    "description": "A way to show a folder: one item per line"
+  },
+  "filesViewGrid": "Grid",
+  "@filesViewGrid": {
+    "description": "A way to show a folder: large icons in rows"
+  },
+  "filesViewDetails": "Details",
+  "@filesViewDetails": {
+    "description": "A way to show a folder: a table with size and date"
+  },
+  "filesSortByName": "Sort by name",
+  "filesSortByModified": "Sort by date modified",
+  "filesSortBySize": "Sort by size",
+  "filesSortByType": "Sort by type",
+  "filesShowHidden": "Show hidden files",
+  "@filesShowHidden": {
+    "description": "Action"
+  },
+  "filesHideHidden": "Hide hidden files",
+  "@filesHideHidden": {
+    "description": "Action"
+  },
+  "filesMoreActions": "More actions",
+  "filesActions": "Actions",
+  "@filesActions": {
+    "description": "Name of the menu of actions on the selected items"
+  },
+  "filesSort": "Sort",
+  "@filesSort": {
+    "description": "Name of the menu that orders a folder's items"
+  },
+  "filesView": "View",
+  "@filesView": {
+    "description": "Name of the menu that picks how a folder shows (noun)"
+  },
+  "filesMenuValue": "{menu}: {value}",
+  "@filesMenuValue": {
+    "description": "For screen readers: a menu button and what it has chosen",
+    "placeholders": {
+      "menu": {
+        "type": "String",
+        "example": "Sort"
+      },
+      "value": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "filesName": "Name",
+  "@filesName": {
+    "description": "An item's name; a column heading"
+  },
+  "filesDateModified": "Date modified",
+  "@filesDateModified": {
+    "description": "When an item last changed; a column heading"
+  },
+  "filesSize": "Size",
+  "@filesSize": {
+    "description": "An item's size; a column heading"
+  },
+  "filesType": "Type",
+  "@filesType": {
+    "description": "An item's kind, such as Image; a column heading (noun)"
+  },
+  "filesClearSelection": "Clear selection",
+  "filesSelected": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "@filesSelected": {
+    "description": "How many items are selected",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesAllowAccess": "Allow access",
+  "@filesAllowAccess": {
+    "description": "Button: let Files read a place it needs permission for"
+  },
+  "filesReconnect": "Reconnect",
+  "@filesReconnect": {
+    "description": "Button: connect to a device again"
+  },
+  "filesRecycleOneTitle": "Move \"{name}\" to the Recycle Bin?",
+  "@filesRecycleOneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesRecycleManyTitle": "{count, plural, =1{Move 1 item to the Recycle Bin?} other{Move {count} items to the Recycle Bin?}}",
+  "@filesRecycleManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesRecycleBody": "You can restore them from the Recycle Bin, but not with Undo.",
+  "filesDeleteOneTitle": "Delete \"{name}\" for good?",
+  "@filesDeleteOneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesDeleteManyTitle": "{count, plural, =1{Delete 1 item for good?} other{Delete {count} items for good?}}",
+  "@filesDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesCantUndo": "This can't be undone.",
+  "filesDeleteForeverBody": "They won't go to the trash, and this can't be undone.",
+  "filesEmptyTrashTitle": "Empty the trash of {place}?",
+  "@filesEmptyTrashTitle": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesEmptyTrashBody": "{count, plural, =1{1 item will be deleted for good. This can't be undone.} other{{count} items will be deleted for good. This can't be undone.}}",
+  "@filesEmptyTrashBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesTooLargeForWallpaper": "{name} is too large for a wallpaper.",
+  "@filesTooLargeForWallpaper": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Beach.jpg"
+      }
+    }
+  },
+  "filesNotAWallpaper": "{name} can't be used as a wallpaper.",
+  "@filesNotAWallpaper": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Beach.jpg"
+      }
+    }
+  },
+  "filesNotFound": "Couldn't find {location}",
+  "@filesNotFound": {
+    "description": "A location typed into the path bar doesn't exist",
+    "placeholders": {
+      "location": {
+        "type": "String",
+        "example": "C:\\Users\\Mai\\Old"
+      }
+    }
+  },
+  "filesNoSources": "No files to show",
+  "filesNoSourcesBody": "This desktop has no file sources.",
+  "filesToday": "Today {time}",
+  "@filesToday": {
+    "description": "When an item changed",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:30"
+      }
+    }
+  },
+  "filesYesterday": "Yesterday {time}",
+  "@filesYesterday": {
+    "description": "When an item changed",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:30"
+      }
+    }
+  },
+  "filesProblemNotFound": "\"{name}\" doesn't exist anymore.",
+  "@filesProblemNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesProblemNotFoundItem": "This item doesn't exist anymore.",
+  "filesProblemExists": "An item named \"{name}\" is already there.",
+  "@filesProblemExists": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesProblemExistsItem": "An item named like this is already there.",
+  "filesProblemDenied": "You don't have permission to do that here.",
+  "filesProblemNoSpace": "There isn't enough space.",
+  "filesProblemNoSpaceOn": "There isn't enough space on {place}.",
+  "@filesProblemNoSpaceOn": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesProblemInvalidName": "That name can't be used.",
+  "filesProblemInvalidNameNamed": "\"{name}\" can't be used as a name. Avoid \\ / : * ? \" < > | and a dot or space at the end.",
+  "@filesProblemInvalidNameNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "a:b"
+      }
+    }
+  },
+  "filesProblemBusy": "\"{name}\" is in use. Close it and try again.",
+  "@filesProblemBusy": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesProblemBusyItem": "This item is in use. Close it and try again.",
+  "filesProblemUnsupported": "This place doesn't support that.",
+  "filesProblemDisconnected": "{place} isn't connected.",
+  "@filesProblemDisconnected": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesProblemDisconnectedDevice": "The device isn't connected.",
+  "filesProblemCancelled": "Stopped.",
+  "@filesProblemCancelled": {
+    "description": "A file operation was stopped"
+  },
+  "filesProblemFailed": "Something went wrong. Try again.",
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button that closes a dialog and changes nothing"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Button that closes a notice"
+  },
+  "filesFailedOne": "{kind, select, copy{Couldn't copy \"{name}\"} move{Couldn't move \"{name}\"} trash{Couldn't move \"{name}\" to the trash} delete{Couldn't delete \"{name}\"} restore{Couldn't restore \"{name}\"} other{Couldn't finish with \"{name}\"}}",
+  "@filesFailedOne": {
+    "description": "Heading when the one item of a file operation failed. kind is what was being done",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "copy"
+      },
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesFailedAll": "{kind, select, copy{Couldn't copy the items} move{Couldn't move the items} trash{Couldn't move the items to the trash} delete{Couldn't delete the items} restore{Couldn't restore the items} other{Couldn't finish with the items}}",
+  "@filesFailedAll": {
+    "description": "Heading when every item of a file operation failed",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "move"
+      }
+    }
+  },
+  "filesFailedSome": "{kind, select, copy{{count, plural, =1{1 item couldn't be copied} other{{count} items couldn't be copied}}} move{{count, plural, =1{1 item couldn't be moved} other{{count} items couldn't be moved}}} trash{{count, plural, =1{1 item couldn't be moved to the trash} other{{count} items couldn't be moved to the trash}}} delete{{count, plural, =1{1 item couldn't be deleted} other{{count} items couldn't be deleted}}} restore{{count, plural, =1{1 item couldn't be restored} other{{count} items couldn't be restored}}} other{{count, plural, =1{1 item failed} other{{count} items failed}}}}",
+  "@filesFailedSome": {
+    "description": "Heading when some items of a file operation failed",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "copy"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesConflictFolder": "A folder named \"{name}\" is already here",
+  "@filesConflictFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Photos"
+      }
+    }
+  },
+  "filesConflictItem": "An item named \"{name}\" is already here",
+  "@filesConflictItem": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesConflictForAll": "Do this for all conflicts",
+  "filesSkip": "Skip",
+  "@filesSkip": {
+    "description": "Button: leave this item out (verb)"
+  },
+  "filesKeepBoth": "Keep both",
+  "@filesKeepBoth": {
+    "description": "Button: keep the item there and the new one under another name"
+  },
+  "filesMerge": "Merge",
+  "@filesMerge": {
+    "description": "Button: put the items of two folders together (verb)"
+  },
+  "filesReplace": "Replace",
+  "@filesReplace": {
+    "description": "Button (verb)"
+  },
+  "filesMergeHint": "Merging puts the items of both folders together. Files with the same name are asked about one by one.",
+  "filesReplaceHint": "Replacing moves the item that is there now to the trash when it can.",
+  "filesIncoming": "Incoming",
+  "@filesIncoming": {
+    "description": "The item being copied or moved here"
+  },
+  "filesIncomingNewer": "Incoming · newer",
+  "@filesIncomingNewer": {
+    "description": "The item being copied or moved here, which changed more lately"
+  },
+  "filesAlreadyHere": "Already here",
+  "@filesAlreadyHere": {
+    "description": "The item with the same name that is here now"
+  },
+  "filesAlreadyHereNewer": "Already here · newer",
+  "@filesAlreadyHereNewer": {
+    "description": "The item with the same name that is here now, which changed more lately"
+  },
+  "filesOperationOne": "{step, select, copying{Copying \"{name}\"} copied{Copied \"{name}\"} moving{Moving \"{name}\"} moved{Moved \"{name}\"} trashing{Moving \"{name}\" to the trash} trashed{Moved \"{name}\" to the trash} deleting{Deleting \"{name}\"} deleted{Deleted \"{name}\"} restoring{Restoring \"{name}\"} restored{Restored \"{name}\"} other{\"{name}\"}}",
+  "@filesOperationOne": {
+    "description": "A file operation in the status bar. step is what it does and whether it still runs",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "copying"
+      },
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesOperationOneTo": "{step, select, copying{Copying \"{name}\" to {target}} copied{Copied \"{name}\" to {target}} moving{Moving \"{name}\" to {target}} moved{Moved \"{name}\" to {target}} other{\"{name}\" → {target}}}",
+  "@filesOperationOneTo": {
+    "description": "A copy or move in the status bar. step is what it does and whether it still runs; target is where the items go",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "copying"
+      },
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      },
+      "target": {
+        "type": "String",
+        "example": "Pixel 9 › Download"
+      }
+    }
+  },
+  "filesOperationMany": "{step, select, copying{{count, plural, =1{Copying 1 item} other{Copying {count} items}}} copied{{count, plural, =1{Copied 1 item} other{Copied {count} items}}} moving{{count, plural, =1{Moving 1 item} other{Moving {count} items}}} moved{{count, plural, =1{Moved 1 item} other{Moved {count} items}}} trashing{{count, plural, =1{Moving 1 item to the trash} other{Moving {count} items to the trash}}} trashed{{count, plural, =1{Moved 1 item to the trash} other{Moved {count} items to the trash}}} deleting{{count, plural, =1{Deleting 1 item} other{Deleting {count} items}}} deleted{{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}} restoring{{count, plural, =1{Restoring 1 item} other{Restoring {count} items}}} restored{{count, plural, =1{Restored 1 item} other{Restored {count} items}}} other{{count, plural, =1{1 item} other{{count} items}}}}",
+  "@filesOperationMany": {
+    "description": "A file operation in the status bar. step is what it does and whether it still runs",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "moving"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesOperationManyTo": "{step, select, copying{{count, plural, =1{Copying 1 item to {target}} other{Copying {count} items to {target}}}} copied{{count, plural, =1{Copied 1 item to {target}} other{Copied {count} items to {target}}}} moving{{count, plural, =1{Moving 1 item to {target}} other{Moving {count} items to {target}}}} moved{{count, plural, =1{Moved 1 item to {target}} other{Moved {count} items to {target}}}} other{{count, plural, =1{1 item} other{{count} items}}}}",
+  "@filesOperationManyTo": {
+    "description": "A copy or move in the status bar. step is what it does and whether it still runs; target is where the items go",
+    "placeholders": {
+      "step": {
+        "type": "String",
+        "example": "moving"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String",
+        "example": "Pixel 9 › Download"
+      }
+    }
+  },
+  "filesSelectedOf": "{count, plural, =1{{selected} of 1 item selected} other{{selected} of {count} items selected}}",
+  "@filesSelectedOf": {
+    "description": "Status bar: how many of the folder's items are selected",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "selected": {
+        "type": "int"
+      }
+    }
+  },
+  "filesItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@filesItemCount": {
+    "description": "How many items a folder holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesHiddenCount": "{count, plural, =1{1 hidden} other{{count} hidden}}",
+  "@filesHiddenCount": {
+    "description": "Status bar: how many hidden items the folder has",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFiltered": "filtered",
+  "@filesFiltered": {
+    "description": "Status bar: the folder shows only items matching a filter"
+  },
+  "filesReadOnly": "Read only",
+  "@filesReadOnly": {
+    "description": "Status bar: you can't change this place"
+  },
+  "filesSomeFailed": "Some items failed",
+  "filesOperationsDone": "Done",
+  "@filesOperationsDone": {
+    "description": "Every file operation has finished"
+  },
+  "filesOperationsCount": "{count, plural, =1{1 operation} other{{count} operations}}",
+  "@filesOperationsCount": {
+    "description": "How many file operations are running",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesOperationsStatus": "File operations: {status}",
+  "@filesOperationsStatus": {
+    "description": "For screen readers: the status bar's operations button",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Done"
+      }
+    }
+  },
+  "filesOperations": "File operations",
+  "filesOperationsHeading": "Operations",
+  "@filesOperationsHeading": {
+    "description": "Heading of the list of file operations"
+  },
+  "filesClearFinished": "Clear finished",
+  "@filesClearFinished": {
+    "description": "Button: remove finished operations from the list"
+  },
+  "filesProgressItems": "{done} of {total}",
+  "@filesProgressItems": {
+    "description": "How many items an operation has handled so far",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filesProgressBytes": "{done} of {total}",
+  "@filesProgressBytes": {
+    "description": "How much an operation has copied so far, such as 2.1 MB of 8 MB",
+    "placeholders": {
+      "done": {
+        "type": "String",
+        "example": "2.1 MB"
+      },
+      "total": {
+        "type": "String",
+        "example": "8.0 MB"
+      }
+    }
+  },
+  "filesStoppedAfter": "{count, plural, =1{Stopped after 1 item} other{Stopped after {count} items}}",
+  "@filesStoppedAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFinished": "Finished",
+  "@filesFinished": {
+    "description": "A file operation has finished"
+  },
+  "filesStop": "Stop",
+  "@filesStop": {
+    "description": "Button: stop a file operation (verb)"
+  },
+  "filesShowDetails": "Details",
+  "@filesShowDetails": {
+    "description": "Button: show which items failed and why"
+  },
+  "filesKindFolder": "Folder",
+  "@filesKindFolder": {
+    "description": "An item's type"
+  },
+  "filesKindFile": "File",
+  "@filesKindFile": {
+    "description": "An item's type, when it has no extension"
+  },
+  "filesKindOf": "{kind, select, text{{ext} text} code{{ext} source file} image{{ext} image} audio{{ext} audio} video{{ext} video} archive{{ext} archive} document{{ext} document} other{{ext} file}}",
+  "@filesKindOf": {
+    "description": "An item's type: its extension in capitals and what kind of file it is",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "document"
+      },
+      "ext": {
+        "type": "String",
+        "example": "PDF"
+      }
+    }
+  },
+  "filesItemActions": "Item actions",
+  "@filesItemActions": {
+    "description": "Name of the menu of an item's actions"
+  },
+  "filesFolderActions": "Folder actions",
+  "@filesFolderActions": {
+    "description": "Name of the menu of the folder's actions"
+  },
+  "filesNeedsPermission": "{place} needs your permission",
+  "@filesNeedsPermission": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Phone storage"
+      }
+    }
+  },
+  "filesNotConnected": "{place} isn't connected",
+  "@filesNotConnected": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesAllowAccessHint": "Allow access so Files can show and change the files here.",
+  "filesReconnectHint": "Reconnect to see its files again.",
+  "filesFix": "Fix",
+  "@filesFix": {
+    "description": "Button that fixes why a place can't be shown (verb)"
+  },
+  "filesTryAgain": "Try again",
+  "filesNoPermissionFolder": "You don't have permission to open this folder",
+  "filesFolderGone": "This folder no longer exists",
+  "filesFolderGoneHint": "It may have been moved, renamed or deleted.",
+  "filesCantBrowse": "This place can't be browsed",
+  "filesCantOpenFolder": "Couldn't open this folder",
+  "filesCantOpenFolderHint": "Check that it is still available, then try again.",
+  "filesGoBack": "Go back",
+  "filesGoTo": "Go to {place}",
+  "@filesGoTo": {
+    "description": "Button: show the top folder of a place",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesTrashEmpty": "The trash is empty",
+  "filesTrashEmptyHint": "Items you move to the trash stay here until you empty it.",
+  "filesNoMatches": "Nothing matches \"{filter}\"",
+  "@filesNoMatches": {
+    "placeholders": {
+      "filter": {
+        "type": "String",
+        "example": "report"
+      }
+    }
+  },
+  "filesFolderEmpty": "This folder is empty",
+  "filesHiddenNotShown": "{count, plural, =1{1 hidden item not shown.} other{{count} hidden items not shown.}}",
+  "@filesHiddenNotShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSortedAscending": "{column}, sorted ascending",
+  "@filesSortedAscending": {
+    "description": "For screen readers: the column the folder is sorted by",
+    "placeholders": {
+      "column": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "filesSortedDescending": "{column}, sorted descending",
+  "@filesSortedDescending": {
+    "description": "For screen readers: the column the folder is sorted by",
+    "placeholders": {
+      "column": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "filesColumnFrom": "From",
+  "@filesColumnFrom": {
+    "description": "Trash column heading: the folder an item was deleted from"
+  },
+  "filesColumnDeleted": "Deleted",
+  "@filesColumnDeleted": {
+    "description": "Trash column heading: when an item was deleted"
+  },
+  "filesItemCut": "cut",
+  "@filesItemCut": {
+    "description": "For screen readers: the item was cut and moves once pasted (adjective)"
+  },
+  "filesTrashedFrom": "{name}, deleted from {place}",
+  "@filesTrashedFrom": {
+    "description": "For screen readers: an item in the trash",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      },
+      "place": {
+        "type": "String",
+        "example": "Documents"
+      }
+    }
+  },
+  "filesTrash": "Trash",
+  "@filesTrash": {
+    "description": "The place deleted items wait in (noun)"
+  },
+  "filesFilterNamed": "Filter {folder}",
+  "@filesFilterNamed": {
+    "description": "Hint in the filter field: show only matching items of this folder",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "Documents"
+      }
+    }
+  },
+  "filesCloseFilter": "Close filter",
+  "filesHideSidebar": "Hide sidebar",
+  "filesShowSidebar": "Show sidebar",
+  "filesLocation": "Location",
+  "@filesLocation": {
+    "description": "For screen readers: the path bar, the folder shown and those above it"
+  },
+  "filesEditLocation": "Edit location",
+  "@filesEditLocation": {
+    "description": "For screen readers: type a folder's path instead"
+  },
+  "filesFoldersIn": "Folders in {folder}",
+  "@filesFoldersIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "Documents"
+      }
+    }
+  },
+  "filesCantList": "Couldn't list this folder",
+  "filesNoFoldersInside": "No folders inside",
+  "filesNoMatchingFolders": "No matching folders",
+  "filesFilterFolders": "Filter folders",
+  "@filesFilterFolders": {
+    "description": "Hint in a field that narrows a list of folders"
+  },
+  "filesTabIn": "{title} — {parent}",
+  "@filesTabIn": {
+    "description": "A tab's title with the folder or place around it, when two tabs share a name",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Photos"
+      },
+      "parent": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "filesCloseOtherTabs": "Close others",
+  "@filesCloseOtherTabs": {
+    "description": "Tab menu: close every other tab"
+  },
+  "filesCloseTabsRight": "Close tabs to the right",
+  "filesCloseAllTabs": "Close all",
+  "@filesCloseAllTabs": {
+    "description": "Tab menu: close every tab"
+  },
+  "filesCloseThisTab": "Close this tab",
+  "filesTab": "Tab",
+  "@filesTab": {
+    "description": "Name of a tab's menu (noun)"
+  },
+  "filesTabs": "Tabs",
+  "@filesTabs": {
+    "description": "Button and menu listing the open tabs (noun)"
+  },
+  "filesTabCount": "{count, plural, =1{1 tab} other{{count} tabs}}",
+  "@filesTabCount": {
+    "description": "For screen readers: how many tabs are open",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesTabPosition": "{title}, tab {number} of {total}",
+  "@filesTabPosition": {
+    "description": "For screen readers: a tab and where it sits",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Documents"
+      },
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filesPlaces": "Places",
+  "@filesPlaces": {
+    "description": "The sidebar's list of drives, folders and devices"
+  },
+  "filesPreviewOf": "Preview of {name}",
+  "@filesPreviewOf": {
+    "description": "For screen readers: the preview pane (noun)",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Report.pdf"
+      }
+    }
+  },
+  "filesClosePreview": "Close preview",
+  "filesModifiedAt": "Modified {date}",
+  "@filesModifiedAt": {
+    "description": "When the file last changed",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Today 14:30"
+      }
+    }
+  },
+  "filesShowingFirst": "Showing the first {size}.",
+  "@filesShowingFirst": {
+    "description": "The preview shows only the start of a long text file",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "256 KB"
+      }
+    }
+  },
+  "filesEditCopy": "Edit a copy",
+  "@filesEditCopy": {
+    "description": "Button: open the text in an editor, leaving the file as it is"
+  },
+  "filesCantPreview": "Can't preview this file",
+  "filesCantShowImage": "This image can't be shown",
+  "filesPlaceHome": "Home",
+  "@filesPlaceHome": {
+    "description": "The person's own folder, in the sidebar"
+  },
+  "filesPlaceDesktop": "Desktop",
+  "@filesPlaceDesktop": {
+    "description": "The Desktop folder, in the sidebar"
+  },
+  "filesPlaceDocuments": "Documents",
+  "@filesPlaceDocuments": {
+    "description": "The Documents folder, in the sidebar"
+  },
+  "filesPlaceDownloads": "Downloads",
+  "@filesPlaceDownloads": {
+    "description": "The Downloads folder, in the sidebar"
+  },
+  "filesPlacePictures": "Pictures",
+  "@filesPlacePictures": {
+    "description": "The Pictures folder, in the sidebar"
+  },
+  "filesPlaceMusic": "Music",
+  "@filesPlaceMusic": {
+    "description": "The Music folder, in the sidebar"
+  },
+  "filesPlaceVideos": "Videos",
+  "@filesPlaceVideos": {
+    "description": "The Videos folder, in the sidebar"
+  },
+  "filesPlace": "Place",
+  "@filesPlace": {
+    "description": "Name of the menu of a sidebar place (noun)"
+  },
+  "filesMoveUp": "Move up",
+  "@filesMoveUp": {
+    "description": "Move a pinned folder higher in the list"
+  },
+  "filesSectionCollapsed": "{title}, collapsed",
+  "@filesSectionCollapsed": {
+    "description": "For screen readers: a sidebar section whose places are hidden",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Pinned"
+      }
+    }
+  },
+  "filesSectionExpanded": "{title}, expanded",
+  "@filesSectionExpanded": {
+    "description": "For screen readers: a sidebar section whose places show",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Pinned"
+      }
+    }
+  },
+  "filesClosePlaces": "Close places",
+  "filesPinned": "Pinned",
+  "@filesPinned": {
+    "description": "Sidebar heading: folders you pinned"
+  },
+  "filesNeedsPermissionLong": "{place} needs your permission before Files can show it.",
+  "@filesNeedsPermissionLong": {
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Phone storage"
+      }
+    }
+  },
+  "filesAllFiles": "All files",
+  "@filesAllFiles": {
+    "description": "A place's top folder, in the sidebar"
+  },
+  "filesCantOpenRetry": "Couldn't open this folder. Try again",
+  "@filesCantOpenRetry": {
+    "description": "For screen readers: a button that tries again"
+  },
+  "filesCantOpenShort": "Couldn't open",
+  "@filesCantOpenShort": {
+    "description": "Beside a sidebar folder that failed to open"
+  },
+  "filesDriveLocal": "Local disk",
+  "@filesDriveLocal": {
+    "description": "Name in Files of a computer's own drive that has no name"
+  },
+  "filesDriveUsb": "USB drive",
+  "@filesDriveUsb": {
+    "description": "Name in Files of a USB drive or memory card that has no name"
+  },
+  "filesDriveNetwork": "Network drive",
+  "@filesDriveNetwork": {
+    "description": "Name in Files of a network drive that has no name"
+  },
+  "filesDriveDisc": "Disc drive",
+  "@filesDriveDisc": {
+    "description": "Name in Files of a CD or DVD drive that has no name"
+  },
+  "filesDriveLetter": "{name} ({letter}:)",
+  "@filesDriveLetter": {
+    "description": "A drive's name followed by its Windows drive letter, such as Local disk (C:)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String",
+        "example": "C"
+      }
+    }
+  }
+}

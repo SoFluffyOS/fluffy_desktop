@@ -81,7 +81,8 @@ Every string comes from a catalog. The design is [docs/design/l10n.md](docs/desi
 - Read them with `context.desktopL10n` (or `context.designL10n`) in widgets, and `desktopL10n()` outside them.
 - Never type English into a widget. `test/strings_test.dart` fails on it, and on a translation missing a key or placeholder.
 - Never keep translated text in a model or a field built once. Keep an id or enum and look the text up when it shows; enum labels are getters.
+- The file manager lives in `fluffy_files`, one folder per part of the window, with its own strings (`context.filesL10n`). It never imports `fluffy_desktop` or `fluffy_shell`: what only a desktop can do comes in through a scope, such as `FileWallpaperScope`.
 - Lower packages (`fluffy_desktop_core`, `fluffy_window_manager`, `fluffy_local_files`) hold no text a person reads; their labels live in `fluffy_desktop/lib/src/labels.dart`.
 - Every count is an ICU plural. Add a `@key` description when a word could be a verb or a noun, and for every placeholder.
 - Dates, numbers and lists go through `intl` with `FluffyL10n.current`, and `FluffyL10n.join`.
-- A new key gets its Vietnamese translation in the same change, following Ferret's word list. In `fluffy_desktop`, `fluffy_shell` and `fluffy_design`, which Ferret uses in its 18 languages, it gets all of them: machine-assisted from Ferret's own wording is fine, and `@@x-translation` says so.
+- A new key gets its Vietnamese translation in the same change, following Ferret's word list. In `fluffy_desktop`, `fluffy_files`, `fluffy_shell` and `fluffy_design`, which Ferret uses in its 18 languages, it gets all of them: machine-assisted from Ferret's own wording is fine, and `@@x-translation` says so.

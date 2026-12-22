@@ -7,8 +7,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui show Image, ImageFilter;
 
 import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_files/fluffy_files.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
-import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
@@ -21,8 +21,6 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-import 'src/files/file_browser.dart' show FileOpenScope;
-import 'src/files/shortcuts.dart';
 import 'src/l10n.dart';
 import 'src/labels.dart'
     show DesktopCommandLabel, DesktopIconSizeLabel, DesktopWidgetKindLabel;
@@ -31,10 +29,10 @@ import 'src/preferences.dart';
 
 export 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 export 'package:fluffy_design/fluffy_design.dart';
+export 'package:fluffy_files/fluffy_files.dart';
 export 'package:fluffy_shell/fluffy_shell.dart';
 export 'package:fluffy_window_manager/fluffy_window_manager.dart';
 
-export 'src/files/file_workspace.dart';
 export 'src/picture_wallpaper.dart'
     show
         MemoryWallpaperStore,
@@ -50,8 +48,6 @@ export 'src/l10n.dart'
 export 'src/labels.dart';
 export 'src/platform_menu.dart';
 export 'src/settings/settings.dart';
-export 'src/files/file_browser.dart';
-export 'src/files/shortcuts.dart';
 export 'src/tools/text_editor.dart';
 
 part 'dock.dart';
@@ -1063,7 +1059,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       use: _usePicture,
       choose: widget.chooseWallpaper == null ? null : _choosePicture,
       remove: _removePicture,
-      child: child,
+      child: FileWallpaperScope(
+        use: _usePicture,
+        maxBytes: maxWallpaperBytes,
+        child: child,
+      ),
     );
   }
 

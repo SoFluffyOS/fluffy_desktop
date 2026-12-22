@@ -108,6 +108,7 @@ class _MyDesktopState extends State<MyDesktop> {
 | Package | What it holds |
 | --- | --- |
 | [fluffy_desktop](packages/fluffy_desktop) | The desktop: windows, dock, panels, Settings, the file manager and small tools. Import `package:fluffy_desktop/fluffy_desktop.dart`; it re-exports what a host needs |
+| [fluffy_files](packages/fluffy_files) | The file manager, for a desktop or any app: tabs, a folder tree, previews, copy, move, trash and undo over any `FileSource`. See [its README](packages/fluffy_files/README.md) |
 | [fluffy_shell](packages/fluffy_shell) | The dock, launcher, window switcher, notification panel and media control as widgets that take plain data, for a host with windows of its own. See [shell widgets](docs/design/shell-widgets.md) |
 | [fluffy_window_manager](packages/fluffy_window_manager) | Window identity, stacking, focus, lifecycle, resizing and keymaps |
 | [fluffy_design](packages/fluffy_design) | The desktop's theme over sofluffy_ui, the app root, menus, glass panels, islands and wallpapers |

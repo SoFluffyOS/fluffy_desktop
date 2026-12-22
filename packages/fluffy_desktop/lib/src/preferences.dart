@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:fluffy_files/fluffy_files.dart' show FileShortcuts;
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_l10n/fluffy_l10n.dart';
@@ -9,7 +10,6 @@ import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show BoxFit, Size;
 
-import 'files/shortcuts.dart';
 import 'l10n.dart';
 
 /// Whether the desktop is light or dark.

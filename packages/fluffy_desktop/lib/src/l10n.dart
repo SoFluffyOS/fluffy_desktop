@@ -1,4 +1,6 @@
 import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_files/fluffy_files.dart'
+    show filesLocalizationsDelegates;
 import 'package:fluffy_l10n/fluffy_l10n.dart';
 import 'package:fluffy_shell/fluffy_shell.dart';
 import 'package:flutter/widgets.dart';
@@ -32,5 +34,6 @@ final List<LocalizationsDelegate<Object?>> desktopLocalizationsDelegates = [
   FluffyL10n.delegate,
   FluffyL10n.fallback(DesktopLocalizations.delegate),
   FluffyL10n.fallback(DesignLocalizations.delegate),
+  ...filesLocalizationsDelegates,
   ...shellLocalizationsDelegates,
 ];
