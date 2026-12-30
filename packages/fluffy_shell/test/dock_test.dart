@@ -119,6 +119,65 @@ void main() {
     expect(bounds.last.bottom, closeTo(600 - DockMetrics.margin, .5));
   });
 
+  testWidgets('on a phone the tray and the time stay clear of the dock\'s '
+      'edges', (t) async {
+    await t.binding.setSurfaceSize(const Size(393, 800));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    final metrics = DockMetrics.sized(
+      size: 48,
+      dockedSize: 24,
+      compact: true,
+      touch: true,
+    );
+    bool? overClock;
+    await t.pumpWidget(
+      DesktopApp(
+        localizationsDelegates: shellLocalizationsDelegates,
+        home: Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            height: 100,
+            child: Dock<int>(
+              pinned: const [DockEntry(app: mail)],
+              running: const [],
+              appIcon: (app, size) => SizedBox.square(
+                key: ValueKey('icon ${app.value}'),
+                dimension: size,
+              ),
+              onPress: (_) {},
+              metrics: metrics,
+              edge: DockEdge.bottom,
+              docked: true,
+              tray: (context) {
+                overClock = DockTray.of(context)!.overClock;
+                return const SizedBox(
+                  key: ValueKey('tray'),
+                  width: 60,
+                  height: 36,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(overClock, isTrue);
+    final app = t.getRect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('icon mail')),
+        matching: find.byType(DesktopButton),
+      ),
+    );
+    final tray = t.getRect(find.byKey(const ValueKey('tray')));
+    final time = t.getRect(find.textContaining(RegExp(r'\d:\d\d')));
+    expect(tray.top, greaterThanOrEqualTo(app.top - .5));
+    expect(time.top, greaterThanOrEqualTo(tray.bottom - .5));
+    expect(time.bottom, lessThanOrEqualTo(app.bottom + .5));
+    // Unmounted, so the clock's timer ends.
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('dragging an app along the dock puts it in a new place, and '
       'an open one dropped among the pinned is pinned there', (t) async {
     final orders = <List<AppId>>[];

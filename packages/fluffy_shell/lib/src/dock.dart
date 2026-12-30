@@ -499,6 +499,8 @@ class _Panel<T> extends StatelessWidget {
       iconSize: math.max(14.0, icon / 2),
       radius: radiusFor(docked ? chip : chip - 8),
     );
+    // On a narrow screen the time goes below the tray.
+    final overClock = compact && showTime && !vertical;
     final trayBuilder = dock.tray;
     final tray = trayBuilder == null
         ? null
@@ -507,6 +509,7 @@ class _Panel<T> extends StatelessWidget {
             docked: docked,
             edge: edge,
             button: button,
+            overClock: overClock,
             child: Builder(builder: trayBuilder),
           );
     final traySlot = tray == null
@@ -614,16 +617,21 @@ class _Panel<T> extends StatelessWidget {
           (traySlot != null || showTime || status.isNotEmpty))
         divider,
       ...status,
-      if (traySlot != null && compact && showTime && !vertical)
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(child: traySlot),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 16),
-              child: time,
-            ),
-          ],
+      if (traySlot != null && overClock)
+        // Together as high as an app, so they keep an app's gap to the
+        // dock's edges.
+        SizedBox(
+          height: chip,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(child: traySlot),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 16),
+                child: time,
+              ),
+            ],
+          ),
         )
       else ...[
         ?traySlot,
@@ -1058,6 +1066,7 @@ class DockTray extends InheritedWidget {
     required this.docked,
     this.edge = DockEdge.bottom,
     this.button,
+    this.overClock = false,
     required super.child,
   });
 
@@ -1076,6 +1085,10 @@ class DockTray extends InheritedWidget {
   /// Whether the dock is the slim strip attached to its edge.
   final bool docked;
 
+  /// Whether the time sits below the tray, as on a phone. There is little
+  /// height then, so a tray does well to leave out its own gaps.
+  final bool overClock;
+
   /// The tray's place in the dock, or null outside one.
   static DockTray? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<DockTray>();
@@ -1084,6 +1097,7 @@ class DockTray extends InheritedWidget {
   bool updateShouldNotify(DockTray oldWidget) =>
       axis != oldWidget.axis ||
       docked != oldWidget.docked ||
+      overClock != oldWidget.overClock ||
       button != oldWidget.button ||
       edge != oldWidget.edge;
 }
