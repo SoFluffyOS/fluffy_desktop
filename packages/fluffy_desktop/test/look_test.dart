@@ -126,6 +126,12 @@ void main() {
     expect(prefs.cornerRadius, 26, reason: 'only the listed radii');
   });
 
+  test('a window starts with 16 px corners, one of the choices', () {
+    expect(const DesktopLook().radius, 16);
+    expect(DesktopLook.radii, contains(DesktopLook.defaultRadius));
+    expect(const DesktopLook().islandRadius, 8);
+  });
+
   test('islands nest their corners inside the window', () {
     const look = DesktopLook(radius: 20, spacing: 8);
     expect(look.islandRadius, 12);
