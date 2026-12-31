@@ -19,6 +19,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🔎 The launcher also finds an app by its other names, such as the command that starts it (`Application.keywordsOf`), and says where two apps with one name come from (`Application.source`).
 - 🔁 A host can start an app again in the window it had, such as after its device came back.
 - 🖥️ A desktop that goes from one screen to another can put its open windows back where that screen had them (`DesktopController.arrange`).
+- ⌨️ The desktop hears its shortcuts, and the switcher its arrows, before the window in front: they work over a terminal or another system's program too, which takes every key.
 - 📐 A window never shows smaller than its content can be, where a program would hide its buttons (`WindowSurface.minimumSize`).
 - 📌 **Ongoing notifications** sit apart at the top of the notification panel, with a progress bar for a download. They can't be dismissed, Clear all leaves them, and the bell doesn't count them.
 - 🖼️ **A host's own wallpapers**: `DesktopPreferences(wallpapers:)` takes the host's set in place of Fluffy's, and Settings, the desktop and Task view draw them. The built-in wallpapers are still glows of colour, drawn once: the shader that followed the pointer is gone, and nothing runs behind the windows.
