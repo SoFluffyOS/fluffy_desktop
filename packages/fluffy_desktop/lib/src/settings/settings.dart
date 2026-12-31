@@ -73,6 +73,25 @@ class SettingsItem {
   final VoidCallback? reset;
 }
 
+/// Takes [DesktopSettings] to one of the host's pages, such as from a
+/// notification. The host owns it.
+class SettingsRoute extends ChangeNotifier {
+  String? _asked;
+
+  /// Shows the [SettingsSection] with [id]: at once where Settings is open,
+  /// or when it opens next.
+  void show(String id) {
+    _asked = id;
+    notifyListeners();
+  }
+
+  String? _take() {
+    final asked = _asked;
+    _asked = null;
+    return asked;
+  }
+}
+
 /// A searchable settings window. Pass the same controller, preferences and
 /// feature flags as the surrounding desktop. The host owns both objects.
 class DesktopSettings extends StatefulWidget {
@@ -88,6 +107,7 @@ class DesktopSettings extends StatefulWidget {
     this.allowMedia = false,
     this.allowLanguage = true,
     this.sections = const [],
+    this.route,
   });
 
   final DesktopController controller;
@@ -112,6 +132,9 @@ class DesktopSettings extends StatefulWidget {
 
   /// The host's own pages, after the desktop's.
   final List<SettingsSection> sections;
+
+  /// Lets the host choose the page. Null leaves it to the person.
+  final SettingsRoute? route;
 
   @override
   State<DesktopSettings> createState() => _DesktopSettingsState();
@@ -199,6 +222,8 @@ class _DesktopSettingsState extends State<DesktopSettings> {
   void initState() {
     super.initState();
     _search.addListener(_updateQuery);
+    widget.route?.addListener(_follow);
+    _page = _asked() ?? _page;
   }
 
   @override
@@ -208,10 +233,26 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       _defaults.dispose();
       _defaults = widget.preferences.fresh();
     }
+    if (old.route != widget.route) {
+      old.route?.removeListener(_follow);
+      widget.route?.addListener(_follow);
+    }
+  }
+
+  /// The page the host asks for, if it's there.
+  _Page? _asked() {
+    final id = widget.route?._take();
+    if (id == null) return null;
+    return _pages.where((page) => page.id == 'section:$id').firstOrNull;
+  }
+
+  void _follow() {
+    if (_asked() case final page?) _select(page);
   }
 
   @override
   void dispose() {
+    widget.route?.removeListener(_follow);
     _search.dispose();
     _focus.dispose();
     _scroll.dispose();
