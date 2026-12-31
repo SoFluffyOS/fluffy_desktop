@@ -76,6 +76,33 @@ void main() {
     },
   );
 
+  testWidgets('a host can keep the text, say so and add buttons', (t) async {
+    final kept = <String>[];
+    await t.pumpWidget(
+      DesktopApp(
+        home: DesktopTextEditor(
+          initialText: 'Sample',
+          onChanged: kept.add,
+          actions: (_) => const [Text('Mine')],
+          status: (_) => const Text('Kept'),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Mine'), findsOneWidget);
+    expect(find.text('Kept'), findsOneWidget);
+    expect(find.text('In memory'), findsNothing);
+    expect(kept, isEmpty);
+
+    final field = find.byType(EditableText);
+    await t.enterText(field, 'More');
+    // The cursor moves without changing the text.
+    t.widget<EditableText>(field).controller.selection =
+        const TextSelection.collapsed(offset: 1);
+    await t.pump();
+    expect(kept, ['More']);
+  });
+
   testWidgets(
     'toolbar undo and redo restore edits, zoom preserves text and selection',
     (t) async {

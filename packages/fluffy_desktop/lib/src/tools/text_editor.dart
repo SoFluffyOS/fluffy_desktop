@@ -6,7 +6,8 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import '../l10n.dart';
 
-/// A private, in-memory draft. Give each open window its own editor.
+/// A draft. Give each open window its own editor. The text is in memory
+/// only, unless the host keeps it with [onChanged].
 /// [initialText] is only read when the editor first mounts.
 class DesktopTextEditor extends StatefulWidget {
   const DesktopTextEditor({
@@ -14,6 +15,9 @@ class DesktopTextEditor extends StatefulWidget {
     this.initialText = '',
     this.title,
     this.onNew,
+    this.onChanged,
+    this.actions,
+    this.status,
   });
   final String initialText;
 
@@ -21,6 +25,16 @@ class DesktopTextEditor extends StatefulWidget {
   /// language on screen.
   final String? title;
   final VoidCallback? onNew;
+
+  /// Receives the text each time it changes, to keep it.
+  final ValueChanged<String>? onChanged;
+
+  /// Buttons for the toolbar, before the one for a new note.
+  final List<Widget> Function(BuildContext context)? actions;
+
+  /// Says where the text is, at the end of the bottom line. Defaults to
+  /// saying that it's in memory only.
+  final WidgetBuilder? status;
 
   @override
   State<DesktopTextEditor> createState() => _DesktopTextEditorState();
@@ -41,7 +55,11 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   }
 
   void _updateContents() {
-    _contents.value = _text.text;
+    // Moving the cursor notifies too.
+    if (_contents.value != _text.text) {
+      _contents.value = _text.text;
+      widget.onChanged?.call(_text.text);
+    }
     _publishTitle();
   }
 
@@ -148,6 +166,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                   ),
               ],
             ),
+            ...?widget.actions?.call(context),
             if (widget.onNew != null)
               action(l10n.editorNewNote, LucideIcons.plus, widget.onNew),
           ],
@@ -186,12 +205,16 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(LucideIcons.info, color: colors.secondaryText, size: 15),
-              const SizedBox(width: 5),
-              FluffyTooltip(
-                message: l10n.editorInMemoryHint,
-                child: Text(l10n.editorInMemory),
-              ),
+              if (widget.status case final status?)
+                status(context)
+              else ...[
+                Icon(LucideIcons.info, color: colors.secondaryText, size: 15),
+                const SizedBox(width: 5),
+                FluffyTooltip(
+                  message: l10n.editorInMemoryHint,
+                  child: Text(l10n.editorInMemory),
+                ),
+              ],
             ],
           ),
         ),
