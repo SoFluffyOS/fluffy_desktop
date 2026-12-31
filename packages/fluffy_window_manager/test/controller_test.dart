@@ -25,7 +25,44 @@ class Store implements LayoutStore {
   void write(String layout) => content = layout;
 }
 
+/// One app, which opens elsewhere while [elsewhere] is set.
+class Elsewhere extends Provider {
+  bool elsewhere = true;
+  int opened = 0;
+  @override
+  Iterable<Application> get applications => [
+    Application(
+      const AppId('a'),
+      'A',
+      onOpen: elsewhere ? () => opened++ : null,
+    ),
+  ];
+}
+
 void main() {
+  testWidgets('an app that opens elsewhere gets no window', (t) async {
+    final provider = Elsewhere();
+    final c = DesktopController(provider);
+    addTearDown(c.dispose);
+    c.viewport(const Size(800, 600));
+    expect(c.open(const AppId('a')), isNull);
+    expect(provider.opened, 1);
+    expect(c.windows, isEmpty);
+
+    const layout = LayoutRecord(
+      AppId('a'),
+      Bounds(0, 0, 400, 300),
+      Placement.floating,
+      false,
+    );
+    expect(c.open(const AppId('a'), layout: layout), isNull);
+    expect(provider.opened, 1, reason: 'a layout only puts windows back');
+
+    provider.elsewhere = false;
+    expect(c.open(const AppId('a')), isNotNull);
+    expect(c.windows, hasLength(1));
+  });
+
   testWidgets('round trip on a smaller display reuses live windows once', (
     t,
   ) async {

@@ -209,11 +209,17 @@ class DesktopController extends ChangeNotifier {
       provider.applications.where((app) => app.id == id).firstOrNull;
 
   /// Returns null for unknown or unavailable apps. A window exists immediately
-  /// so its pending launch can be moved, minimized or closed.
+  /// so its pending launch can be moved, minimized or closed. An app with an
+  /// [Application.onOpen] opens there instead, which gives null too.
   WindowId? open(AppId id, {LayoutRecord? layout}) {
     if (_disposed || access != Access.available) return null;
     final app = _resolve(id);
     if (app == null || (layout != null && layout.app != id)) return null;
+    if (app.onOpen case final elsewhere?) {
+      // A layout only puts windows back.
+      if (layout == null) elsewhere();
+      return null;
+    }
     final existing = _windows.where((w) => w.app.id == id).firstOrNull;
     if (!app.multiple && existing != null) {
       activate(existing.id);

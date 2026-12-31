@@ -19,6 +19,7 @@ class Application {
     this.restorable = true,
     this.listed = true,
     this.docked = true,
+    this.onOpen,
     this._titleOf,
   });
 
@@ -51,6 +52,10 @@ class Application {
   /// An app the host puts in the dock itself, such as a button of its own
   /// in the system tray, isn't docked, so it never shows twice.
   final bool docked;
+
+  /// Opens the app outside the desktop, such as full screen on a phone. The
+  /// desktop then makes no window for it. Null opens a window.
+  final void Function()? onOpen;
 }
 
 enum WindowEventType { opened, ready, failed, closed }
