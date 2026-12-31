@@ -67,7 +67,11 @@ class DesktopWindow extends ChangeNotifier {
   void _update(LayoutRecord next) {
     _record = next;
     if (shown && !focus.canRequestFocus) {
-      focus.canRequestFocus = true;
+      // What had the keyboard in the window has to be able to take it back
+      // now: a scope forgets a child that can't when it's asked to focus.
+      focus
+        ..canRequestFocus = true
+        ..descendantsAreFocusable = true;
     }
     _change();
   }
@@ -257,7 +261,11 @@ class DesktopController extends ChangeNotifier {
       if (window.onCurrentDesktop == was) continue;
       // Its frame turns focusable when it rebuilds; the active window
       // takes focus before that.
-      if (window.shown) window.focus.canRequestFocus = true;
+      if (window.shown) {
+        window.focus
+          ..canRequestFocus = true
+          ..descendantsAreFocusable = true;
+      }
       window._change();
     }
   }
