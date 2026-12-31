@@ -772,6 +772,33 @@ class DesktopController extends ChangeNotifier {
     return true;
   }
 
+  /// Puts open windows where [places] has them, such as the
+  /// [DesktopWindow.record]s they had the last time this screen showed them.
+  /// Nothing opens or closes, and the order, minimized windows and desktops
+  /// stay as they are. A window [places] doesn't know keeps its place.
+  void arrange(Iterable<LayoutRecord> places) {
+    if (_disposed) return;
+    for (final window in windows) {
+      final now = window.record;
+      final place = places
+          .where((r) => r.app == now.app && r.slot == now.slot)
+          .firstOrNull;
+      if (place == null) continue;
+      window._update(
+        LayoutRecord(
+          now.app,
+          place.bounds,
+          place.placement,
+          now.minimized,
+          slot: now.slot,
+          beforeMaximize: place.beforeMaximize,
+          desktop: now.desktop,
+        ),
+      );
+    }
+    _updateCovering();
+  }
+
   void _clear() {
     final closing = windows;
     _windows.clear();

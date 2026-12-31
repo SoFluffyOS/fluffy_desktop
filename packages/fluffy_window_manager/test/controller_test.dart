@@ -85,6 +85,41 @@ void main() {
     expect(c.active!.bounds.x, 0);
     expect(c.windows.last.minimized, isTrue);
   });
+  testWidgets('a desktop that changes screens puts its open windows back '
+      'where that screen had them, and only them', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.viewport(const Size(400, 800));
+    final first = c.open(const AppId('b'))!;
+    final second = c.open(const AppId('b'))!;
+    c.maximize(first);
+    final phone = [for (final w in c.windows) w.record];
+    final (one, two) = (c.getWindow(first)!, c.getWindow(second)!);
+    final before = two.bounds;
+
+    c.viewport(const Size(1920, 1080));
+    c
+      ..restore(first)
+      ..move(first, const Offset(900, 100))
+      ..move(second, const Offset(700, 50));
+    final third = c.open(const AppId('b'))!;
+    final kept = c.getWindow(third)!.record;
+    c.minimize(second);
+    final order = [for (final w in c.windows) w.id];
+
+    c
+      ..arrange(phone)
+      ..viewport(const Size(400, 800));
+    expect(one.placement, Placement.maximized);
+    expect(two.bounds, before);
+    expect(two.minimized, isTrue, reason: 'minimized over there');
+    expect(c.getWindow(third)!.record, same(kept));
+    expect([for (final w in c.windows) w.id], order);
+
+    c.close(second);
+    c.arrange(phone);
+    expect(c.windows, hasLength(2), reason: 'nothing comes back');
+  });
   testWidgets('fitting a floating window keeps its centre, inside the work '
       'area', (t) async {
     final c = DesktopController(Provider());

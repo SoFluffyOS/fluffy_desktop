@@ -18,6 +18,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 📲 A host's app can open outside the desktop, such as full screen on a phone, in place of a window (`Application.onOpen`).
 - 🔎 The launcher also finds an app by its other names, such as the command that starts it (`Application.keywordsOf`), and says where two apps with one name come from (`Application.source`).
 - 🔁 A host can start an app again in the window it had, such as after its device came back.
+- 🖥️ A desktop that goes from one screen to another can put its open windows back where that screen had them (`DesktopController.arrange`).
 - 📌 **Ongoing notifications** sit apart at the top of the notification panel, with a progress bar for a download. They can't be dismissed, Clear all leaves them, and the bell doesn't count them.
 - 🖼️ **A host's own wallpapers**: `DesktopPreferences(wallpapers:)` takes the host's set in place of Fluffy's, and Settings, the desktop and Task view draw them. The built-in wallpapers are still glows of colour, drawn once: the shader that followed the pointer is gone, and nothing runs behind the windows.
 - ↔️ **Drag the dock's icons into the order you want** with the mouse, and drop an open app among the pinned ones to pin it there (`Dock.onReorder`). In the launcher, ← and → move through the results while you type; with Shift, ⌥ or ⌘ they edit the search.
