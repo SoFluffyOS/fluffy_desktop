@@ -162,6 +162,48 @@ void main() {
     expect(findTooltip('Maximize'), findsOneWidget);
   });
 
+  testWidgets('a window is never smaller than its content can be, and goes '
+      'back to its own size when that needs less', (t) async {
+    final window = await start(t);
+    final surface = programs.surface!;
+    final body = find.byKey(content);
+    final own = window.bounds;
+    surface.minimumSize.value = Size(own.width + 40, 100);
+    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(window.bounds.width, own.width + 40);
+    expect(window.bounds.height, own.height);
+    expect(
+      window.bounds.x + window.bounds.width / 2,
+      own.x + own.width / 2,
+      reason: 'around its centre',
+    );
+    expect(programs.sizes.last.width, own.width + 40);
+
+    // The frame around the content comes on top.
+    surface.frameless.value = false;
+    await t.pumpAndSettle();
+    expect(t.getSize(body).width, own.width + 40);
+
+    final right = window.bounds.right;
+    final gesture = await t.startGesture(t.getCenter(body));
+    surface.actions!.beginResize(-1, -1);
+    await gesture.moveBy(const Offset(200, 900));
+    await gesture.up();
+    await t.pumpAndSettle();
+    expect(t.getSize(body).width, own.width + 40);
+    expect(t.getSize(body).height, greaterThanOrEqualTo(100));
+    expect(window.bounds.right, right, reason: 'the other edge stays');
+
+    surface.minimumSize.value = const Size(5000, 100);
+    await t.pumpAndSettle();
+    expect(window.bounds.width, controller.workArea.width);
+    expect(window.bounds.x, 0);
+    surface.minimumSize.value = Size.zero;
+    await t.pumpAndSettle();
+    expect(window.bounds.width, lessThan(own.width + 100));
+  });
+
   testWidgets('its content maximizes, restores and minimizes it, and hears '
       'of each placement', (t) async {
     final window = await start(t);
