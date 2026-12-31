@@ -7,3 +7,4 @@ export 'src/geometry.dart';
 export 'src/layout.dart';
 export 'src/media.dart';
 export 'src/notifications.dart';
+export 'src/plain_text.dart';

@@ -93,10 +93,10 @@ class _FolderPickerState extends State<FolderPicker> {
   }
 
   List<FileEntry> get _shown {
-    final query = _filter.text.toLowerCase();
+    final query = plainText(_filter.text);
     final folders = _folders ?? const <FileEntry>[];
     if (query.isEmpty) return folders;
-    return folders.where((e) => e.name.toLowerCase().contains(query)).toList();
+    return folders.where((e) => plainText(e.name).contains(query)).toList();
   }
 
   void _move(int by, int count) {

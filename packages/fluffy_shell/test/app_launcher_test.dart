@@ -52,6 +52,32 @@ void main() {
     return (launched, selected);
   }
 
+  testWidgets('a name is found without its accents, and one that has them as '
+      'typed comes first', (t) async {
+    const sandals = AppId('sandals'), depot = AppId('depot');
+    final (launched, _) = await show(
+      t,
+      apps: const [
+        Application(depot, 'Dep Depot'),
+        Application(sandals, 'Dép Lào'),
+        Application(AppId('chat'), 'Chat'),
+      ],
+    );
+    final field = find.byType(EditableText);
+    await t.enterText(field, 'dep lao');
+    await t.pump();
+    expect(find.text('Dép Lào'), findsOneWidget);
+    expect(find.text('Dep Depot'), findsNothing);
+
+    await t.enterText(field, 'dép');
+    await t.pump();
+    expect(find.text('Dep Depot'), findsOneWidget);
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    await t.enterText(field, 'dep');
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    expect(launched, [sandals, depot]);
+  });
+
   testWidgets('lists open windows, recent apps that aren\'t open and every '
       'listed app, by name', (t) async {
     final (launched, selected) = await show(t);

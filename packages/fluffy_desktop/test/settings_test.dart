@@ -230,6 +230,8 @@ void main() {
       }
       await search(t, 'WINDOW KEYMAP Next');
       expect(find.text('Next window'), findsOneWidget);
+      await search(t, 'nẽxt window');
+      expect(find.text('Next window'), findsOneWidget);
       await search(t, 'ctrl+Shift+L');
       expect(find.text('Show launcher'), findsOneWidget);
       expect(find.text('Close window'), findsNothing);

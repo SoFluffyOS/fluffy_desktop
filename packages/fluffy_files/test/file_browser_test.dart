@@ -376,6 +376,11 @@ void main() {
     await t.pumpAndSettle();
     expect(item('Zebra.txt'), findsOneWidget);
     expect(item('Notes.txt'), findsNothing);
+    // Accents make no difference, on either side.
+    await t.enterText(find.byType(EditableText).last, 'nótes');
+    await t.pumpAndSettle();
+    expect(item('Notes.txt'), findsOneWidget);
+    expect(item('Zebra.txt'), findsNothing);
     await keys(t, [LogicalKeyboardKey.escape]);
     expect(item('Notes.txt'), findsOneWidget);
   });
