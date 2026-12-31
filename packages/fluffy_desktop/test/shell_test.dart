@@ -124,6 +124,49 @@ void main() {
       expect(find.text('Search apps'), findsOneWidget);
     },
   );
+  testWidgets('a window brought back from the dock has the keyboard, where it '
+      'was', (t) async {
+    c.open(app);
+    final id = c.open(app)!;
+    await boot(t);
+    final field = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) =>
+            widget is FocusScope && widget.focusNode == c.getWindow(id)!.focus,
+      ),
+      matching: find.byType(EditableText),
+    );
+    bool typing() =>
+        t.state<EditableTextState>(field).widget.focusNode.hasFocus;
+    await t.tap(field);
+    await t.pump();
+    expect(typing(), isTrue);
+
+    c.minimize(id);
+    await t.pumpAndSettle();
+    expect(c.active!.focus.hasFocus, isTrue, reason: 'the one behind has it');
+    c.activate(id);
+    await t.pumpAndSettle();
+    expect(typing(), isTrue);
+
+    // Also when no other window took the keyboard meanwhile.
+    c.close(c.windows.first.id);
+    c.minimize(id);
+    await t.pumpAndSettle();
+    expect(c.active, isNull);
+    c.activate(id);
+    await t.pumpAndSettle();
+    expect(typing(), isTrue);
+
+    // And coming back from another desktop.
+    c.addDesktop();
+    c.showDesktop(1);
+    await t.pumpAndSettle();
+    expect(c.active, isNull);
+    c.showDesktop(0);
+    await t.pumpAndSettle();
+    expect(typing(), isTrue);
+  });
   testWidgets('launcher search, close and cycling keep input local', (t) async {
     final one = c.open(app)!;
     await boot(t);
