@@ -16,6 +16,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🧷 A host can keep an app out of the dock when it shows the app there itself, as a tray button.
 - 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 📲 A host's app can open outside the desktop, such as full screen on a phone, in place of a window (`Application.onOpen`).
+- 🔎 The launcher also finds an app by its other names, such as the command that starts it (`Application.keywordsOf`), and says where two apps with one name come from (`Application.source`).
 - 🔁 A host can start an app again in the window it had, such as after its device came back.
 - 📌 **Ongoing notifications** sit apart at the top of the notification panel, with a progress bar for a download. They can't be dismissed, Clear all leaves them, and the bell doesn't count them.
 - 🖼️ **A host's own wallpapers**: `DesktopPreferences(wallpapers:)` takes the host's set in place of Fluffy's, and Settings, the desktop and Task view draw them. The built-in wallpapers are still glows of colour, drawn once: the shader that followed the pointer is gone, and nothing runs behind the windows.
