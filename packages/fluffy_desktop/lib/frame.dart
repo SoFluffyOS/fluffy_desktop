@@ -173,6 +173,24 @@ class _FrameState extends State<_Frame> {
     });
   }
 
+  /// The smallest the window can be, as the controller was last told.
+  (WindowSurface, Size)? _limited;
+
+  void _limit(WindowSurface? surface, double caption, double inset) {
+    if (surface == null) return;
+    final least = surface.minimumSize.value;
+    final size = least == Size.zero
+        ? Size.zero
+        : Size(least.width + inset * 2, least.height + caption + inset);
+    if (_limited == (surface, size)) return;
+    _limited = (surface, size);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && window.surface == surface) {
+        controller.limit(window.id, size);
+      }
+    });
+  }
+
   void _flushSize() {
     shell._gestureEnded(this);
     if (!mounted || window.surface?.onSize == null) return;
@@ -186,7 +204,11 @@ class _FrameState extends State<_Frame> {
     listenable: window,
     builder: (context, _) => switch (window.surface) {
       final surface? => ListenableBuilder(
-        listenable: Listenable.merge([surface.frameless, surface.fixedSize]),
+        listenable: Listenable.merge([
+          surface.frameless,
+          surface.fixedSize,
+          surface.minimumSize,
+        ]),
         builder: (context, _) => _build(context, surface.frameless.value),
       ),
       null => _build(context, false),
@@ -231,6 +253,7 @@ class _FrameState extends State<_Frame> {
     // content sits in one island, the gap in from the window's edges.
     final island = look.islands && !(surface?.islands ?? false) && !frameless;
     final inset = island ? look.spacing : 0.0;
+    _limit(surface, caption, inset);
     _fit(surface, caption, inset);
     final fixed = surface?.fixedSize.value != null;
     final ratio = MediaQuery.devicePixelRatioOf(context);

@@ -70,6 +70,12 @@ class Bounds {
     );
   }
 
+  /// At least [width] × [height], around the same centre.
+  Bounds atLeast(double width, double height) {
+    final w = max(width, this.width), h = max(height, this.height);
+    return Bounds(x - (w - this.width) / 2, y - (h - this.height) / 2, w, h);
+  }
+
   /// Fits a window placed in [normal] into a shorter [area], such as the
   /// part an on-screen keyboard leaves. Rather than sliding up against the
   /// top, the window keeps the gaps it had above and below and gets
@@ -128,14 +134,19 @@ class Bounds {
   }
 
   /// A negative component moves the leading edge, positive the trailing edge.
-  /// The other edge remains fixed even at the minimum size.
+  /// The other edge remains fixed even at the smallest size, [leastWidth] ×
+  /// [leastHeight] or the minimum if that is bigger.
   Bounds resize(
     int horizontal,
     int vertical,
     double dx,
     double dy,
-    WorkArea area,
-  ) {
+    WorkArea area, {
+    double leastWidth = 0,
+    double leastHeight = 0,
+  }) {
+    final minimumWidth = max(Bounds.minimumWidth, leastWidth);
+    final minimumHeight = max(Bounds.minimumHeight, leastHeight);
     final initial = fit(area);
     final left = horizontal < 0
         ? (initial.x + dx)

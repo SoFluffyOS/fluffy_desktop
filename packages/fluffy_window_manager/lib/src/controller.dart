@@ -49,7 +49,15 @@ class DesktopWindow extends ChangeNotifier {
   bool get shown => !minimized && onCurrentDesktop;
   bool get active => _active;
   Placement get placement => _record.placement;
-  Bounds get bounds => _record.bounds.place(placement, _area, normal: _normal);
+  Bounds get bounds => _floating.place(placement, _area, normal: _normal);
+
+  /// Where it floats, whatever it does now: as the person left it, but no
+  /// smaller than its content can be.
+  Bounds get _floating => _record.bounds.atLeast(_least.width, _least.height);
+
+  /// The smallest the window can be with its content: see
+  /// [DesktopController.limit].
+  Size _least = Size.zero;
   LayoutRecord get record => _record;
 
   /// False while the window's content has one size only, as a dialog
@@ -550,7 +558,7 @@ class DesktopController extends ChangeNotifier {
         !captionY.isFinite) {
       return;
     }
-    final bounds = window.record.bounds.anchor(
+    final bounds = window._floating.anchor(
       point.dx,
       point.dy,
       fraction,
@@ -570,8 +578,9 @@ class DesktopController extends ChangeNotifier {
     // must not turn its constrained height into a permanent resize.
     final normal = _launchArea ?? _area;
     if (_area.height < normal.height) {
-      final constrained = record.bounds.squeeze(normal, _area);
-      final preferred = record.bounds.fit(normal);
+      final floating = window._floating;
+      final constrained = floating.squeeze(normal, _area);
+      final preferred = floating.fit(normal);
       if (bounds.height == constrained.height) {
         bounds = Bounds(
           bounds.x,
@@ -599,8 +608,27 @@ class DesktopController extends ChangeNotifier {
     }
     _float(
       window,
-      window.bounds.resize(horizontal, vertical, delta.dx, delta.dy, _area),
+      window.bounds.resize(
+        horizontal,
+        vertical,
+        delta.dx,
+        delta.dy,
+        _area,
+        leastWidth: window._least.width,
+        leastHeight: window._least.height,
+      ),
     );
+  }
+
+  /// Keeps a window at least as big as [least], frame and all, while it
+  /// floats and as far as the work area allows. The size the person gave it
+  /// stays saved, for when its content needs less.
+  void limit(WindowId id, Size least) {
+    final window = getWindow(id);
+    if (window == null || !least.isFinite || window._least == least) return;
+    window._least = least;
+    window._change();
+    _updateCovering();
   }
 
   /// Gives a floating window [size], keeping its centre where the work

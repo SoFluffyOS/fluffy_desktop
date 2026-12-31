@@ -41,6 +41,12 @@ class WindowSurface {
   /// and offers no resize handles.
   final ValueNotifier<Size?> fixedSize = ValueNotifier(null);
 
+  /// The smallest size in points [content] can take, as a program that
+  /// hides its buttons below it. The window never shows smaller, as far as
+  /// the work area allows; made bigger for it, it goes back to its own size
+  /// when [content] needs less.
+  final ValueNotifier<Size> minimumSize = ValueNotifier(Size.zero);
+
   /// What [content] can do to its window while it shows: set by the
   /// desktop, null before then.
   WindowActions? actions;
