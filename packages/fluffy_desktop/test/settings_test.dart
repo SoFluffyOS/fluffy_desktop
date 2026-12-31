@@ -636,6 +636,41 @@ void main() {
     expect(find.text('Monitor'), findsWidgets);
   });
 
+  testWidgets('a host takes Settings to a page of its own', (t) async {
+    final route = SettingsRoute();
+    addTearDown(route.dispose);
+    SettingsSection section(String label) => SettingsSection(
+      label: label,
+      id: label.toLowerCase(),
+      icon: const IconData(0x41),
+      items: () => [
+        SettingsItem(title: label, builder: (_) => Text('About $label')),
+      ],
+    );
+    route.show('updates');
+    await t.pumpWidget(
+      DesktopApp(
+        home: DesktopSettings(
+          controller: desktop,
+          preferences: prefs,
+          sections: [section('Monitor'), section('Updates')],
+          route: route,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('About Updates'), findsOneWidget);
+
+    await search(t, 'theme');
+    route.show('monitor');
+    await t.pumpAndSettle();
+    expect(find.text('About Monitor'), findsOneWidget);
+
+    route.show('gone');
+    await t.pumpAndSettle();
+    expect(find.text('About Monitor'), findsOneWidget);
+  });
+
   testWidgets('the host\'s own starting values count as defaults', (t) async {
     prefs.dispose();
     prefs = DesktopPreferences(accent: DesktopAccent.mint, dark: false);
