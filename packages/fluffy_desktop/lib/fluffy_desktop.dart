@@ -265,6 +265,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     HardwareKeyboard.instance.addHandler(_keyGoesUp);
+    FocusManager.instance.addEarlyKeyEventHandler(_keyFirst);
     controller.addListener(_onDesktopChange);
     _desktopShown = controller.desktop;
     // A keymap the host made itself learns Files' commands here.
@@ -553,6 +554,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     HardwareKeyboard.instance.removeHandler(_keyGoesUp);
+    FocusManager.instance.removeEarlyKeyEventHandler(_keyFirst);
     unawaited(_commands?.cancel());
     controller.removeListener(_onDesktopChange);
     controller.setSurfaceActivity(visible: false, focused: false);
@@ -883,6 +885,44 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     return false;
   }
 
+  /// Keys the desktop took as they went down. The window in front hears
+  /// neither their repeats nor their release.
+  final _taken = <PhysicalKeyboardKey>{};
+
+  /// The desktop's shortcuts, and the switcher's keys while it shows, before
+  /// the window that has the focus: a terminal or another system's program
+  /// takes every key it gets.
+  KeyEventResult _keyFirst(KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      final taken = event is KeyUpEvent
+          ? _taken.remove(event.physicalKey)
+          : _taken.contains(event.physicalKey);
+      return taken ? KeyEventResult.handled : KeyEventResult.ignored;
+    }
+    _taken.remove(event.physicalKey);
+    if (!_focus.hasFocus ||
+        !widget.visible ||
+        !_interactive ||
+        !available ||
+        !_runKey(event)) {
+      return KeyEventResult.ignored;
+    }
+    _taken.add(event.physicalKey);
+    return KeyEventResult.handled;
+  }
+
+  bool _runKey(KeyDownEvent event) {
+    if (_switcher.open) {
+      if (event.logicalKey == LogicalKeyboardKey.escape) {
+        _endSwitch(cancel: true);
+        return true;
+      }
+      if (_switchKey(event.logicalKey)) return true;
+    }
+    final action = shortcuts.lookup(DesktopKeymap.chord(event));
+    return action != null && _run(action);
+  }
+
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (!widget.visible || !_interactive || !available) {
       return KeyEventResult.ignored;
@@ -902,21 +942,12 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         toggleNotifications();
         return KeyEventResult.handled;
       }
-      if (_switcher.open) {
-        _endSwitch(cancel: true);
-        return KeyEventResult.handled;
-      }
       if (_overview) {
         toggleOverview();
         return KeyEventResult.handled;
       }
     }
-    if (_switcher.open && _switchKey(event.logicalKey)) {
-      return KeyEventResult.handled;
-    }
-    final action = shortcuts.lookup(DesktopKeymap.chord(event));
-    if (action == null) return KeyEventResult.ignored;
-    return _run(action) ? KeyEventResult.handled : KeyEventResult.ignored;
+    return KeyEventResult.ignored;
   }
 
   /// Runs [action] for the host. With no keys held to let go of, a switch

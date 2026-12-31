@@ -7,9 +7,11 @@ import 'support.dart';
 
 const phone = AppId('phone');
 
+/// The keys the phone's windows got as they went down.
+final heard = <LogicalKeyboardKey>[];
+
 /// A phone app's window, as Ferret draws one: it takes every key for the
-/// phone, modifiers and their release too, and passes on only the chords
-/// the desktop asked for, such as Alt + F1.
+/// phone, modifiers and their release too.
 class _Phone extends StatefulWidget {
   const _Phone();
 
@@ -36,9 +38,7 @@ class _PhoneState extends State<_Phone> {
   Widget build(BuildContext context) => Focus(
     focusNode: _focus,
     onKeyEvent: (_, event) {
-      if (event.logicalKey == LogicalKeyboardKey.f1 && event is! KeyUpEvent) {
-        return KeyEventResult.ignored;
-      }
+      if (event is! KeyUpEvent) heard.add(event.logicalKey);
       return KeyEventResult.handled;
     },
     child: const SizedBox.expand(),
@@ -59,6 +59,7 @@ void main() {
   late DesktopPreferences prefs;
   late DesktopController controller;
   setUp(() {
+    heard.clear();
     controller = DesktopController(Apps());
     prefs = DesktopPreferences();
   });
@@ -92,5 +93,48 @@ void main() {
     await t.pumpAndSettle();
     expect(switcher, findsNothing);
     expect(controller.active?.id, back);
+  });
+
+  testWidgets('the desktop\'s shortcuts and the switcher\'s arrows work over '
+      'a window that takes every key, which hears nothing of them', (t) async {
+    final windows = [for (var i = 0; i < 3; i++) controller.open(phone)!];
+    await t.pumpWidget(
+      DesktopApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: FluffyDesktop(controller: controller, preferences: prefs),
+        ),
+      ),
+    );
+    await settleDock(t);
+    Future<void> hold(Future<void> Function() then) async {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await then();
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await t.pumpAndSettle();
+    }
+
+    await hold(() async {
+      await t.sendKeyEvent(LogicalKeyboardKey.keyY);
+      await t.pumpAndSettle();
+      expect(switcher, findsOneWidget);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+      await t.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    });
+    expect(controller.active?.id, windows.first);
+
+    await hold(() => t.sendKeyEvent(LogicalKeyboardKey.keyL));
+    expect(find.byType(EditableText), findsOneWidget, reason: 'the launcher');
+    expect(heard.toSet(), {
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.shiftLeft,
+    });
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.keyB);
+    expect(heard.last, LogicalKeyboardKey.keyB);
   });
 }
