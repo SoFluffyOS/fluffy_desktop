@@ -220,7 +220,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
   }
 
   void _updateQuery() {
-    final next = _search.text.trim().toLowerCase();
+    final next = plainText(_search.text.trim());
     if (next == _query) return;
     setState(() => _query = next);
     _toTop();
@@ -261,13 +261,15 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     }) => _Setting(
       page: page,
       title: title(l10n),
-      keywords: [
-        words(page.labelIn),
-        words(title),
-        words(terms),
-        extra,
-        if (modified) words((l) => l.settingsModifiedKeyword),
-      ].join(' ').toLowerCase(),
+      keywords: plainText(
+        [
+          words(page.labelIn),
+          words(title),
+          words(terms),
+          extra,
+          if (modified) words((l) => l.settingsModifiedKeyword),
+        ].join(' '),
+      ),
       control: child,
       modified: modified,
       reset: reset,

@@ -259,10 +259,10 @@ class BrowserTab extends ChangeNotifier {
 
   // Typing in the filter only narrows the sorted list; it never sorts again.
   void _applyFilter() {
-    final query = _filter.toLowerCase();
+    final query = plainText(_filter);
     _visible = query.isEmpty
         ? _arranged
-        : _arranged.where((e) => e.name.toLowerCase().contains(query)).toList();
+        : _arranged.where((e) => plainText(e.name).contains(query)).toList();
     final ids = {for (final e in _visible) e.id};
     selection.removeWhere((id) => !ids.contains(id));
     if (focus != null && !ids.contains(focus)) focus = null;
@@ -375,7 +375,7 @@ class BrowserTab extends ChangeNotifier {
         ? character
         : _typed + character;
     _typedAt = time;
-    final query = _typed.toLowerCase();
+    final query = plainText(_typed);
     final names = place.trash
         ? [for (final t in _trashed) (ResourceId(t.token), t.name)]
         : [for (final e in _visible) (e.id, e.name)];
@@ -385,7 +385,7 @@ class BrowserTab extends ChangeNotifier {
     final skip = _typed.length == 1 && focus != null ? 1 : 0;
     for (var i = 0; i < names.length; i++) {
       final (id, name) = names[(start + skip + i) % names.length];
-      if (name.toLowerCase().startsWith(query)) {
+      if (plainText(name).startsWith(query)) {
         click(id);
         return;
       }

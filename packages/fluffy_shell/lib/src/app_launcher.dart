@@ -115,7 +115,10 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
   final _query = TextEditingController();
   final _scroll = ScrollController();
   late final FocusNode _search;
-  String _filter = '';
+
+  /// The search as typed, and as it's compared: in lower case and without
+  /// accents.
+  String _typed = '', _filter = '';
   int _index = 0;
   int _columns = 1;
 
@@ -139,9 +142,18 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
   }
 
   /// How well [app] matches the search, from 0 for the best, or null when
-  /// it doesn't.
+  /// it doesn't. Accents don't have to be typed; a name that has them as
+  /// typed comes first among its equals.
   int? _rank(Application app) {
-    final title = app.title.toLowerCase();
+    final place = _place(app);
+    if (place == null) return null;
+    final typed = _typed.toLowerCase();
+    return place * 2 + (app.title.toLowerCase().contains(typed) ? 0 : 1);
+  }
+
+  /// Where the search is in [app]'s names: 0 for the start of its title.
+  int? _place(Application app) {
+    final title = plainText(app.title);
     if (title.startsWith(_filter)) return 0;
     if (_startsWord(title, RegExp(r'[\s\-_.]+'))) return 1;
     if (title.contains(_filter)) return 2;
@@ -150,7 +162,7 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
     // or "exe" would find every Windows program.
     final words = RegExp(r'[\s\-_]+');
     return app.keywords.any((k) {
-          final keyword = k.toLowerCase();
+          final keyword = plainText(k);
           return keyword.startsWith(_filter) || _startsWord(keyword, words);
         })
         ? 3
@@ -196,10 +208,11 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
   }
 
   void _filterChanged() {
-    final next = _query.text.trim().toLowerCase();
-    if (next == _filter) return;
+    final typed = _query.text.trim();
+    if (typed == _typed) return;
     setState(() {
-      _filter = next;
+      _typed = typed;
+      _filter = plainText(typed);
       _index = 0;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
