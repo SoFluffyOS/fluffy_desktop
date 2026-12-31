@@ -33,7 +33,7 @@ class DesktopLook {
   /// The gaps between islands to choose from, in logical pixels.
   static const spacings = [4.0, 8.0, 12.0];
 
-  static const defaultRadius = 20.0;
+  static const defaultRadius = 16.0;
   static const defaultSpacing = 8.0;
 
   /// The smallest radius an island takes, however tight the gap.

@@ -340,8 +340,8 @@ void main() {
     testWidgets('a page puts back its defaults after asking', (t) async {
       await mount(t);
       await tap(t, find.text('Light'));
-      await tap(t, find.text('16 px'));
-      expect(prefs.cornerRadius, 16);
+      await tap(t, find.text('26 px'));
+      expect(prefs.cornerRadius, 26);
       await tap(t, find.text('Reset Appearance'));
       expect(find.text('Reset Appearance?'), findsOneWidget);
       await tap(t, find.text('Cancel'));
