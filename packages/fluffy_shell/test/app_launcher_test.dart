@@ -162,6 +162,101 @@ void main() {
     expect(left('Google Maps'), lessThan(left('Gmail')));
   });
 
+  testWidgets('another name for an app finds it too, after the apps whose '
+      'names match', (t) async {
+    final (launched, _) = await show(
+      t,
+      apps: [
+        Application(
+          const AppId('gimp'),
+          'GNU Image Manipulation Program',
+          keywordsOf: () => const ['gimp-3.0', 'Photo Editor'],
+        ),
+        Application(
+          const AppId('paint'),
+          'Paint',
+          keywordsOf: () => const ['mspaint.exe'],
+        ),
+        const Application(AppId('edit'), 'Text Editor'),
+        Application(
+          const AppId('hidden'),
+          'Helper',
+          listed: false,
+          keywordsOf: () => const ['gimp-helper'],
+        ),
+      ],
+    );
+    Future<void> search(String text) async {
+      await t.enterText(find.byType(EditableText), text);
+      await t.pump();
+    }
+
+    await search('GIMP');
+    expect(find.text('1 app'), findsOne);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(launched, [const AppId('gimp')]);
+
+    await search('editor');
+    expect(
+      t.getTopLeft(find.text('Text Editor')).dx,
+      lessThan(t.getTopLeft(find.text('GNU Image Manipulation Program')).dx),
+    );
+    await search('mspaint.exe');
+    expect(find.text('Paint'), findsOne);
+    for (final part in ['exe', 'hoto']) {
+      await search(part);
+      expect(
+        find.text('No matching apps'),
+        findsOne,
+        reason: '"$part" starts no word of theirs',
+      );
+    }
+  });
+
+  testWidgets('apps with one name say where each comes from, and the icons '
+      'stay level', (t) async {
+    final launched = await show(
+      t,
+      apps: const [
+        Application(AppId('phone'), 'Lumide', source: 'Android'),
+        Application(AppId('windows'), 'lumide', source: 'Windows'),
+        Application(AppId('chat'), 'Chat', source: 'Android'),
+        // Two of one place: its name wouldn't tell them apart.
+        Application(AppId('a'), 'Twin', source: 'Linux'),
+        Application(AppId('b'), 'Twin', source: 'Linux'),
+      ],
+    );
+    expect(launched.$1, isEmpty);
+    expect(find.text('Android'), findsOne);
+    expect(find.text('Windows'), findsOne);
+    expect(find.text('Linux'), findsNothing);
+    expect(
+      t.getTopLeft(find.text('Windows')).dy,
+      greaterThan(t.getBottomLeft(find.text('lumide')).dy - 1),
+    );
+    double icon(String id) => t
+        .getTopLeft(
+          find
+              .descendant(
+                of: find.byWidgetPredicate(
+                  (w) => w is MergeSemantics && w.key == ValueKey(id),
+                ),
+                matching: find.byWidgetPredicate(
+                  (w) => w is SizedBox && w.width == 44 && w.height == 44,
+                ),
+              )
+              .first,
+        )
+        .dy;
+    expect(icon('windows'), icon('phone'));
+    expect(icon('windows'), icon('a'));
+
+    // Searching leaves one of them, which still says where it's from.
+    await t.enterText(find.byType(EditableText), 'lumide');
+    await t.pump();
+    expect(find.text('Windows'), findsOne);
+  });
+
   testWidgets('the host\'s own row sits on top, each app with its ✕, and '
       'goes while searching', (t) async {
     final log = <String>[];

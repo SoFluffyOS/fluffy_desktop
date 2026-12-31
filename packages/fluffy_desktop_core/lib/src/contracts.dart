@@ -20,15 +20,26 @@ class Application {
     this.listed = true,
     this.docked = true,
     this.onOpen,
+    this.source,
     this._titleOf,
+    this._keywordsOf,
   });
 
   final AppId id;
   final String _title;
   final String Function()? _titleOf;
+  final List<String> Function()? _keywordsOf;
 
   /// The app's name, in the language on screen when [_titleOf] was given.
   String get title => _titleOf?.call() ?? _title;
+
+  /// What else the launcher's search finds the app by, such as the command
+  /// that starts it. Never shown.
+  List<String> get keywords => _keywordsOf?.call() ?? const [];
+
+  /// The system the app comes from, such as "Linux", for a host that lists
+  /// apps of several. It shows only where two of them share a name.
+  final String? source;
 
   /// When false, launching this app again brings its existing window forward.
   final bool multiple;

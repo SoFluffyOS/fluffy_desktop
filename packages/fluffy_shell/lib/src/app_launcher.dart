@@ -120,28 +120,62 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
   int _columns = 1;
 
   /// The apps whose names hold the search: names that start with it
-  /// first, then those with a word that does, then the rest, each in
-  /// alphabetical order. Enter opens the first, so "g" opens Gmail, not
-  /// Settings.
+  /// first, then those with a word that does, then the rest. Last come the
+  /// apps with another name for it, such as the command that starts them.
+  /// Each group is in alphabetical order. Enter opens the first, so "g"
+  /// opens Gmail, not Settings.
   List<Application> get _matches {
-    int rank(Application app) {
-      final title = app.title.toLowerCase();
-      if (title.startsWith(_filter)) return 0;
-      if (title.split(RegExp(r'[\s\-_.]+')).any((w) => w.startsWith(_filter))) {
-        return 1;
-      }
-      return 2;
-    }
-
-    return widget.apps
-        .where((app) => app.listed && app.title.toLowerCase().contains(_filter))
-        .toList()
-      ..sort((a, b) {
-        final ranked = rank(a).compareTo(rank(b));
-        if (ranked != 0) return ranked;
-        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-      });
+    final found = [
+      for (final app in widget.apps)
+        if (app.listed)
+          if (_rank(app) case final rank?)
+            (app: app, rank: rank, name: app.title.toLowerCase()),
+    ];
+    found.sort((a, b) {
+      final ranked = a.rank.compareTo(b.rank);
+      return ranked != 0 ? ranked : a.name.compareTo(b.name);
+    });
+    return [for (final match in found) match.app];
   }
+
+  /// How well [app] matches the search, from 0 for the best, or null when
+  /// it doesn't.
+  int? _rank(Application app) {
+    final title = app.title.toLowerCase();
+    if (title.startsWith(_filter)) return 0;
+    if (_startsWord(title, RegExp(r'[\s\-_.]+'))) return 1;
+    if (title.contains(_filter)) return 2;
+    // Only from the start of a word: nobody sees these, so a match in the
+    // middle of one would look like a mistake. A dot is part of the word,
+    // or "exe" would find every Windows program.
+    final words = RegExp(r'[\s\-_]+');
+    return app.keywords.any((k) {
+          final keyword = k.toLowerCase();
+          return keyword.startsWith(_filter) || _startsWord(keyword, words);
+        })
+        ? 3
+        : null;
+  }
+
+  bool _startsWord(String text, RegExp gap) =>
+      text.split(gap).any((word) => word.startsWith(_filter));
+
+  /// The names that apps from more than one place share, in lower case.
+  Set<String> get _shared {
+    final sources = <String, Set<String?>>{};
+    for (final app in widget.apps) {
+      if (!app.listed) continue;
+      sources.putIfAbsent(app.title.toLowerCase(), () => {}).add(app.source);
+    }
+    return {
+      for (final MapEntry(:key, :value) in sources.entries)
+        if (value.length > 1) key,
+    };
+  }
+
+  /// Where [app] comes from, when another app has its name.
+  String? _sourceOf(Application app, Set<String> shared) =>
+      shared.contains(app.title.toLowerCase()) ? app.source : null;
 
   @override
   void initState() {
@@ -275,7 +309,12 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
     );
   }
 
-  Widget _chip(Application app, VoidCallback onPressed, {String? label}) {
+  Widget _chip(
+    Application app,
+    VoidCallback onPressed, {
+    String? label,
+    String? source,
+  }) {
     final colors = context.palette;
     final title = label ?? app.title;
     return DesktopButton(
@@ -295,12 +334,17 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
               style: const TextStyle(fontSize: 13),
             ),
           ),
+          if (source != null)
+            Text(
+              source,
+              style: TextStyle(fontSize: 12, color: colors.secondaryText),
+            ),
         ],
       ),
     );
   }
 
-  Widget _icon(Application app, int index) {
+  Widget _icon(Application app, int index, String? source) {
     final colors = context.palette;
     final selected = index == _index;
     final pinned = widget.isPinned?.call(app);
@@ -347,21 +391,39 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
                   )
                 : BorderSide.none,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // From the top, so the icons in a row stay level when one
+                // app has a second line.
+                const SizedBox(height: 8),
                 widget.appIcon(app.id, 44),
-                const SizedBox(height: 6),
+                SizedBox(height: source == null ? 6 : 3),
                 Flexible(
+                  flex: 5,
                   child: Text(
                     app.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
+                      height: source == null ? null : 1.15,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (source != null)
+                  Flexible(
+                    flex: 4,
+                    child: Text(
+                      source,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        height: 1.1,
+                        color: colors.secondaryText,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -375,6 +437,7 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
   @override
   Widget build(BuildContext context) {
     final apps = _matches;
+    final shared = _shared;
     final running = widget.windows;
     final recent = widget.recent
         .where((id) => !running.any((w) => w.app.id == id))
@@ -441,6 +504,7 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
                                 window.app,
                                 () => widget.onSelectWindow?.call(window.id),
                                 label: window.label,
+                                source: _sourceOf(window.app, shared),
                               ),
                           ],
                         ),
@@ -452,7 +516,11 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
                           runSpacing: 8,
                           children: [
                             for (final app in recent)
-                              _chip(app, () => widget.onLaunch(app.id)),
+                              _chip(
+                                app,
+                                () => widget.onLaunch(app.id),
+                                source: _sourceOf(app, shared),
+                              ),
                           ],
                         ),
                       ],
@@ -480,7 +548,11 @@ class _LauncherState<T> extends State<AppLauncher<T>> {
                               SizedBox(
                                 width: math.max(0, tileWidth),
                                 height: 94,
-                                child: _icon(app, index),
+                                child: _icon(
+                                  app,
+                                  index,
+                                  _sourceOf(app, shared),
+                                ),
                               ),
                           ],
                         ),
