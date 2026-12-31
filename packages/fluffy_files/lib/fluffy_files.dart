@@ -17,6 +17,7 @@ export 'src/browser/shortcuts.dart';
 export 'src/browser/wallpaper_scope.dart';
 export 'src/l10n.dart'
     show FilesL10nContext, filesL10n, filesLocalizationsDelegates;
+export 'src/sidebar/place_labels.dart';
 export 'src/workspace/file_ref.dart';
 export 'src/workspace/file_workspace.dart';
 export 'src/workspace/natural_compare.dart';
