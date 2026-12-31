@@ -30,6 +30,23 @@ void main() {
     }
   });
 
+  testWidgets('a search lets the keyboard put letters together, as Telex '
+      'does, and corrects nothing', (tester) async {
+    final text = TextEditingController();
+    addTearDown(text.dispose);
+    await tester.pumpWidget(
+      DesktopApp(
+        home: Center(
+          child: DesktopSearch(controller: text, hint: 'Find a file'),
+        ),
+      ),
+    );
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    // Without suggestions, Android's keyboard leaves "ghi chus" as it is.
+    expect(field.enableSuggestions, isTrue);
+    expect(field.autocorrect, isFalse);
+  });
+
   testWidgets(
     'a search stays enabled and named with a query and a clear action',
     (tester) async {
