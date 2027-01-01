@@ -14,11 +14,10 @@ class Programs implements ApplicationProvider {
   final placements = <Placement>[];
   WindowSurface? surface;
   bool titled = false;
+  String name = 'Program';
 
   @override
-  Iterable<Application> get applications => const [
-    Application(program, 'Program'),
-  ];
+  Iterable<Application> get applications => [Application(program, name)];
 
   @override
   Future<WindowSurface> launch(AppId app, WindowId window) async =>
@@ -275,6 +274,27 @@ void main() {
     surface.title.value = '';
     await t.pumpAndSettle();
     expect(find.text('Program'), findsOneWidget);
+  });
+
+  testWidgets('a program that says a short name of its own isn\'t named '
+      'twice', (t) async {
+    programs
+      ..titled = true
+      ..name = 'mpv Media Player';
+    await start(t);
+    final surface = programs.surface!..frameless.value = false;
+    for (final (title, shown) in const [
+      ('song.mp3 - mpv', 'song.mp3 - mpv'),
+      ('mpv — song.mp3', 'mpv — song.mp3'),
+      // Only where names stand.
+      ('mpv.conf', 'mpv Media Player — mpv.conf'),
+      ('a - mpv - b', 'mpv Media Player — a - mpv - b'),
+      ('song.mp3 - media', 'mpv Media Player — song.mp3 - media'),
+    ]) {
+      surface.title.value = title;
+      await t.pumpAndSettle();
+      expect(find.text(shown), findsOneWidget, reason: title);
+    }
   });
 
   testWidgets('content with a heading of its own leaves the title bar to the '
