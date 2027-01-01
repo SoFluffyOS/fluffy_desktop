@@ -189,6 +189,15 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'แสดงการแจ้งเตือน';
 
   @override
+  String get clipboardHistory => 'ประวัติคลิปบอร์ด';
+
+  @override
+  String get clipboardEmpty => 'ยังไม่ได้คัดลอกอะไร';
+
+  @override
+  String get clipboardClear => 'ล้างประวัติ';
+
+  @override
   String get shortcutsNextWindow => 'หน้าต่างถัดไป';
 
   @override

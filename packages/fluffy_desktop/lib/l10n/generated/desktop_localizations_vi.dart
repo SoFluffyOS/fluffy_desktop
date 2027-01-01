@@ -189,6 +189,15 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Hiện thông báo';
 
   @override
+  String get clipboardHistory => 'Lịch sử bảng nhớ tạm';
+
+  @override
+  String get clipboardEmpty => 'Chưa sao chép gì';
+
+  @override
+  String get clipboardClear => 'Xóa lịch sử';
+
+  @override
   String get shortcutsNextWindow => 'Cửa sổ tiếp theo';
 
   @override

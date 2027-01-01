@@ -189,6 +189,15 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Meldingen tonen';
 
   @override
+  String get clipboardHistory => 'Klembordgeschiedenis';
+
+  @override
+  String get clipboardEmpty => 'Nog niets gekopieerd';
+
+  @override
+  String get clipboardClear => 'Geschiedenis wissen';
+
+  @override
   String get shortcutsNextWindow => 'Volgend venster';
 
   @override

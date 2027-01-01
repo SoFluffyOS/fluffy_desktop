@@ -17,6 +17,8 @@ import 'l10n.dart';
 /// With [above], the global top of what opened the menu, a menu with no
 /// room below [position] opens above that instead, such as from a dock at
 /// the bottom of the screen, rather than over it.
+///
+/// Opened [byKeyboard], it starts on its first entry, which Enter then picks.
 Future<void> showDesktopMenu(
   BuildContext context, {
   required Offset position,
@@ -24,6 +26,7 @@ Future<void> showDesktopMenu(
   required List<MenuEntry> entries,
   bool Function()? canRun,
   double? above,
+  bool byKeyboard = false,
 }) async {
   final navigator = Navigator.of(context);
   final overlay = navigator.overlay?.context.findRenderObject();
@@ -40,6 +43,7 @@ Future<void> showDesktopMenu(
         null => null,
       },
       entries: _picking(entries, (run) => picked = run),
+      byKeyboard: byKeyboard,
     ),
   );
   if (context.mounted && (canRun?.call() ?? true)) picked?.call();
@@ -69,6 +73,7 @@ class _MenuRoute extends PopupRoute<void> {
     required this.label,
     required this.position,
     required this.entries,
+    required this.byKeyboard,
     this.above,
   });
 
@@ -77,6 +82,8 @@ class _MenuRoute extends PopupRoute<void> {
   final Offset position;
   final double? above;
   final List<MenuEntry> entries;
+  final bool byKeyboard;
+  late bool _startsOnFirst = byKeyboard;
   final _scroll = ScrollController();
 
   @override
@@ -98,7 +105,16 @@ class _MenuRoute extends PopupRoute<void> {
     if (!isCurrent || !_scroll.hasClients) return;
     final focus = FocusManager.instance.primaryFocus;
     // The card itself takes the keys as it opens: only its rows scroll.
-    if (focus == null || focus.skipTraversal) return;
+    if (focus == null) return;
+    if (focus.skipTraversal) {
+      if (!_startsOnFirst) return;
+      final first = focus.descendants
+          .where((node) => !node.skipTraversal)
+          .firstOrNull;
+      if (first == null) return;
+      _startsOnFirst = false;
+      return first.requestFocus();
+    }
     final entry = focus.context;
     if (entry == null || !entry.mounted) return;
     final scroll = _scroll.position;

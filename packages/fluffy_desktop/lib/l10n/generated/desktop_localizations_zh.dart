@@ -189,6 +189,15 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get shortcutsShowNotifications => '显示通知';
 
   @override
+  String get clipboardHistory => '剪贴板历史记录';
+
+  @override
+  String get clipboardEmpty => '还没有复制任何内容';
+
+  @override
+  String get clipboardClear => '清除历史记录';
+
+  @override
   String get shortcutsNextWindow => '下一个窗口';
 
   @override
@@ -1008,6 +1017,15 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get shortcutsShowNotifications => '顯示通知';
+
+  @override
+  String get clipboardHistory => '剪貼簿歷程記錄';
+
+  @override
+  String get clipboardEmpty => '尚未複製任何內容';
+
+  @override
+  String get clipboardClear => '清除歷程記錄';
 
   @override
   String get shortcutsNextWindow => '下一個視窗';

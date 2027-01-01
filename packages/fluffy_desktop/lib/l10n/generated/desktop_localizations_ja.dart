@@ -189,6 +189,15 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get shortcutsShowNotifications => '通知を表示';
 
   @override
+  String get clipboardHistory => 'クリップボードの履歴';
+
+  @override
+  String get clipboardEmpty => 'コピーした項目はまだありません';
+
+  @override
+  String get clipboardClear => '履歴を消去';
+
+  @override
   String get shortcutsNextWindow => '次のウインドウ';
 
   @override

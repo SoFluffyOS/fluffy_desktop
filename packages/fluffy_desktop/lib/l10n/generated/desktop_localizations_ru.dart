@@ -189,6 +189,15 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Показать уведомления';
 
   @override
+  String get clipboardHistory => 'Журнал буфера обмена';
+
+  @override
+  String get clipboardEmpty => 'Пока ничего не скопировано';
+
+  @override
+  String get clipboardClear => 'Очистить журнал';
+
+  @override
   String get shortcutsNextWindow => 'Следующее окно';
 
   @override
