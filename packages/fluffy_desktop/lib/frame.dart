@@ -78,6 +78,7 @@ class _FrameState extends State<_Frame> {
     _lastDown = event.position;
     if (!window.active) controller.activate(window.id);
     if (!window.focus.hasFocus) window.focus.requestFocus();
+    shell._touchedContent = null;
   }
 
   void _lift(PointerEvent event) {
@@ -345,17 +346,23 @@ class _FrameState extends State<_Frame> {
                               look: look,
                               island: island,
                               inset: inset,
-                              child: RepaintBoundary(
-                                child: surface != null
-                                    ? WindowSurfaceScope(
-                                        surface: surface,
-                                        child: surface.content,
-                                      )
-                                    : _Pending(
-                                        window: window,
-                                        onRetry: () =>
-                                            controller.retry(window.id),
-                                      ),
+                              child: Listener(
+                                // Heard before the frame brings the window
+                                // to the front.
+                                onPointerDown: (_) =>
+                                    shell._touchedContent = window.id,
+                                child: RepaintBoundary(
+                                  child: surface != null
+                                      ? WindowSurfaceScope(
+                                          surface: surface,
+                                          child: surface.content,
+                                        )
+                                      : _Pending(
+                                          window: window,
+                                          onRetry: () =>
+                                              controller.retry(window.id),
+                                        ),
+                                ),
                               ),
                             ),
                           ),

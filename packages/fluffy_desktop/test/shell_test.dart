@@ -167,6 +167,88 @@ void main() {
     await t.pumpAndSettle();
     expect(typing(), isTrue);
   });
+  testWidgets('after a touch, the keyboard waits for a tap in the text', (
+    t,
+  ) async {
+    final behind = c.open(app)!;
+    await boot(t);
+    bool keyboard() => t.testTextInput.isVisible;
+    await t.tap(find.byType(EditableText).last);
+    await t.pumpAndSettle();
+    expect(keyboard(), isTrue);
+    final id = c.open(app)!;
+    await t.pumpAndSettle();
+    expect(c.active!.id, id);
+
+    // The window behind has its cursor back, and no keyboard.
+    c.close(id);
+    await t.pumpAndSettle();
+    expect(c.active!.id, behind);
+    expect(FocusManager.instance.primaryFocus!.context!.widget, isA<Focus>());
+    expect(t.testTextInput.hasAnyClients, isTrue);
+    expect(keyboard(), isFalse);
+    c.minimize(behind);
+    c.activate(behind);
+    await t.pumpAndSettle();
+    expect(keyboard(), isFalse);
+    await t.tap(find.byType(EditableText).last);
+    await t.pumpAndSettle();
+    expect(keyboard(), isTrue);
+
+    // Between two windows that show, a press on a title bar leaves the
+    // keyboard away, and one in the content may open it.
+    final other = c.open(app)!;
+    await t.pumpAndSettle();
+    final corner = c.getWindow(behind)!.bounds;
+    final hidden = t.testTextInput.log.length;
+    Iterable<String> calls() =>
+        t.testTextInput.log.skip(hidden).map((call) => call.method);
+    await t.tapAt(Offset(corner.x + 30, corner.y + 12));
+    await t.pumpAndSettle();
+    expect(c.active!.id, behind);
+    expect(calls().last, 'TextInput.hide');
+    c.activate(other);
+    await t.pumpAndSettle();
+    t.testTextInput.log.clear();
+    await t.tapAt(
+      t.getTopLeft(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is InputText && widget.key == ValueKey(behind.value),
+            ),
+          ) +
+          const Offset(8, 8),
+    );
+    await t.pumpAndSettle();
+    expect(c.active!.id, behind);
+    expect(
+      t.testTextInput.log.map((call) => call.method),
+      isNot(contains('TextInput.hide')),
+    );
+
+    // An open keyboard stays.
+    c.activate(other);
+    t.view.viewInsets = const FakeViewPadding(bottom: 200);
+    addTearDown(t.view.reset);
+    await t.pumpAndSettle();
+    c.activate(behind);
+    await t.pumpAndSettle();
+    expect(keyboard(), isTrue);
+    t.view.resetViewInsets();
+
+    // A mouse isn't a touch screen: nothing hides.
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    c.close(other);
+    c.minimize(behind);
+    c.activate(behind);
+    await t.pumpAndSettle();
+    expect(keyboard(), isTrue);
+  });
   testWidgets('launcher search, close and cycling keep input local', (t) async {
     final one = c.open(app)!;
     await boot(t);

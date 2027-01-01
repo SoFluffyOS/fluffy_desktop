@@ -507,11 +507,47 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       setState(_switcher.clear);
       _activity();
     }
+    _keepKeyboardAway();
     // FocusScope cannot receive focus until its window has mounted.
     final next = controller.active;
     if (next != null && next.focus.context == null && _focus.hasFocus) {
       _focusActiveAfterBuild();
     }
+  }
+
+  /// The window in front at the last change.
+  WindowId? _front;
+
+  /// The window whose content a pointer goes down on, until its frame has
+  /// brought it to the front.
+  WindowId? _touchedContent;
+
+  /// Another window that comes to the front gets the focus where it was,
+  /// and a text field there opens the on-screen keyboard, though nobody asked
+  /// to type. After a touch, the keyboard waits for a tap in the text. The
+  /// focus stays, so a plugged-in keyboard types at once.
+  void _keepKeyboardAway() {
+    final next = controller.active, before = _front;
+    _front = next?.id;
+    // One that just opened may want the keyboard, as the Terminal does.
+    if (next == null || next.id == before || next.focus.context == null) return;
+    // A press in the content may be on its text, and a program's window
+    // answers it with the keyboard right away.
+    if (next.id == _touchedContent) return;
+    if (!widget.visible ||
+        FocusManager.instance.highlightMode != FocusHighlightMode.touch) {
+      return;
+    }
+    // Going between two windows that show, an open keyboard stays open.
+    final left = before == null ? null : controller.getWindow(before);
+    final open = View.of(context).viewInsets.bottom > 0;
+    if (open && (left?.shown ?? false)) return;
+    // The focus moves in a microtask of its own, asked for before this.
+    scheduleMicrotask(
+      () => unawaited(
+        SystemChannels.textInput.invokeMethod<void>('TextInput.hide'),
+      ),
+    );
   }
 
   void _focusActiveAfterBuild() {
