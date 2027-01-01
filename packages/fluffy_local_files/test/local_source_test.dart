@@ -352,6 +352,24 @@ void main() {
     expect(first, isNotEmpty);
   });
 
+  test('counts all that is inside folders', () async {
+    await file('Work/a.txt', '12345');
+    await file('Work/.hidden/b.txt', '123');
+    await file('Home/c.txt', '1');
+    await file('elsewhere.txt', 'not counted');
+    if (!Platform.isWindows) {
+      await Link(p.join(home, 'Work/loop')).create(home);
+    }
+    final links = Platform.isWindows ? 0 : 1;
+    expect(await source.measure([at('Work'), at('Home')]).last, (
+      files: 3 + links,
+      folders: 1,
+      bytes: 9,
+      unread: 0,
+    ));
+    expect((await source.measure([at('Gone')]).last).unread, 1);
+  });
+
   test('watch reports changes in a folder', () async {
     final events = source.watch(source.root);
     final first = events.first;

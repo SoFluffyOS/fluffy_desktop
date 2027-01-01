@@ -36,6 +36,7 @@ enum FileActionId {
   compress,
   pin,
   copyPath,
+  properties,
   restore,
   emptyTrash,
   refresh,
@@ -248,6 +249,14 @@ extension FileBrowserActions on FileBrowserState {
           () => copyPath(one),
           group: !(one.entry.folder),
         ),
+      FileAction(
+        FileActionId.properties,
+        l10n.filesProperties,
+        LucideIcons.info,
+        () => showPropertiesOf(tab),
+        shortcut: shortcutOf(FileShortcuts.properties),
+        group: true,
+      ),
     ];
   }
 
@@ -404,6 +413,15 @@ extension FileBrowserActions on FileBrowserState {
         () => unawaited(tab.refresh()),
         shortcut: shortcutOf(FileShortcuts.refresh),
       ),
+      if (current != null)
+        FileAction(
+          FileActionId.properties,
+          l10n.filesProperties,
+          LucideIcons.info,
+          () => showPropertiesOf(tab),
+          shortcut: shortcutOf(FileShortcuts.properties),
+          group: true,
+        ),
     ];
   }
 

@@ -32,6 +32,9 @@ abstract final class FileShortcuts {
     'ctrl+shift+n',
   ]);
   static const rename = AppShortcut('files.rename', _rename, ['f2']);
+  static const properties = AppShortcut('files.properties', _properties, [
+    'alt+enter',
+  ]);
   static const refresh = AppShortcut('files.refresh', _refresh, ['f5']);
   static const preview = AppShortcut('files.preview', _preview, ['space']);
   static const filter = AppShortcut('files.filter', _filter, ['ctrl+f']);
@@ -50,6 +53,7 @@ abstract final class FileShortcuts {
     openInTab,
     newFolder,
     rename,
+    properties,
     refresh,
     preview,
     filter,
@@ -71,6 +75,7 @@ String _previousTab() => filesL10n().filesPreviousTab;
 String _openInTab() => filesL10n().filesOpenFolderInNewTab;
 String _newFolder() => filesL10n().filesNewFolder;
 String _rename() => filesL10n().filesRename;
+String _properties() => filesL10n().filesProperties;
 String _refresh() => filesL10n().filesRefresh;
 String _preview() => filesL10n().filesPreview;
 String _filter() => filesL10n().filesFilterFolder;

@@ -262,6 +262,15 @@ class LocalFileSource extends FileSource {
   }
 
   @override
+  Stream<FolderTally> measure(List<ResourceId> folders) {
+    try {
+      return measureBeside([for (final folder in folders) _path(folder)]);
+    } on FileProblem catch (problem) {
+      return Stream.error(problem);
+    }
+  }
+
+  @override
   String? pathOf(ResourceId id) => id.value;
 
   @override

@@ -869,6 +869,91 @@ void main() {
     });
   });
 
+  group('properties', () {
+    const properties = [LogicalKeyboardKey.altLeft, LogicalKeyboardKey.enter];
+
+    testWidgets('of a folder count what is inside, as it goes', (t) async {
+      phone = MemorySource(
+        'Phone',
+        tree: {
+          'Work': {
+            'Plan.txt': 'x' * 1500,
+            '.old': {'Plan.txt': 'x' * 734},
+          },
+          'Notes.txt': 'Remember the tide table',
+        },
+      );
+      workspace.dispose();
+      workspace = FileWorkspace(sources: [phone]);
+      await mount(t);
+      await t.tap(
+        item('Work'),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryButton,
+      );
+      await settle(t);
+      phone.holdList = Completer();
+      await t.tap(find.text('Properties'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('0 files, 0 folders'), findsOneWidget);
+      expect(find.byType(FluffySpinner), findsOneWidget);
+      final size = t.getRect(find.byType(DesktopDialog));
+
+      phone.holdList!.complete();
+      phone.holdList = null;
+      await settle(t);
+      expect(find.text('2 files, 1 folder'), findsOneWidget);
+      expect(find.text('2.2 KB (2,234 bytes)'), findsOneWidget);
+      expect(find.text('December 1, 2026 09:00'), findsOneWidget);
+      expect(find.byType(FluffySpinner), findsNothing);
+      expect(t.getRect(find.byType(DesktopDialog)), size);
+    });
+
+    testWidgets('of several items, and of the folder itself', (t) async {
+      await mount(t);
+      await click(t, item('Documents'));
+      await t.sendKeyDownEvent(ctrl);
+      await click(t, item('Zebra.txt'));
+      await t.sendKeyUpEvent(ctrl);
+      await keys(t, properties);
+      Finder said(String text) => find.descendant(
+        of: find.byType(DesktopDialog),
+        matching: find.text(text),
+      );
+      expect(said('2 items'), findsOneWidget);
+      expect(said('3 files, 1 folder'), findsOneWidget);
+      expect(said('24 B'), findsOneWidget);
+      expect(said('/'), findsOneWidget);
+      await click(t, find.text('OK'));
+
+      await click(t, item('Documents'), twice: true);
+      await keys(t, properties);
+      expect(said('Documents'), findsOneWidget);
+      expect(said('2 files, 0 folders'), findsOneWidget);
+      await click(t, find.text('OK'));
+
+      // A file has nothing inside to count.
+      await click(t, item('Plan.txt'));
+      await keys(t, properties);
+      expect(said('Plan.txt'), findsOneWidget);
+      expect(said('8 B'), findsOneWidget);
+      expect(said('/Documents'), findsOneWidget);
+      expect(said('Contains'), findsNothing);
+    });
+
+    testWidgets('say when a folder could not be read', (t) async {
+      await mount(t);
+      await click(t, item('Documents'));
+      phone.failNext = const FileProblem(FileProblemKind.denied);
+      await keys(t, properties);
+      expect(
+        find.text("Some folders couldn't be read, so there may be more."),
+        findsOneWidget,
+      );
+    });
+  });
+
   testWidgets('the keyboard keeps its item in view', (t) async {
     phone = MemorySource(
       'Phone',

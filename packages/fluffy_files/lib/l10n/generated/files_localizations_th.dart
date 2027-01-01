@@ -141,6 +141,54 @@ class FilesLocalizationsTh extends FilesLocalizations {
   String get filesCopyPath => 'คัดลอกพาธ';
 
   @override
+  String get filesProperties => 'คุณสมบัติ';
+
+  @override
+  String get filesContains => 'ภายใน';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString ไฟล์',
+      one: '1 ไฟล์',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString โฟลเดอร์',
+      one: '1 โฟลเดอร์',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size ($bytesString ไบต์)',
+      one: '$size (1 ไบต์)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside => 'อ่านบางโฟลเดอร์ไม่ได้ จึงอาจมีมากกว่านี้';
+
+  @override
   String get filesRestore => 'กู้คืน';
 
   @override

@@ -60,6 +60,9 @@ extension FileKeys on FileBrowserState {
         unawaited(newFolder());
       case FileShortcuts.rename:
         renameSelected();
+      case FileShortcuts.properties:
+        if (tab.place.trash) return false;
+        showPropertiesOf(tab);
       case FileShortcuts.refresh:
         unawaited(tab.refresh());
       case FileShortcuts.preview:

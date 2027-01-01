@@ -141,6 +141,54 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesCopyPath => '경로 복사';
 
   @override
+  String get filesProperties => '속성';
+
+  @override
+  String get filesContains => '내용';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '파일 $filesString개',
+      one: '파일 1개',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '폴더 $foldersString개',
+      one: '폴더 1개',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size($bytesString바이트)',
+      one: '$size(1바이트)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside => '읽을 수 없는 폴더가 있어 실제로는 더 많을 수 있습니다.';
+
+  @override
   String get filesRestore => '복원';
 
   @override

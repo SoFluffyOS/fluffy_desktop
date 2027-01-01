@@ -8,6 +8,7 @@ import '../common/formatting.dart';
 import '../dialogs/confirm.dart';
 import '../dialogs/conflict.dart';
 import '../dialogs/failures.dart';
+import '../dialogs/properties.dart';
 import '../l10n.dart';
 import '../workspace/file_ref.dart';
 import '../workspace/file_workspace.dart';
@@ -346,6 +347,26 @@ extension FileCommands on FileBrowserState {
         showNotice(context, problemText(FileProblem.from(error), name: name));
       }
     }
+  }
+
+  /// Tells about the selected items, or else about the folder itself.
+  void showPropertiesOf(BrowserTab tab) {
+    final current = tab.current;
+    final items = tab.selected;
+    if (items.isEmpty && current == null) return;
+    final trail = tab.trail;
+    final parent = items.isNotEmpty
+        ? items.first.folder ?? tab.place.folder
+        : trail.length > 1
+        ? trail[trail.length - 2].id
+        : null;
+    unawaited(
+      showProperties(
+        context,
+        items.isEmpty ? [current!] : items,
+        location: parent == null ? null : tab.source.pathOf(parent),
+      ),
+    );
   }
 
   void copyPath(FileRef item) {

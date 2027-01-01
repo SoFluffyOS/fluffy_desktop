@@ -348,6 +348,36 @@ abstract class FilesLocalizations {
   /// **'Copy path'**
   String get filesCopyPath;
 
+  /// Action, and the heading of the window it opens: what is known about an item, such as its size (noun)
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get filesProperties;
+
+  /// Label before how many files and folders are inside a folder
+  ///
+  /// In en, this message translates to:
+  /// **'Contains'**
+  String get filesContains;
+
+  /// How much is inside a folder, such as 340 files, 12 folders
+  ///
+  /// In en, this message translates to:
+  /// **'{files, plural, =1{1 file} other{{files} files}}, {folders, plural, =1{1 folder} other{{folders} folders}}'**
+  String filesInside(int files, int folders);
+
+  /// A size in short and to the byte
+  ///
+  /// In en, this message translates to:
+  /// **'{bytes, plural, =1{{size} (1 byte)} other{{size} ({bytes} bytes)}}'**
+  String filesSizeInFull(String size, int bytes);
+
+  /// Under a folder's size and count
+  ///
+  /// In en, this message translates to:
+  /// **'Some folders couldn\'t be read, so there may be more.'**
+  String get filesUnreadInside;
+
   /// Action: put an item from the trash back where it was (verb)
   ///
   /// In en, this message translates to:
@@ -1248,7 +1278,7 @@ abstract class FilesLocalizations {
   /// **'Show sidebar'**
   String get filesShowSidebar;
 
-  /// For screen readers: the path bar, the folder shown and those above it
+  /// For screen readers: the path bar, the folder shown and those above it. Also the label before the folder an item is in
   ///
   /// In en, this message translates to:
   /// **'Location'**

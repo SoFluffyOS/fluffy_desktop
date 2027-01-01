@@ -141,6 +141,55 @@ class FilesLocalizationsTr extends FilesLocalizations {
   String get filesCopyPath => 'Yolu kopyala';
 
   @override
+  String get filesProperties => 'Özellikler';
+
+  @override
+  String get filesContains => 'İçerik';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString dosya',
+      one: '1 dosya',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString klasör',
+      one: '1 klasör',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size ($bytesString bayt)',
+      one: '$size (1 bayt)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside =>
+      'Bazı klasörler okunamadı, bu yüzden daha fazlası olabilir.';
+
+  @override
   String get filesRestore => 'Geri yükle';
 
   @override

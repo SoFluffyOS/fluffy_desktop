@@ -141,6 +141,54 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesCopyPath => '复制路径';
 
   @override
+  String get filesProperties => '属性';
+
+  @override
+  String get filesContains => '包含';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString 个文件',
+      one: '1 个文件',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString 个文件夹',
+      one: '1 个文件夹',
+    );
+    return '$_temp0，$_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size（$bytesString 字节）',
+      one: '$size（1 字节）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside => '有些文件夹无法读取，实际可能更多。';
+
+  @override
   String get filesRestore => '还原';
 
   @override
@@ -1303,6 +1351,54 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
 
   @override
   String get filesCopyPath => '複製路徑';
+
+  @override
+  String get filesProperties => '屬性';
+
+  @override
+  String get filesContains => '包含';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString 個檔案',
+      one: '1 個檔案',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString 個資料夾',
+      one: '1 個資料夾',
+    );
+    return '$_temp0，$_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size（$bytesString 位元組）',
+      one: '$size（1 位元組）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside => '有些資料夾無法讀取，實際可能更多。';
 
   @override
   String get filesRestore => '還原';

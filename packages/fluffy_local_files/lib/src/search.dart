@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
@@ -15,17 +16,24 @@ const partSuffix = '.fluffy-part';
 typedef FoundPath = (String, FileStat);
 
 /// Looks for names that hold [query] in the folders inside [from], the
-/// nearest first, in an isolate of its own. That one ends with the search,
-/// or as soon as nobody listens.
+/// nearest first.
 Stream<List<FoundPath>> searchBeside(
   String from,
   String query, {
   bool hidden = false,
-}) {
+}) => _beside(_search, (from: from, query: plainText(query), hidden: hidden));
+
+/// Counts what is inside [folders].
+Stream<FolderTally> measureBeside(List<String> folders) =>
+    _beside(_measure, folders);
+
+/// Runs [look] with [order] in an isolate of its own, and gives what it
+/// sends. That one ends with its work, or as soon as nobody listens.
+Stream<T> _beside<T, O>(void Function((SendPort, O)) look, O order) {
   ReceivePort? news;
   Isolate? worker;
   var over = false;
-  late final StreamController<List<FoundPath>> found;
+  late final StreamController<T> found;
 
   void end() {
     over = true;
@@ -37,7 +45,7 @@ Stream<List<FoundPath>> searchBeside(
   Future<void> start() async {
     final port = news = ReceivePort();
     port.listen((message) {
-      if (message is List<FoundPath>) {
+      if (message is T) {
         found.add(message);
       } else {
         // It's through, or it failed: what was found stays.
@@ -46,13 +54,8 @@ Stream<List<FoundPath>> searchBeside(
       }
     });
     final isolate = await Isolate.spawn(
-      _search,
-      (
-        news: port.sendPort,
-        from: from,
-        query: plainText(query),
-        hidden: hidden,
-      ),
+      look,
+      (port.sendPort, order),
       onExit: port.sendPort,
       onError: port.sendPort,
     );
@@ -64,17 +67,18 @@ Stream<List<FoundPath>> searchBeside(
   return found.stream;
 }
 
-typedef _Order = ({SendPort news, String from, String query, bool hidden});
+typedef _Order = ({String from, String query, bool hidden});
 
 /// The system's own view of itself, without end and without files.
 const _notFiles = {'/proc', '/sys', '/dev'};
 
-void _search(_Order order) {
+void _search((SendPort, _Order) work) {
+  final (news, order) = work;
   final folders = Queue.of([order.from]);
   final since = Stopwatch()..start();
   var found = <FoundPath>[];
   void tell() {
-    if (found.isNotEmpty) order.news.send(found);
+    if (found.isNotEmpty) news.send(found);
     found = [];
     since.reset();
   }
@@ -105,6 +109,38 @@ void _search(_Order order) {
       found.add((p.normalize(path), stat));
     }
     if (found.length >= 100 || since.elapsedMilliseconds > 100) tell();
+  }
+  tell();
+}
+
+void _measure((SendPort, List<String>) work) {
+  final (news, folders) = work;
+  final open = [...folders];
+  final since = Stopwatch()..start();
+  var files = 0, inside = 0, bytes = 0, unread = 0;
+  void tell() {
+    news.send((files: files, folders: inside, bytes: bytes, unread: unread));
+    since.reset();
+  }
+
+  while (open.isNotEmpty) {
+    final folder = open.removeLast();
+    if (_notFiles.contains(folder)) continue;
+    try {
+      for (final item in Directory(folder).listSync(followLinks: false)) {
+        if (item is Directory) {
+          inside++;
+          open.add(item.path);
+        } else {
+          files++;
+          // A link takes next to nothing; what it leads to is elsewhere.
+          if (item is File) bytes += math.max(0, item.statSync().size);
+        }
+        if (since.elapsedMilliseconds > 100) tell();
+      }
+    } on FileSystemException {
+      unread++;
+    }
   }
   tell();
 }

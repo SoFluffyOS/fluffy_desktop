@@ -284,6 +284,18 @@ typedef FoundFile = ({
   String where,
 });
 
+/// What [FileSource.measure] counted so far.
+typedef FolderTally = ({
+  int files,
+  int folders,
+
+  /// The files' sizes together.
+  int bytes,
+
+  /// Folders that couldn't be looked into, so there may be more.
+  int unread,
+});
+
 /// Shows what is in files that Flutter can't read itself, such as a frame of
 /// a video, a song's cover or a document's first page.
 abstract interface class FilePictures {
@@ -366,6 +378,30 @@ abstract class FileSource {
         if (found.isNotEmpty) yield found;
       }
       level = next;
+    }
+  }
+
+  /// Counts what is inside [folders], hidden items too, all the way down.
+  /// Tells how far it is now and then, and everything at its end. Ends when
+  /// nobody listens.
+  Stream<FolderTally> measure(List<ResourceId> folders) async* {
+    var files = 0, inside = 0, bytes = 0, unread = 0;
+    final open = [...folders];
+    while (open.isNotEmpty) {
+      try {
+        for (final entry in await list(open.removeLast())) {
+          if (entry.folder) {
+            inside++;
+            open.add(entry.id);
+          } else {
+            files++;
+            bytes += entry.size ?? 0;
+          }
+        }
+      } on Object {
+        unread++;
+      }
+      yield (files: files, folders: inside, bytes: bytes, unread: unread);
     }
   }
 
