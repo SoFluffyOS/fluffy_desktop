@@ -157,8 +157,15 @@ class LocalFileSource extends FileSource {
     final paths = await directory
         .list(followLinks: false)
         .map((entity) => entity.path)
-        .where((child) => !child.endsWith(_partSuffix))
         .toList();
+    final parts = [
+      for (final child in paths)
+        if (child.endsWith(_partSuffix)) child,
+    ];
+    if (parts.isNotEmpty) {
+      paths.removeWhere((child) => child.endsWith(_partSuffix));
+      if (!readOnly) unawaited(_clearParts(parts));
+    }
     final entries = <FileEntry>[];
     for (var start = 0; start < paths.length; start += 64) {
       final batch = paths.skip(start).take(64);
@@ -177,6 +184,32 @@ class LocalFileSource extends FileSource {
     }
     return entries;
   });
+
+  /// What this source is writing right now.
+  static final _writing = <String>{};
+
+  /// Deletes half-written files of an earlier run, which ended before it was
+  /// through: nothing shows them, and they can be large. One that changed
+  /// lately may belong to another program with this source.
+  static Future<void> _clearParts(List<String> parts) async {
+    for (final path in parts) {
+      // Only names this source gives to parts.
+      final name = p.basename(path);
+      if (!name.startsWith('.') || name.endsWith('.$_partSuffix')) continue;
+      if (_writing.contains(path)) continue;
+      try {
+        final stat = await FileStat.stat(path);
+        // A folder doesn't change with the files further inside it.
+        final quiet = stat.type == FileSystemEntityType.directory
+            ? const Duration(days: 1)
+            : const Duration(hours: 1);
+        if (DateTime.now().difference(stat.modified) < quiet) continue;
+        await _deletePath(path);
+      } on FileSystemException {
+        // The next time the folder shows tries again.
+      }
+    }
+  }
 
   @override
   Future<List<FileEntry>> ancestors(ResourceId id) => _guard(id, () async {
@@ -325,6 +358,7 @@ class LocalFileSource extends FileSource {
       p.join(p.dirname(target), '.${p.basename(target)}$_partSuffix'),
     );
     IOSink? sink;
+    _writing.add(part.path);
     try {
       sink = part.openWrite();
       await for (final chunk in data) {
@@ -342,6 +376,8 @@ class LocalFileSource extends FileSource {
       await sink?.close().catchError((Object _) {});
       if (await part.exists()) await part.delete().catchError((_) => part);
       rethrow;
+    } finally {
+      _writing.remove(part.path);
     }
   }
 
@@ -369,8 +405,9 @@ class LocalFileSource extends FileSource {
       throw FileProblem(FileProblemKind.notFound, id);
     }
     if (caseOnly) {
-      // Case-insensitive file systems need a detour to change only case.
-      final detour = '$source.$_partSuffix';
+      // Case-insensitive file systems need a detour to change only case. Its
+      // name shows in Files, should the second half never come.
+      final detour = await _freePath(p.dirname(source), '$name~');
       await _renamePath(source, detour, type);
       await _renamePath(detour, target, type);
     } else {
@@ -485,6 +522,7 @@ class LocalFileSource extends FileSource {
     final name = p.basenameWithoutExtension(zip);
     // Out of sight until everything is there.
     final part = Directory(p.join(into, '.${p.basename(zip)}$_partSuffix'));
+    _writing.add(part.path);
     try {
       if (await part.exists()) await part.delete(recursive: true);
       final top = await extractZip(zip, part.path, transfer: transfer);
@@ -506,6 +544,8 @@ class LocalFileSource extends FileSource {
         await part.delete(recursive: true).catchError((_) => part);
       }
       rethrow;
+    } finally {
+      _writing.remove(part.path);
     }
   });
 
@@ -524,6 +564,7 @@ class LocalFileSource extends FileSource {
     }
     final safe = safeName(name);
     final part = File('${_child(folder, '.$safe')}$_partSuffix');
+    _writing.add(part.path);
     try {
       await makeZip(paths, part.path, transfer: transfer);
       transfer?.check();
@@ -533,6 +574,8 @@ class LocalFileSource extends FileSource {
     } catch (_) {
       if (await part.exists()) await part.delete().catchError((_) => part);
       rethrow;
+    } finally {
+      _writing.remove(part.path);
     }
   });
 
