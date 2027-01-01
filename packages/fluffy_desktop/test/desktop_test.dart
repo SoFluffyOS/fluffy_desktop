@@ -224,8 +224,14 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    Brightness shown() =>
-        FluffyTheme.of(t.element(find.byType(DesktopLookScope))).brightness;
+    Brightness shown() {
+      final inside = t.element(find.byType(DesktopLookScope));
+      final brightness = FluffyTheme.of(inside).brightness;
+      // Windows' glass goes by this one.
+      expect(MediaQuery.platformBrightnessOf(inside), brightness);
+      return brightness;
+    }
+
     await show(Brightness.light);
     expect(shown(), Brightness.light);
     expect(automatic.dark, isFalse);
