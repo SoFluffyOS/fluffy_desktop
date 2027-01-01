@@ -1072,16 +1072,6 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       }
       if (_switchKey(event.logicalKey)) return true;
     }
-    // As Windows, Chrome OS and Samsung have it, whatever else is set.
-    final keys = HardwareKeyboard.instance;
-    if (event.logicalKey == LogicalKeyboardKey.keyV &&
-        keys.isMetaPressed &&
-        !keys.isControlPressed &&
-        !keys.isAltPressed &&
-        !keys.isShiftPressed &&
-        defaultTargetPlatform != TargetPlatform.macOS) {
-      return _run(DesktopCommand.clipboard);
-    }
     final action = shortcuts.lookup(DesktopKeymap.chord(event));
     return action != null && _run(action);
   }
