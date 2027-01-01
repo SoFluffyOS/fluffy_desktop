@@ -120,6 +120,9 @@ Widget? folderMessage(
     );
   }
   if (!tab.place.trash && tab.entries.isEmpty) {
+    if (tab.searching) {
+      return FilesMessage(icon: LucideIcons.search, title: l10n.filesSearching);
+    }
     if (tab.filter.isNotEmpty) {
       return FilesMessage(
         icon: LucideIcons.search,

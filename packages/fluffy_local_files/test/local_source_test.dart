@@ -290,6 +290,43 @@ void main() {
     expect(() => source.delete(source.root), problem(FileProblemKind.denied));
   });
 
+  test('searches the folders inside, beside everything else', () async {
+    await file('Work/2024/Báo cáo.txt', 'x');
+    await file('Work/2024/deep/bao cao cũ.txt', 'old');
+    await file('Work/.git/bao cao.txt', 'hidden');
+    await file('bao cao.txt', 'right here');
+    await Directory(p.join(home, 'Work/bao cao')).create();
+    if (!Platform.isWindows) {
+      await Link(p.join(home, 'Work/loop')).create(home);
+    }
+
+    Future<List<FoundFile>> search({bool hidden = false}) async => [
+      for (final batch
+          in await source
+              .search(source.root, 'BAO CAO', hidden: hidden)
+              .toList())
+        ...batch,
+    ];
+    final found = await search();
+    expect(
+      [for (final f in found) (f.where, f.entry.name)],
+      [
+        ('Work', 'bao cao'),
+        (p.join('Work', '2024'), 'Báo cáo.txt'),
+        (p.join('Work', '2024', 'deep'), 'bao cao cũ.txt'),
+      ],
+    );
+    expect(found.first.entry.folder, isTrue);
+    expect(found.last.entry.size, 3);
+    expect(found.last.folder, at('Work/2024/deep'));
+    expect(found.last.entry, await source.stat(found.last.entry.id));
+    expect(await search(hidden: true), hasLength(4));
+
+    // Nobody listening ends it.
+    final first = await source.search(source.root, 'a').first;
+    expect(first, isNotEmpty);
+  });
+
   test('watch reports changes in a folder', () async {
     final events = source.watch(source.root);
     final first = events.first;

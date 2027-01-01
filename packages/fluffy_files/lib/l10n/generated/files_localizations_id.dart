@@ -36,7 +36,10 @@ class FilesLocalizationsId extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'Buka folder di tab baru';
 
   @override
-  String get filesFilterFolder => 'Filter folder ini';
+  String get filesOpenItsFolder => 'Buka foldernya';
+
+  @override
+  String get filesFilterFolder => 'Cari di folder ini';
 
   @override
   String get filesTypeLocation => 'Ketik lokasi';
@@ -794,6 +797,15 @@ class FilesLocalizationsId extends FilesLocalizations {
   String get filesFiltered => 'difilter';
 
   @override
+  String get filesSearching => 'Mencari di subfolder…';
+
+  @override
+  String get filesSearchingStill => 'mencari di subfolder…';
+
+  @override
+  String get filesFoundMore => 'hanya hasil pertama yang ditampilkan';
+
+  @override
   String get filesReadOnly => 'Hanya baca';
 
   @override
@@ -992,11 +1004,11 @@ class FilesLocalizationsId extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return 'Filter $folder';
+    return 'Cari di $folder';
   }
 
   @override
-  String get filesCloseFilter => 'Tutup filter';
+  String get filesCloseFilter => 'Tutup pencarian';
 
   @override
   String get filesHideSidebar => 'Sembunyikan bilah samping';

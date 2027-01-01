@@ -296,7 +296,7 @@ extension FileWorkspaceOperations on FileWorkspace {
         try {
           final ticket = await item.source.trash(item.id);
           tickets.add((item.source, ticket));
-          _changed(item.source.id, from ?? ticket.from);
+          _changed(item.source.id, item.folder ?? from ?? ticket.from);
         } on Object catch (error) {
           if (error is FileProblem && error.kind == FileProblemKind.cancelled) {
             rethrow;
@@ -328,7 +328,7 @@ extension FileWorkspaceOperations on FileWorkspace {
         operation._start(item.entry.name);
         try {
           await item.source.delete(item.id);
-          _changed(item.source.id, from ?? item.source.root);
+          _changed(item.source.id, item.folder ?? from ?? item.source.root);
         } on Object catch (error) {
           operation._fail(item.entry.name, error);
         }
@@ -387,27 +387,29 @@ extension FileWorkspaceOperations on FileWorkspace {
     return operation;
   }
 
-  /// Unpacks each of the ZIP files [items] into [folder], the one they're in.
+  /// Unpacks each of the ZIP files [items] into the folder it's in: its own
+  /// where a search found it, else [folder].
   FileOperation extract(
     List<FileRef> items,
     ResourceId folder, {
     void Function(FileEntry made)? onMade,
   }) {
     final operation = _begin(OperationKind.extract, items, null);
-    final made = <(FileSource, ResourceId)>[];
+    final made = <(FileSource, ResourceId, ResourceId)>[];
     _run(_sourceOf(items), operation, () async {
       try {
         for (final item in items) {
           operation._check();
           operation._start(item.entry.name);
+          final into = item.folder ?? folder;
           try {
             final entry = await item.source.extract(
               item.id,
-              folder,
+              into,
               transfer: operation._transfer(),
             );
-            made.add((item.source, entry.id));
-            _changed(item.source.id, folder);
+            made.add((item.source, entry.id, into));
+            _changed(item.source.id, into);
             onMade?.call(entry);
           } on Object catch (error) {
             if (error is FileProblem &&
@@ -419,7 +421,7 @@ extension FileWorkspaceOperations on FileWorkspace {
           operation._step();
         }
       } finally {
-        _rememberMade(FileUndo.extract, made, folder);
+        _rememberMade(FileUndo.extract, made);
       }
     });
     return operation;
@@ -446,7 +448,7 @@ extension FileWorkspaceOperations on FileWorkspace {
           transfer: operation._transfer(),
         );
         _changed(source.id, folder);
-        _rememberMade(FileUndo.compress, [(source, entry.id)], folder);
+        _rememberMade(FileUndo.compress, [(source, entry.id, folder)]);
         onMade?.call(entry);
       } on Object catch (error) {
         if (error is FileProblem && error.kind == FileProblemKind.cancelled) {
@@ -462,12 +464,11 @@ extension FileWorkspaceOperations on FileWorkspace {
   /// Undoing what made new items moves them to the trash, where there is one.
   void _rememberMade(
     FileUndo kind,
-    List<(FileSource, ResourceId)> made,
-    ResourceId folder,
+    List<(FileSource, ResourceId, ResourceId)> made,
   ) {
     if (made.isEmpty) return;
     _remember(kind, () async {
-      for (final (source, id) in made.reversed) {
+      for (final (source, id, folder) in made.reversed) {
         if (source.can(FileCapability.trash)) {
           await source.trash(id);
         } else {
@@ -549,7 +550,8 @@ extension FileWorkspaceOperations on FileWorkspace {
         operation._check();
         operation._start(item.entry.name);
         try {
-          final sameFolder = item.source.id == target.id && from == folder;
+          final home = item.folder ?? from;
+          final sameFolder = item.source.id == target.id && home == folder;
           if (move && sameFolder) {
             operation._step();
             continue;
@@ -568,7 +570,7 @@ extension FileWorkspaceOperations on FileWorkspace {
             created.add((target, placed.id, item, item.entry.name));
           }
           _changed(target.id, folder);
-          if (move) _changed(item.source.id, from ?? item.source.root);
+          if (move) _changed(item.source.id, home ?? item.source.root);
         } on FileProblem catch (problem) {
           if (problem.kind == FileProblemKind.cancelled) rethrow;
           operation._fail(item.entry.name, problem);
@@ -583,18 +585,20 @@ extension FileWorkspaceOperations on FileWorkspace {
       operation.finished.then((_) {
         if (created.isEmpty) return;
         final sameSource = created.every((c) => c.$3.source.id == target.id);
-        if (move && sameSource && from != null) {
+        final known = from != null || created.every((c) => c.$3.folder != null);
+        if (move && sameSource && known) {
           _remember(FileUndo.move, () async {
             for (final (source, id, original, name) in created.reversed) {
-              await source.move(id, from, name: name);
-              _changed(original.source.id, from);
+              final home = original.folder ?? from!;
+              await source.move(id, home, name: name);
+              _changed(original.source.id, home);
             }
             _changed(target.id, folder);
           });
         } else if (!move) {
           _rememberMade(FileUndo.copy, [
-            for (final (source, id, _, _) in created) (source, id),
-          ], folder);
+            for (final (source, id, _, _) in created) (source, id, folder),
+          ]);
         }
       }),
     );

@@ -266,8 +266,17 @@ class FileBrowserState extends State<DesktopFileBrowser> {
 
   void _onTab() {
     if (!mounted) return;
-    setState(() {});
+    setState(_showFilter);
     _publishTitle();
+  }
+
+  /// The search field follows the tab, which keeps what was searched for in
+  /// each place it goes back to.
+  void _showFilter() {
+    final filter = tab?.filter ?? '';
+    if (filterText.text == filter) return;
+    filtering = filter.isNotEmpty;
+    filterText.text = filter;
   }
 
   void _publishTitle() {
@@ -302,7 +311,7 @@ class FileBrowserState extends State<DesktopFileBrowser> {
     _recent
       ..remove(tab)
       ..add(tab);
-    filtering = false;
+    filtering = tab.filter.isNotEmpty;
     editingPath = false;
     filterText.text = tab.filter;
     _publishTitle();
@@ -419,6 +428,12 @@ class FileBrowserState extends State<DesktopFileBrowser> {
   Future<void> openWith(FileProgram program) async {
     final problem = await program.open();
     if (problem != null && mounted) showNotice(context, problem);
+  }
+
+  /// Goes to the folder that holds [item], which a search found.
+  void openItsFolder(FileRef item) {
+    goToFolder(item.source, item.folder!);
+    tab?.reveal(item.id);
   }
 
   void openInTab(FileRef folder) =>

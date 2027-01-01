@@ -54,6 +54,7 @@ abstract interface class FileSource {
   Future<FileEntry> move(ResourceId id, ResourceId folder, {String? name});
   Future<FileEntry> copy(ResourceId id, ResourceId folder,
       {String? name, FileTransfer? transfer});
+  Stream<List<FoundFile>> search(ResourceId folder, String query);
   Future<TrashTicket> trash(ResourceId id);
   Future<FileEntry> restore(TrashTicket ticket);
   Future<void> delete(ResourceId id);

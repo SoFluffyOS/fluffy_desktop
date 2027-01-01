@@ -26,9 +26,13 @@ class ItemTile extends StatelessWidget {
     required this.view,
     required this.compact,
     required this.widths,
+    this.where,
   });
 
   final FileRef item;
+
+  /// The folder a search found it in, shown with the name.
+  final String? where;
   final FileBrowserState browser;
   final BrowserTab tab;
   final FileView view;
@@ -54,7 +58,8 @@ class ItemTile extends StatelessWidget {
     final icon = Thumbnail.supports(item)
         ? Thumbnail(item: item, size: iconSize)
         : ItemIcon(entry: entry, size: iconSize);
-    final name = renaming
+    final secondary = TextStyle(fontSize: 12, color: palette.secondaryText);
+    Widget name = renaming
         ? RenameField(
             name: entry.name,
             folder: entry.folder,
@@ -68,7 +73,7 @@ class ItemTile extends StatelessWidget {
         : Text(
             entry.name,
             semanticsLabel: '',
-            maxLines: grid ? 2 : 1,
+            maxLines: grid && where == null ? 2 : 1,
             textAlign: grid ? TextAlign.center : TextAlign.start,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -78,7 +83,24 @@ class ItemTile extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           );
-    final secondary = TextStyle(fontSize: 12, color: palette.secondaryText);
+    if (where case final where? when !renaming) {
+      final folder = Text(
+        where,
+        semanticsLabel: '',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: grid ? secondary.copyWith(fontSize: 11, height: 1.2) : secondary,
+      );
+      name = grid
+          ? Column(children: [name, folder])
+          : Row(
+              spacing: 10,
+              children: [
+                Flexible(flex: 3, child: name),
+                Flexible(flex: 2, child: folder),
+              ],
+            );
+    }
     return Container(
       margin: EdgeInsets.all(grid ? 3 : 1),
       padding: grid

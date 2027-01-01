@@ -670,6 +670,182 @@ void main() {
     expect(item('Notes.txt'), findsOneWidget);
   });
 
+  group('search', () {
+    setUp(() {
+      phone = MemorySource(
+        'Phone',
+        tree: {
+          'Report.txt': 'here',
+          'Work': {
+            'Old': {'report 2024.txt': 'old', 'Other.txt': 'x'},
+            'Report drafts': {'One.txt': '1'},
+            '.cache': {'report.tmp': 'hidden'},
+          },
+          'Target': <String, Object>{},
+        },
+      );
+      workspace.dispose();
+      workspace = FileWorkspace(sources: [phone]);
+    });
+
+    Future<void> search(WidgetTester t, String text) async {
+      await keys(t, [ctrl, LogicalKeyboardKey.keyF]);
+      await t.enterText(find.byType(EditableText).last, text);
+      await settle(t);
+    }
+
+    Future<void> menu(WidgetTester t, String name, String action) async {
+      await t.tap(
+        item(name),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text(action).last);
+      await settle(t);
+    }
+
+    for (final view in FileView.values) {
+      testWidgets('finds items further inside, in ${view.name}', (t) async {
+        workspace.settings = workspace.settings.copyWith(view: view);
+        await mount(t);
+        await search(t, 'REPORT');
+        expect(item('Report.txt'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp('^report 2024.txt, Work/Old,')),
+          findsOneWidget,
+        );
+        expect(find.text('Work/Old'), findsOneWidget);
+        expect(item('Report drafts'), findsOneWidget);
+        expect(item('report.tmp'), findsNothing);
+        expect(item('Work'), findsNothing);
+        expect(find.text('3 items · filtered'), findsOneWidget);
+
+        // Hidden folders are searched once they show.
+        workspace.settings = workspace.settings.copyWith(showHidden: true);
+        await menu(t, 'Report.txt', 'Copy');
+        await keys(t, [ctrl, LogicalKeyboardKey.keyH]);
+        expect(item('report.tmp'), findsOneWidget);
+      });
+    }
+
+    testWidgets('one letter stays in the folder, and typing on narrows', (
+      t,
+    ) async {
+      await mount(t);
+      await search(t, 'r');
+      expect(item('Report.txt'), findsOneWidget);
+      expect(item('report 2024.txt'), findsNothing);
+      await t.enterText(find.byType(EditableText).last, 're');
+      await settle(t);
+      expect(item('report 2024.txt'), findsOneWidget);
+      await t.enterText(find.byType(EditableText).last, 'report 2');
+      // At once, from what is there.
+      await t.pump();
+      expect(item('report 2024.txt'), findsOneWidget);
+      expect(item('Report drafts'), findsNothing);
+      await settle(t);
+      expect(find.text('1 item · filtered'), findsOneWidget);
+      await t.enterText(find.byType(EditableText).last, 'nowhere');
+      await t.pump();
+      expect(find.text('Searching the folders inside…'), findsOneWidget);
+      await settle(t);
+      expect(find.text('Nothing matches "nowhere"'), findsOneWidget);
+      await keys(t, [LogicalKeyboardKey.escape]);
+      expect(find.text('3 items'), findsOneWidget);
+    });
+
+    testWidgets('goes to a found item, and back to the results', (t) async {
+      await mount(t);
+      await search(t, 'report 2024');
+      await menu(t, 'report 2024.txt', 'Open its folder');
+      expect(item('Other.txt'), findsOneWidget);
+      expect(find.textContaining('1 of 2 items selected'), findsOneWidget);
+      expect(find.byType(EditableText), findsNothing);
+
+      await keys(t, [LogicalKeyboardKey.altLeft, LogicalKeyboardKey.arrowLeft]);
+      expect(find.text('report 2024'), findsOneWidget, reason: 'the field');
+      expect(item('report 2024.txt'), findsOneWidget);
+      expect(item('Report.txt'), findsNothing);
+    });
+
+    testWidgets('found items rename, move and go to the trash', (t) async {
+      await mount(t);
+      await search(t, 'report');
+      await menu(t, 'report 2024.txt', 'Rename');
+      await t.enterText(find.byType(EditableText).last, 'report 2025.txt');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+      expect(phone.has('/Work/Old/report 2025.txt'), isTrue);
+      expect(item('report 2025.txt'), findsOneWidget);
+      expect(item('report 2024.txt'), findsNothing);
+
+      await menu(t, 'Report drafts', 'Move to trash');
+      expect(phone.has('/Work/Report drafts'), isFalse);
+      expect(item('Report drafts'), findsNothing);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyZ]);
+      expect(phone.has('/Work/Report drafts/One.txt'), isTrue);
+
+      // Cut from where it was found, into the folder on screen.
+      await menu(t, 'report 2025.txt', 'Cut');
+      await keys(t, [LogicalKeyboardKey.escape]);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyF]);
+      await keys(t, [LogicalKeyboardKey.escape]);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyV]);
+      expect(phone.has('/report 2025.txt'), isTrue);
+      expect(phone.has('/Work/Old/report 2025.txt'), isFalse);
+      await keys(t, [ctrl, LogicalKeyboardKey.keyZ]);
+      expect(phone.has('/Work/Old/report 2025.txt'), isTrue);
+      expect(phone.has('/report 2025.txt'), isFalse);
+    });
+
+    testWidgets('a search that finds too much says so', (t) async {
+      phone = MemorySource(
+        'Phone',
+        tree: {
+          'In': {for (var i = 0; i < 1200; i++) 'note $i.txt': ''},
+        },
+      );
+      workspace.dispose();
+      workspace = FileWorkspace(sources: [phone]);
+      await mount(t);
+      await search(t, 'note');
+      expect(
+        find.text('1000 items · only the first ones found are shown'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('the keyboard keeps its item in view', (t) async {
+    phone = MemorySource(
+      'Phone',
+      tree: {for (var i = 100; i < 300; i++) 'Item $i.txt': ''},
+    );
+    workspace.dispose();
+    workspace = FileWorkspace(sources: [phone]);
+    workspace.settings = workspace.settings.copyWith(view: FileView.list);
+    await mount(t);
+    await click(t, item('Item 100.txt'));
+    for (var i = 0; i < 60; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    }
+    await settle(t);
+    expect(item('Item 160.txt').hitTestable(), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.end]);
+    expect(item('Item 299.txt').hitTestable(), findsOneWidget);
+    await keys(t, [LogicalKeyboardKey.home]);
+    expect(item('Item 100.txt').hitTestable(), findsOneWidget);
+
+    // A click leaves the list where it is, or the second one would miss.
+    final last = find
+        .bySemanticsLabel(RegExp('^Item 1..\\.txt,'))
+        .hitTestable();
+    final before = t.getTopLeft(last.last);
+    await click(t, last.last);
+    expect(t.getTopLeft(last.last), before);
+  });
+
   testWidgets('reloads of a slow folder never pile up', (t) async {
     await mount(t);
     final before = phone.listed.length;
@@ -783,8 +959,8 @@ void main() {
   testWidgets('opening the filter moves nothing below it', (t) async {
     await mount(t);
     final at = t.getRect(item('Notes.txt'));
-    await press(t, 'Filter this folder (Ctrl+F)');
-    expect(find.bySemanticsLabel(RegExp('^Filter')), findsWidgets);
+    await press(t, 'Search this folder (Ctrl+F)');
+    expect(find.bySemanticsLabel(RegExp('^Search')), findsWidgets);
     expect(t.getRect(item('Notes.txt')), at);
   });
 

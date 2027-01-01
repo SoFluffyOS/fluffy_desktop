@@ -42,9 +42,13 @@
   "@filesOpenFolderInNewTab": {
     "description": "Command"
   },
-  "filesFilterFolder": "Filter this folder",
+  "filesOpenItsFolder": "Open its folder",
+  "@filesOpenItsFolder": {
+    "description": "Action on an item a search found: goes to the folder that holds it"
+  },
+  "filesFilterFolder": "Search this folder",
   "@filesFilterFolder": {
-    "description": "Command: show only the items whose names match what you type"
+    "description": "Action: finds items in this folder and the ones inside it"
   },
   "filesTypeLocation": "Type a location",
   "@filesTypeLocation": {
@@ -693,6 +697,18 @@
   "@filesFiltered": {
     "description": "Status bar: the folder shows only items matching a filter"
   },
+  "filesSearching": "Searching the folders inside…",
+  "@filesSearching": {
+    "description": "Shown while nothing is found yet"
+  },
+  "filesSearchingStill": "searching the folders inside…",
+  "@filesSearchingStill": {
+    "description": "Status bar, after the number of items: the search goes on"
+  },
+  "filesFoundMore": "only the first ones found are shown",
+  "@filesFoundMore": {
+    "description": "Status bar, after the number of items: a search found more than it shows"
+  },
   "filesReadOnly": "Read only",
   "@filesReadOnly": {
     "description": "Status bar: you can't change this place"
@@ -918,9 +934,9 @@
   "@filesTrash": {
     "description": "The place deleted items wait in (noun)"
   },
-  "filesFilterNamed": "Filter {folder}",
+  "filesFilterNamed": "Search {folder}",
   "@filesFilterNamed": {
-    "description": "Hint in the filter field: show only matching items of this folder",
+    "description": "Hint in the search field: finds items in this folder and the ones inside it",
     "placeholders": {
       "folder": {
         "type": "String",
@@ -928,7 +944,7 @@
       }
     }
   },
-  "filesCloseFilter": "Close filter",
+  "filesCloseFilter": "Close search",
   "filesHideSidebar": "Hide sidebar",
   "filesShowSidebar": "Show sidebar",
   "filesLocation": "Location",

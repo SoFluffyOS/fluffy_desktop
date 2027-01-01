@@ -174,10 +174,16 @@ abstract class FilesLocalizations {
   /// **'Open folder in new tab'**
   String get filesOpenFolderInNewTab;
 
-  /// Command: show only the items whose names match what you type
+  /// Action on an item a search found: goes to the folder that holds it
   ///
   /// In en, this message translates to:
-  /// **'Filter this folder'**
+  /// **'Open its folder'**
+  String get filesOpenItsFolder;
+
+  /// Action: finds items in this folder and the ones inside it
+  ///
+  /// In en, this message translates to:
+  /// **'Search this folder'**
   String get filesFilterFolder;
 
   /// Command: type a folder's path to go there
@@ -924,6 +930,24 @@ abstract class FilesLocalizations {
   /// **'filtered'**
   String get filesFiltered;
 
+  /// Shown while nothing is found yet
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the folders inside…'**
+  String get filesSearching;
+
+  /// Status bar, after the number of items: the search goes on
+  ///
+  /// In en, this message translates to:
+  /// **'searching the folders inside…'**
+  String get filesSearchingStill;
+
+  /// Status bar, after the number of items: a search found more than it shows
+  ///
+  /// In en, this message translates to:
+  /// **'only the first ones found are shown'**
+  String get filesFoundMore;
+
   /// Status bar: you can't change this place
   ///
   /// In en, this message translates to:
@@ -1194,16 +1218,16 @@ abstract class FilesLocalizations {
   /// **'Trash'**
   String get filesTrash;
 
-  /// Hint in the filter field: show only matching items of this folder
+  /// Hint in the search field: finds items in this folder and the ones inside it
   ///
   /// In en, this message translates to:
-  /// **'Filter {folder}'**
+  /// **'Search {folder}'**
   String filesFilterNamed(String folder);
 
   /// No description provided for @filesCloseFilter.
   ///
   /// In en, this message translates to:
-  /// **'Close filter'**
+  /// **'Close search'**
   String get filesCloseFilter;
 
   /// No description provided for @filesHideSidebar.

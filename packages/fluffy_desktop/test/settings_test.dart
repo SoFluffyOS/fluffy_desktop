@@ -406,7 +406,7 @@ void main() {
         await t.sendKeyEvent(LogicalKeyboardKey.keyF);
         await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
         await t.pumpAndSettle();
-        expect(find.textContaining('Already used by Filter'), findsOneWidget);
+        expect(find.textContaining('Already used by Search'), findsOneWidget);
         await tap(t, find.text('Move it here'));
         expect(keys.appBindings(FileShortcuts.rename), ['ctrl+f']);
         expect(keys.appBindings(FileShortcuts.filter), isEmpty);
@@ -451,11 +451,11 @@ void main() {
       await tap(t, find.text('Navigation'));
       expect(find.text('A shortcut runs two commands'), findsOneWidget);
       expect(
-        find.text('Ctrl + Alt + Left: Snap left, Files: Filter this folder'),
+        find.text('Ctrl + Alt + Left: Snap left, Files: Search this folder'),
         findsOneWidget,
       );
       await tap(t, find.text('Change'));
-      expect(find.text('Filter this folder'), findsWidgets);
+      expect(find.text('Search this folder'), findsWidgets);
       await t.sendKeyEvent(LogicalKeyboardKey.f4);
       await t.pumpAndSettle();
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -537,10 +537,7 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.keyF);
       await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await t.pumpAndSettle();
-      expect(
-        find.textContaining('Already used by Filter this folder'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Already used by Search'), findsOneWidget);
       await t.sendKeyEvent(LogicalKeyboardKey.keyR);
       await t.pumpAndSettle();
       expect(find.textContaining('Reserved shortcut'), findsOneWidget);
@@ -560,7 +557,7 @@ void main() {
       await tap(t, find.text('Close window'));
       await combo(t, LogicalKeyboardKey.keyG);
       expect(
-        find.textContaining('Already used by Files: Filter this folder'),
+        find.textContaining('Already used by Files: Search this folder'),
         findsOneWidget,
       );
       await t.sendKeyEvent(LogicalKeyboardKey.escape);

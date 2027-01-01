@@ -36,7 +36,10 @@ class FilesLocalizationsUk extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'Відкрити папку в новій вкладці';
 
   @override
-  String get filesFilterFolder => 'Фільтрувати цю папку';
+  String get filesOpenItsFolder => 'Відкрити його папку';
+
+  @override
+  String get filesFilterFolder => 'Шукати в цій папці';
 
   @override
   String get filesTypeLocation => 'Ввести розташування';
@@ -868,6 +871,15 @@ class FilesLocalizationsUk extends FilesLocalizations {
   String get filesFiltered => 'відфільтровано';
 
   @override
+  String get filesSearching => 'Пошук у вкладених папках…';
+
+  @override
+  String get filesSearchingStill => 'пошук у вкладених папках…';
+
+  @override
+  String get filesFoundMore => 'показано лише перші результати';
+
+  @override
   String get filesReadOnly => 'Лише читання';
 
   @override
@@ -1070,11 +1082,11 @@ class FilesLocalizationsUk extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return 'Фільтр: $folder';
+    return 'Пошук: $folder';
   }
 
   @override
-  String get filesCloseFilter => 'Закрити фільтр';
+  String get filesCloseFilter => 'Закрити пошук';
 
   @override
   String get filesHideSidebar => 'Сховати бічну панель';

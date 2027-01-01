@@ -53,6 +53,16 @@ class BrowserTab extends ChangeNotifier {
   bool _loading = false;
   int _generation = 0;
   String _filter = '';
+
+  /// What was searched for in the places of the history, by their index, so
+  /// that going back to one shows its results again.
+  final _filters = <int, String>{};
+  List<FoundFile> _found = const [];
+  Map<ResourceId, FoundFile> _foundById = const {};
+  StreamSubscription<List<FoundFile>>? _search;
+  Timer? _searchSoon;
+  bool _searching = false;
+  bool _foundMore = false;
   StreamSubscription<void>? _watch;
   StreamSubscription<FolderChange>? _changes;
   Timer? _debounce;
@@ -82,6 +92,18 @@ class BrowserTab extends ChangeNotifier {
   List<TrashTicket> get trashed => _trashed;
   List<FileEntry> get trail => _trail;
   String get filter => _filter;
+
+  /// Whether the folders inside are still being searched.
+  bool get searching => _searching;
+
+  /// Whether there was more to find than [entries] holds.
+  bool get foundMore => _foundMore;
+
+  /// Where a search found the item [id], or null for one of this folder.
+  FoundFile? foundAt(ResourceId id) => _foundById[id];
+
+  FileRef refOf(FileEntry entry) =>
+      FileRef(source, entry, folder: _foundById[entry.id]?.folder);
   bool get loaded => _entries != null || place.trash;
 
   /// Items hidden by the hidden-files setting, for the status bar.
@@ -95,7 +117,7 @@ class BrowserTab extends ChangeNotifier {
 
   List<FileRef> get selected => [
     for (final entry in _visible)
-      if (selection.contains(entry.id)) FileRef(source, entry),
+      if (selection.contains(entry.id)) refOf(entry),
   ];
 
   List<TrashTicket> get selectedTrash => [
@@ -110,22 +132,36 @@ class BrowserTab extends ChangeNotifier {
       unawaited(refresh());
       return;
     }
+    _filters
+      ..removeWhere((index, _) => index > _index)
+      ..[_index] = _filter;
     _history
       ..removeRange(_index + 1, _history.length)
       ..add(target);
-    if (_history.length > 100) _history.removeAt(0);
+    if (_history.length > 100) {
+      _history.removeAt(0);
+      final kept = {
+        for (final MapEntry(:key, :value) in _filters.entries)
+          if (key > 0) key - 1: value,
+      };
+      _filters
+        ..clear()
+        ..addAll(kept);
+    }
     _index = _history.length - 1;
     _reset();
   }
 
   void back() {
     if (!canBack) return;
+    _filters[_index] = _filter;
     _index--;
     _reset();
   }
 
   void forward() {
     if (!canForward) return;
+    _filters[_index] = _filter;
     _index++;
     _reset();
   }
@@ -147,7 +183,8 @@ class BrowserTab extends ChangeNotifier {
     selection.clear();
     anchor = focus = renaming = null;
     selecting = false;
-    _filter = '';
+    _endSearch();
+    _filter = _filters[_index] ?? '';
     _entries = null;
     _arranged = _visible = const [];
     _hidden = 0;
@@ -170,6 +207,7 @@ class BrowserTab extends ChangeNotifier {
       do {
         _refreshAgain = false;
         await _load(keep: true);
+        await _recheck();
       } while (_refreshAgain && !_disposed);
     } finally {
       _refreshing = null;
@@ -208,6 +246,7 @@ class BrowserTab extends ChangeNotifier {
         _entries = results[0];
         _trail = results[1];
         _arrange();
+        if (!keep) _searchInside();
         if (target.source.can(FileCapability.watch)) {
           _watch = target.source.watch(target.folder).listen((_) => _soon());
         }
@@ -247,7 +286,9 @@ class BrowserTab extends ChangeNotifier {
 
   void _onChange(FolderChange change) {
     if (change.source != source.id) return;
-    if (place.trash || change.folder == place.folder) _soon();
+    if (place.trash || change.folder == place.folder || _found.isNotEmpty) {
+      _soon();
+    }
   }
 
   void _arrange() {
@@ -262,21 +303,141 @@ class BrowserTab extends ChangeNotifier {
     final query = plainText(_filter);
     _visible = query.isEmpty
         ? _arranged
-        : _arranged.where((e) => plainText(e.name).contains(query)).toList();
+        : [
+            for (final entry in _arranged)
+              if (plainText(entry.name).contains(query)) entry,
+            for (final found in _found) found.entry,
+          ];
     final ids = {for (final e in _visible) e.id};
     selection.removeWhere((id) => !ids.contains(id));
     if (focus != null && !ids.contains(focus)) focus = null;
   }
 
   set filter(String value) {
+    if (value == _filter) return;
     _filter = value;
+    _endSearch(keep: true);
+    _applyFilter();
+    _searchInside(after: const Duration(milliseconds: 250));
+    _notify();
+  }
+
+  /// The most items a search shows. Past that, more letters help more.
+  static const foundLimit = 1000;
+
+  /// Looks for the filter's text in the folders inside. One Latin letter is
+  /// in most names, so those wait for a second one.
+  void _searchInside({Duration after = Duration.zero}) {
+    final query = plainText(_filter);
+    if (query.isEmpty || query.length < 2 && query.codeUnitAt(0) < 0x2e80) {
+      return;
+    }
+    if (place.trash || _entries == null) return;
+    _searching = true;
+    _searchSoon = Timer(after, () {
+      _search = source
+          .search(place.folder, _filter, hidden: settings.showHidden)
+          .listen(
+            _add,
+            onError: (Object _) {},
+            onDone: () {
+              _searching = false;
+              _notify();
+            },
+          );
+    });
+  }
+
+  void _add(List<FoundFile> batch) {
+    final room = foundLimit - _found.length;
+    final fresh = [
+      for (final found in batch)
+        if (!_foundById.containsKey(found.entry.id)) found,
+    ];
+    _setFound([..._found, ...fresh.take(room)]);
+    if (fresh.length > room) {
+      _foundMore = true;
+      _searching = false;
+      unawaited(_search?.cancel());
+      _search = null;
+    }
     _applyFilter();
     _notify();
   }
 
+  void _setFound(List<FoundFile> found) {
+    _found = found;
+    _foundById = {for (final item in found) item.entry.id: item};
+  }
+
+  /// Ends the search. With [keep], what it found and still fits the filter
+  /// stays, so the results don't blink while somebody types on.
+  void _endSearch({bool keep = false}) {
+    _searchSoon?.cancel();
+    unawaited(_search?.cancel());
+    _search = null;
+    _searching = _foundMore = false;
+    if (_found.isEmpty) return;
+    final query = plainText(_filter);
+    _setFound([
+      if (keep && query.isNotEmpty)
+        for (final found in _found)
+          if (plainText(found.entry.name).contains(query)) found,
+    ]);
+  }
+
+  /// Looks at what was found again, after something changed: items may be
+  /// gone, or have grown.
+  Future<void> _recheck() async {
+    final before = _found;
+    if (before.isEmpty) return;
+    final now = <ResourceId, FileEntry?>{};
+    for (var at = 0; at < before.length; at += 64) {
+      await Future.wait([
+        for (final found in before.skip(at).take(64))
+          source
+              .stat(found.entry.id)
+              .then<void>(
+                (entry) => now[found.entry.id] = entry,
+                onError: (Object _) => now[found.entry.id] = null,
+              ),
+      ]);
+    }
+    if (_disposed || _found.isEmpty) return;
+    _setFound([
+      for (final found in _found)
+        if (!now.containsKey(found.entry.id))
+          found
+        else if (now[found.entry.id] case final entry?)
+          (entry: entry, folder: found.folder, where: found.where),
+    ]);
+    _applyFilter();
+    _notify();
+  }
+
+  /// Shows [entry] in place of [old], which a search found: it has another
+  /// name now, and may no longer fit the filter.
+  void renamed(ResourceId old, FileEntry entry) {
+    if (!_foundById.containsKey(old)) return;
+    _setFound([
+      for (final found in _found)
+        found.entry.id == old
+            ? (entry: entry, folder: found.folder, where: found.where)
+            : found,
+    ]);
+    _applyFilter();
+  }
+
   void apply(FileViewSettings value) {
+    final again = value.showHidden != settings.showHidden;
     settings = value;
+    if (again) _endSearch();
+    _setFound([
+      for (final entry in settings.arrange([for (final f in _found) f.entry]))
+        _foundById[entry.id]!,
+    ]);
     _arrange();
+    if (again) _searchInside();
     _notify();
   }
 
@@ -285,6 +446,9 @@ class BrowserTab extends ChangeNotifier {
   List<ResourceId> get _ids => place.trash
       ? [for (final t in _trashed) ResourceId(t.token)]
       : [for (final e in _visible) e.id];
+
+  /// Where the item [id] is in what shows, or -1.
+  int indexOf(ResourceId id) => _ids.indexOf(id);
 
   void click(ResourceId id, {bool toggle = false, bool range = false}) {
     final ids = _ids;
@@ -424,6 +588,8 @@ class BrowserTab extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _debounce?.cancel();
+    _searchSoon?.cancel();
+    unawaited(_search?.cancel());
     unawaited(_watch?.cancel());
     unawaited(_changes?.cancel());
     super.dispose();

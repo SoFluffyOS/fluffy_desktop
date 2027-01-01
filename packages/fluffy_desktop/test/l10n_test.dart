@@ -147,12 +147,12 @@ void main() {
     expect(
       const TakenChord(AppOwner(FileShortcuts.all, FileShortcuts.filter))
           .message(),
-      'Already used by Files: Filter this folder',
+      'Already used by Files: Search this folder',
     );
     expect(
       const TakenChord(AppOwner(FileShortcuts.all, FileShortcuts.filter))
           .message(within: FileShortcuts.all),
-      'Already used by Filter this folder',
+      'Already used by Search this folder',
     );
 
     prefs.language = 'vi';

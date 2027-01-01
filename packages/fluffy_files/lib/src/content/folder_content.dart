@@ -67,6 +67,9 @@ class _FolderContentState extends State<FolderContent> {
   DateTime _lastOpenedAt = DateTime(0);
   Offset _downAt = Offset.zero;
 
+  /// The focused item that was last scrolled to, or clicked.
+  ResourceId? _followed;
+
   /// Whether one click opens, from [FileOpenScope]; read each build.
   bool _singleClick = false;
 
@@ -135,7 +138,7 @@ class _FolderContentState extends State<FolderContent> {
       return;
     }
     if (event.buttons == kSecondaryMouseButton) {
-      if (!tab.selection.contains(id)) tab.click(id);
+      if (!tab.selection.contains(id)) _click(id);
       return;
     }
     if (event.buttons != kPrimaryMouseButton) return;
@@ -153,7 +156,7 @@ class _FolderContentState extends State<FolderContent> {
     }
     // A press on a selected item keeps the selection, so it can be dragged.
     if (tab.selection.contains(id) && !toggle && !range) return;
-    tab.click(id, toggle: toggle, range: range);
+    _click(id, toggle: toggle, range: range);
   }
 
   void _up(PointerUpEvent event, ResourceId id, FileRef? item) {
@@ -174,7 +177,7 @@ class _FolderContentState extends State<FolderContent> {
         !keys.isShiftPressed &&
         !keys.isMetaPressed &&
         _lastClick == id) {
-      tab.click(id);
+      _click(id);
     }
   }
 
@@ -196,14 +199,14 @@ class _FolderContentState extends State<FolderContent> {
   /// click opens.
   void _tapTouch(ResourceId id, FileRef? item) {
     if (tab.selecting || (_singleClick && tab.selection.isNotEmpty)) {
-      tab.click(id, toggle: true);
+      _click(id, toggle: true);
       return;
     }
     if (_singleClick) {
       if (item != null) {
         unawaited(browser.openItem(item));
       } else {
-        tab.click(id);
+        _click(id);
       }
       return;
     }
@@ -217,13 +220,47 @@ class _FolderContentState extends State<FolderContent> {
       unawaited(browser.openItem(item));
       return;
     }
-    tab.click(id);
+    _click(id);
   }
 
   void _longPress(ResourceId id) {
     tab.selecting = true;
-    if (!tab.selection.contains(id)) tab.click(id, toggle: true);
+    if (!tab.selection.contains(id)) _click(id, toggle: true);
     unawaited(HapticFeedback.selectionClick());
+  }
+
+  void _click(ResourceId id, {bool toggle = false, bool range = false}) {
+    _followed = id;
+    tab.click(id, toggle: toggle, range: range);
+  }
+
+  /// Brings the focused item into view once the keyboard, or something that
+  /// was just made, moved the focus. A click never scrolls: its item is under
+  /// the pointer already, and a second click may follow.
+  void _followFocus(FolderLayout layout) {
+    final id = tab.focus;
+    if (id == _followed) return;
+    if (id == null) {
+      _followed = null;
+      return;
+    }
+    final index = tab.indexOf(id);
+    // Not listed yet, as in a folder that is still loading.
+    if (index < 0) return;
+    _followed = id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final position = _scroll.position;
+      final item = layout.rectOf(index);
+      final top = math.max(0.0, item.top - 4);
+      final bottom = item.bottom + 4 - position.viewportDimension;
+      final to = position.pixels > top
+          ? top
+          : position.pixels < bottom
+          ? math.min(bottom, position.maxScrollExtent)
+          : position.pixels;
+      if (to != position.pixels) _scroll.jumpTo(to);
+    });
   }
 
   void _menuFor(Offset position) {
@@ -345,6 +382,7 @@ class _FolderContentState extends State<FolderContent> {
           grow: grownForText(context, 0),
         );
         widget.onColumns(layout.columns);
+        _followFocus(layout);
         final count = tab.place.trash ? tab.trashed.length : tab.entries.length;
         final rows = (count / layout.columns).ceil();
         final header = view == FileView.details && message == null;
@@ -501,8 +539,8 @@ class _FolderContentState extends State<FolderContent> {
           button: true,
           label: label,
           onTap: () =>
-              item == null ? tab.click(id) : unawaited(browser.openItem(item)),
-          onLongPress: () => tab.click(id, toggle: true),
+              item == null ? _click(id) : unawaited(browser.openItem(item)),
+          onLongPress: () => _click(id, toggle: true),
           child: child,
         ),
       ),
@@ -523,12 +561,14 @@ class _FolderContentState extends State<FolderContent> {
   }
 
   Widget _item(FileEntry entry, FileView view) {
-    final item = FileRef(tab.source, entry);
+    final item = tab.refOf(entry);
+    final where = tab.foundAt(entry.id)?.where;
     final selected = tab.selection.contains(entry.id);
     final cut = browser.workspace.isCut(item);
     final renaming = tab.renaming == entry.id;
     final label = FluffyL10n.join([
       entry.name,
+      ?where,
       kindLabel(entry),
       if (entry.size != null) formatSize(entry.size!),
       if (cut) filesL10n().filesItemCut,
@@ -538,6 +578,7 @@ class _FolderContentState extends State<FolderContent> {
       item: item,
       child: ItemTile(
         item: item,
+        where: where,
         browser: browser,
         tab: tab,
         view: view,
@@ -562,7 +603,7 @@ class _FolderContentState extends State<FolderContent> {
         icon: entry.folder ? LucideIcons.folder : LucideIcons.file,
       ),
       onDragStarted: () {
-        if (!tab.selection.contains(entry.id)) tab.click(entry.id);
+        if (!tab.selection.contains(entry.id)) _click(entry.id);
       },
       child: tile,
     );

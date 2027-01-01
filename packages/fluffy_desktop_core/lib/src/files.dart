@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'contracts.dart';
+import 'plain_text.dart';
 
 /// Names one file source within a workspace. Stable across runs, so pins can
 /// refer to it.
@@ -271,6 +272,18 @@ class TrashTicket {
   final String token;
 }
 
+/// An item that [FileSource.search] found.
+typedef FoundFile = ({
+  FileEntry entry,
+
+  /// The folder it's in.
+  ResourceId folder,
+
+  /// That folder as the user reads it, from the one the search began in,
+  /// such as "Trips/2024".
+  String where,
+});
+
 /// Shows what is in files that Flutter can't read itself, such as a frame of
 /// a video, a song's cover or a document's first page.
 abstract interface class FilePictures {
@@ -316,6 +329,45 @@ abstract class FileSource {
   String? pathOf(ResourceId id) => null;
 
   Future<ResourceId?> resolve(String path) async => null;
+
+  /// Finds items in the folders inside [folder] whose names hold [query],
+  /// the nearest folders first. What is right in [folder] is left out: the
+  /// caller has listed that. Folders that can't be read are passed over, and
+  /// so are hidden ones unless [hidden] is set. Ends when nobody listens.
+  Stream<List<FoundFile>> search(
+    ResourceId folder,
+    String query, {
+    bool hidden = false,
+  }) async* {
+    final wanted = plainText(query);
+    var level = [(folder, '')];
+    while (level.isNotEmpty) {
+      final next = <(ResourceId, String)>[];
+      for (final (id, where) in level) {
+        final List<FileEntry> entries;
+        try {
+          entries = await list(id);
+        } on Object {
+          continue;
+        }
+        final found = <FoundFile>[];
+        for (final entry in entries) {
+          if (entry.hidden && !hidden) continue;
+          if (id != folder && plainText(entry.name).contains(wanted)) {
+            found.add((entry: entry, folder: id, where: where));
+          }
+          if (entry.folder) {
+            next.add((
+              entry.id,
+              where.isEmpty ? entry.name : '$where/${entry.name}',
+            ));
+          }
+        }
+        if (found.isNotEmpty) yield found;
+      }
+      level = next;
+    }
+  }
 
   /// Makes pictures of this source's videos, songs and the like, where
   /// something can.

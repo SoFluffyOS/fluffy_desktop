@@ -36,7 +36,10 @@ class FilesLocalizationsIt extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'Apri cartella in una nuova scheda';
 
   @override
-  String get filesFilterFolder => 'Filtra questa cartella';
+  String get filesOpenItsFolder => 'Apri la sua cartella';
+
+  @override
+  String get filesFilterFolder => 'Cerca in questa cartella';
 
   @override
   String get filesTypeLocation => 'Digita un percorso';
@@ -792,6 +795,15 @@ class FilesLocalizationsIt extends FilesLocalizations {
   String get filesFiltered => 'filtrato';
 
   @override
+  String get filesSearching => 'Ricerca nelle sottocartelle…';
+
+  @override
+  String get filesSearchingStill => 'ricerca nelle sottocartelle…';
+
+  @override
+  String get filesFoundMore => 'sono mostrati solo i primi risultati';
+
+  @override
   String get filesReadOnly => 'Sola lettura';
 
   @override
@@ -990,11 +1002,11 @@ class FilesLocalizationsIt extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return 'Filtra $folder';
+    return 'Cerca in $folder';
   }
 
   @override
-  String get filesCloseFilter => 'Chiudi filtro';
+  String get filesCloseFilter => 'Chiudi ricerca';
 
   @override
   String get filesHideSidebar => 'Nascondi barra laterale';
