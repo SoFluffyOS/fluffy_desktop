@@ -345,6 +345,40 @@
   "@editorRedo": {
     "description": "Button (verb)"
   },
+  "editorFind": "Find",
+  "@editorFind": {
+    "description": "Button and hint: look for words in the text (verb)"
+  },
+  "editorFindNext": "Next match",
+  "@editorFindNext": {
+    "description": "Button"
+  },
+  "editorFindPrevious": "Previous match",
+  "@editorFindPrevious": {
+    "description": "Button"
+  },
+  "editorFindCount": "{index} of {total}",
+  "@editorFindCount": {
+    "description": "Which match is shown, and how many there are",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "editorFindNone": "No matches",
+  "@editorFindNone": {
+    "description": "The words aren't in the text"
+  },
+  "editorFindClose": "Close search",
+  "@editorFindClose": {
+    "description": "Button"
+  },
   "editorTextSize": "Text size",
   "editorSizeSmall": "Small",
   "@editorSizeSmall": {

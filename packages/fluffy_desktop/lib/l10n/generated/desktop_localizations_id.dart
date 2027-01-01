@@ -304,6 +304,33 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get editorRedo => 'Ulangi';
 
   @override
+  String get editorFind => 'Cari';
+
+  @override
+  String get editorFindNext => 'Hasil berikutnya';
+
+  @override
+  String get editorFindPrevious => 'Hasil sebelumnya';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString dari $totalString';
+  }
+
+  @override
+  String get editorFindNone => 'Tidak ditemukan';
+
+  @override
+  String get editorFindClose => 'Tutup pencarian';
+
+  @override
   String get editorTextSize => 'Ukuran teks';
 
   @override

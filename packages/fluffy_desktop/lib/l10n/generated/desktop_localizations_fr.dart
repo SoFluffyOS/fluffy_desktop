@@ -305,6 +305,33 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get editorRedo => 'Rétablir';
 
   @override
+  String get editorFind => 'Rechercher';
+
+  @override
+  String get editorFindNext => 'Résultat suivant';
+
+  @override
+  String get editorFindPrevious => 'Résultat précédent';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString sur $totalString';
+  }
+
+  @override
+  String get editorFindNone => 'Aucun résultat';
+
+  @override
+  String get editorFindClose => 'Fermer la recherche';
+
+  @override
   String get editorTextSize => 'Taille du texte';
 
   @override

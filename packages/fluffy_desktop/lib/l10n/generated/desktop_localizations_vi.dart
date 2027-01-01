@@ -304,6 +304,33 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get editorRedo => 'Làm lại';
 
   @override
+  String get editorFind => 'Tìm';
+
+  @override
+  String get editorFindNext => 'Kết quả tiếp theo';
+
+  @override
+  String get editorFindPrevious => 'Kết quả trước';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString/$totalString';
+  }
+
+  @override
+  String get editorFindNone => 'Không tìm thấy';
+
+  @override
+  String get editorFindClose => 'Đóng tìm kiếm';
+
+  @override
   String get editorTextSize => 'Cỡ chữ';
 
   @override

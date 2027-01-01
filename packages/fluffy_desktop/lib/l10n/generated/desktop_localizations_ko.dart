@@ -301,6 +301,33 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get editorRedo => '다시 실행';
 
   @override
+  String get editorFind => '찾기';
+
+  @override
+  String get editorFindNext => '다음 결과';
+
+  @override
+  String get editorFindPrevious => '이전 결과';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString/$totalString';
+  }
+
+  @override
+  String get editorFindNone => '결과 없음';
+
+  @override
+  String get editorFindClose => '검색 닫기';
+
+  @override
   String get editorTextSize => '글자 크기';
 
   @override

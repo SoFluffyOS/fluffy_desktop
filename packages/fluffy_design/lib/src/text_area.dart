@@ -26,6 +26,7 @@ class DesktopTextArea extends StatefulWidget {
     this.expands = false,
     this.readOnly = false,
     this.code = false,
+    this.textKey,
   });
 
   final TextEditingController controller;
@@ -43,6 +44,9 @@ class DesktopTextArea extends StatefulWidget {
   /// Typed as it is: keyboards don't correct it or start it with a capital.
   final bool code;
 
+  /// Gives the text itself, to bring a place in it into view.
+  final GlobalKey<EditableTextState>? textKey;
+
   @override
   State<DesktopTextArea> createState() => _DesktopTextAreaState();
 }
@@ -50,7 +54,7 @@ class DesktopTextArea extends StatefulWidget {
 class _DesktopTextAreaState extends State<DesktopTextArea>
     implements TextSelectionGestureDetectorBuilderDelegate {
   @override
-  final editableTextKey = GlobalKey<EditableTextState>();
+  late final editableTextKey = widget.textKey ?? GlobalKey<EditableTextState>();
   @override
   bool get forcePressEnabled => defaultTargetPlatform == TargetPlatform.iOS;
   @override

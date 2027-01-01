@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import '../l10n.dart';
+import 'find_bar.dart';
 
 /// A draft. Give each open window its own editor. The text is in memory
 /// only, unless the host keeps it with [onChanged].
@@ -57,6 +58,31 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   late final _contents = ValueNotifier(widget.initialText);
   double _fontSize = 16;
 
+  final _area = GlobalKey<EditableTextState>();
+  final _query = TextEditingController();
+  final _queryFocus = FocusNode(debugLabel: 'Find');
+  bool _finding = false;
+
+  /// Opens the search, for the selected word if there is one.
+  void _find() {
+    final selection = _text.selection;
+    if (selection.isValid && !selection.isCollapsed) {
+      final selected = selection.textInside(_text.text);
+      if (!selected.contains('\n')) _query.text = selected;
+    }
+    _query.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _query.text.length,
+    );
+    setState(() => _finding = true);
+    _queryFocus.requestFocus();
+  }
+
+  void _closeFind() {
+    setState(() => _finding = false);
+    _focus.requestFocus();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -91,6 +117,19 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _publishTitle();
     });
+  }
+
+  KeyEventResult _onEditorKey(FocusNode node, KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyF ||
+        !(keys.isControlPressed || keys.isMetaPressed) ||
+        keys.isShiftPressed ||
+        keys.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    _find();
+    return KeyEventResult.handled;
   }
 
   /// In a file, Tab indents as its other lines do. In a note it goes to the
@@ -147,6 +186,8 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     _undo.dispose();
     _scroll.dispose();
     _focus.dispose();
+    _query.dispose();
+    _queryFocus.dispose();
     super.dispose();
   }
 
@@ -165,70 +206,82 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
           color: DesktopLook.of(context).sidebarFill(colors.sidebar),
           border: Border(bottom: BorderSide(color: colors.hairline)),
         ),
-        child: Row(
-          children: [
-            if (width >= 350) ...[
-              const SizedBox(width: 6),
-              Icon(
-                widget.title == null
-                    ? LucideIcons.notebookPen
-                    : LucideIcons.filePen,
-                color: colors.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-            ],
-            Expanded(
-              child: Text(
-                _title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            ValueListenableBuilder(
-              valueListenable: _undo,
-              builder: (context, state, _) => Row(
-                mainAxisSize: MainAxisSize.min,
+        child: _finding
+            ? FindBar(
+                text: _text,
+                query: _query,
+                focus: _queryFocus,
+                compact: width < 360,
+                onShow: () =>
+                    _area.currentState?.bringIntoView(_text.selection.extent),
+                onClose: _closeFind,
+              )
+            : Row(
                 children: [
-                  action(
-                    l10n.editorUndo,
-                    LucideIcons.undo2,
-                    state.canUndo ? _undo.undo : null,
+                  if (width >= 350) ...[
+                    const SizedBox(width: 6),
+                    Icon(
+                      widget.title == null
+                          ? LucideIcons.notebookPen
+                          : LucideIcons.filePen,
+                      color: colors.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      _title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                  action(
-                    l10n.editorRedo,
-                    LucideIcons.redo2,
-                    state.canRedo ? _undo.redo : null,
+                  ValueListenableBuilder(
+                    valueListenable: _undo,
+                    builder: (context, state, _) => Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        action(
+                          l10n.editorUndo,
+                          LucideIcons.undo2,
+                          state.canUndo ? _undo.undo : null,
+                        ),
+                        action(
+                          l10n.editorRedo,
+                          LucideIcons.redo2,
+                          state.canRedo ? _undo.redo : null,
+                        ),
+                      ],
+                    ),
                   ),
+                  if (width >= 300)
+                    action(l10n.editorFind, LucideIcons.search, _find),
+                  DesktopMenuButton(
+                    label: l10n.editorTextSize,
+                    icon: LucideIcons.aLargeSmall,
+                    entries: () => [
+                      for (final (size, name) in [
+                        (14.0, l10n.editorSizeSmall),
+                        (16.0, l10n.editorSizeDefault),
+                        (19.0, l10n.editorSizeLarge),
+                        (23.0, l10n.editorSizeExtraLarge),
+                      ])
+                        MenuEntry(
+                          label: name,
+                          icon: _fontSize == size ? LucideIcons.check : null,
+                          onSelected: () => setState(() => _fontSize = size),
+                        ),
+                    ],
+                  ),
+                  ...?widget.actions?.call(context),
+                  if (widget.onNew != null)
+                    action(l10n.editorNewNote, LucideIcons.plus, widget.onNew),
                 ],
               ),
-            ),
-            DesktopMenuButton(
-              label: l10n.editorTextSize,
-              icon: LucideIcons.aLargeSmall,
-              entries: () => [
-                for (final (size, name) in [
-                  (14.0, l10n.editorSizeSmall),
-                  (16.0, l10n.editorSizeDefault),
-                  (19.0, l10n.editorSizeLarge),
-                  (23.0, l10n.editorSizeExtraLarge),
-                ])
-                  MenuEntry(
-                    label: name,
-                    icon: _fontSize == size ? LucideIcons.check : null,
-                    onSelected: () => setState(() => _fontSize = size),
-                  ),
-              ],
-            ),
-            ...?widget.actions?.call(context),
-            if (widget.onNew != null)
-              action(l10n.editorNewNote, LucideIcons.plus, widget.onNew),
-          ],
-        ),
       ),
     );
   }
@@ -283,57 +336,65 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final wide = box.maxWidth >= 480;
-        final padding = wide ? 28.0 : 16.0;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (box.maxWidth >= 240 && box.maxHeight >= 145)
-              _toolbar(colors, box.maxWidth),
-            Expanded(
-              key: const ValueKey('draft'),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: padding,
-                  vertical: box.maxHeight < 145 ? 0 : 14,
-                ),
-                child: Semantics(
-                  label: _title,
-                  child: Focus(
-                    canRequestFocus: false,
-                    skipTraversal: true,
-                    onKeyEvent: _onKey,
-                    child: DesktopTextArea(
-                      controller: _text,
-                      focusNode: _focus,
-                      undoController: _undo,
-                      scrollController: _scroll,
-                      expands: true,
-                      code: widget.code,
-                      hint: context.desktopL10n.editorHint,
-                      style: TextStyle(
-                        // Letters of one width look larger than others.
-                        fontSize: widget.code ? _fontSize - 2 : _fontSize,
-                        height: 1.55,
-                        fontFamily: widget.code ? DesktopStyle.codeFont : null,
-                        fontFamilyFallback: widget.code
-                            ? DesktopStyle.codeFontFallback
-                            : null,
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onEditorKey,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth >= 480;
+          final padding = wide ? 28.0 : 16.0;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_finding || box.maxWidth >= 240 && box.maxHeight >= 145)
+                _toolbar(colors, box.maxWidth),
+              Expanded(
+                key: const ValueKey('draft'),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: padding,
+                    vertical: box.maxHeight < 145 ? 0 : 14,
+                  ),
+                  child: Semantics(
+                    label: _title,
+                    child: Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      onKeyEvent: _onKey,
+                      child: DesktopTextArea(
+                        textKey: _area,
+                        controller: _text,
+                        focusNode: _focus,
+                        undoController: _undo,
+                        scrollController: _scroll,
+                        expands: true,
+                        code: widget.code,
+                        hint: context.desktopL10n.editorHint,
+                        style: TextStyle(
+                          // Letters of one width look larger than others.
+                          fontSize: widget.code ? _fontSize - 2 : _fontSize,
+                          height: 1.55,
+                          fontFamily: widget.code
+                              ? DesktopStyle.codeFont
+                              : null,
+                          fontFamilyFallback: widget.code
+                              ? DesktopStyle.codeFontFallback
+                              : null,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (box.maxHeight >= 198 &&
-                box.maxWidth >= 245 &&
-                MediaQuery.textScalerOf(context).scale(12) < 26)
-              _status(colors, box.maxWidth),
-          ],
-        );
-      },
+              if (box.maxHeight >= 198 &&
+                  box.maxWidth >= 245 &&
+                  MediaQuery.textScalerOf(context).scale(12) < 26)
+                _status(colors, box.maxWidth),
+            ],
+          );
+        },
+      ),
     );
   }
 }

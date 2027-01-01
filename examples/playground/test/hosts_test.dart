@@ -90,7 +90,7 @@ void main() {
   );
 
   testWidgets(
-    'Ctrl+F follows the active file window even before a toolbar click',
+    'Ctrl+F searches in the active window even before a toolbar click',
     (t) async {
       await start(t);
       final desktop = host(t).controller;
@@ -104,13 +104,23 @@ void main() {
         await t.pumpAndSettle();
       }
 
+      Finder searchIn(Type app) => find.descendant(
+        of: find.byType(app),
+        matching: find.byType(DesktopSearch),
+      );
+
       await t.enterText(find.byType(EditableText), 'Find my draft');
       await search();
+      expect(searchIn(DesktopTextEditor), findsOneWidget);
+      expect(searchIn(DesktopFileBrowser), findsNothing);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
       expect(find.byType(DesktopSearch), findsNothing);
       desktop.activate(browser.id);
       await t.pumpAndSettle();
       await search();
-      expect(find.byType(DesktopSearch), findsOneWidget);
+      expect(searchIn(DesktopFileBrowser), findsOneWidget);
+      expect(searchIn(DesktopTextEditor), findsNothing);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
       expect(find.byType(DesktopSearch), findsNothing);

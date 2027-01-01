@@ -301,6 +301,33 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get editorRedo => 'やり直す';
 
   @override
+  String get editorFind => '検索';
+
+  @override
+  String get editorFindNext => '次の一致';
+
+  @override
+  String get editorFindPrevious => '前の一致';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString/$totalString';
+  }
+
+  @override
+  String get editorFindNone => '一致なし';
+
+  @override
+  String get editorFindClose => '検索を閉じる';
+
+  @override
   String get editorTextSize => '文字サイズ';
 
   @override
