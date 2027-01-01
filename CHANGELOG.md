@@ -22,6 +22,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 📲 A host's app can open outside the desktop, such as full screen on a phone, in place of a window (`Application.onOpen`).
 - 🔎 The launcher also finds an app by its other names, such as the command that starts it (`Application.keywordsOf`), and says where two apps with one name come from (`Application.source`).
 - 🇻🇳 Vietnamese typed with Telex goes together in every search on Android, where the keyboard needs to suggest words for it. Nothing is corrected.
+- 🖱️ The two buttons at a mouse's side go back and forward in Files.
 - 🔎 Names are found without their accents, in the launcher, Settings and Files: `dep lao` finds "Dép Lào".
 - 🔁 A host can start an app again in the window it had, such as after its device came back.
 - 🖥️ A desktop that goes from one screen to another can put its open windows back where that screen had them (`DesktopController.arrange`).
