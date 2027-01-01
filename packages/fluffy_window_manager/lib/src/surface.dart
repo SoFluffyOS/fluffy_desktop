@@ -218,6 +218,10 @@ abstract interface class WindowActions {
   /// (each -1, 0 or 1) with the pointer that is down, until it goes up.
   void beginResize(int horizontal, int vertical);
 
+  /// Brings the window to the front and gives it the keyboard, as after
+  /// something was dropped in it.
+  void activate();
+
   void minimize();
 
   /// Maximizes the window, or with [maximized] false, lets it float again.

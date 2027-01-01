@@ -204,8 +204,8 @@ void main() {
     expect(window.bounds.width, lessThan(own.width + 100));
   });
 
-  testWidgets('its content maximizes, restores and minimizes it, and hears '
-      'of each placement', (t) async {
+  testWidgets('its content maximizes, restores, minimizes and activates it, '
+      'and hears of each placement', (t) async {
     final window = await start(t);
     final actions = programs.surface!.actions!;
     actions.maximize();
@@ -225,6 +225,10 @@ void main() {
     actions.minimize();
     await t.pumpAndSettle();
     expect(window.minimized, isTrue);
+    actions.activate();
+    await t.pumpAndSettle();
+    expect(window.minimized, isFalse);
+    expect(window.active, isTrue);
   });
 
   testWidgets('a window can become frameless once its content knows, and '

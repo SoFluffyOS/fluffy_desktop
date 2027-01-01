@@ -423,6 +423,9 @@ class _FrameActions implements WindowActions {
       frame._beginResize(horizontal, vertical);
 
   @override
+  void activate() => frame.controller.activate(frame.window.id);
+
+  @override
   void minimize() => frame.controller.minimize(frame.window.id);
 
   @override
