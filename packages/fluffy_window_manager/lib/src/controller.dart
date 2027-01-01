@@ -27,6 +27,16 @@ class DesktopWindow extends ChangeNotifier {
   WorkArea? _normal;
   bool _active = false;
 
+  /// The window this one stays in front of: see [DesktopController.belong].
+  DesktopWindow? _owner;
+
+  bool _belongsTo(DesktopWindow other) {
+    for (var at = _owner; at != null; at = at._owner) {
+      if (at == other) return true;
+    }
+    return false;
+  }
+
   /// The controller's current virtual desktop.
   int _current = 0;
   WindowSurface? _surface;
@@ -128,9 +138,20 @@ class DesktopController extends ChangeNotifier {
   List<DesktopWindow> get windows => List.unmodifiable(_windows);
   List<AppId> get recentApps => List.unmodifiable(_recent);
 
-  /// The front window of the current desktop that isn't minimized.
-  DesktopWindow? get active =>
-      _windows.reversed.where((w) => w.shown).firstOrNull;
+  /// The front window of the current desktop that isn't minimized, or the
+  /// one chosen last, when only windows that belong to it are in front.
+  DesktopWindow? get active {
+    final chosen = _chosen;
+    for (final window in _windows.reversed) {
+      if (!window.shown) continue;
+      if (chosen == null || !chosen.shown || !window._belongsTo(chosen)) {
+        return window;
+      }
+    }
+    return null;
+  }
+
+  DesktopWindow? _chosen;
 
   /// The virtual desktop showing, from 0.
   int get desktop => _desktop;
@@ -426,6 +447,7 @@ class DesktopController extends ChangeNotifier {
           .._normal = _launchArea
           .._current = _desktop;
     _windows.add(window);
+    _chosen = null;
     return window;
   }
 
@@ -512,10 +534,33 @@ class DesktopController extends ChangeNotifier {
     if (window == null) return;
     if (!window.onCurrentDesktop) _setDesktop(window.desktop);
     if (window.minimized) window._update(window.record.withVisibility(true));
-    if (_windows.last != window) {
-      _windows.remove(window);
-      _windows.add(window);
+    _chosen = window;
+    final family = [
+      window,
+      for (final other in _windows)
+        if (other._belongsTo(window)) other,
+    ];
+    _windows
+      ..removeWhere(family.contains)
+      ..addAll(family);
+    _sync();
+  }
+
+  /// Keeps [id] in front of [owner] from now on, as a dialog of the window
+  /// it belongs to, whichever of them has the keyboard.
+  void belong(WindowId id, {required WindowId to}) {
+    final window = getWindow(id), owner = getWindow(to);
+    if (window == null ||
+        owner == null ||
+        window == owner ||
+        owner._belongsTo(window)) {
+      return;
     }
+    window._owner = owner;
+    if (_windows.indexOf(window) > _windows.indexOf(owner)) return;
+    _windows
+      ..remove(window)
+      ..insert(_windows.indexOf(owner) + 1, window);
     _sync();
   }
 
@@ -547,6 +592,10 @@ class DesktopController extends ChangeNotifier {
     final window = getWindow(id);
     if (window == null) return;
     _windows.remove(window);
+    if (_chosen == window) _chosen = null;
+    for (final other in _windows) {
+      if (other._owner == window) other._owner = window._owner;
+    }
     window.dispose();
     _sync();
     _emit(window, WindowEventType.closed);
@@ -799,6 +848,7 @@ class DesktopController extends ChangeNotifier {
       remaining.remove(current);
       _windows.remove(current);
       _windows.add(current);
+      _chosen = null;
       current._update(
         LayoutRecord(
           app.id,
@@ -848,6 +898,7 @@ class DesktopController extends ChangeNotifier {
   void _clear() {
     final closing = windows;
     _windows.clear();
+    _chosen = null;
     for (final window in closing) {
       window.dispose();
       _emit(window, WindowEventType.closed);

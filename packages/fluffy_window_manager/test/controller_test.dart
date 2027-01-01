@@ -40,6 +40,52 @@ class Elsewhere extends Provider {
 }
 
 void main() {
+  testWidgets('a dialog stays in front of the window it belongs to', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.viewport(const Size(800, 600));
+    const program = AppId('p');
+    final window = c.open(program)!, other = c.open(program)!;
+    final dialog = c.open(program)!, question = c.open(program)!;
+    c
+      ..belong(dialog, to: window)
+      ..belong(question, to: dialog)
+      // Not in a circle.
+      ..belong(window, to: question);
+    List<WindowId> order() => [for (final w in c.windows) w.id];
+    expect(order(), [window, other, dialog, question]);
+    expect(c.active?.id, question);
+
+    // The window has the keyboard, and what belongs to it stays in front.
+    c.activate(window);
+    expect(order(), [other, window, dialog, question]);
+    expect(c.active?.id, window);
+    expect(c.getWindow(window)!.active, isTrue);
+    expect(c.getWindow(question)!.active, isFalse);
+
+    // Another window goes in front of all of them, also a new one.
+    c.activate(other);
+    expect(order(), [window, dialog, question, other]);
+    expect(c.active?.id, other);
+    c.activate(window);
+    final opened = c.open(program)!;
+    expect(c.active?.id, opened);
+
+    c
+      ..activate(window)
+      ..minimize(window);
+    expect(c.active?.id, question);
+    c
+      ..activate(window)
+      ..close(dialog);
+    expect(c.active?.id, window);
+    expect(order(), [other, opened, window, question]);
+    c
+      ..activate(other)
+      ..activate(window);
+    expect(order().last, question, reason: 'it belongs to the window now');
+  });
+
   testWidgets('an app that opens elsewhere gets no window', (t) async {
     final provider = Elsewhere();
     final c = DesktopController(provider);

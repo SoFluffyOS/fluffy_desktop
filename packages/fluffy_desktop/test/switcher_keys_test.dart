@@ -143,6 +143,34 @@ void main() {
     expect(heard.last, LogicalKeyboardKey.keyB);
   });
 
+  testWidgets('the switcher goes on from the window in use, though its dialog '
+      'is in front', (t) async {
+    final other = controller.open(phone)!, window = controller.open(phone)!;
+    final dialog = controller.open(phone)!;
+    controller
+      ..belong(dialog, to: window)
+      ..activate(window);
+    await t.pumpWidget(
+      DesktopApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: FluffyDesktop(controller: controller, preferences: prefs),
+        ),
+      ),
+    );
+    await settleDock(t);
+    for (final next in [dialog, window, dialog, other]) {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyY);
+      if (next == other) await t.sendKeyEvent(LogicalKeyboardKey.keyY);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await t.pumpAndSettle();
+      expect(controller.active?.id, next);
+    }
+  });
+
   testWidgets('a window gets the keys it claims, and only while it is the one '
       'in use', (t) async {
     expect(prefs.keymap.assign(DesktopCommand.close, 'alt+f1'), isTrue);
