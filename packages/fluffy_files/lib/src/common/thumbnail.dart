@@ -10,8 +10,10 @@ import 'package:flutter/widgets.dart';
 import '../workspace/file_ref.dart';
 
 import 'item_icon.dart';
+import 'program_icon.dart';
 
-/// An image's own picture in place of its icon, made small as it is read.
+/// An image's own picture in place of its icon, made small as it is read, or
+/// the icon that a Windows program has in its file.
 class Thumbnail extends StatefulWidget {
   const Thumbnail({super.key, required this.item, required this.size});
 
@@ -21,12 +23,16 @@ class Thumbnail extends StatefulWidget {
   static const _limit = 16 * 1024 * 1024;
 
   static bool supports(FileRef item) =>
-      item.entry.kind == FileKind.image &&
-      item.entry.extension != 'svg' &&
-      item.entry.extension != 'heic' &&
-      item.entry.extension != 'heif' &&
-      (item.entry.size ?? _limit + 1) <= _limit &&
-      item.source.can(FileCapability.read);
+      item.source.can(FileCapability.read) &&
+      (_isProgram(item) ||
+          item.entry.kind == FileKind.image &&
+              item.entry.extension != 'svg' &&
+              item.entry.extension != 'heic' &&
+              item.entry.extension != 'heif' &&
+              (item.entry.size ?? _limit + 1) <= _limit);
+
+  static bool _isProgram(FileRef item) =>
+      !item.entry.folder && item.entry.extension == 'exe';
 
   @override
   State<Thumbnail> createState() => _ThumbnailState();
@@ -64,9 +70,18 @@ class _ThumbnailState extends State<Thumbnail> {
         ? null
         : Thumbnails.instance.request(
             key,
-            side: side,
-            read: () => item.source.openRead(item.id),
-            limit: Thumbnail._limit,
+            load: (wanted) => Thumbnail._isProgram(item)
+                ? programIcon(
+                    (start, length) =>
+                        item.source.readPart(item.id, start, length),
+                    side,
+                  )
+                : smallPicture(
+                    item.source.openRead(item.id),
+                    side,
+                    limit: Thumbnail._limit,
+                    wanted: wanted,
+                  ),
             onImage: (image) => setState(() => _image = image),
           );
   }
@@ -84,6 +99,23 @@ class _ThumbnailState extends State<Thumbnail> {
     if (image == null) {
       return ItemIcon(entry: widget.item.entry, size: widget.size);
     }
+    if (Thumbnail._isProgram(widget.item)) {
+      // An icon has a shape of its own, and old ones are tiny: larger than
+      // this they are a blur.
+      final most = image.width * 3 / MediaQuery.devicePixelRatioOf(context);
+      return SizedBox.square(
+        dimension: widget.size,
+        child: Center(
+          child: RawImage(
+            image: image,
+            width: math.min(widget.size, most),
+            height: math.min(widget.size, most),
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+          ),
+        ),
+      );
+    }
     return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(6),
       child: RawImage(
@@ -97,19 +129,16 @@ class _ThumbnailState extends State<Thumbnail> {
   }
 }
 
+/// Makes a picture, or null where there is none. May stop once it isn't
+/// wanted any more.
+typedef LoadPicture = Future<ui.Image?> Function(bool Function() wanted);
+
 /// One tile's wish for a picture.
 class ThumbnailRequest {
-  ThumbnailRequest._(
-    this._key,
-    this._side,
-    this._read,
-    this._limit,
-    this._onImage,
-  );
+  ThumbnailRequest._(this._key, this._load, this._onImage);
 
   final String _key;
-  final int _side, _limit;
-  final Stream<List<int>> Function() _read;
+  final LoadPicture _load;
   final void Function(ui.Image image) _onImage;
   bool _cancelled = false;
 
@@ -148,16 +177,14 @@ class Thumbnails {
     return image.clone();
   }
 
-  /// Gives [onImage] a picture [side] pixels across its shorter side, which
-  /// it disposes, or nothing when the file holds none.
+  /// Gives [onImage] what [load] makes, which it disposes, or nothing when
+  /// that fails.
   ThumbnailRequest request(
     String key, {
-    required int side,
-    required Stream<List<int>> Function() read,
-    required int limit,
+    required LoadPicture load,
     required void Function(ui.Image image) onImage,
   }) {
-    final request = ThumbnailRequest._(key, side, read, limit, onImage);
+    final request = ThumbnailRequest._(key, load, onImage);
     _waiting.add(request);
     _next();
     return request;
@@ -182,13 +209,8 @@ class Thumbnails {
       // The same file may be in two windows.
       var image = cached(request._key);
       if (image == null) {
-        final builder = BytesBuilder(copy: false);
-        await for (final chunk in request._read()) {
-          if (request._cancelled) return;
-          builder.add(chunk);
-          if (builder.length > request._limit) return;
-        }
-        image = await _small(builder.takeBytes(), request._side);
+        image = await request._load(() => !request._cancelled);
+        if (image == null) return;
         _keep(request._key, image.clone());
       }
       if (request._cancelled) return image.dispose();
@@ -211,25 +233,34 @@ class Thumbnails {
       oldest.dispose();
     }
   }
+}
 
-  static Future<ui.Image> _small(Uint8List bytes, int side) async {
-    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    // This disposes the buffer.
-    final codec = await ui.instantiateImageCodecWithSize(
-      buffer,
-      getTargetSize: (width, height) {
-        if (math.min(width, height) <= side) {
-          return const ui.TargetImageSize();
-        }
-        return width < height
-            ? ui.TargetImageSize(width: side)
-            : ui.TargetImageSize(height: side);
-      },
-    );
-    try {
-      return (await codec.getNextFrame()).image;
-    } finally {
-      codec.dispose();
-    }
+/// The picture in [file], with [side] pixels across its shorter side.
+Future<ui.Image?> smallPicture(
+  Stream<List<int>> file,
+  int side, {
+  required int limit,
+  required bool Function() wanted,
+}) async {
+  final builder = BytesBuilder(copy: false);
+  await for (final chunk in file) {
+    builder.add(chunk);
+    if (!wanted() || builder.length > limit) return null;
+  }
+  final buffer = await ui.ImmutableBuffer.fromUint8List(builder.takeBytes());
+  // This disposes the buffer.
+  final codec = await ui.instantiateImageCodecWithSize(
+    buffer,
+    getTargetSize: (width, height) {
+      if (math.min(width, height) <= side) return const ui.TargetImageSize();
+      return width < height
+          ? ui.TargetImageSize(width: side)
+          : ui.TargetImageSize(height: side);
+    },
+  );
+  try {
+    return (await codec.getNextFrame()).image;
+  } finally {
+    codec.dispose();
   }
 }

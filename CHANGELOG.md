@@ -23,6 +23,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🔎 The launcher also finds an app by its other names, such as the command that starts it (`Application.keywordsOf`), and says where two apps with one name come from (`Application.source`).
 - 🇻🇳 Vietnamese typed with Telex goes together in every search on Android, where the keyboard needs to suggest words for it. Nothing is corrected.
 - 🖼️ Folders of photos show small pictures, made a few at a time as you scroll. Only those are kept in memory, never the photos.
+- 🪟 A Windows program shows the icon it has in its file.
 - 🖱️ The two buttons at a mouse's side go back and forward in Files.
 - 🔎 Names are found without their accents, in the launcher, Settings and Files: `dep lao` finds "Dép Lào".
 - 🔁 A host can start an app again in the window it had, such as after its device came back.

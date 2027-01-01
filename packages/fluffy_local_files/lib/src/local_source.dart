@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
@@ -223,6 +224,21 @@ class LocalFileSource extends FileSource {
           .handleError((Object error) => throw problemFrom(error, id));
     } on Object catch (error) {
       return Stream.error(problemFrom(error, id));
+    }
+  }
+
+  @override
+  Future<Uint8List> readPart(ResourceId id, int start, int length) async {
+    try {
+      final file = await File(_path(id)).open();
+      try {
+        await file.setPosition(start);
+        return await file.read(length);
+      } finally {
+        await file.close();
+      }
+    } on Object catch (error) {
+      throw problemFrom(error, id);
     }
   }
 

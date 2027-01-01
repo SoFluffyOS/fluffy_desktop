@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'contracts.dart';
 
@@ -292,6 +293,21 @@ abstract class FileSource {
   Future<ResourceId?> resolve(String path) async => null;
 
   Stream<List<int>> openRead(ResourceId id) => Stream.error(_missing);
+
+  /// Reads [length] bytes from [start], or fewer at the file's end. A source
+  /// that can go straight there should.
+  Future<Uint8List> readPart(ResourceId id, int start, int length) async {
+    final bytes = BytesBuilder(copy: false);
+    var at = 0;
+    await for (final chunk in openRead(id)) {
+      final from = (start - at).clamp(0, chunk.length);
+      final to = (start + length - at).clamp(from, chunk.length);
+      bytes.add(chunk.sublist(from, to));
+      at += chunk.length;
+      if (at >= start + length) break;
+    }
+    return bytes.takeBytes();
+  }
 
   Future<FileEntry> write(
     ResourceId folder,
