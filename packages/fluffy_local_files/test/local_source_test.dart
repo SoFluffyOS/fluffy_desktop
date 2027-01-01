@@ -290,6 +290,31 @@ void main() {
     expect(() => source.delete(source.root), problem(FileProblemKind.denied));
   });
 
+  test('clears what an earlier run left half written', () async {
+    Future<void> left(String name, Duration ago) async {
+      await file(name, 'half');
+      await File(p.join(home, name))
+          .setLastModified(DateTime.now().subtract(ago));
+    }
+
+    await left('.movie.mkv.fluffy-part', const Duration(hours: 2));
+    await left('.fresh.mkv.fluffy-part', const Duration(minutes: 5));
+    // Not names this source gives.
+    await left('mine.fluffy-part', const Duration(days: 9));
+    await left('.config..fluffy-part', const Duration(days: 9));
+    final names = [for (final e in await source.list(source.root)) e.name];
+    expect(names, unorderedEquals(['Notes', 'photo.JPG']));
+
+    bool there(String name) => File(p.join(home, name)).existsSync();
+    for (var i = 0; i < 100 && there('.movie.mkv.fluffy-part'); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(there('.movie.mkv.fluffy-part'), isFalse);
+    expect(there('.fresh.mkv.fluffy-part'), isTrue);
+    expect(there('mine.fluffy-part'), isTrue);
+    expect(there('.config..fluffy-part'), isTrue);
+  });
+
   test('searches the folders inside, beside everything else', () async {
     await file('Work/2024/Báo cáo.txt', 'x');
     await file('Work/2024/deep/bao cao cũ.txt', 'old');

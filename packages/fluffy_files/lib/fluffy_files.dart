@@ -21,6 +21,7 @@ export 'src/common/file_drag.dart' show DraggedFiles;
 export 'src/l10n.dart'
     show FilesL10nContext, filesL10n, filesLocalizationsDelegates;
 export 'src/sidebar/place_labels.dart';
+export 'src/status/operation_text.dart';
 export 'src/workspace/file_ref.dart';
 export 'src/workspace/file_workspace.dart';
 export 'src/workspace/natural_compare.dart';

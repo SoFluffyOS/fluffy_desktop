@@ -10,6 +10,7 @@ import '../common/formatting.dart';
 import '../dialogs/failures.dart';
 import '../l10n.dart';
 import '../workspace/file_workspace.dart';
+import 'operation_text.dart';
 
 class OperationsChip extends StatefulWidget {
   const OperationsChip({
@@ -75,11 +76,11 @@ class _OperationsChipState extends State<OperationsChip> {
     final label = running.isEmpty
         ? (failed ? l10n.filesSomeFailed : l10n.filesOperationsDone)
         : running.length == 1
-        ? _title(running.single)
+        ? running.single.title
         : l10n.filesOperationsCount(running.length);
     final progress = running.isEmpty
         ? null
-        : running.map(_fraction).fold<double>(0, (a, b) => a + b) /
+        : running.map((o) => o.fraction).fold<double>(0, (a, b) => a + b) /
               running.length;
     return CompositedTransformTarget(
       link: _link,
@@ -150,49 +151,6 @@ class _OperationsChipState extends State<OperationsChip> {
       ),
     );
   }
-}
-
-double _fraction(FileOperation operation) {
-  final total = operation.totalBytes;
-  if (total != null && total > 0) return (operation.bytes / total).clamp(0, 1);
-  return operation.total == 0 ? 0 : operation.done / operation.total;
-}
-
-/// What [operation] does or did, such as Copying "Report.pdf" to Pixel 9.
-String _title(FileOperation operation) {
-  final l10n = filesL10n();
-  final step = _step(operation);
-  final target = operation.targetLabel;
-  // Only copies and moves name where the items go.
-  final to =
-      target != null &&
-      (operation.kind == OperationKind.copy ||
-          operation.kind == OperationKind.move);
-  if (operation.total == 1) {
-    final name = operation.names.single;
-    return to
-        ? l10n.filesOperationOneTo(step, name, target)
-        : l10n.filesOperationOne(step, name);
-  }
-  return to
-      ? l10n.filesOperationManyTo(step, operation.total, target)
-      : l10n.filesOperationMany(step, operation.total);
-}
-
-/// What [operation] does, or did once all of it is done, as the messages'
-/// select names it. Not shown.
-String _step(FileOperation operation) {
-  final running = operation.state != OperationState.done;
-  return switch (operation.kind) {
-    OperationKind.copy => running ? 'copying' : 'copied',
-    OperationKind.move => running ? 'moving' : 'moved',
-    OperationKind.trash => running ? 'trashing' : 'trashed',
-    OperationKind.delete ||
-    OperationKind.purge => running ? 'deleting' : 'deleted',
-    OperationKind.restore => running ? 'restoring' : 'restored',
-    OperationKind.extract => running ? 'extracting' : 'extracted',
-    OperationKind.compress => running ? 'compressing' : 'compressed',
-  };
 }
 
 class _OperationsPanel extends StatelessWidget {
@@ -274,14 +232,14 @@ class _OperationsPanel extends StatelessWidget {
                                 spacing: 4,
                                 children: [
                                   Text(
-                                    _title(operation),
+                                    operation.title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(fontSize: 13),
                                   ),
                                   if (operation.running) ...[
                                     FluffyProgressBar(
-                                      value: _fraction(operation),
+                                      value: operation.fraction,
                                       minHeight: 4,
                                     ),
                                     Text(
