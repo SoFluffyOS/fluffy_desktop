@@ -204,6 +204,29 @@ void main() {
     expect(find.text('z'), findsOneWidget);
   });
 
+  testWidgets('a right click on one of several items keeps them all', (
+    t,
+  ) async {
+    for (final single in [false, true]) {
+      await mount(t, singleClick: single);
+      await t.sendKeyDownEvent(ctrl);
+      await click(t, item('Notes.txt'));
+      await click(t, item('Zebra.txt'));
+      await t.sendKeyUpEvent(ctrl);
+      await t.tap(
+        item('Zebra.txt'),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await settle(t);
+      expect(find.textContaining('2 of 4 items selected'), findsOneWidget);
+      await t.tap(find.text('Copy').last);
+      await settle(t);
+      expect(workspace.clipboard!.items, hasLength(2));
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('tabs open, close to the last used one and reopen', (t) async {
     await mount(t);
     await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
