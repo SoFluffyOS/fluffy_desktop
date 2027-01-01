@@ -1,6 +1,6 @@
 # Game controls: playing touch games with a keyboard and mouse
 
-Status: research and a proposal, January 2027. Nothing here is built.
+Status, January 2027: Tap, Move, the labels and the editor are built, in `packages/fluffy_game_controls`. Looking around with the mouse, and files in and out, come next.
 
 Many Android games only know fingers. This is how a keyboard and a mouse could play them: you put controls on top of the game's own buttons, give each one a key, and the app turns keys into touches. Two apps need it, so it belongs here and not in either of them:
 
@@ -83,8 +83,8 @@ First version:
 
 | Control | Does | Settings |
 |---|---|---|
-| **Tap** | The finger is down while the key is | Key, name |
-| **Move** | Four keys, eight directions, one finger | Keys, size, walk key, slide time, whether it rests in the middle |
+| **Tap** | The finger is down while the key is | Key |
+| **Move** | Four keys, eight directions, one finger that slides from the middle | Keys, size, walk key |
 | **Look** | The mouse turns the view | Speed, up and down apart, area, the key that turns it on |
 
 Firing is a Tap on the left mouse button, with a finger of its own, so a turn never stops for it.
@@ -97,21 +97,20 @@ Then, if people ask: **Skill** (hold a key, aim with the mouse, let go to cast; 
 2. Look has its own area, away from the game's buttons. At its edge the finger lifts and lands again in the middle, and that jump never counts as movement.
 3. Look's speed is in the game's own units, not in the window's pixels, and the same both ways.
 4. While the controls are on, the mouse goes in as a finger and never as a mouse. Shortcuts of ours that a game would hit, such as Ctrl+W, wait.
-5. Controls pause when the game opens a text field, and a key pauses them by hand. Escape always gives the pointer back.
+5. F12 turns the controls off for typing, and on again. Later they could pause by themselves when the game opens a text field. Escape always gives the pointer back.
 6. A layout says where a button is from its nearest edge, measured by the picture's height. Games keep their buttons at the edges, so this should survive another window size better than fractions of the width. To be tried on real games before the file format is fixed.
 
 ### The labels and the editor
 
-- A label is a small key cap over the game's button. You choose how strong it is, and one key hides them all. They never take a click.
-- **Edit** from the window's title bar. The game stays visible and gets no input.
-- Click the game's button, press a key: that's a Tap. Move and Look come from a small bar.
+- A label is a small key cap over the game's button: clear, faint or hidden. It lights up while its key is down, and never takes a click.
+- **Game controls** in the window's menu opens the editor. The game stays visible and gets no input. Once a game has controls, a button in the title bar turns them off and on.
+- Click the game's button, press a key: that's a Tap. Move comes from a small bar, and so will Look.
 - A control is dragged into place, and its corner gives the size. Two controls on one key say so at once.
-- **Try it** plays without leaving the editor, and shows each finger as a dot.
-- It starts from a base: Movement only, Shooter, or Empty.
+- It starts with W, A, S and D, or empty. A third start for shooters comes with Look.
 
 ### Files
 
-One JSON file per layout: a version number, the app's id, a name, and the controls. It holds no account, phone name or anything else about the person. Export and import are files, so sharing needs no server and no sign-in. The same file opens in Otter and Ferret. QtScrcpy's files could be imported later, since people already have them.
+One JSON file per game: a version number, how strong the labels are, and the controls. Keys go by their place on the keyboard, so W, A, S and D stay under the same fingers in any layout. It holds no account, phone name or anything else about the person. Export and import are files, so sharing needs no server and no sign-in. The same file opens in Otter and Ferret. QtScrcpy's files could be imported later, since people already have them.
 
 ## Order of work
 

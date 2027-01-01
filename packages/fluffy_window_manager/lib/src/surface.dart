@@ -73,6 +73,11 @@ class WindowSurface {
     const [],
   );
 
+  /// Whether [content] needs a key press that may be a shortcut of the
+  /// desktop, as a game played with Ctrl, Shift and letters does. [content] then gets it while
+  /// its window is active, and the desktop doesn't.
+  bool Function(KeyEvent event)? claimsKey;
+
   /// The surface whose content contains [context], if any.
   static WindowSurface? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<WindowSurfaceScope>()?.surface;

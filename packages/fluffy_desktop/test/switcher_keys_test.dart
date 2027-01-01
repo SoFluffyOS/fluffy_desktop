@@ -10,6 +10,9 @@ const phone = AppId('phone');
 /// The keys the phone's windows got as they went down.
 final heard = <LogicalKeyboardKey>[];
 
+/// The keys the phone's windows need even in a shortcut.
+final claimed = <LogicalKeyboardKey>{};
+
 /// A phone app's window, as Ferret draws one: it takes every key for the
 /// phone, modifiers and their release too.
 class _Phone extends StatefulWidget {
@@ -52,7 +55,8 @@ class Apps implements ApplicationProvider {
   ];
   @override
   Future<WindowSurface> launch(AppId app, WindowId window) async =>
-      WindowSurface(const _Phone());
+      WindowSurface(const _Phone())
+        ..claimsKey = (event) => claimed.contains(event.logicalKey);
 }
 
 void main() {
@@ -60,6 +64,7 @@ void main() {
   late DesktopController controller;
   setUp(() {
     heard.clear();
+    claimed.clear();
     controller = DesktopController(Apps());
     prefs = DesktopPreferences();
   });
@@ -136,5 +141,36 @@ void main() {
     await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.keyB);
     expect(heard.last, LogicalKeyboardKey.keyB);
+  });
+
+  testWidgets('a window gets the keys it claims, and only while it is the one '
+      'in use', (t) async {
+    expect(prefs.keymap.assign(DesktopCommand.close, 'alt+f1'), isTrue);
+    final id = controller.open(phone)!;
+    await t.pumpWidget(
+      DesktopApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: FluffyDesktop(controller: controller, preferences: prefs),
+        ),
+      ),
+    );
+    await settleDock(t);
+    Future<void> press(LogicalKeyboardKey key) async {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await t.sendKeyEvent(key);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await t.pumpAndSettle();
+    }
+
+    // A game where F1 plays.
+    claimed.add(LogicalKeyboardKey.f1);
+    await press(LogicalKeyboardKey.f1);
+    expect(controller.getWindow(id), isNotNull);
+    expect(heard, contains(LogicalKeyboardKey.f1));
+
+    claimed.clear();
+    await press(LogicalKeyboardKey.f1);
+    expect(controller.getWindow(id), isNull);
   });
 }

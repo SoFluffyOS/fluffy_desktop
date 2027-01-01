@@ -1,0 +1,77 @@
+{
+  "@@locale": "en",
+  "gameControls": "Game controls",
+  "@gameControls": {
+    "description": "In the window menu of a phone's game: puts keys over the game's buttons, to play it with a keyboard"
+  },
+  "gameControlsOff": "Turn off game controls (F12)",
+  "@gameControlsOff": {
+    "description": "Title bar button while keys play the game: turns that off, so keys type again"
+  },
+  "gameControlsOn": "Turn on game controls (F12)",
+  "gameStart": "Play with a keyboard",
+  "@gameStart": {
+    "description": "Heading when a game has no controls yet"
+  },
+  "gameStartAbout": "Give the game's buttons keys. Some online games don't allow this and may ban your account, so check the game's rules first.",
+  "gameStartMove": "Start with W A S D",
+  "@gameStartMove": {
+    "description": "Button: starts with a movement stick on the keys W, A, S and D"
+  },
+  "gameStartEmpty": "Start empty",
+  "@gameStartEmpty": {
+    "description": "Button: starts without any control"
+  },
+  "gameHint": "Click a button in the game to give it a key.",
+  "gameTapHint": "Drag it onto the game's button.",
+  "gameMoveHint": "Drag it onto the game's stick, and its corner to the stick's edge.",
+  "gamePressKey": "Press a key on the keyboard.",
+  "gameKeyUsed": "{key} is already on another control. Press another key.",
+  "@gameKeyUsed": {
+    "placeholders": { "key": { "type": "String" } }
+  },
+  "gameKeyReserved": "{key} can't be used here. Press another key.",
+  "@gameKeyReserved": {
+    "placeholders": { "key": { "type": "String" } }
+  },
+  "gameKeyUnknown": "That key can't be used here. Press another key.",
+  "gameAddMove": "Add movement keys",
+  "@gameAddMove": {
+    "description": "Button: adds a movement stick on four keys"
+  },
+  "gameChangeKey": "Change the key",
+  "gameSetWalk": "Set a walking key",
+  "@gameSetWalk": {
+    "description": "Button: chooses a key that makes the movement stick go half as far while held, so the character walks and doesn't run"
+  },
+  "gameClearWalk": "Remove the walking key {key}",
+  "@gameClearWalk": {
+    "placeholders": { "key": { "type": "String" } }
+  },
+  "gameRemove": "Remove this control",
+  "gameLabelsClear": "Key names while playing: clear",
+  "gameLabelsFaint": "Key names while playing: faint",
+  "gameLabelsHidden": "Key names while playing: hidden",
+  "gameBarDown": "Move this bar to the bottom",
+  "gameBarUp": "Move this bar to the top",
+  "gameTapControl": "Tap: {key}",
+  "@gameTapControl": {
+    "description": "Read by a screen reader: a control that taps the game, and its key",
+    "placeholders": { "key": { "type": "String" } }
+  },
+  "gameTapNoKey": "Tap without a key",
+  "gameMoveControl": "Movement: {keys}",
+  "@gameMoveControl": {
+    "description": "Read by a screen reader: the movement stick, and its keys",
+    "placeholders": { "keys": { "type": "String" } }
+  },
+  "gameSetUp": "Set the key for up",
+  "gameSetLeft": "Set the key for left",
+  "gameSetDown": "Set the key for down",
+  "gameSetRight": "Set the key for right",
+  "gameClose": "Close",
+  "@gameClose": {
+    "description": "Button: closes the panel without starting"
+  },
+  "gameDone": "Done"
+}

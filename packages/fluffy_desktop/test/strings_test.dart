@@ -21,6 +21,7 @@ void main() {
         [
           'packages/fluffy_design/lib',
           'packages/fluffy_files/lib',
+          'packages/fluffy_game_controls/lib',
           'packages/fluffy_shell/lib',
           'packages/fluffy_desktop/lib',
         ],
@@ -39,6 +40,7 @@ void main() {
         [
           'packages/fluffy_design/lib/l10n/arb',
           'packages/fluffy_files/lib/l10n/arb',
+          'packages/fluffy_game_controls/lib/l10n/arb',
           'packages/fluffy_shell/lib/l10n/arb',
           'packages/fluffy_desktop/lib/l10n/arb',
         ],

@@ -976,12 +976,21 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
         !widget.visible ||
         !_interactive ||
         !available ||
+        _claimed(event) ||
         !_runKey(event)) {
       return KeyEventResult.ignored;
     }
     _taken.add(event.physicalKey);
     return KeyEventResult.handled;
   }
+
+  /// Whether the active window needs [event] itself, as a game does.
+  bool _claimed(KeyDownEvent event) =>
+      !_switcher.open &&
+      !_launcher &&
+      !_notifications &&
+      !_overview &&
+      (controller.active?.surface?.claimsKey?.call(event) ?? false);
 
   bool _runKey(KeyDownEvent event) {
     if (_switcher.open) {
