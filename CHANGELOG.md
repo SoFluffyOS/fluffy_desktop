@@ -24,6 +24,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🇻🇳 Vietnamese typed with Telex goes together in every search on Android, where the keyboard needs to suggest words for it. Nothing is corrected.
 - 🖼️ Folders of photos show small pictures, made a few at a time as you scroll. Only those are kept in memory, never the photos.
 - 🪟 A Windows program shows the icon it has in its file.
+- 🎬 A host can have pictures made of videos, songs, documents and apps (`FileSource.pictures`), for the tiles and the preview.
 - 🖱️ The two buttons at a mouse's side go back and forward in Files.
 - 🔎 Names are found without their accents, in the launcher, Settings and Files: `dep lao` finds "Dép Lào".
 - 🔁 A host can start an app again in the window it had, such as after its device came back.

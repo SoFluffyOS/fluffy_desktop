@@ -34,11 +34,14 @@ class PreviewPane extends StatefulWidget {
   State<PreviewPane> createState() => _PreviewPaneState();
 }
 
-enum _PreviewKind { text, image, none }
+enum _PreviewKind { text, image, made, none }
 
 class _PreviewPaneState extends State<PreviewPane> {
   static const _textLimit = 512 * 1024;
   static const _imageLimit = 24 * 1024 * 1024;
+
+  /// How large a picture of a video or a page is asked for.
+  static const _madeSide = 720;
 
   String? _text;
   Uint8List? _image;
@@ -52,6 +55,9 @@ class _PreviewPaneState extends State<PreviewPane> {
   _PreviewKind get operationKindLabel {
     if (entry.folder || !widget.item.source.can(FileCapability.read)) {
       return _PreviewKind.none;
+    }
+    if (widget.item.source.pictures?.has(entry) ?? false) {
+      return _PreviewKind.made;
     }
     return switch (entry.kind) {
       FileKind.text || FileKind.code => _PreviewKind.text,
@@ -108,6 +114,13 @@ class _PreviewPaneState extends State<PreviewPane> {
           }
           if (generation != _generation || !mounted) return;
           setState(() => _image = builder.takeBytes());
+        case _PreviewKind.made:
+          final made = await widget.item.source.pictures!.picture(
+            widget.item.id,
+            _madeSide,
+          );
+          if (generation != _generation || !mounted) return;
+          setState(() => _image = made);
         case _PreviewKind.none:
           break;
       }

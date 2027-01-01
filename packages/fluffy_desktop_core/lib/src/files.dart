@@ -257,6 +257,17 @@ class TrashTicket {
   final String token;
 }
 
+/// Shows what is in files that Flutter can't read itself, such as a frame of
+/// a video, a song's cover or a document's first page.
+abstract interface class FilePictures {
+  /// Whether files like [entry] can have a picture.
+  bool has(FileEntry entry);
+
+  /// An encoded picture about [side] pixels across its shorter side, or null
+  /// when this file has none.
+  Future<Uint8List?> picture(ResourceId id, int side);
+}
+
 /// One tree of files. Implement the primitives your storage supports and
 /// list them in [capabilities]. The workspace composes them into multi-item
 /// copy and move, transfers between sources, conflicts, progress and undo.
@@ -291,6 +302,10 @@ abstract class FileSource {
   String? pathOf(ResourceId id) => null;
 
   Future<ResourceId?> resolve(String path) async => null;
+
+  /// Makes pictures of this source's videos, songs and the like, where
+  /// something can.
+  FilePictures? get pictures => null;
 
   Stream<List<int>> openRead(ResourceId id) => Stream.error(_missing);
 
