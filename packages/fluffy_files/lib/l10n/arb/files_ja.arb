@@ -15,6 +15,7 @@
   "filesForward": "進む",
   "filesUpOneLevel": "1 つ上の階層へ",
   "filesOpen": "開く",
+  "filesOpenWith": "プログラムから開く",
   "filesOpenInNewTab": "{count, plural, =1{新しいタブで開く} other{それぞれ新しいタブで開く}}",
   "filesPreview": "プレビュー",
   "filesSetAsWallpaper": "壁紙に設定",

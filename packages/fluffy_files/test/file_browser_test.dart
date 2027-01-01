@@ -40,6 +40,7 @@ void main() {
     Size size = const Size(1200, 800),
     ValueChanged<String>? onEditCopy,
     FileOpener? onOpenFile,
+    FilePrograms? programs,
     FluffyDensity density = FluffyDensity.pointer,
     DesktopLook look = DesktopLook.plain,
     bool singleClick = false,
@@ -55,6 +56,7 @@ void main() {
       workspace: workspace,
       onEditCopy: onEditCopy,
       onOpenFile: onOpenFile,
+      programs: programs,
     );
     if (keymap != null) {
       browser = KeymapScope(keymap: keymap, child: browser);
@@ -367,6 +369,55 @@ void main() {
     await click(t, item('Notes.txt'), twice: true);
     expect(opened, ['Notes.txt']);
     expect(find.text('Remember the tide table'), findsNothing);
+  });
+
+  testWidgets('a file opens with a program the host has for it', (t) async {
+    final opened = <String>[];
+    await mount(
+      t,
+      programs: (file) => [
+        if (file.entry.name == 'Notes.txt')
+          for (final name in ['Writer', 'Mousepad'])
+            FileProgram(
+              label: name,
+              open: () async {
+                opened.add(name);
+                return name == 'Writer' ? null : 'No Mousepad today';
+              },
+            ),
+      ],
+    );
+    Future<void> menu(String name) async {
+      await t.tap(
+        item(name),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+    }
+
+    Future<void> pick(String program) async {
+      await menu('Notes.txt');
+      await t.tap(find.text('Open with'));
+      await t.pumpAndSettle();
+      await t.tap(find.text(program));
+      await settle(t);
+    }
+
+    await menu('Zebra.txt');
+    expect(find.text('Select all'), findsNothing);
+    expect(find.text('Rename'), findsNWidgets(2), reason: 'bar and menu');
+    expect(find.text('Open with'), findsNothing);
+    await keys(t, [LogicalKeyboardKey.escape]);
+
+    await pick('Writer');
+    expect(opened, ['Writer']);
+    expect(find.text('No Mousepad today'), findsNothing);
+    await pick('Mousepad');
+    expect(opened, ['Writer', 'Mousepad']);
+    expect(find.text('No Mousepad today'), findsOneWidget);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
   });
 
   testWidgets('filter narrows the folder', (t) async {

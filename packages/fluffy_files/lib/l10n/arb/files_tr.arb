@@ -15,6 +15,7 @@
   "filesForward": "İleri",
   "filesUpOneLevel": "Bir üst düzey",
   "filesOpen": "Aç",
+  "filesOpenWith": "Birlikte aç",
   "filesOpenInNewTab": "{count, plural, =1{Yeni sekmede aç} other{Yeni sekmelerde aç}}",
   "filesPreview": "Önizle",
   "filesSetAsWallpaper": "Duvar kağıdı yap",

@@ -210,6 +210,12 @@ abstract class FilesLocalizations {
   /// **'Open'**
   String get filesOpen;
 
+  /// Opens a list of programs to open the file with
+  ///
+  /// In en, this message translates to:
+  /// **'Open with'**
+  String get filesOpenWith;
+
   /// Action: open the selected folders, each in a tab of its own
   ///
   /// In en, this message translates to:

@@ -30,6 +30,7 @@ import '../workspace/view_settings.dart';
 import 'browser_tab.dart';
 import 'file_commands.dart';
 import 'file_keys.dart';
+import 'file_program.dart';
 
 /// Opens a file outside the browser, such as in another app. Return false
 /// to show the built-in preview instead.
@@ -45,6 +46,7 @@ class DesktopFileBrowser extends StatefulWidget {
     this.source,
     this.folder,
     this.onOpenFile,
+    this.programs,
     this.onEditCopy,
   });
 
@@ -55,6 +57,10 @@ class DesktopFileBrowser extends StatefulWidget {
   final ResourceId? folder;
 
   final FileOpener? onOpenFile;
+
+  /// What **Open with** lists for a file. Without it, or when it has none
+  /// for a file, Files doesn't offer the action.
+  final FilePrograms? programs;
 
   /// Adds **Edit a copy** to text previews. Receives only the text.
   final ValueChanged<String>? onEditCopy;
@@ -359,6 +365,11 @@ class FileBrowserState extends State<DesktopFileBrowser> {
     if (!mounted) return;
     tab.reveal(item.id);
     setState(() => previewing = true);
+  }
+
+  Future<void> openWith(FileProgram program) async {
+    final problem = await program.open();
+    if (problem != null && mounted) showNotice(context, problem);
   }
 
   void openInTab(FileRef folder) =>

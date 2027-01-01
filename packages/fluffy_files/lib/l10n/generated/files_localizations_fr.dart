@@ -55,6 +55,9 @@ class FilesLocalizationsFr extends FilesLocalizations {
   String get filesOpen => 'Ouvrir';
 
   @override
+  String get filesOpenWith => 'Ouvrir avec';
+
+  @override
   String filesOpenInNewTab(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

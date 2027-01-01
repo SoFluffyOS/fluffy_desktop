@@ -15,6 +15,7 @@
   "filesForward": "ไปข้างหน้า",
   "filesUpOneLevel": "ขึ้นไปหนึ่งระดับ",
   "filesOpen": "เปิด",
+  "filesOpenWith": "เปิดด้วย",
   "filesOpenInNewTab": "{count, plural, =1{เปิดในแท็บใหม่} other{เปิดในแท็บใหม่}}",
   "filesPreview": "แสดงตัวอย่าง",
   "filesSetAsWallpaper": "ตั้งเป็นวอลเปเปอร์",

@@ -15,6 +15,7 @@
   "filesForward": "Suivant",
   "filesUpOneLevel": "Dossier parent",
   "filesOpen": "Ouvrir",
+  "filesOpenWith": "Ouvrir avec",
   "filesOpenInNewTab": "{count, plural, =1{Ouvrir dans un nouvel onglet} other{Ouvrir dans de nouveaux onglets}}",
   "filesPreview": "Aperçu",
   "filesSetAsWallpaper": "Définir comme fond d’écran",

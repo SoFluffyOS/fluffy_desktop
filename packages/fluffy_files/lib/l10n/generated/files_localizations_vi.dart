@@ -54,6 +54,9 @@ class FilesLocalizationsVi extends FilesLocalizations {
   String get filesOpen => 'Mở';
 
   @override
+  String get filesOpenWith => 'Mở bằng';
+
+  @override
   String filesOpenInNewTab(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -54,6 +54,9 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesOpen => '打开';
 
   @override
+  String get filesOpenWith => '打开方式';
+
+  @override
   String filesOpenInNewTab(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1127,6 +1130,9 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
 
   @override
   String get filesOpen => '開啟';
+
+  @override
+  String get filesOpenWith => '開啟方式';
 
   @override
   String filesOpenInNewTab(int count) {

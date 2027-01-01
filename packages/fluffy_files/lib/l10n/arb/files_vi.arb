@@ -15,6 +15,7 @@
   "filesForward": "Tiến tới",
   "filesUpOneLevel": "Lên một cấp",
   "filesOpen": "Mở",
+  "filesOpenWith": "Mở bằng",
   "filesOpenInNewTab": "{count, plural, other{Mở trong thẻ mới}}",
   "filesPreview": "Xem trước",
   "filesSetAsWallpaper": "Đặt làm hình nền",

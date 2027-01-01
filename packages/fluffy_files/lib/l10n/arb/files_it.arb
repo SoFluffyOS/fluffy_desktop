@@ -15,6 +15,7 @@
   "filesForward": "Avanti",
   "filesUpOneLevel": "Livello superiore",
   "filesOpen": "Apri",
+  "filesOpenWith": "Apri con",
   "filesOpenInNewTab": "{count, plural, =1{Apri in una nuova scheda} other{Apri in nuove schede}}",
   "filesPreview": "Anteprima",
   "filesSetAsWallpaper": "Imposta come sfondo",

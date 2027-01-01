@@ -12,6 +12,7 @@ export 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 
 export 'l10n/generated/files_localizations.dart' show FilesLocalizations;
 export 'src/browser/file_browser.dart' show DesktopFileBrowser, FileOpener;
+export 'src/browser/file_program.dart';
 export 'src/browser/open_scope.dart';
 export 'src/browser/shortcuts.dart';
 export 'src/browser/wallpaper_scope.dart';
