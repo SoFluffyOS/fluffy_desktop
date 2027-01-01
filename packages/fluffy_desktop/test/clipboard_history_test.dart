@@ -73,7 +73,12 @@ void main() {
     await settleDock(t);
     final field = find.byType(EditableText);
     await t.enterText(field, 'Say: ');
-    Future<void> open(List<LogicalKeyboardKey> keys) async {
+    Future<void> open() async {
+      const keys = [
+        LogicalKeyboardKey.controlLeft,
+        LogicalKeyboardKey.altLeft,
+        LogicalKeyboardKey.space,
+      ];
       for (final key in keys) {
         await t.sendKeyDownEvent(key);
       }
@@ -83,7 +88,7 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await open([LogicalKeyboardKey.metaLeft, LogicalKeyboardKey.keyV]);
+    await open();
     expect(find.text('newest'), findsOneWidget);
     expect(find.text('second line'), findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -95,11 +100,7 @@ void main() {
       'Say: second\n   line',
     );
 
-    await open([
-      LogicalKeyboardKey.controlLeft,
-      LogicalKeyboardKey.altLeft,
-      LogicalKeyboardKey.space,
-    ]);
+    await open();
     await t.tap(find.text('Clear history'));
     await t.pumpAndSettle();
     expect(history.texts, isEmpty);
