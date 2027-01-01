@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:panes/panes.dart';
@@ -441,6 +442,15 @@ class FileBrowserState extends State<DesktopFileBrowser> {
 
   // Layout.
 
+  /// The buttons at a mouse's side go back and forward.
+  void _sideButton(PointerDownEvent event) {
+    if (event.buttons == kBackMouseButton) {
+      tab?.back();
+    } else if (event.buttons == kForwardMouseButton) {
+      tab?.forward();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tab = this.tab;
@@ -459,109 +469,115 @@ class FileBrowserState extends State<DesktopFileBrowser> {
     return Focus(
       focusNode: focus,
       onKeyEvent: onKey,
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(fontWeight: FontWeight.w400),
-        child: ColoredBox(
-          // With islands, the window shows between them.
-          color: islands
-              ? FluffyColors.transparent
-              : look.fill(palette.surface),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final compact = box.maxWidth < 640;
-              final apart = islands && !compact;
-              var main = _main(tab, compact, box.maxWidth);
-              // A very short window scrolls the whole browser rather than
-              // squeezing its bars.
-              final least = grownForText(context, compact ? 300 : 260);
-              if (box.maxHeight < least) {
-                main = SingleChildScrollView(
-                  child: SizedBox(height: least, child: main),
-                );
-              }
-              if (compact) {
-                // One column still sits in an island, the gap in from the
-                // window's edges.
-                main = islands
-                    ? Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          look.spacing,
-                          0,
-                          look.spacing,
-                          look.spacing,
-                        ),
-                        child: DesktopIsland(
+      child: Listener(
+        onPointerDown: _sideButton,
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(fontWeight: FontWeight.w400),
+          child: ColoredBox(
+            // With islands, the window shows between them.
+            color: islands
+                ? FluffyColors.transparent
+                : look.fill(palette.surface),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final compact = box.maxWidth < 640;
+                final apart = islands && !compact;
+                var main = _main(tab, compact, box.maxWidth);
+                // A very short window scrolls the whole browser rather than
+                // squeezing its bars.
+                final least = grownForText(context, compact ? 300 : 260);
+                if (box.maxHeight < least) {
+                  main = SingleChildScrollView(
+                    child: SizedBox(height: least, child: main),
+                  );
+                }
+                if (compact) {
+                  // One column still sits in an island, the gap in from the
+                  // window's edges.
+                  main = islands
+                      ? Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            look.spacing,
+                            0,
+                            look.spacing,
+                            look.spacing,
+                          ),
+                          child: DesktopIsland(
+                            color: look.fill(palette.surface),
+                            child: main,
+                          ),
+                        )
+                      : ColoredBox(
                           color: look.fill(palette.surface),
                           child: main,
+                        );
+                  return Stack(
+                    children: [
+                      main,
+                      if (drawer) ...[
+                        Positioned.fill(
+                          child: GestureDetector(
+                            onTap: () => setState(() => drawer = false),
+                            child: ColoredBox(color: const Color(0x66000000)),
+                          ),
                         ),
-                      )
-                    : ColoredBox(
+                        Positioned(
+                          top: 0,
+                          bottom: 0,
+                          left: 0,
+                          width: math.min(300, box.maxWidth - 48),
+                          child: _sidebarFor(tab, palette.solidPanel),
+                        ),
+                      ],
+                    ],
+                  );
+                }
+                final folder = apart
+                    ? DesktopIsland(
                         color: look.fill(palette.surface),
                         child: main,
-                      );
-                return Stack(
-                  children: [
-                    main,
-                    if (drawer) ...[
-                      Positioned.fill(
-                        child: GestureDetector(
-                          onTap: () => setState(() => drawer = false),
-                          child: ColoredBox(color: const Color(0x66000000)),
-                        ),
+                      )
+                    : main;
+                // The sidebar lets glass through, as on a Mac.
+                final shade = look.sidebarFill(palette.sidebar);
+                final split = _splits(
+                  palette,
+                  apart ? look.spacing : 0,
+                  MultiPane(
+                    direction: Axis.horizontal,
+                    controller: panes,
+                    paneBuilder: (context, id, shown) => switch (id) {
+                      // A hidden pane stays built at no width: keep its state,
+                      // but out of reach of focus and screen readers.
+                      'sidebar' => Visibility(
+                        visible: shown > 0,
+                        maintainState: true,
+                        child: apart
+                            ? DesktopIsland(
+                                color: shade,
+                                child: _sidebarFor(
+                                  tab,
+                                  FluffyColors.transparent,
+                                ),
+                              )
+                            : _sidebarFor(tab, palette.sidebar),
                       ),
-                      Positioned(
-                        top: 0,
-                        bottom: 0,
-                        left: 0,
-                        width: math.min(300, box.maxWidth - 48),
-                        child: _sidebarFor(tab, palette.solidPanel),
-                      ),
-                    ],
-                  ],
+                      _ => folder,
+                    },
+                  ),
                 );
-              }
-              final folder = apart
-                  ? DesktopIsland(
-                      color: look.fill(palette.surface),
-                      child: main,
-                    )
-                  : main;
-              // The sidebar lets glass through, as on a Mac.
-              final shade = look.sidebarFill(palette.sidebar);
-              final split = _splits(
-                palette,
-                apart ? look.spacing : 0,
-                MultiPane(
-                  direction: Axis.horizontal,
-                  controller: panes,
-                  paneBuilder: (context, id, shown) => switch (id) {
-                    // A hidden pane stays built at no width: keep its state,
-                    // but out of reach of focus and screen readers.
-                    'sidebar' => Visibility(
-                      visible: shown > 0,
-                      maintainState: true,
-                      child: apart
-                          ? DesktopIsland(
-                              color: shade,
-                              child: _sidebarFor(tab, FluffyColors.transparent),
-                            )
-                          : _sidebarFor(tab, palette.sidebar),
-                    ),
-                    _ => folder,
-                  },
-                ),
-              );
-              if (!apart) return split;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  look.spacing,
-                  0,
-                  look.spacing,
-                  look.spacing,
-                ),
-                child: split,
-              );
-            },
+                if (!apart) return split;
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    look.spacing,
+                    0,
+                    look.spacing,
+                    look.spacing,
+                  ),
+                  child: split,
+                );
+              },
+            ),
           ),
         ),
       ),

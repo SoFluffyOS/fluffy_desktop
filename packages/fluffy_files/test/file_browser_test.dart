@@ -154,6 +154,30 @@ void main() {
     expect(find.text('.hidden'), findsOneWidget);
   });
 
+  testWidgets('the buttons at a mouse\'s side go back and forward', (t) async {
+    await mount(t);
+    await click(t, item('Documents'), twice: true);
+    final at = t.getCenter(item('Letter.txt'));
+    Future<void> side(int button) async {
+      final mouse = await t.startGesture(
+        at,
+        kind: PointerDeviceKind.mouse,
+        buttons: button,
+      );
+      await mouse.up();
+      await t.pumpAndSettle();
+    }
+
+    await side(kBackMouseButton);
+    expect(item('Notes.txt'), findsOneWidget);
+    expect(find.textContaining('selected'), findsNothing);
+    await side(kForwardMouseButton);
+    expect(item('Letter.txt'), findsOneWidget);
+    // Nothing further that way.
+    await side(kForwardMouseButton);
+    expect(item('Letter.txt'), findsOneWidget);
+  });
+
   testWidgets('selects with clicks, modifiers, keys and typing', (t) async {
     await mount(t);
     await click(t, item('Notes.txt'));
