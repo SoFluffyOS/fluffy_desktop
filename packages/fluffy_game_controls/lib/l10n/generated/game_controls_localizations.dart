@@ -266,23 +266,77 @@ abstract class GameControlsLocalizations {
   /// **'Remove this control'**
   String get gameRemove;
 
-  /// No description provided for @gameLabelsClear.
+  /// Button: takes the last change back
   ///
   /// In en, this message translates to:
-  /// **'Key names while playing: clear'**
+  /// **'Undo'**
+  String get gameUndo;
+
+  /// Button: opens a menu with more to do
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get gameMore;
+
+  /// No description provided for @gameLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Key names while playing'**
+  String get gameLabels;
+
+  /// How the key names show: easy to see
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
   String get gameLabelsClear;
 
   /// No description provided for @gameLabelsFaint.
   ///
   /// In en, this message translates to:
-  /// **'Key names while playing: faint'**
+  /// **'Faint'**
   String get gameLabelsFaint;
 
   /// No description provided for @gameLabelsHidden.
   ///
   /// In en, this message translates to:
-  /// **'Key names while playing: hidden'**
+  /// **'Hidden'**
   String get gameLabelsHidden;
+
+  /// Button and menu entry: takes the controls from a file someone gave
+  ///
+  /// In en, this message translates to:
+  /// **'Open a controls file'**
+  String get gameOpenFile;
+
+  /// No description provided for @gameSaveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a file'**
+  String get gameSaveFile;
+
+  /// No description provided for @gameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. The file only has the keys and their places in it.'**
+  String get gameSaved;
+
+  /// No description provided for @gameNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the file there.'**
+  String get gameNotSaved;
+
+  /// No description provided for @gameNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read that file.'**
+  String get gameNotRead;
+
+  /// No description provided for @gameNotLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no game controls in that file.'**
+  String get gameNotLayout;
 
   /// No description provided for @gameBarDown.
   ///

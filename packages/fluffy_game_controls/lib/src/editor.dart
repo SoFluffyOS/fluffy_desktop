@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fluffy_design/fluffy_design.dart';
@@ -46,12 +47,17 @@ class _GameControlsEditorState extends State<GameControlsEditor> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_started) {
+    // A file may have brought them.
+    if (!_started && _controls.layout.isEmpty) {
       return _Shade(
         child: _Start(
           onMove: () => _start(_controls.addMove),
           onShooter: () => _start(_controls.addShooter),
           onEmpty: () => _start(),
+          onFile: _controls.files == null
+              ? null
+              : () => unawaited(_controls.openFile()),
+          notice: _controls.notice,
           onClose: _controls.done,
         ),
       );
@@ -111,10 +117,16 @@ class _Start extends StatelessWidget {
     required this.onMove,
     required this.onShooter,
     required this.onEmpty,
+    required this.onFile,
+    required this.notice,
     required this.onClose,
   });
 
   final VoidCallback onMove, onShooter, onEmpty, onClose;
+
+  /// Null where there are no files.
+  final VoidCallback? onFile;
+  final GameNotice? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -178,8 +190,22 @@ class _Start extends StatelessWidget {
                         label: l10n.gameStartEmpty,
                         onPressed: onEmpty,
                       ),
+                      if (onFile case final onFile?)
+                        Button(
+                          variant: ButtonVariant.ghost,
+                          label: l10n.gameOpenFile,
+                          onPressed: onFile,
+                        ),
                     ],
                   ),
+                  if (notice case final notice?)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _noticeOf(l10n, notice),
+                        style: TextStyle(fontSize: 13, color: palette.error),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -271,6 +297,14 @@ class _Handle extends StatelessWidget {
     );
   }
 }
+
+String _noticeOf(GameControlsLocalizations l10n, GameNotice notice) =>
+    switch (notice) {
+      GameNotice.saved => l10n.gameSaved,
+      GameNotice.notSaved => l10n.gameNotSaved,
+      GameNotice.notRead => l10n.gameNotRead,
+      GameNotice.notLayout => l10n.gameNotLayout,
+    };
 
 String _nameOf(GameControlsLocalizations l10n, GameKey key) => switch (key) {
   GameKey.mouseLeft => l10n.gameMouseLeft,
@@ -422,7 +456,10 @@ class _Bar extends StatelessWidget {
             keys[KeySlot.look]?.label ?? '?',
             speed,
           ),
-          null => l10n.gameHint,
+          null => switch (controls.notice) {
+            final notice? => _noticeOf(l10n, notice),
+            null => l10n.gameHint,
+          },
         },
       };
 
@@ -453,7 +490,11 @@ class _Bar extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 13,
-          color: controls.problem == null ? palette.onSurface : palette.error,
+          color:
+              controls.problem == null &&
+                  (controls.notice ?? GameNotice.saved) == GameNotice.saved
+              ? palette.onSurface
+              : palette.error,
         ),
       ),
     );
@@ -503,23 +544,51 @@ class _Bar extends StatelessWidget {
           action(LucideIcons.move, l10n.gameAddMove, controls.addMove),
         if (!layout.controls.any((c) => c is LookControl))
           action(LucideIcons.mouse, l10n.gameAddLook, controls.addLook),
-        action(
-          switch (layout.labels) {
-            LabelStrength.clear => LucideIcons.eye,
-            LabelStrength.faint => LucideIcons.eyeClosed,
-            LabelStrength.hidden => LucideIcons.eyeOff,
-          },
-          switch (layout.labels) {
-            LabelStrength.clear => l10n.gameLabelsClear,
-            LabelStrength.faint => l10n.gameLabelsFaint,
-            LabelStrength.hidden => l10n.gameLabelsHidden,
-          },
-          controls.nextLabels,
-        ),
-        action(
-          below ? LucideIcons.panelTop : LucideIcons.panelBottom,
-          below ? l10n.gameBarUp : l10n.gameBarDown,
-          onMoveBar,
+        if (controls.canUndo)
+          action(LucideIcons.undo2, l10n.gameUndo, controls.undo),
+        DesktopMenuButton(
+          label: l10n.gameMore,
+          icon: LucideIcons.ellipsis,
+          size: _sizeOf(context),
+          iconSize: 17,
+          radius: 8,
+          entries: () => [
+            MenuEntry(
+              label: l10n.gameLabels,
+              icon: LucideIcons.eye,
+              children: [
+                for (final (strength, name) in [
+                  (LabelStrength.clear, l10n.gameLabelsClear),
+                  (LabelStrength.faint, l10n.gameLabelsFaint),
+                  (LabelStrength.hidden, l10n.gameLabelsHidden),
+                ])
+                  MenuEntry(
+                    label: name,
+                    checked: layout.labels == strength,
+                    onSelected: () => controls.showLabels(strength),
+                  ),
+              ],
+            ),
+            MenuEntry(
+              label: below ? l10n.gameBarUp : l10n.gameBarDown,
+              icon: below ? LucideIcons.panelTop : LucideIcons.panelBottom,
+              onSelected: onMoveBar,
+            ),
+            if (controls.files != null) ...[
+              MenuEntry(
+                label: l10n.gameOpenFile,
+                icon: LucideIcons.folderOpen,
+                startsGroup: true,
+                onSelected: () => unawaited(controls.openFile()),
+              ),
+              if (!layout.isEmpty)
+                MenuEntry(
+                  label: l10n.gameSaveFile,
+                  icon: LucideIcons.download,
+                  onSelected: () => unawaited(controls.saveFile()),
+                ),
+            ],
+          ],
         ),
       ],
     ];
@@ -574,6 +643,9 @@ class _Bar extends StatelessWidget {
   }
 }
 
+double _sizeOf(BuildContext context) =>
+    context.fluffyDensity == FluffyDensity.touch ? 40 : 32;
+
 Widget _action(
   BuildContext context,
   IconData icon,
@@ -583,7 +655,7 @@ Widget _action(
   label: label,
   icon: icon,
   onPressed: onPressed,
-  size: context.fluffyDensity == FluffyDensity.touch ? 40 : 32,
+  size: _sizeOf(context),
   iconSize: 17,
   radius: 8,
 );

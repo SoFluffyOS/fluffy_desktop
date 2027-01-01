@@ -15,7 +15,11 @@ void main() {
 
   /// The controls over a game of 600 by 300, with the host's part as small
   /// as it can be.
-  Future<void> show(WidgetTester t, {GameLayout? layout}) async {
+  Future<void> show(
+    WidgetTester t, {
+    GameLayout? layout,
+    GameLayoutFiles? files,
+  }) async {
     sent = [];
     saved = [];
     toGame = [];
@@ -23,6 +27,7 @@ void main() {
     controls = GameControls(
       onFinger: (finger, phase, at) => sent.add((finger, phase, at)),
       onSaved: saved.add,
+      files: files,
     );
     if (layout != null) controls.load(layout);
     final focus = FocusNode();
@@ -236,14 +241,107 @@ void main() {
     await show(t, layout: GameLayout(controls: [jump]));
     controls
       ..edit()
-      ..nextLabels()
-      ..nextLabels()
+      ..showLabels(LabelStrength.hidden)
       ..done();
     await t.pump();
     expect(saved.single.labels, LabelStrength.hidden);
     expect(find.text('Space'), findsNothing);
     await t.sendKeyEvent(LogicalKeyboardKey.space);
     expect(sent, hasLength(2), reason: 'they still play');
+  });
+
+  testWidgets('each change can be taken back, and a drag is one', (t) async {
+    await show(t, layout: GameLayout(controls: [jump]));
+    controls.edit();
+    await t.pump();
+    final before = controls.layout.encode();
+    expect(find.byTooltipText('Undo'), findsNothing);
+    await t.timedDragFrom(
+      at,
+      const Offset(-100, 20),
+      const Duration(milliseconds: 300),
+    );
+    await t.tapAt(const Offset(300, 200));
+    await t.sendKeyEvent(LogicalKeyboardKey.keyR);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(controls.layout.controls, hasLength(2));
+    await t.tap(find.byTooltipText('Undo'));
+    await t.pump();
+    expect(controls.layout.controls, hasLength(1));
+    expect(controls.layout.encode(), isNot(before));
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pump();
+    expect(controls.layout.encode(), before);
+    expect(controls.canUndo, isFalse);
+    controls.addShooter();
+    expect(controls.layout.controls.length, greaterThan(2));
+    controls.undo();
+    expect(controls.layout.encode(), before);
+  });
+
+  group('files', () {
+    Future<void> openFile(WidgetTester t) async {
+      await t.ensureVisible(find.text('Open a controls file'));
+      await t.pump();
+      await t.tap(find.text('Open a controls file'));
+    }
+
+    testWidgets('a layout goes out and comes in', (t) async {
+      final files = _Files();
+      await show(
+        t,
+        layout: GameLayout(controls: [jump]),
+        files: files,
+      );
+      controls.edit();
+      await t.pump();
+      await t.tap(find.byTooltipText('More'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save as a file'));
+      await t.pumpAndSettle();
+      expect(files.text, controls.layout.encode());
+      expect(find.textContaining('Saved.'), findsOneWidget);
+
+      files.text = GameLayout(controls: [MoveControl.usual()]).encode();
+      await t.tap(find.byTooltipText('More'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Open a controls file'));
+      await t.pumpAndSettle();
+      expect(find.text('W'), findsOneWidget);
+      expect(find.text('Space'), findsNothing);
+      controls.undo();
+      await t.pump();
+      expect(find.text('Space'), findsOneWidget);
+    });
+
+    testWidgets('a game without controls starts with one, and hears why a '
+        'file is no good', (t) async {
+      final files = _Files();
+      await show(t, files: files);
+      controls.edit();
+      await t.pump();
+      for (final (text, says) in [
+        (null, null),
+        ('a letter', 'There are no game controls in that file.'),
+        (const GameLayout().encode(), 'There are no game controls'),
+        (_Files.broken, "Couldn't read that file."),
+      ]) {
+        files.text = text;
+        await openFile(t);
+        await t.pump();
+        if (says != null) expect(find.textContaining(says), findsOneWidget);
+        expect(find.text('Start empty'), findsOneWidget);
+      }
+      files.text = GameLayout(controls: [jump]).encode();
+      await openFile(t);
+      await t.pump();
+      expect(find.text('Space'), findsOneWidget);
+      controls.done();
+      expect(saved.single.encode(), files.text);
+    });
   });
 
   for (final size in const [Size(220, 180), Size(300, 560)]) {
@@ -398,6 +496,21 @@ void main() {
       );
     });
   });
+}
+
+class _Files implements GameLayoutFiles {
+  static const broken = 'broken';
+
+  String? text;
+
+  @override
+  Future<String?> open() async => text == broken ? throw Exception('no') : text;
+
+  @override
+  Future<bool> save(String layout) async {
+    text = layout;
+    return true;
+  }
 }
 
 extension on CommonFinders {

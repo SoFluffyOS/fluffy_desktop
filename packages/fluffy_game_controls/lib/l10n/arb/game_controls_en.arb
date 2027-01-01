@@ -71,9 +71,30 @@
     "placeholders": { "key": { "type": "String" } }
   },
   "gameRemove": "Remove this control",
-  "gameLabelsClear": "Key names while playing: clear",
-  "gameLabelsFaint": "Key names while playing: faint",
-  "gameLabelsHidden": "Key names while playing: hidden",
+  "gameUndo": "Undo",
+  "@gameUndo": {
+    "description": "Button: takes the last change back"
+  },
+  "gameMore": "More",
+  "@gameMore": {
+    "description": "Button: opens a menu with more to do"
+  },
+  "gameLabels": "Key names while playing",
+  "gameLabelsClear": "Clear",
+  "@gameLabelsClear": {
+    "description": "How the key names show: easy to see"
+  },
+  "gameLabelsFaint": "Faint",
+  "gameLabelsHidden": "Hidden",
+  "gameOpenFile": "Open a controls file",
+  "@gameOpenFile": {
+    "description": "Button and menu entry: takes the controls from a file someone gave"
+  },
+  "gameSaveFile": "Save as a file",
+  "gameSaved": "Saved. The file only has the keys and their places in it.",
+  "gameNotSaved": "Couldn't save the file there.",
+  "gameNotRead": "Couldn't read that file.",
+  "gameNotLayout": "There are no game controls in that file.",
   "gameBarDown": "Move this bar to the bottom",
   "gameBarUp": "Move this bar to the top",
   "gameTapControl": "Tap: {key}",

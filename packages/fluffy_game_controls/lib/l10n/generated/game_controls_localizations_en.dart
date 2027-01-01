@@ -110,13 +110,41 @@ class GameControlsLocalizationsEn extends GameControlsLocalizations {
   String get gameRemove => 'Remove this control';
 
   @override
-  String get gameLabelsClear => 'Key names while playing: clear';
+  String get gameUndo => 'Undo';
 
   @override
-  String get gameLabelsFaint => 'Key names while playing: faint';
+  String get gameMore => 'More';
 
   @override
-  String get gameLabelsHidden => 'Key names while playing: hidden';
+  String get gameLabels => 'Key names while playing';
+
+  @override
+  String get gameLabelsClear => 'Clear';
+
+  @override
+  String get gameLabelsFaint => 'Faint';
+
+  @override
+  String get gameLabelsHidden => 'Hidden';
+
+  @override
+  String get gameOpenFile => 'Open a controls file';
+
+  @override
+  String get gameSaveFile => 'Save as a file';
+
+  @override
+  String get gameSaved =>
+      'Saved. The file only has the keys and their places in it.';
+
+  @override
+  String get gameNotSaved => 'Couldn\'t save the file there.';
+
+  @override
+  String get gameNotRead => 'Couldn\'t read that file.';
+
+  @override
+  String get gameNotLayout => 'There are no game controls in that file.';
 
   @override
   String get gameBarDown => 'Move this bar to the bottom';
