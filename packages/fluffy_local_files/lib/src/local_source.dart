@@ -22,6 +22,7 @@ class LocalFileSource extends FileSource {
     this.places = const [],
     this.trashStrategy,
     this.readOnly = false,
+    this.pictures,
   }) : rootPath = p.normalize(p.absolute(rootPath));
 
   @override
@@ -41,6 +42,8 @@ class LocalFileSource extends FileSource {
   final String rootPath;
   final TrashStrategy? trashStrategy;
   final bool readOnly;
+  @override
+  final FilePictures? pictures;
 
   static const _chunk = 1024 * 1024;
   static const _partSuffix = '.fluffy-part';

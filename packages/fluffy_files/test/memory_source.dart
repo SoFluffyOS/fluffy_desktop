@@ -46,6 +46,9 @@ class MemorySource extends FileSource {
   };
 
   @override
+  FilePictures? pictures;
+
+  @override
   ResourceId get root => const ResourceId('/');
 
   final _items = <ResourceId, List<int>?>{};

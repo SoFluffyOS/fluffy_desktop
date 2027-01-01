@@ -3,11 +3,13 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:fluffy_design/fluffy_design.dart';
+import 'package:fluffy_files/fluffy_files.dart';
 import 'package:fluffy_files/src/common/item_icon.dart';
 import 'package:fluffy_files/src/common/thumbnail.dart';
-import 'package:fluffy_files/src/workspace/file_ref.dart';
+import 'package:fluffy_files/src/preview/preview_pane.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'memory_source.dart';
@@ -21,6 +23,24 @@ Future<Uint8List> _png(int width, int height) async {
   final data = await image.toByteData(format: ui.ImageByteFormat.png);
   image.dispose();
   return data!.buffer.asUint8List();
+}
+
+/// Gives every video and APK the same picture, and songs none.
+class _Pictures implements FilePictures {
+  _Pictures(this.sample);
+
+  final Uint8List sample;
+  final asked = <String>[];
+
+  @override
+  bool has(FileEntry entry) =>
+      const {'mp4', 'apk', 'mp3'}.contains(entry.extension);
+
+  @override
+  Future<Uint8List?> picture(ResourceId id, int side) async {
+    asked.add(id.value);
+    return id.value.endsWith('mp3') ? null : sample;
+  }
 }
 
 void main() {
@@ -100,11 +120,15 @@ void main() {
         'Broken.png': Uint8List.fromList([1, 2, 3]),
         'Setup.exe': windowsProgram({32: iconBitmap(32)}),
         'tool.exe': windowsProgram({}),
+        'Beach.mp4': 'video',
+        'App.apk': 'app',
+        'Song.mp3': 'song',
       },
     );
     final entries = await t.runAsync(() => source.list(source.root));
     FileRef named(String name) =>
         FileRef(source, entries!.firstWhere((e) => e.name == name));
+    final pictures = source.pictures = _Pictures(photo);
     Future<void> show(String name) async {
       await t.pumpWidget(
         Directionality(
@@ -141,6 +165,44 @@ void main() {
     );
     await show('tool.exe');
     expect(find.byType(ItemIcon), findsOneWidget);
+
+    // What the source makes pictures of. A video can be told from a photo.
+    await show('Beach.mp4');
+    expect(find.byType(RawImage), findsOneWidget);
+    expect(find.byIcon(LucideIcons.play), findsOneWidget);
+    await show('App.apk');
+    expect(find.byType(RawImage), findsOneWidget);
+    expect(
+      t.widget<ClipRSuperellipse>(find.byType(ClipRSuperellipse)).borderRadius,
+      BorderRadius.circular(10),
+    );
+
+    // A song without a cover isn't asked again.
+    for (var i = 0; i < 2; i++) {
+      await show('Song.mp3');
+      expect(find.byType(ItemIcon), findsOneWidget);
+      await show('Shore.png');
+    }
+    expect(pictures.asked, ['/Beach.mp4', '/App.apk', '/Song.mp3']);
+
+    // The preview has it too, larger.
+    await t.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xff000000),
+        localizationsDelegates: filesLocalizationsDelegates,
+        builder: (context, _) => FluffyTheme(
+          data: const DesktopStyle().theme,
+          child: PreviewPane(
+            item: named('Beach.mp4'),
+            onClose: () {},
+            onOpen: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    expect(t.widget<Image>(find.byType(Image)).image, MemoryImage(photo));
+    expect(pictures.asked.last, '/Beach.mp4');
 
     await show('Broken.png');
     expect(find.byType(RawImage), findsNothing);

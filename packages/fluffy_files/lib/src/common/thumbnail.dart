@@ -6,14 +6,16 @@ import 'dart:ui' as ui;
 
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../workspace/file_ref.dart';
 
 import 'item_icon.dart';
 import 'program_icon.dart';
 
-/// An image's own picture in place of its icon, made small as it is read, or
-/// the icon that a Windows program has in its file.
+/// What is in a file in place of its icon: an image made small as it is read,
+/// the icon a Windows program has in its file, or what the source's
+/// [FilePictures] make of others.
 class Thumbnail extends StatefulWidget {
   const Thumbnail({super.key, required this.item, required this.size});
 
@@ -25,11 +27,15 @@ class Thumbnail extends StatefulWidget {
   static bool supports(FileRef item) =>
       item.source.can(FileCapability.read) &&
       (_isProgram(item) ||
+          _isMade(item) ||
           item.entry.kind == FileKind.image &&
               item.entry.extension != 'svg' &&
               item.entry.extension != 'heic' &&
               item.entry.extension != 'heif' &&
               (item.entry.size ?? _limit + 1) <= _limit);
+
+  static bool _isMade(FileRef item) =>
+      !item.entry.folder && (item.source.pictures?.has(item.entry) ?? false);
 
   static bool _isProgram(FileRef item) =>
       !item.entry.folder && item.entry.extension == 'exe';
@@ -70,18 +76,25 @@ class _ThumbnailState extends State<Thumbnail> {
         ? null
         : Thumbnails.instance.request(
             key,
-            load: (wanted) => Thumbnail._isProgram(item)
-                ? programIcon(
-                    (start, length) =>
-                        item.source.readPart(item.id, start, length),
-                    side,
-                  )
-                : smallPicture(
-                    item.source.openRead(item.id),
-                    side,
-                    limit: Thumbnail._limit,
-                    wanted: wanted,
-                  ),
+            load: (wanted) async {
+              if (Thumbnail._isMade(item)) {
+                final made = await item.source.pictures!.picture(item.id, side);
+                return made == null ? null : decodeSmall(made, side);
+              }
+              if (Thumbnail._isProgram(item)) {
+                return programIcon(
+                  (start, length) =>
+                      item.source.readPart(item.id, start, length),
+                  side,
+                );
+              }
+              return smallPicture(
+                item.source.openRead(item.id),
+                side,
+                limit: Thumbnail._limit,
+                wanted: wanted,
+              );
+            },
             onImage: (image) => setState(() => _image = image),
           );
   }
@@ -99,6 +112,7 @@ class _ThumbnailState extends State<Thumbnail> {
     if (image == null) {
       return ItemIcon(entry: widget.item.entry, size: widget.size);
     }
+    final entry = widget.item.entry;
     if (Thumbnail._isProgram(widget.item)) {
       // An icon has a shape of its own, and old ones are tiny: larger than
       // this they are a blur.
@@ -116,15 +130,43 @@ class _ThumbnailState extends State<Thumbnail> {
         ),
       );
     }
-    return ClipRSuperellipse(
-      borderRadius: BorderRadius.circular(6),
+    final picture = ClipRSuperellipse(
+      // An app's icon fills its square, and is as round as in a launcher.
+      borderRadius: BorderRadius.circular(
+        entry.extension == 'apk' ? widget.size / 4 : 6,
+      ),
       child: RawImage(
         image: image,
         width: widget.size,
         height: widget.size,
         fit: BoxFit.cover,
+        // A page begins at its top.
+        alignment: entry.kind == FileKind.document
+            ? Alignment.topCenter
+            : Alignment.center,
         filterQuality: FilterQuality.medium,
       ),
+    );
+    if (entry.kind != FileKind.video || widget.size < 40) return picture;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        picture,
+        Container(
+          width: 22,
+          height: 22,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(0x99000000),
+          ),
+          child: const Icon(
+            LucideIcons.play,
+            size: 12,
+            color: Color(0xffffffff),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -161,6 +203,9 @@ class Thumbnails {
 
   final _waiting = Queue<ThumbnailRequest>();
   final _kept = <String, ui.Image>{};
+
+  /// Files without a picture, as a song without a cover.
+  final _without = <String>{};
   int _reading = 0;
 
   /// The bytes of the pictures kept now.
@@ -185,6 +230,7 @@ class Thumbnails {
     required void Function(ui.Image image) onImage,
   }) {
     final request = ThumbnailRequest._(key, load, onImage);
+    if (_without.contains(key)) return request;
     _waiting.add(request);
     _next();
     return request;
@@ -210,7 +256,12 @@ class Thumbnails {
       var image = cached(request._key);
       if (image == null) {
         image = await request._load(() => !request._cancelled);
-        if (image == null) return;
+        if (image == null) {
+          if (request._cancelled) return;
+          if (_without.length >= 1000) _without.remove(_without.first);
+          _without.add(request._key);
+          return;
+        }
         _keep(request._key, image.clone());
       }
       if (request._cancelled) return image.dispose();
@@ -247,7 +298,12 @@ Future<ui.Image?> smallPicture(
     builder.add(chunk);
     if (!wanted() || builder.length > limit) return null;
   }
-  final buffer = await ui.ImmutableBuffer.fromUint8List(builder.takeBytes());
+  return decodeSmall(builder.takeBytes(), side);
+}
+
+/// The picture in [bytes], with [side] pixels across its shorter side.
+Future<ui.Image> decodeSmall(Uint8List bytes, int side) async {
+  final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
   // This disposes the buffer.
   final codec = await ui.instantiateImageCodecWithSize(
     buffer,
