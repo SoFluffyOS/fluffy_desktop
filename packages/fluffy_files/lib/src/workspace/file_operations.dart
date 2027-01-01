@@ -1,6 +1,15 @@
 part of 'file_workspace.dart';
 
-enum OperationKind { copy, move, trash, delete, restore, purge }
+enum OperationKind {
+  copy,
+  move,
+  trash,
+  delete,
+  restore,
+  purge,
+  extract,
+  compress,
+}
 
 enum OperationState { running, done, failed, cancelled }
 
@@ -36,7 +45,7 @@ class FileOperation extends ChangeNotifier {
 
   /// Where the items go, such as "Pixel 9 › Download", when they go anywhere.
   final String? targetLabel;
-  final int? _totalBytes;
+  int? _totalBytes;
   final _completer = Completer<void>();
   final _transfers = <FileTransfer>{};
   final _failures = <FileFailure>[];
@@ -51,7 +60,7 @@ class FileOperation extends ChangeNotifier {
   int get done => _done;
   int get bytes => _bytes;
 
-  /// The sum of the file sizes known in advance. Folders are not counted.
+  /// The sum of the file sizes, where it's known. Folders are not counted.
   int? get totalBytes => _totalBytes;
   String? get current => _current;
   List<FileFailure> get failures => List.unmodifiable(_failures);
@@ -71,6 +80,10 @@ class FileOperation extends ChangeNotifier {
     final transfer = FileTransfer(
       onProgress: (bytes) {
         _bytes += bytes;
+        notifyListeners();
+      },
+      onTotal: (bytes) {
+        _totalBytes = bytes;
         notifyListeners();
       },
     );
@@ -117,7 +130,9 @@ enum FileUndo {
   rename,
   trash,
   move,
-  copy;
+  copy,
+  extract,
+  compress;
 
   /// What undoing it says, such as Undo move, in the language on screen.
   String get label {
@@ -128,6 +143,8 @@ enum FileUndo {
       trash => l10n.filesUndoTrash,
       move => l10n.filesUndoMove,
       copy => l10n.filesUndoCopy,
+      extract => l10n.filesUndoExtract,
+      compress => l10n.filesUndoCompress,
     };
   }
 }
@@ -370,6 +387,97 @@ extension FileWorkspaceOperations on FileWorkspace {
     return operation;
   }
 
+  /// Unpacks each of the ZIP files [items] into [folder], the one they're in.
+  FileOperation extract(
+    List<FileRef> items,
+    ResourceId folder, {
+    void Function(FileEntry made)? onMade,
+  }) {
+    final operation = _begin(OperationKind.extract, items, null);
+    final made = <(FileSource, ResourceId)>[];
+    _run(_sourceOf(items), operation, () async {
+      try {
+        for (final item in items) {
+          operation._check();
+          operation._start(item.entry.name);
+          try {
+            final entry = await item.source.extract(
+              item.id,
+              folder,
+              transfer: operation._transfer(),
+            );
+            made.add((item.source, entry.id));
+            _changed(item.source.id, folder);
+            onMade?.call(entry);
+          } on Object catch (error) {
+            if (error is FileProblem &&
+                error.kind == FileProblemKind.cancelled) {
+              rethrow;
+            }
+            operation._fail(item.entry.name, error);
+          }
+          operation._step();
+        }
+      } finally {
+        _rememberMade(FileUndo.extract, made, folder);
+      }
+    });
+    return operation;
+  }
+
+  /// Packs [items], all from one source, into the ZIP file [name] in
+  /// [folder].
+  FileOperation compress(
+    List<FileRef> items,
+    ResourceId folder,
+    String name, {
+    void Function(FileEntry made)? onMade,
+  }) {
+    final operation = _begin(OperationKind.compress, items, null);
+    _run(_sourceOf(items), operation, () async {
+      operation._check();
+      operation._start(name);
+      final source = items.first.source;
+      try {
+        final entry = await source.compress(
+          [for (final item in items) item.id],
+          folder,
+          name,
+          transfer: operation._transfer(),
+        );
+        _changed(source.id, folder);
+        _rememberMade(FileUndo.compress, [(source, entry.id)], folder);
+        onMade?.call(entry);
+      } on Object catch (error) {
+        if (error is FileProblem && error.kind == FileProblemKind.cancelled) {
+          rethrow;
+        }
+        operation._fail(name, error);
+      }
+      operation._done = operation.total;
+    });
+    return operation;
+  }
+
+  /// Undoing what made new items moves them to the trash, where there is one.
+  void _rememberMade(
+    FileUndo kind,
+    List<(FileSource, ResourceId)> made,
+    ResourceId folder,
+  ) {
+    if (made.isEmpty) return;
+    _remember(kind, () async {
+      for (final (source, id) in made.reversed) {
+        if (source.can(FileCapability.trash)) {
+          await source.trash(id);
+        } else {
+          await source.delete(id);
+        }
+        _changed(source.id, folder);
+      }
+    });
+  }
+
   static SourceId _sourceOf(List<FileRef> items) =>
       items.firstOrNull?.source.id ?? const SourceId('');
 
@@ -484,16 +592,9 @@ extension FileWorkspaceOperations on FileWorkspace {
             _changed(target.id, folder);
           });
         } else if (!move) {
-          _remember(FileUndo.copy, () async {
-            for (final (source, id, _, _) in created.reversed) {
-              if (source.can(FileCapability.trash)) {
-                await source.trash(id);
-              } else {
-                await source.delete(id);
-              }
-            }
-            _changed(target.id, folder);
-          });
+          _rememberMade(FileUndo.copy, [
+            for (final (source, id, _, _) in created) (source, id),
+          ], folder);
         }
       }),
     );

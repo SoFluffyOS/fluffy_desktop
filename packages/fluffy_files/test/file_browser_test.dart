@@ -396,6 +396,111 @@ void main() {
     expect(find.text('The trash is empty'), findsOneWidget);
   });
 
+  testWidgets('a ZIP file is made, and opening one unpacks it', (t) async {
+    final asked = <String>[];
+    await mount(
+      t,
+      onOpenFile: (file) async {
+        asked.add(file.entry.name);
+        return true;
+      },
+    );
+    Future<void> menu(String name, String action) async {
+      await t.tap(
+        item(name),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text(action).last);
+      await settle(t);
+    }
+
+    await menu('Notes.txt', 'Compress to ZIP file');
+    expect(phone.has('/Notes.zip'), isTrue);
+
+    // What was made is selected, so its name can be changed at once.
+    await keys(t, [LogicalKeyboardKey.f2]);
+    await t.enterText(find.byType(EditableText).last, 'Mine.zip');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(phone.has('/Mine.zip'), isTrue);
+
+    await click(t, item('Mine.zip'), twice: true);
+    expect(asked, isEmpty);
+    expect(phone.text('/Mine/Notes.txt'), 'Notes.txt');
+    expect(item('Mine'), findsOneWidget);
+
+    await keys(t, [ctrl, LogicalKeyboardKey.keyZ]);
+    expect(phone.has('/Mine'), isFalse);
+    await menu('Mine.zip', 'Extract');
+    expect(phone.has('/Mine'), isTrue);
+
+    await click(t, item('Documents'));
+    await t.sendKeyDownEvent(ctrl);
+    await click(t, item('Zebra.txt'));
+    await t.sendKeyUpEvent(ctrl);
+    await menu('Zebra.txt', 'Compress to ZIP file');
+    expect(phone.text('/Archive.zip'), 'Documents\nZebra.txt');
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('a ZIP file that stays shut says why', (t) async {
+    phone = MemorySource('Phone', tree: {'Secret.zip': 'locked'});
+    workspace.dispose();
+    workspace = FileWorkspace(sources: [phone]);
+    await mount(t);
+    await click(t, item('Secret.zip'), twice: true);
+    expect(find.text('Couldn\'t extract "Secret.zip"'), findsWidgets);
+    expect(
+      find.text("This ZIP file has a password. Files can't open those yet."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a file is only unpacked where it can be', (t) async {
+    phone = MemorySource('Phone', zips: false, tree: {'Things.zip': 'a'});
+    workspace.dispose();
+    workspace = FileWorkspace(sources: [phone]);
+    await mount(t);
+    await t.tap(
+      item('Things.zip'),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Preview'), findsWidgets);
+    expect(find.text('Extract'), findsNothing);
+    expect(find.text('Compress to ZIP file'), findsNothing);
+  });
+
+  testWidgets('leaving the folder keeps the tab where it went', (t) async {
+    phone = MemorySource(
+      'Phone',
+      tree: {
+        'Things.zip': 'a',
+        'Pictures': {'Tree.png': 'x'},
+      },
+    );
+    workspace.dispose();
+    workspace = FileWorkspace(sources: [phone]);
+    await mount(t);
+    final hold = phone.holdZip = Completer<void>();
+    await click(t, item('Things.zip'), twice: true);
+    expect(find.text('Extracting "Things.zip"'), findsOneWidget);
+    await click(t, item('Pictures'), twice: true);
+    hold.complete();
+    await settle(t);
+    expect(phone.has('/Things/a'), isTrue);
+    expect(item('Tree.png'), findsOneWidget);
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    expect(find.text('Extracted "Things.zip"'), findsOneWidget);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+  });
+
   testWidgets('delete permanently asks first', (t) async {
     await mount(t);
     await click(t, item('Zebra.txt'));

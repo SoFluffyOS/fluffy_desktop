@@ -103,6 +103,15 @@ class FilesLocalizationsVi extends FilesLocalizations {
   String get filesRename => 'Đổi tên';
 
   @override
+  String get filesExtract => 'Giải nén';
+
+  @override
+  String get filesCompress => 'Nén thành tệp ZIP';
+
+  @override
+  String get filesArchiveName => 'Tệp nén';
+
+  @override
   String get filesMoveToTrash => 'Chuyển vào thùng rác';
 
   @override
@@ -160,6 +169,12 @@ class FilesLocalizationsVi extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => 'Hoàn tác sao chép';
+
+  @override
+  String get filesUndoExtract => 'Hoàn tác giải nén';
+
+  @override
+  String get filesUndoCompress => 'Hoàn tác nén';
 
   @override
   String filesUndoFailed(String problem) {
@@ -379,6 +394,14 @@ class FilesLocalizationsVi extends FilesLocalizations {
   String get filesProblemUnsupported => 'Nơi này không hỗ trợ việc đó.';
 
   @override
+  String get filesProblemUnreadable =>
+      'Tệp này bị hỏng, hoặc là loại ZIP chưa mở được ở đây.';
+
+  @override
+  String get filesProblemLocked =>
+      'Tệp ZIP này có mật khẩu. Hiện chưa mở được loại này.';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place chưa kết nối.';
   }
@@ -406,6 +429,8 @@ class FilesLocalizationsVi extends FilesLocalizations {
       'trash': 'Không chuyển được \"$name\" vào thùng rác',
       'delete': 'Không xóa được \"$name\"',
       'restore': 'Không khôi phục được \"$name\"',
+      'extract': 'Không giải nén được \"$name\"',
+      'compress': 'Không nén được \"$name\"',
       'other': 'Không xử lý được \"$name\"',
     });
     return '$_temp0';
@@ -419,6 +444,8 @@ class FilesLocalizationsVi extends FilesLocalizations {
       'trash': 'Không chuyển được các mục vào thùng rác',
       'delete': 'Không xóa được các mục',
       'restore': 'Không khôi phục được các mục',
+      'extract': 'Không giải nén được các mục',
+      'compress': 'Không nén được các mục',
       'other': 'Không xử lý được các mục',
     });
     return '$_temp0';
@@ -454,17 +481,29 @@ class FilesLocalizationsVi extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'Không giải nén được $count mục',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Không nén được $count mục',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count mục bị lỗi',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -525,6 +564,10 @@ class FilesLocalizationsVi extends FilesLocalizations {
       'deleted': 'Đã xóa \"$name\"',
       'restoring': 'Đang khôi phục \"$name\"',
       'restored': 'Đã khôi phục \"$name\"',
+      'extracting': 'Đang giải nén \"$name\"',
+      'extracted': 'Đã giải nén \"$name\"',
+      'compressing': 'Đang nén \"$name\"',
+      'compressed': 'Đã nén \"$name\"',
       'other': '\"$name\"',
     });
     return '$_temp0';
@@ -597,9 +640,29 @@ class FilesLocalizationsVi extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'Đang giải nén $count mục',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã giải nén $count mục',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đang nén $count mục',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã nén $count mục',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count mục',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -610,9 +673,13 @@ class FilesLocalizationsVi extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override

@@ -105,6 +105,15 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesRename => '重命名';
 
   @override
+  String get filesExtract => '解压';
+
+  @override
+  String get filesCompress => '压缩为 ZIP 文件';
+
+  @override
+  String get filesArchiveName => '压缩文件';
+
+  @override
   String get filesMoveToTrash => '移到废纸篓';
 
   @override
@@ -162,6 +171,12 @@ class FilesLocalizationsZh extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => '撤销复制';
+
+  @override
+  String get filesUndoExtract => '撤销解压';
+
+  @override
+  String get filesUndoCompress => '撤销压缩';
 
   @override
   String filesUndoFailed(String problem) {
@@ -382,6 +397,12 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesProblemUnsupported => '此位置不支持该操作。';
 
   @override
+  String get filesProblemUnreadable => '此文件已损坏，或是这里打不开的 ZIP 类型。';
+
+  @override
+  String get filesProblemLocked => '此 ZIP 文件有密码，目前还打不开。';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place 未连接。';
   }
@@ -409,6 +430,8 @@ class FilesLocalizationsZh extends FilesLocalizations {
       'trash': '无法将“$name”移到废纸篓',
       'delete': '无法删除“$name”',
       'restore': '无法还原“$name”',
+      'extract': '无法解压“$name”',
+      'compress': '无法压缩“$name”',
       'other': '无法完成对“$name”的操作',
     });
     return '$_temp0';
@@ -422,6 +445,8 @@ class FilesLocalizationsZh extends FilesLocalizations {
       'trash': '无法将这些项目移到废纸篓',
       'delete': '无法删除这些项目',
       'restore': '无法还原这些项目',
+      'extract': '无法解压这些项目',
+      'compress': '无法压缩这些项目',
       'other': '无法完成对这些项目的操作',
     });
     return '$_temp0';
@@ -462,18 +487,32 @@ class FilesLocalizationsZh extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '$count 个项目无法解压',
+      one: '1 个项目无法解压',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目无法压缩',
+      one: '1 个项目无法压缩',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count 个项目失败',
       one: '1 个项目失败',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -532,6 +571,10 @@ class FilesLocalizationsZh extends FilesLocalizations {
       'deleted': '已删除“$name”',
       'restoring': '正在还原“$name”',
       'restored': '已还原“$name”',
+      'extracting': '正在解压“$name”',
+      'extracted': '已解压“$name”',
+      'compressing': '正在压缩“$name”',
+      'compressed': '已压缩“$name”',
       'other': '“$name”',
     });
     return '$_temp0';
@@ -614,10 +657,34 @@ class FilesLocalizationsZh extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '正在解压 $count 个项目',
+      one: '正在解压 1 个项目',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已解压 $count 个项目',
+      one: '已解压 1 个项目',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在压缩 $count 个项目',
+      one: '正在压缩 1 个项目',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已压缩 $count 个项目',
+      one: '已压缩 1 个项目',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count 个项目',
       one: '1 个项目',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -628,9 +695,13 @@ class FilesLocalizationsZh extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override
@@ -1183,6 +1254,15 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
   String get filesRename => '重新命名';
 
   @override
+  String get filesExtract => '解壓縮';
+
+  @override
+  String get filesCompress => '壓縮成 ZIP 檔案';
+
+  @override
+  String get filesArchiveName => '壓縮檔';
+
+  @override
   String get filesMoveToTrash => '丟到垃圾桶';
 
   @override
@@ -1240,6 +1320,12 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
 
   @override
   String get filesUndoCopy => '復原複製';
+
+  @override
+  String get filesUndoExtract => '復原解壓縮';
+
+  @override
+  String get filesUndoCompress => '復原壓縮';
 
   @override
   String filesUndoFailed(String problem) {
@@ -1460,6 +1546,12 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
   String get filesProblemUnsupported => '這個位置不支援此動作。';
 
   @override
+  String get filesProblemUnreadable => '這個檔案已損毀，或是這裡無法打開的 ZIP 類型。';
+
+  @override
+  String get filesProblemLocked => '這個 ZIP 檔案有密碼，目前還無法打開。';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place 未連線。';
   }
@@ -1487,6 +1579,8 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
       'trash': '無法將「$name」丟到垃圾桶',
       'delete': '無法刪除「$name」',
       'restore': '無法還原「$name」',
+      'extract': '無法解壓縮「$name」',
+      'compress': '無法壓縮「$name」',
       'other': '無法完成「$name」的動作',
     });
     return '$_temp0';
@@ -1500,6 +1594,8 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
       'trash': '無法將這些項目丟到垃圾桶',
       'delete': '無法刪除這些項目',
       'restore': '無法還原這些項目',
+      'extract': '無法解壓縮這些項目',
+      'compress': '無法壓縮這些項目',
       'other': '無法完成這些項目的動作',
     });
     return '$_temp0';
@@ -1540,18 +1636,32 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '$count 個項目無法解壓縮',
+      one: '1 個項目無法解壓縮',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個項目無法壓縮',
+      one: '1 個項目無法壓縮',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count 個項目失敗',
       one: '1 個項目失敗',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -1610,6 +1720,10 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
       'deleted': '已刪除「$name」',
       'restoring': '正在還原「$name」',
       'restored': '已還原「$name」',
+      'extracting': '正在解壓縮「$name」',
+      'extracted': '已解壓縮「$name」',
+      'compressing': '正在壓縮「$name」',
+      'compressed': '已壓縮「$name」',
       'other': '「$name」',
     });
     return '$_temp0';
@@ -1692,10 +1806,34 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '正在解壓縮 $count 個項目',
+      one: '正在解壓縮 1 個項目',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已解壓縮 $count 個項目',
+      one: '已解壓縮 1 個項目',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在壓縮 $count 個項目',
+      one: '正在壓縮 1 個項目',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已壓縮 $count 個項目',
+      one: '已壓縮 1 個項目',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count 個項目',
       one: '1 個項目',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -1706,9 +1844,13 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override

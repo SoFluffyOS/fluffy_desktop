@@ -105,6 +105,15 @@ class FilesLocalizationsEs extends FilesLocalizations {
   String get filesRename => 'Cambiar nombre';
 
   @override
+  String get filesExtract => 'Extraer';
+
+  @override
+  String get filesCompress => 'Comprimir en archivo ZIP';
+
+  @override
+  String get filesArchiveName => 'Archivo comprimido';
+
+  @override
   String get filesMoveToTrash => 'Mover a la papelera';
 
   @override
@@ -162,6 +171,12 @@ class FilesLocalizationsEs extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => 'Deshacer copia';
+
+  @override
+  String get filesUndoExtract => 'Deshacer extracción';
+
+  @override
+  String get filesUndoCompress => 'Deshacer compresión';
 
   @override
   String filesUndoFailed(String problem) {
@@ -388,6 +403,14 @@ class FilesLocalizationsEs extends FilesLocalizations {
   String get filesProblemUnsupported => 'Este lugar no admite esa acción.';
 
   @override
+  String get filesProblemUnreadable =>
+      'Este archivo está dañado o es un tipo de ZIP que no se puede abrir aquí.';
+
+  @override
+  String get filesProblemLocked =>
+      'Este archivo ZIP tiene contraseña. Todavía no se pueden abrir aquí.';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place no está conectado.';
   }
@@ -416,6 +439,8 @@ class FilesLocalizationsEs extends FilesLocalizations {
       'trash': 'No se pudo mover “$name” a la papelera',
       'delete': 'No se pudo eliminar “$name”',
       'restore': 'No se pudo restaurar “$name”',
+      'extract': 'No se pudo extraer “$name”',
+      'compress': 'No se pudo comprimir “$name”',
       'other': 'No se pudo terminar con “$name”',
     });
     return '$_temp0';
@@ -429,6 +454,8 @@ class FilesLocalizationsEs extends FilesLocalizations {
       'trash': 'No se pudieron mover los elementos a la papelera',
       'delete': 'No se pudieron eliminar los elementos',
       'restore': 'No se pudieron restaurar los elementos',
+      'extract': 'No se pudieron extraer los elementos',
+      'compress': 'No se pudieron comprimir los elementos',
       'other': 'No se pudo terminar con los elementos',
     });
     return '$_temp0';
@@ -469,18 +496,32 @@ class FilesLocalizationsEs extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'No se pudieron extraer $count elementos',
+      one: 'No se pudo extraer 1 elemento',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudieron comprimir $count elementos',
+      one: 'No se pudo comprimir 1 elemento',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: 'Fallaron $count elementos',
       one: 'Falló 1 elemento',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -541,6 +582,10 @@ class FilesLocalizationsEs extends FilesLocalizations {
       'deleted': 'Se eliminó “$name”',
       'restoring': 'Restaurando “$name”',
       'restored': 'Se restauró “$name”',
+      'extracting': 'Extrayendo “$name”',
+      'extracted': 'Se extrajo “$name”',
+      'compressing': 'Comprimiendo “$name”',
+      'compressed': 'Se comprimió “$name”',
       'other': '“$name”',
     });
     return '$_temp0';
@@ -623,10 +668,34 @@ class FilesLocalizationsEs extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'Extrayendo $count elementos',
+      one: 'Extrayendo 1 elemento',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se extrajeron $count elementos',
+      one: 'Se extrajo 1 elemento',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Comprimiendo $count elementos',
+      one: 'Comprimiendo 1 elemento',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se comprimieron $count elementos',
+      one: 'Se comprimió 1 elemento',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count elementos',
       one: '1 elemento',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -637,9 +706,13 @@ class FilesLocalizationsEs extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override

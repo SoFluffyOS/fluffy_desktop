@@ -405,6 +405,11 @@ class FileBrowserState extends State<DesktopFileBrowser> {
       _go(BrowserPlace(item.source, item.id));
       return;
     }
+    // Opening a ZIP file unpacks it beside itself.
+    if (canExtract([item])) {
+      extractFiles([item]);
+      return;
+    }
     if (await widget.onOpenFile?.call(item) ?? false) return;
     if (!mounted) return;
     tab.reveal(item.id);

@@ -68,7 +68,7 @@ abstract interface class FileSource {
 
 ### Capabilities
 
-`browse`, `read`, `write`, `createFolder`, `rename`, `move`, `copy`, `trash`, `delete`, `watch`, `paths`. Every action declares the capabilities it needs and is hidden or disabled when a source lacks them. Cross-source copy needs `read` on the source and `write` on the target. Cross-source move also needs `delete` (or `trash`) on the source.
+`browse`, `read`, `write`, `createFolder`, `rename`, `move`, `copy`, `trash`, `delete`, `watch`, `paths`, `zip`. Every action declares the capabilities it needs and is hidden or disabled when a source lacks them. Cross-source copy needs `read` on the source and `write` on the target. Cross-source move also needs `delete` (or `trash`) on the source.
 
 ## Local disk source
 

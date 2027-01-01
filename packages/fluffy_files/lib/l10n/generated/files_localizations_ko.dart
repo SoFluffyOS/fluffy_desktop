@@ -105,6 +105,15 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesRename => '이름 바꾸기';
 
   @override
+  String get filesExtract => '압축 풀기';
+
+  @override
+  String get filesCompress => 'ZIP 파일로 압축';
+
+  @override
+  String get filesArchiveName => '압축 파일';
+
+  @override
   String get filesMoveToTrash => '휴지통으로 이동';
 
   @override
@@ -162,6 +171,12 @@ class FilesLocalizationsKo extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => '복사 실행 취소';
+
+  @override
+  String get filesUndoExtract => '압축 풀기 실행 취소';
+
+  @override
+  String get filesUndoCompress => '압축 실행 취소';
 
   @override
   String filesUndoFailed(String problem) {
@@ -382,6 +397,12 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesProblemUnsupported => '이 위치에서는 지원하지 않는 작업이에요.';
 
   @override
+  String get filesProblemUnreadable => '파일이 손상되었거나 여기서 열 수 없는 종류의 ZIP 파일이에요.';
+
+  @override
+  String get filesProblemLocked => '비밀번호가 걸린 ZIP 파일이에요. 아직 여기서 열 수 없어요.';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place이(가) 연결되어 있지 않아요.';
   }
@@ -409,6 +430,8 @@ class FilesLocalizationsKo extends FilesLocalizations {
       'trash': '“$name”을(를) 휴지통으로 이동하지 못했어요',
       'delete': '“$name”을(를) 삭제하지 못했어요',
       'restore': '“$name”을(를) 복원하지 못했어요',
+      'extract': '“$name”의 압축을 풀지 못했어요',
+      'compress': '“$name”을(를) 압축하지 못했어요',
       'other': '“$name” 작업을 완료하지 못했어요',
     });
     return '$_temp0';
@@ -422,6 +445,8 @@ class FilesLocalizationsKo extends FilesLocalizations {
       'trash': '항목을 휴지통으로 이동하지 못했어요',
       'delete': '항목을 삭제하지 못했어요',
       'restore': '항목을 복원하지 못했어요',
+      'extract': '항목의 압축을 풀지 못했어요',
+      'compress': '항목을 압축하지 못했어요',
       'other': '항목 작업을 완료하지 못했어요',
     });
     return '$_temp0';
@@ -462,18 +487,32 @@ class FilesLocalizationsKo extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '항목 $count개의 압축을 풀지 못했어요',
+      one: '항목 1개의 압축을 풀지 못했어요',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개를 압축하지 못했어요',
+      one: '항목 1개를 압축하지 못했어요',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '항목 $count개 실패',
       one: '항목 1개 실패',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -532,6 +571,10 @@ class FilesLocalizationsKo extends FilesLocalizations {
       'deleted': '“$name” 삭제함',
       'restoring': '“$name” 복원 중',
       'restored': '“$name” 복원함',
+      'extracting': '“$name” 압축 푸는 중',
+      'extracted': '“$name” 압축 풂',
+      'compressing': '“$name” 압축 중',
+      'compressed': '“$name” 압축함',
       'other': '“$name”',
     });
     return '$_temp0';
@@ -614,10 +657,34 @@ class FilesLocalizationsKo extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '항목 $count개 압축 푸는 중',
+      one: '항목 1개 압축 푸는 중',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개 압축 풂',
+      one: '항목 1개 압축 풂',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개 압축 중',
+      one: '항목 1개 압축 중',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개 압축함',
+      one: '항목 1개 압축함',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '항목 $count개',
       one: '항목 1개',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -628,9 +695,13 @@ class FilesLocalizationsKo extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override

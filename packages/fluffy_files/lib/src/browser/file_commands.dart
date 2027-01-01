@@ -13,6 +13,7 @@ import '../workspace/file_ref.dart';
 import '../workspace/file_workspace.dart';
 import '../workspace/view_settings.dart';
 import 'wallpaper_scope.dart';
+import 'browser_tab.dart';
 import 'file_browser.dart';
 
 /// What the browser does to files: copy, move, delete, rename and the rest.
@@ -94,6 +95,60 @@ extension FileCommands on FileBrowserState {
       from: tab?.source.id == items.first.source.id ? tab?.place.folder : null,
     );
     _track(operation);
+  }
+
+  /// Whether all of [items] are ZIP files this place can unpack.
+  bool canExtract(List<FileRef> items) =>
+      items.isNotEmpty &&
+      items.every(
+        (item) =>
+            !item.entry.folder &&
+            item.entry.extension == 'zip' &&
+            item.source.can(FileCapability.zip),
+      );
+
+  void extractSelection() => extractFiles(tab?.selected ?? const []);
+
+  void extractFiles(List<FileRef> items) {
+    final tab = this.tab;
+    if (tab == null || tab.place.trash || !canExtract(items)) return;
+    final folder = tab.place.folder;
+    _track(
+      workspace.extract(
+        items,
+        folder,
+        onMade: (made) => unawaited(_show(tab, folder, made)),
+      ),
+    );
+  }
+
+  void compressSelection() {
+    final tab = this.tab;
+    if (tab == null || tab.place.trash) return;
+    final items = tab.selected;
+    if (items.isEmpty || !tab.source.can(FileCapability.zip)) return;
+    final one = items.length == 1 ? items.single.entry : null;
+    final dot = one == null || one.folder ? -1 : one.name.lastIndexOf('.');
+    final stem = dot > 0
+        ? one!.name.substring(0, dot)
+        : one?.name ?? filesL10n().filesArchiveName;
+    final folder = tab.place.folder;
+    _track(
+      workspace.compress(
+        items,
+        folder,
+        '$stem.zip',
+        onMade: (made) => unawaited(_show(tab, folder, made)),
+      ),
+    );
+  }
+
+  /// Selects what was [made], unless the tab went elsewhere meanwhile.
+  Future<void> _show(BrowserTab tab, ResourceId folder, FileEntry made) async {
+    bool there() => mounted && !tab.place.trash && tab.place.folder == folder;
+    if (!there()) return;
+    await tab.refresh();
+    if (there()) tab.reveal(made.id);
   }
 
   Future<void> trashSelection() async {

@@ -190,6 +190,8 @@ String _step(FileOperation operation) {
     OperationKind.delete ||
     OperationKind.purge => running ? 'deleting' : 'deleted',
     OperationKind.restore => running ? 'restoring' : 'restored',
+    OperationKind.extract => running ? 'extracting' : 'extracted',
+    OperationKind.compress => running ? 'compressing' : 'compressed',
   };
 }
 
