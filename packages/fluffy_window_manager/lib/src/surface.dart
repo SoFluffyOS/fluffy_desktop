@@ -24,6 +24,7 @@ class WindowSurface {
     this.onCloseRequest,
     this.onPlacement,
     this.islands = false,
+    this.titled = false,
     bool frameless = false,
   }) : frameless = ValueNotifier(frameless);
 
@@ -60,6 +61,11 @@ class WindowSurface {
   /// body. Otherwise, where the desktop uses islands, the window holds
   /// [content] in one.
   final bool islands;
+
+  /// Whether the title bar names what [title] says beside the app, as for a
+  /// program of another system. Content that shows a heading of its own, as
+  /// a file browser does, leaves it out.
+  final bool titled;
 
   /// What the window shows, such as a document heading or a folder name.
   /// Content publishes it through [WindowSurface.maybeOf]. Empty means the
