@@ -74,6 +74,9 @@ class FilesLocalizationsDe extends FilesLocalizations {
   String get filesPreview => 'Vorschau';
 
   @override
+  String get filesShare => 'Teilen …';
+
+  @override
   String get filesSetAsWallpaper => 'Als Hintergrundbild festlegen';
 
   @override

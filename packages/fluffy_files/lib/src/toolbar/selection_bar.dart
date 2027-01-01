@@ -23,13 +23,16 @@ class SelectionBar extends StatelessWidget {
     final palette = context.palette;
     final l10n = context.filesL10n;
     final actions = state.itemActions(tab).where((a) => a.run != null).toList();
-    const quick = {
+    final trash = actions.any((a) => a.id == FileActionId.trash);
+    final quick = {
+      // One file has Open and Rename here; several have room for Share.
+      if (tab.selection.length > 1) FileActionId.share,
       FileActionId.cut,
       FileActionId.copy,
       FileActionId.rename,
       FileActionId.trash,
       FileActionId.restore,
-      FileActionId.deleteForever,
+      if (!trash) FileActionId.deleteForever,
       FileActionId.open,
     };
     final shown = actions.where((a) => quick.contains(a.id)).take(4).toList();

@@ -74,6 +74,9 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesPreview => '预览';
 
   @override
+  String get filesShare => '分享…';
+
+  @override
   String get filesSetAsWallpaper => '设为壁纸';
 
   @override
@@ -1233,6 +1236,9 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
 
   @override
   String get filesPreview => '預覽';
+
+  @override
+  String get filesShare => '分享…';
 
   @override
   String get filesSetAsWallpaper => '設為桌布';

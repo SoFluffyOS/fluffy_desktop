@@ -19,6 +19,7 @@
   "filesOpenWith": "Открыть с помощью",
   "filesOpenInNewTab": "{count, plural, one{Открыть в новой вкладке} few{Открыть в новых вкладках} many{Открыть в новых вкладках} other{Открыть в новых вкладках}}",
   "filesPreview": "Просмотр",
+  "filesShare": "Поделиться…",
   "filesSetAsWallpaper": "Сделать обоями",
   "filesCut": "Вырезать",
   "filesCopy": "Копировать",

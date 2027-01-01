@@ -19,6 +19,7 @@
   "filesOpenWith": "打开方式",
   "filesOpenInNewTab": "{count, plural, =1{在新标签页中打开} other{在新标签页中分别打开}}",
   "filesPreview": "预览",
+  "filesShare": "分享…",
   "filesSetAsWallpaper": "设为壁纸",
   "filesCut": "剪切",
   "filesCopy": "复制",

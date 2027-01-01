@@ -73,6 +73,9 @@ class FilesLocalizationsVi extends FilesLocalizations {
   String get filesPreview => 'Xem trước';
 
   @override
+  String get filesShare => 'Chia sẻ…';
+
+  @override
   String get filesSetAsWallpaper => 'Đặt làm hình nền';
 
   @override

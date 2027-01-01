@@ -74,6 +74,9 @@ class FilesLocalizationsNl extends FilesLocalizations {
   String get filesPreview => 'Voorbeeld';
 
   @override
+  String get filesShare => 'Delen…';
+
+  @override
   String get filesSetAsWallpaper => 'Instellen als achtergrond';
 
   @override

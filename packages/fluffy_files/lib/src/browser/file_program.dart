@@ -12,6 +12,11 @@ class FileProgram {
   final Future<String?> Function() open;
 }
 
+/// Hands [files] to something else on the device, such as a phone's share
+/// sheet. Completes with null, or with why it couldn't in the language on
+/// screen, which Files shows.
+typedef FileSharer = Future<String?> Function(List<FileRef> files);
+
 /// The programs that can open [file], the best first. Files asks each time
 /// it shows a selected file's actions, so it has to be quick.
 typedef FilePrograms = List<FileProgram> Function(FileRef file);

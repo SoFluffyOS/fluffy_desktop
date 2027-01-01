@@ -87,6 +87,10 @@
   "@filesPreview": {
     "description": "Action: show the file's contents beside the list (verb)"
   },
+  "filesShare": "Share…",
+  "@filesShare": {
+    "description": "Action: hands the selected files to an app of the phone"
+  },
   "filesSetAsWallpaper": "Set as wallpaper",
   "@filesSetAsWallpaper": {
     "description": "Action on a picture"

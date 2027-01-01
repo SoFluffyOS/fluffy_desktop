@@ -50,6 +50,7 @@ class DesktopFileBrowser extends StatefulWidget {
     this.session,
     this.onOpenFile,
     this.programs,
+    this.onShare,
     this.onEditCopy,
   });
 
@@ -68,6 +69,10 @@ class DesktopFileBrowser extends StatefulWidget {
   /// What **Open with** lists for a file. Without it, or when it has none
   /// for a file, Files doesn't offer the action.
   final FilePrograms? programs;
+
+  /// Adds **Share** to the actions of selected files. Folders can't be
+  /// shared, so a selection with one doesn't offer it.
+  final FileSharer? onShare;
 
   /// Adds **Edit a copy** to text previews. Receives only the text.
   final ValueChanged<String>? onEditCopy;
@@ -425,8 +430,24 @@ class FileBrowserState extends State<DesktopFileBrowser> {
     setState(() => previewing = true);
   }
 
+  /// **Open** in the preview. Where opening a file only previews it, as with
+  /// text, the first program for it opens it instead.
+  Future<void> _openPreviewed(FileRef item) async {
+    if (canExtract([item])) return extractFiles([item]);
+    if (await widget.onOpenFile?.call(item) ?? false) return;
+    final program = widget.programs?.call(item).firstOrNull;
+    if (program != null) await openWith(program);
+  }
+
   Future<void> openWith(FileProgram program) async {
     final problem = await program.open();
+    if (problem != null && mounted) showNotice(context, problem);
+  }
+
+  Future<void> shareSelection() async {
+    final files = tab?.selected ?? const [];
+    if (files.isEmpty) return;
+    final problem = await widget.onShare?.call(files);
     if (problem != null && mounted) showNotice(context, problem);
   }
 
@@ -717,7 +738,7 @@ class FileBrowserState extends State<DesktopFileBrowser> {
                       'preview' => PreviewPane(
                         item: tab.selected.single,
                         onClose: () => setState(() => previewing = false),
-                        onOpen: openItem,
+                        onOpen: _openPreviewed,
                         onEditCopy: widget.onEditCopy,
                       ),
                       _ => content,
@@ -728,7 +749,7 @@ class FileBrowserState extends State<DesktopFileBrowser> {
               ? PreviewPane(
                   item: tab.selected.single,
                   onClose: () => setState(() => previewing = false),
-                  onOpen: openItem,
+                  onOpen: _openPreviewed,
                   onEditCopy: widget.onEditCopy,
                 )
               : content,

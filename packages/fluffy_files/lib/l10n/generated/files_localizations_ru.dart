@@ -76,6 +76,9 @@ class FilesLocalizationsRu extends FilesLocalizations {
   String get filesPreview => 'Просмотр';
 
   @override
+  String get filesShare => 'Поделиться…';
+
+  @override
   String get filesSetAsWallpaper => 'Сделать обоями';
 
   @override

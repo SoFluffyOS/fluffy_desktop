@@ -19,6 +19,7 @@
   "filesOpenWith": "Birlikte aç",
   "filesOpenInNewTab": "{count, plural, =1{Yeni sekmede aç} other{Yeni sekmelerde aç}}",
   "filesPreview": "Önizle",
+  "filesShare": "Paylaş…",
   "filesSetAsWallpaper": "Duvar kağıdı yap",
   "filesCut": "Kes",
   "filesCopy": "Kopyala",

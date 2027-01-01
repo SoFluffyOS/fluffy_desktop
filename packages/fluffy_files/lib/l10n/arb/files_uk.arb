@@ -19,6 +19,7 @@
   "filesOpenWith": "Відкрити за допомогою",
   "filesOpenInNewTab": "{count, plural, one{Відкрити в новій вкладці} few{Відкрити в нових вкладках} many{Відкрити в нових вкладках} other{Відкрити в нових вкладках}}",
   "filesPreview": "Переглянути",
+  "filesShare": "Поділитися…",
   "filesSetAsWallpaper": "Зробити шпалерами",
   "filesCut": "Вирізати",
   "filesCopy": "Копіювати",

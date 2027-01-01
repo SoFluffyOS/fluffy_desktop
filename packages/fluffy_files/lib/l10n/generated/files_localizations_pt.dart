@@ -74,6 +74,9 @@ class FilesLocalizationsPt extends FilesLocalizations {
   String get filesPreview => 'Visualizar';
 
   @override
+  String get filesShare => 'Compartilhar…';
+
+  @override
   String get filesSetAsWallpaper => 'Definir como papel de parede';
 
   @override

@@ -19,6 +19,7 @@
   "filesOpenWith": "Abrir com",
   "filesOpenInNewTab": "{count, plural, =1{Abrir em nova guia} other{Abrir em novas guias}}",
   "filesPreview": "Visualizar",
+  "filesShare": "Compartilhar…",
   "filesSetAsWallpaper": "Definir como papel de parede",
   "filesCut": "Recortar",
   "filesCopy": "Copiar",

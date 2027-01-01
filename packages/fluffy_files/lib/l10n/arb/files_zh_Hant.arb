@@ -19,6 +19,7 @@
   "filesOpenWith": "開啟方式",
   "filesOpenInNewTab": "{count, plural, =1{在新分頁中開啟} other{在新分頁中分別開啟}}",
   "filesPreview": "預覽",
+  "filesShare": "分享…",
   "filesSetAsWallpaper": "設為桌布",
   "filesCut": "剪下",
   "filesCopy": "複製",
