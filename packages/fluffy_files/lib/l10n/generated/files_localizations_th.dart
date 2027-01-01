@@ -105,6 +105,15 @@ class FilesLocalizationsTh extends FilesLocalizations {
   String get filesRename => 'เปลี่ยนชื่อ';
 
   @override
+  String get filesExtract => 'แตกไฟล์';
+
+  @override
+  String get filesCompress => 'บีบอัดเป็นไฟล์ ZIP';
+
+  @override
+  String get filesArchiveName => 'ไฟล์บีบอัด';
+
+  @override
   String get filesMoveToTrash => 'ย้ายไปถังขยะ';
 
   @override
@@ -162,6 +171,12 @@ class FilesLocalizationsTh extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => 'เลิกทำการคัดลอก';
+
+  @override
+  String get filesUndoExtract => 'เลิกทำการแตกไฟล์';
+
+  @override
+  String get filesUndoCompress => 'เลิกทำการบีบอัด';
 
   @override
   String filesUndoFailed(String problem) {
@@ -385,6 +400,13 @@ class FilesLocalizationsTh extends FilesLocalizations {
   String get filesProblemUnsupported => 'ตำแหน่งนี้ไม่รองรับการทำงานนั้น';
 
   @override
+  String get filesProblemUnreadable =>
+      'ไฟล์นี้เสียหาย หรือเป็นไฟล์ ZIP ชนิดที่เปิดที่นี่ไม่ได้';
+
+  @override
+  String get filesProblemLocked => 'ไฟล์ ZIP นี้มีรหัสผ่าน ยังเปิดที่นี่ไม่ได้';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place ไม่ได้เชื่อมต่อ';
   }
@@ -412,6 +434,8 @@ class FilesLocalizationsTh extends FilesLocalizations {
       'trash': 'ย้าย “$name” ไปถังขยะไม่ได้',
       'delete': 'ลบ “$name” ไม่ได้',
       'restore': 'กู้คืน “$name” ไม่ได้',
+      'extract': 'แตกไฟล์ “$name” ไม่ได้',
+      'compress': 'บีบอัด “$name” ไม่ได้',
       'other': 'ดำเนินการกับ “$name” ไม่สำเร็จ',
     });
     return '$_temp0';
@@ -425,6 +449,8 @@ class FilesLocalizationsTh extends FilesLocalizations {
       'trash': 'ย้ายรายการไปถังขยะไม่ได้',
       'delete': 'ลบรายการไม่ได้',
       'restore': 'กู้คืนรายการไม่ได้',
+      'extract': 'แตกไฟล์รายการไม่ได้',
+      'compress': 'บีบอัดรายการไม่ได้',
       'other': 'ดำเนินการกับรายการไม่สำเร็จ',
     });
     return '$_temp0';
@@ -465,18 +491,32 @@ class FilesLocalizationsTh extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'แตกไฟล์ $count รายการไม่ได้',
+      one: 'แตกไฟล์ 1 รายการไม่ได้',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'บีบอัด $count รายการไม่ได้',
+      one: 'บีบอัด 1 รายการไม่ได้',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: 'ล้มเหลว $count รายการ',
       one: 'ล้มเหลว 1 รายการ',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -537,6 +577,10 @@ class FilesLocalizationsTh extends FilesLocalizations {
       'deleted': 'ลบ “$name” แล้ว',
       'restoring': 'กำลังกู้คืน “$name”',
       'restored': 'กู้คืน “$name” แล้ว',
+      'extracting': 'กำลังแตกไฟล์ “$name”',
+      'extracted': 'แตกไฟล์ “$name” แล้ว',
+      'compressing': 'กำลังบีบอัด “$name”',
+      'compressed': 'บีบอัด “$name” แล้ว',
       'other': '“$name”',
     });
     return '$_temp0';
@@ -619,10 +663,34 @@ class FilesLocalizationsTh extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'กำลังแตกไฟล์ $count รายการ',
+      one: 'กำลังแตกไฟล์ 1 รายการ',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'แตกไฟล์ $count รายการแล้ว',
+      one: 'แตกไฟล์ 1 รายการแล้ว',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'กำลังบีบอัด $count รายการ',
+      one: 'กำลังบีบอัด 1 รายการ',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'บีบอัด $count รายการแล้ว',
+      one: 'บีบอัด 1 รายการแล้ว',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count รายการ',
       one: '1 รายการ',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -633,9 +701,13 @@ class FilesLocalizationsTh extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override

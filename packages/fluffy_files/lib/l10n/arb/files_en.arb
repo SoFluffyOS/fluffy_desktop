@@ -126,6 +126,18 @@
   "@filesRename": {
     "description": "Action (verb)"
   },
+  "filesExtract": "Extract",
+  "@filesExtract": {
+    "description": "Action: unpacks a ZIP file"
+  },
+  "filesCompress": "Compress to ZIP file",
+  "@filesCompress": {
+    "description": "Action: packs the selected items into a ZIP file"
+  },
+  "filesArchiveName": "Archive",
+  "@filesArchiveName": {
+    "description": "The name of a new ZIP file that holds several items, without its ending"
+  },
   "filesMoveToTrash": "Move to trash",
   "@filesMoveToTrash": {
     "description": "Action"
@@ -205,6 +217,14 @@
   },
   "filesUndoCopy": "Undo copy",
   "@filesUndoCopy": {
+    "description": "Action"
+  },
+  "filesUndoExtract": "Undo extract",
+  "@filesUndoExtract": {
+    "description": "Action"
+  },
+  "filesUndoCompress": "Undo compress",
+  "@filesUndoCompress": {
     "description": "Action"
   },
   "filesUndoFailed": "That change can't be undone anymore. {problem}",
@@ -462,6 +482,8 @@
   },
   "filesProblemBusyItem": "This item is in use. Close it and try again.",
   "filesProblemUnsupported": "This place doesn't support that.",
+  "filesProblemUnreadable": "This file is damaged, or a kind of ZIP file Files can't open.",
+  "filesProblemLocked": "This ZIP file has a password. Files can't open those yet.",
   "filesProblemDisconnected": "{place} isn't connected.",
   "@filesProblemDisconnected": {
     "placeholders": {
@@ -485,7 +507,7 @@
   "@ok": {
     "description": "Button that closes a notice"
   },
-  "filesFailedOne": "{kind, select, copy{Couldn't copy \"{name}\"} move{Couldn't move \"{name}\"} trash{Couldn't move \"{name}\" to the trash} delete{Couldn't delete \"{name}\"} restore{Couldn't restore \"{name}\"} other{Couldn't finish with \"{name}\"}}",
+  "filesFailedOne": "{kind, select, copy{Couldn't copy \"{name}\"} move{Couldn't move \"{name}\"} trash{Couldn't move \"{name}\" to the trash} delete{Couldn't delete \"{name}\"} restore{Couldn't restore \"{name}\"} extract{Couldn't extract \"{name}\"} compress{Couldn't compress \"{name}\"} other{Couldn't finish with \"{name}\"}}",
   "@filesFailedOne": {
     "description": "Heading when the one item of a file operation failed. kind is what was being done",
     "placeholders": {
@@ -499,7 +521,7 @@
       }
     }
   },
-  "filesFailedAll": "{kind, select, copy{Couldn't copy the items} move{Couldn't move the items} trash{Couldn't move the items to the trash} delete{Couldn't delete the items} restore{Couldn't restore the items} other{Couldn't finish with the items}}",
+  "filesFailedAll": "{kind, select, copy{Couldn't copy the items} move{Couldn't move the items} trash{Couldn't move the items to the trash} delete{Couldn't delete the items} restore{Couldn't restore the items} extract{Couldn't extract the items} compress{Couldn't compress the items} other{Couldn't finish with the items}}",
   "@filesFailedAll": {
     "description": "Heading when every item of a file operation failed",
     "placeholders": {
@@ -509,7 +531,7 @@
       }
     }
   },
-  "filesFailedSome": "{kind, select, copy{{count, plural, =1{1 item couldn't be copied} other{{count} items couldn't be copied}}} move{{count, plural, =1{1 item couldn't be moved} other{{count} items couldn't be moved}}} trash{{count, plural, =1{1 item couldn't be moved to the trash} other{{count} items couldn't be moved to the trash}}} delete{{count, plural, =1{1 item couldn't be deleted} other{{count} items couldn't be deleted}}} restore{{count, plural, =1{1 item couldn't be restored} other{{count} items couldn't be restored}}} other{{count, plural, =1{1 item failed} other{{count} items failed}}}}",
+  "filesFailedSome": "{kind, select, copy{{count, plural, =1{1 item couldn't be copied} other{{count} items couldn't be copied}}} move{{count, plural, =1{1 item couldn't be moved} other{{count} items couldn't be moved}}} trash{{count, plural, =1{1 item couldn't be moved to the trash} other{{count} items couldn't be moved to the trash}}} delete{{count, plural, =1{1 item couldn't be deleted} other{{count} items couldn't be deleted}}} restore{{count, plural, =1{1 item couldn't be restored} other{{count} items couldn't be restored}}} extract{{count, plural, =1{1 item couldn't be extracted} other{{count} items couldn't be extracted}}} compress{{count, plural, =1{1 item couldn't be compressed} other{{count} items couldn't be compressed}}} other{{count, plural, =1{1 item failed} other{{count} items failed}}}}",
   "@filesFailedSome": {
     "description": "Heading when some items of a file operation failed",
     "placeholders": {
@@ -575,7 +597,7 @@
   "@filesAlreadyHereNewer": {
     "description": "The item with the same name that is here now, which changed more lately"
   },
-  "filesOperationOne": "{step, select, copying{Copying \"{name}\"} copied{Copied \"{name}\"} moving{Moving \"{name}\"} moved{Moved \"{name}\"} trashing{Moving \"{name}\" to the trash} trashed{Moved \"{name}\" to the trash} deleting{Deleting \"{name}\"} deleted{Deleted \"{name}\"} restoring{Restoring \"{name}\"} restored{Restored \"{name}\"} other{\"{name}\"}}",
+  "filesOperationOne": "{step, select, copying{Copying \"{name}\"} copied{Copied \"{name}\"} moving{Moving \"{name}\"} moved{Moved \"{name}\"} trashing{Moving \"{name}\" to the trash} trashed{Moved \"{name}\" to the trash} deleting{Deleting \"{name}\"} deleted{Deleted \"{name}\"} restoring{Restoring \"{name}\"} restored{Restored \"{name}\"} extracting{Extracting \"{name}\"} extracted{Extracted \"{name}\"} compressing{Compressing \"{name}\"} compressed{Compressed \"{name}\"} other{\"{name}\"}}",
   "@filesOperationOne": {
     "description": "A file operation in the status bar. step is what it does and whether it still runs",
     "placeholders": {
@@ -607,7 +629,7 @@
       }
     }
   },
-  "filesOperationMany": "{step, select, copying{{count, plural, =1{Copying 1 item} other{Copying {count} items}}} copied{{count, plural, =1{Copied 1 item} other{Copied {count} items}}} moving{{count, plural, =1{Moving 1 item} other{Moving {count} items}}} moved{{count, plural, =1{Moved 1 item} other{Moved {count} items}}} trashing{{count, plural, =1{Moving 1 item to the trash} other{Moving {count} items to the trash}}} trashed{{count, plural, =1{Moved 1 item to the trash} other{Moved {count} items to the trash}}} deleting{{count, plural, =1{Deleting 1 item} other{Deleting {count} items}}} deleted{{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}} restoring{{count, plural, =1{Restoring 1 item} other{Restoring {count} items}}} restored{{count, plural, =1{Restored 1 item} other{Restored {count} items}}} other{{count, plural, =1{1 item} other{{count} items}}}}",
+  "filesOperationMany": "{step, select, copying{{count, plural, =1{Copying 1 item} other{Copying {count} items}}} copied{{count, plural, =1{Copied 1 item} other{Copied {count} items}}} moving{{count, plural, =1{Moving 1 item} other{Moving {count} items}}} moved{{count, plural, =1{Moved 1 item} other{Moved {count} items}}} trashing{{count, plural, =1{Moving 1 item to the trash} other{Moving {count} items to the trash}}} trashed{{count, plural, =1{Moved 1 item to the trash} other{Moved {count} items to the trash}}} deleting{{count, plural, =1{Deleting 1 item} other{Deleting {count} items}}} deleted{{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}} restoring{{count, plural, =1{Restoring 1 item} other{Restoring {count} items}}} restored{{count, plural, =1{Restored 1 item} other{Restored {count} items}}} extracting{{count, plural, =1{Extracting 1 item} other{Extracting {count} items}}} extracted{{count, plural, =1{Extracted 1 item} other{Extracted {count} items}}} compressing{{count, plural, =1{Compressing 1 item} other{Compressing {count} items}}} compressed{{count, plural, =1{Compressed 1 item} other{Compressed {count} items}}} other{{count, plural, =1{1 item} other{{count} items}}}}",
   "@filesOperationMany": {
     "description": "A file operation in the status bar. step is what it does and whether it still runs",
     "placeholders": {

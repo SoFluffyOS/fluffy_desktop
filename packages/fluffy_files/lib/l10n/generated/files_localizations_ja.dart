@@ -105,6 +105,15 @@ class FilesLocalizationsJa extends FilesLocalizations {
   String get filesRename => '名前を変更';
 
   @override
+  String get filesExtract => '展開';
+
+  @override
+  String get filesCompress => 'ZIP ファイルに圧縮';
+
+  @override
+  String get filesArchiveName => 'アーカイブ';
+
+  @override
   String get filesMoveToTrash => 'ゴミ箱に入れる';
 
   @override
@@ -162,6 +171,12 @@ class FilesLocalizationsJa extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => 'コピーを取り消す';
+
+  @override
+  String get filesUndoExtract => '展開を取り消す';
+
+  @override
+  String get filesUndoCompress => '圧縮を取り消す';
 
   @override
   String filesUndoFailed(String problem) {
@@ -382,6 +397,12 @@ class FilesLocalizationsJa extends FilesLocalizations {
   String get filesProblemUnsupported => 'この場所ではその操作はできません。';
 
   @override
+  String get filesProblemUnreadable => 'このファイルは壊れているか、ここでは開けない種類の ZIP ファイルです。';
+
+  @override
+  String get filesProblemLocked => 'この ZIP ファイルにはパスワードがかかっています。まだここでは開けません。';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place は接続されていません。';
   }
@@ -409,6 +430,8 @@ class FilesLocalizationsJa extends FilesLocalizations {
       'trash': '「$name」をゴミ箱に移動できませんでした',
       'delete': '「$name」を削除できませんでした',
       'restore': '「$name」を復元できませんでした',
+      'extract': '「$name」を展開できませんでした',
+      'compress': '「$name」を圧縮できませんでした',
       'other': '「$name」の処理を完了できませんでした',
     });
     return '$_temp0';
@@ -422,6 +445,8 @@ class FilesLocalizationsJa extends FilesLocalizations {
       'trash': '項目をゴミ箱に移動できませんでした',
       'delete': '項目を削除できませんでした',
       'restore': '項目を復元できませんでした',
+      'extract': '項目を展開できませんでした',
+      'compress': '項目を圧縮できませんでした',
       'other': '項目の処理を完了できませんでした',
     });
     return '$_temp0';
@@ -462,18 +487,32 @@ class FilesLocalizationsJa extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '$count 項目を展開できませんでした',
+      one: '1 項目を展開できませんでした',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項目を圧縮できませんでした',
+      one: '1 項目を圧縮できませんでした',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count 項目が失敗しました',
       one: '1 項目が失敗しました',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -533,6 +572,10 @@ class FilesLocalizationsJa extends FilesLocalizations {
       'deleted': '「$name」を削除しました',
       'restoring': '「$name」を復元中',
       'restored': '「$name」を復元しました',
+      'extracting': '「$name」を展開中',
+      'extracted': '「$name」を展開しました',
+      'compressing': '「$name」を圧縮中',
+      'compressed': '「$name」を圧縮しました',
       'other': '「$name」',
     });
     return '$_temp0';
@@ -615,10 +658,34 @@ class FilesLocalizationsJa extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '$count 項目を展開中',
+      one: '1 項目を展開中',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項目を展開しました',
+      one: '1 項目を展開しました',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項目を圧縮中',
+      one: '1 項目を圧縮中',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項目を圧縮しました',
+      one: '1 項目を圧縮しました',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count 項目',
       one: '1 項目',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -629,9 +696,13 @@ class FilesLocalizationsJa extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override

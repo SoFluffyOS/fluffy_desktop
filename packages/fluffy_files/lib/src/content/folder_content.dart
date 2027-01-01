@@ -52,6 +52,7 @@ class _FolderContentState extends State<FolderContent> {
 
   // Selection box.
   bool _pressOnItem = false;
+  bool _mainButton = false;
   Offset? _bandStart;
   Offset? _bandEnd;
   Set<ResourceId> _bandBase = const {};
@@ -123,6 +124,7 @@ class _FolderContentState extends State<FolderContent> {
   void _down(PointerDownEvent event, ResourceId id, FileRef? item) {
     _kind = event.kind;
     _pressOnItem = true;
+    _mainButton = event.buttons == kPrimaryMouseButton;
     browser.focus.requestFocus();
     final keys = HardwareKeyboard.instance;
     final toggle = keys.isControlPressed || keys.isMetaPressed;
@@ -156,7 +158,8 @@ class _FolderContentState extends State<FolderContent> {
 
   void _up(PointerUpEvent event, ResourceId id, FileRef? item) {
     final keys = HardwareKeyboard.instance;
-    if (event.kind == PointerDeviceKind.touch) return;
+    // Only the main button opens or picks; the others leave the selection be.
+    if (event.kind == PointerDeviceKind.touch || !_mainButton) return;
     final plain =
         !keys.isControlPressed && !keys.isShiftPressed && !keys.isMetaPressed;
     final still = (event.position - _downAt).distance < kTouchSlop;

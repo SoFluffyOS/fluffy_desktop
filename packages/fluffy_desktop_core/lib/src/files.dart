@@ -27,6 +27,9 @@ enum FileCapability {
   delete,
   watch,
   paths,
+
+  /// Unpacks ZIP files and makes them.
+  zip,
 }
 
 enum FileKind {
@@ -184,6 +187,12 @@ enum FileProblemKind {
   busy,
   unsupported,
   disconnected,
+
+  /// A file that is damaged, or packed in a way the source can't read.
+  unreadable,
+
+  /// A file that only opens with a password.
+  locked,
   cancelled,
   failed,
 }
@@ -215,10 +224,13 @@ class FileProblem implements Exception {
 
 /// Progress and cancellation for one item of an operation.
 class FileTransfer {
-  FileTransfer({this.onProgress});
+  FileTransfer({this.onProgress, this.onTotal});
 
   /// Receives the number of bytes completed since the previous call.
   final void Function(int bytes)? onProgress;
+
+  /// Receives the number of bytes there are, where only the source can tell.
+  final void Function(int bytes)? onTotal;
   bool _cancelled = false;
 
   bool get cancelled => _cancelled;
@@ -226,6 +238,8 @@ class FileTransfer {
   void cancel() => _cancelled = true;
 
   void report(int bytes) => onProgress?.call(bytes);
+
+  void expect(int bytes) => onTotal?.call(bytes);
 
   /// Throws [FileProblemKind.cancelled] once [cancel] was called.
   void check() {
@@ -344,6 +358,24 @@ abstract class FileSource {
     ResourceId id,
     ResourceId folder, {
     String? name,
+    FileTransfer? transfer,
+  }) => _unsupported();
+
+  /// Unpacks the ZIP file [id] into [folder]: its one file or folder, or a
+  /// folder named after it that holds everything. Takes a free name instead
+  /// of an item's place. Requires [FileCapability.zip].
+  Future<FileEntry> extract(
+    ResourceId id,
+    ResourceId folder, {
+    FileTransfer? transfer,
+  }) => _unsupported();
+
+  /// Packs [items] into a new ZIP file in [folder], called [name] or the
+  /// nearest free name. Requires [FileCapability.zip].
+  Future<FileEntry> compress(
+    List<ResourceId> items,
+    ResourceId folder,
+    String name, {
     FileTransfer? transfer,
   }) => _unsupported();
 

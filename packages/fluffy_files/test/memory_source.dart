@@ -12,6 +12,7 @@ class MemorySource extends FileSource {
     this.kind = SourceKind.device,
     Map<String, Object> tree = const {},
     this.writable = true,
+    this.zips = true,
   }) : id = SourceId(id ?? label.toLowerCase()) {
     _put(root, null);
     _add(root, tree);
@@ -24,6 +25,10 @@ class MemorySource extends FileSource {
   @override
   final SourceKind kind;
   final bool writable;
+
+  /// Whether it packs and unpacks. A ZIP file here is the names in it, one
+  /// to a line.
+  final bool zips;
 
   @override
   List<FilePlace> places = const [];
@@ -42,6 +47,7 @@ class MemorySource extends FileSource {
       FileCapability.trash,
       FileCapability.restore,
       FileCapability.delete,
+      if (zips) FileCapability.zip,
     },
   };
 
@@ -135,6 +141,46 @@ class MemorySource extends FileSource {
     if (name.isEmpty || name.contains('/')) {
       throw const FileProblem(FileProblemKind.invalidName);
     }
+  }
+
+  /// Holds packing and unpacking until completed.
+  Completer<void>? holdZip;
+
+  @override
+  Future<FileEntry> extract(
+    ResourceId id,
+    ResourceId folder, {
+    FileTransfer? transfer,
+  }) async {
+    _need(FileCapability.zip);
+    final text = utf8.decode(_items[id]!);
+    if (holdZip case final hold?) await hold.future;
+    transfer?.check();
+    if (text == 'locked') throw FileProblem(FileProblemKind.locked, id);
+    transfer?.report(text.length);
+    final made = _child(folder, _name(id).replaceAll('.zip', ''));
+    _put(made, null);
+    for (final name in text.split('\n')) {
+      _put(_child(made, name), utf8.encode(name));
+    }
+    _changed();
+    return _entry(made);
+  }
+
+  @override
+  Future<FileEntry> compress(
+    List<ResourceId> items,
+    ResourceId folder,
+    String name, {
+    FileTransfer? transfer,
+  }) async {
+    _need(FileCapability.zip);
+    if (holdZip case final hold?) await hold.future;
+    transfer?.check();
+    final made = _child(folder, name);
+    _put(made, utf8.encode(items.map(_name).join('\n')));
+    _changed();
+    return _entry(made);
   }
 
   @override

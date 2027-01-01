@@ -109,6 +109,15 @@ class FilesLocalizationsUk extends FilesLocalizations {
   String get filesRename => 'Перейменувати';
 
   @override
+  String get filesExtract => 'Розпакувати';
+
+  @override
+  String get filesCompress => 'Стиснути в ZIP-файл';
+
+  @override
+  String get filesArchiveName => 'Архів';
+
+  @override
   String get filesMoveToTrash => 'Перемістити в Смітник';
 
   @override
@@ -166,6 +175,12 @@ class FilesLocalizationsUk extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => 'Відмінити копіювання';
+
+  @override
+  String get filesUndoExtract => 'Відмінити розпакування';
+
+  @override
+  String get filesUndoCompress => 'Відмінити стиснення';
 
   @override
   String filesUndoFailed(String problem) {
@@ -401,6 +416,14 @@ class FilesLocalizationsUk extends FilesLocalizations {
       'Це розташування не підтримує цієї дії.';
 
   @override
+  String get filesProblemUnreadable =>
+      'Файл пошкоджено, або це такий різновид ZIP, який тут не відкрити.';
+
+  @override
+  String get filesProblemLocked =>
+      'Цей ZIP-файл захищено паролем. Такі файли тут поки не відкриваються.';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place не підключено.';
   }
@@ -428,6 +451,8 @@ class FilesLocalizationsUk extends FilesLocalizations {
       'trash': 'Не вдалося перемістити «$name» у Смітник',
       'delete': 'Не вдалося видалити «$name»',
       'restore': 'Не вдалося відновити «$name»',
+      'extract': 'Не вдалося розпакувати «$name»',
+      'compress': 'Не вдалося стиснути «$name»',
       'other': 'Не вдалося завершити дію з «$name»',
     });
     return '$_temp0';
@@ -441,6 +466,8 @@ class FilesLocalizationsUk extends FilesLocalizations {
       'trash': 'Не вдалося перемістити елементи в Смітник',
       'delete': 'Не вдалося видалити елементи',
       'restore': 'Не вдалося відновити елементи',
+      'extract': 'Не вдалося розпакувати елементи',
+      'compress': 'Не вдалося стиснути елементи',
       'other': 'Не вдалося завершити дію з елементами',
     });
     return '$_temp0';
@@ -491,20 +518,38 @@ class FilesLocalizationsUk extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'Не вдалося розпакувати $count елемента',
+      many: 'Не вдалося розпакувати $count елементів',
+      few: 'Не вдалося розпакувати $count елементи',
+      one: 'Не вдалося розпакувати $count елемент',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не вдалося стиснути $count елемента',
+      many: 'Не вдалося стиснути $count елементів',
+      few: 'Не вдалося стиснути $count елементи',
+      one: 'Не вдалося стиснути $count елемент',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: 'Не вдалося обробити $count елемента',
       many: 'Не вдалося обробити $count елементів',
       few: 'Не вдалося обробити $count елементи',
       one: 'Не вдалося обробити $count елемент',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -565,6 +610,10 @@ class FilesLocalizationsUk extends FilesLocalizations {
       'deleted': 'Видалено «$name»',
       'restoring': 'Відновлення «$name»',
       'restored': 'Відновлено «$name»',
+      'extracting': 'Розпакування «$name»',
+      'extracted': 'Розпаковано «$name»',
+      'compressing': 'Стиснення «$name»',
+      'compressed': 'Стиснено «$name»',
       'other': '«$name»',
     });
     return '$_temp0';
@@ -667,12 +716,44 @@ class FilesLocalizationsUk extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: 'Розпакування $count елемента',
+      many: 'Розпакування $count елементів',
+      few: 'Розпакування $count елементів',
+      one: 'Розпакування $count елемента',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Розпаковано $count елемента',
+      many: 'Розпаковано $count елементів',
+      few: 'Розпаковано $count елементи',
+      one: 'Розпаковано $count елемент',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Стиснення $count елемента',
+      many: 'Стиснення $count елементів',
+      few: 'Стиснення $count елементів',
+      one: 'Стиснення $count елемента',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Стиснено $count елемента',
+      many: 'Стиснено $count елементів',
+      few: 'Стиснено $count елементи',
+      one: 'Стиснено $count елемент',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count елемента',
       many: '$count елементів',
       few: '$count елементи',
       one: '$count елемент',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -683,9 +764,13 @@ class FilesLocalizationsUk extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override

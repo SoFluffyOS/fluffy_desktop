@@ -246,6 +246,50 @@ void main() {
     expect(workspace.canUndo, isFalse);
   });
 
+  test('ZIP files are made and unpacked, and undo takes them back', () async {
+    final made = <String>[];
+    final packing = workspace.compress(
+      [
+        await ref(phone, 'Download/trip.txt'),
+        await ref(phone, 'Download/Photos'),
+      ],
+      folder(phone, 'Download'),
+      'Archive.zip',
+      onMade: (entry) => made.add(entry.name),
+    );
+    await packing.finished;
+    expect(packing.state, OperationState.done);
+    expect(packing.done, 2);
+    expect(packing.bytes, packing.totalBytes);
+    expect(workspace.undoLabel, 'Undo compress');
+
+    final broken = File(path(phone, 'Download/Broken.zip'));
+    await broken.writeAsString('nothing of the sort');
+    final unpacking = workspace.extract(
+      [
+        await ref(phone, 'Download/Broken.zip'),
+        await ref(phone, 'Download/Archive.zip'),
+      ],
+      folder(phone, 'Download'),
+      onMade: (entry) => made.add(entry.name),
+    );
+    await unpacking.finished;
+    expect(unpacking.state, OperationState.failed);
+    expect(unpacking.failures.single.name, 'Broken.zip');
+    expect(unpacking.failures.single.problem.kind, FileProblemKind.unreadable);
+    expect(made, ['Archive.zip', 'Archive']);
+    expect(await read(phone, 'Download/Archive/trip.txt'), 'Tickets');
+    expect(exists(phone, 'Download/Archive/Photos'), isTrue);
+
+    expect(workspace.undoLabel, 'Undo extract');
+    expect(await workspace.undo(), isNull);
+    expect(exists(phone, 'Download/Archive'), isFalse);
+    expect(exists(phone, 'Download/Archive.zip'), isTrue);
+    expect(await workspace.undo(), isNull);
+    expect(exists(phone, 'Download/Archive.zip'), isFalse);
+    expect(exists(phone, 'Download/trip.txt'), isTrue);
+  });
+
   test('restore and purge work on trashed items', () async {
     await workspace.trash([
       await ref(phone, 'Download/trip.txt'),

@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 
 import 'errors.dart';
 import 'trash.dart';
+import 'zip.dart';
 
 /// Files under one folder of the local disk. IDs are absolute paths, and
 /// nothing outside [rootPath] can be reached through this source.
@@ -61,6 +62,7 @@ class LocalFileSource extends FileSource {
       FileCapability.move,
       FileCapability.copy,
       FileCapability.delete,
+      FileCapability.zip,
       if (trashStrategy != null) FileCapability.trash,
       if (trashStrategy?.canRestore ?? false) FileCapability.restore,
     },
@@ -440,6 +442,83 @@ class LocalFileSource extends FileSource {
           File(source).openRead(0).transform(_Chunker(_chunk)),
           transfer,
         );
+    }
+  }
+
+  @override
+  Future<FileEntry> extract(
+    ResourceId id,
+    ResourceId folder, {
+    FileTransfer? transfer,
+  }) => _guard(id, () async {
+    _writable();
+    final zip = _path(id);
+    final into = _path(folder);
+    final name = p.basenameWithoutExtension(zip);
+    // Out of sight until everything is there.
+    final part = Directory(p.join(into, '.${p.basename(zip)}$_partSuffix'));
+    try {
+      if (await part.exists()) await part.delete(recursive: true);
+      final top = await extractZip(zip, part.path, transfer: transfer);
+      transfer?.check();
+      // A lone folder or file needs no other folder around it.
+      final lone = top.length == 1 ? p.join(part.path, top.single) : null;
+      final from = lone ?? part.path;
+      final type = await FileSystemEntity.type(from, followLinks: false);
+      final target = await _freePath(
+        into,
+        lone == null ? safeName(name) : top.single,
+        folder: type == FileSystemEntityType.directory,
+      );
+      await _renamePath(from, target, type);
+      if (lone != null) await part.delete();
+      return await _statPath(target);
+    } catch (_) {
+      if (await part.exists()) {
+        await part.delete(recursive: true).catchError((_) => part);
+      }
+      rethrow;
+    }
+  });
+
+  @override
+  Future<FileEntry> compress(
+    List<ResourceId> items,
+    ResourceId folder,
+    String name, {
+    FileTransfer? transfer,
+  }) => _guard(folder, () async {
+    _writable();
+    final into = _path(folder);
+    final paths = [for (final item in items) _path(item)];
+    if (paths.contains(rootPath)) {
+      throw FileProblem(FileProblemKind.denied, root);
+    }
+    final safe = safeName(name);
+    final part = File('${_child(folder, '.$safe')}$_partSuffix');
+    try {
+      await makeZip(paths, part.path, transfer: transfer);
+      transfer?.check();
+      final target = await _freePath(into, safe);
+      await part.rename(target);
+      return await _statPath(target);
+    } catch (_) {
+      if (await part.exists()) await part.delete().catchError((_) => part);
+      rethrow;
+    }
+  });
+
+  static Future<String> _freePath(
+    String parent,
+    String name, {
+    bool folder = false,
+  }) async {
+    for (var n = 1; ; n++) {
+      final path = p.join(
+        parent,
+        n == 1 ? name : numberedName(name, n, folder: folder),
+      );
+      if (!await _exists(path)) return path;
     }
   }
 

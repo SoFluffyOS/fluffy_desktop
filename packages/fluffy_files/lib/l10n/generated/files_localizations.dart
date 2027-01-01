@@ -276,6 +276,24 @@ abstract class FilesLocalizations {
   /// **'Rename'**
   String get filesRename;
 
+  /// Action: unpacks a ZIP file
+  ///
+  /// In en, this message translates to:
+  /// **'Extract'**
+  String get filesExtract;
+
+  /// Action: packs the selected items into a ZIP file
+  ///
+  /// In en, this message translates to:
+  /// **'Compress to ZIP file'**
+  String get filesCompress;
+
+  /// The name of a new ZIP file that holds several items, without its ending
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get filesArchiveName;
+
   /// Action
   ///
   /// In en, this message translates to:
@@ -389,6 +407,18 @@ abstract class FilesLocalizations {
   /// In en, this message translates to:
   /// **'Undo copy'**
   String get filesUndoCopy;
+
+  /// Action
+  ///
+  /// In en, this message translates to:
+  /// **'Undo extract'**
+  String get filesUndoExtract;
+
+  /// Action
+  ///
+  /// In en, this message translates to:
+  /// **'Undo compress'**
+  String get filesUndoCompress;
 
   /// Undo failed; the second sentence says why
   ///
@@ -702,6 +732,18 @@ abstract class FilesLocalizations {
   /// **'This place doesn\'t support that.'**
   String get filesProblemUnsupported;
 
+  /// No description provided for @filesProblemUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is damaged, or a kind of ZIP file Files can\'t open.'**
+  String get filesProblemUnreadable;
+
+  /// No description provided for @filesProblemLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This ZIP file has a password. Files can\'t open those yet.'**
+  String get filesProblemLocked;
+
   /// No description provided for @filesProblemDisconnected.
   ///
   /// In en, this message translates to:
@@ -741,19 +783,19 @@ abstract class FilesLocalizations {
   /// Heading when the one item of a file operation failed. kind is what was being done
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, copy{Couldn\'t copy \"{name}\"} move{Couldn\'t move \"{name}\"} trash{Couldn\'t move \"{name}\" to the trash} delete{Couldn\'t delete \"{name}\"} restore{Couldn\'t restore \"{name}\"} other{Couldn\'t finish with \"{name}\"}}'**
+  /// **'{kind, select, copy{Couldn\'t copy \"{name}\"} move{Couldn\'t move \"{name}\"} trash{Couldn\'t move \"{name}\" to the trash} delete{Couldn\'t delete \"{name}\"} restore{Couldn\'t restore \"{name}\"} extract{Couldn\'t extract \"{name}\"} compress{Couldn\'t compress \"{name}\"} other{Couldn\'t finish with \"{name}\"}}'**
   String filesFailedOne(String kind, String name);
 
   /// Heading when every item of a file operation failed
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, copy{Couldn\'t copy the items} move{Couldn\'t move the items} trash{Couldn\'t move the items to the trash} delete{Couldn\'t delete the items} restore{Couldn\'t restore the items} other{Couldn\'t finish with the items}}'**
+  /// **'{kind, select, copy{Couldn\'t copy the items} move{Couldn\'t move the items} trash{Couldn\'t move the items to the trash} delete{Couldn\'t delete the items} restore{Couldn\'t restore the items} extract{Couldn\'t extract the items} compress{Couldn\'t compress the items} other{Couldn\'t finish with the items}}'**
   String filesFailedAll(String kind);
 
   /// Heading when some items of a file operation failed
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, copy{{count, plural, =1{1 item couldn\'t be copied} other{{count} items couldn\'t be copied}}} move{{count, plural, =1{1 item couldn\'t be moved} other{{count} items couldn\'t be moved}}} trash{{count, plural, =1{1 item couldn\'t be moved to the trash} other{{count} items couldn\'t be moved to the trash}}} delete{{count, plural, =1{1 item couldn\'t be deleted} other{{count} items couldn\'t be deleted}}} restore{{count, plural, =1{1 item couldn\'t be restored} other{{count} items couldn\'t be restored}}} other{{count, plural, =1{1 item failed} other{{count} items failed}}}}'**
+  /// **'{kind, select, copy{{count, plural, =1{1 item couldn\'t be copied} other{{count} items couldn\'t be copied}}} move{{count, plural, =1{1 item couldn\'t be moved} other{{count} items couldn\'t be moved}}} trash{{count, plural, =1{1 item couldn\'t be moved to the trash} other{{count} items couldn\'t be moved to the trash}}} delete{{count, plural, =1{1 item couldn\'t be deleted} other{{count} items couldn\'t be deleted}}} restore{{count, plural, =1{1 item couldn\'t be restored} other{{count} items couldn\'t be restored}}} extract{{count, plural, =1{1 item couldn\'t be extracted} other{{count} items couldn\'t be extracted}}} compress{{count, plural, =1{1 item couldn\'t be compressed} other{{count} items couldn\'t be compressed}}} other{{count, plural, =1{1 item failed} other{{count} items failed}}}}'**
   String filesFailedSome(String kind, int count);
 
   /// No description provided for @filesConflictFolder.
@@ -837,7 +879,7 @@ abstract class FilesLocalizations {
   /// A file operation in the status bar. step is what it does and whether it still runs
   ///
   /// In en, this message translates to:
-  /// **'{step, select, copying{Copying \"{name}\"} copied{Copied \"{name}\"} moving{Moving \"{name}\"} moved{Moved \"{name}\"} trashing{Moving \"{name}\" to the trash} trashed{Moved \"{name}\" to the trash} deleting{Deleting \"{name}\"} deleted{Deleted \"{name}\"} restoring{Restoring \"{name}\"} restored{Restored \"{name}\"} other{\"{name}\"}}'**
+  /// **'{step, select, copying{Copying \"{name}\"} copied{Copied \"{name}\"} moving{Moving \"{name}\"} moved{Moved \"{name}\"} trashing{Moving \"{name}\" to the trash} trashed{Moved \"{name}\" to the trash} deleting{Deleting \"{name}\"} deleted{Deleted \"{name}\"} restoring{Restoring \"{name}\"} restored{Restored \"{name}\"} extracting{Extracting \"{name}\"} extracted{Extracted \"{name}\"} compressing{Compressing \"{name}\"} compressed{Compressed \"{name}\"} other{\"{name}\"}}'**
   String filesOperationOne(String step, String name);
 
   /// A copy or move in the status bar. step is what it does and whether it still runs; target is where the items go
@@ -849,7 +891,7 @@ abstract class FilesLocalizations {
   /// A file operation in the status bar. step is what it does and whether it still runs
   ///
   /// In en, this message translates to:
-  /// **'{step, select, copying{{count, plural, =1{Copying 1 item} other{Copying {count} items}}} copied{{count, plural, =1{Copied 1 item} other{Copied {count} items}}} moving{{count, plural, =1{Moving 1 item} other{Moving {count} items}}} moved{{count, plural, =1{Moved 1 item} other{Moved {count} items}}} trashing{{count, plural, =1{Moving 1 item to the trash} other{Moving {count} items to the trash}}} trashed{{count, plural, =1{Moved 1 item to the trash} other{Moved {count} items to the trash}}} deleting{{count, plural, =1{Deleting 1 item} other{Deleting {count} items}}} deleted{{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}} restoring{{count, plural, =1{Restoring 1 item} other{Restoring {count} items}}} restored{{count, plural, =1{Restored 1 item} other{Restored {count} items}}} other{{count, plural, =1{1 item} other{{count} items}}}}'**
+  /// **'{step, select, copying{{count, plural, =1{Copying 1 item} other{Copying {count} items}}} copied{{count, plural, =1{Copied 1 item} other{Copied {count} items}}} moving{{count, plural, =1{Moving 1 item} other{Moving {count} items}}} moved{{count, plural, =1{Moved 1 item} other{Moved {count} items}}} trashing{{count, plural, =1{Moving 1 item to the trash} other{Moving {count} items to the trash}}} trashed{{count, plural, =1{Moved 1 item to the trash} other{Moved {count} items to the trash}}} deleting{{count, plural, =1{Deleting 1 item} other{Deleting {count} items}}} deleted{{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}} restoring{{count, plural, =1{Restoring 1 item} other{Restoring {count} items}}} restored{{count, plural, =1{Restored 1 item} other{Restored {count} items}}} extracting{{count, plural, =1{Extracting 1 item} other{Extracting {count} items}}} extracted{{count, plural, =1{Extracted 1 item} other{Extracted {count} items}}} compressing{{count, plural, =1{Compressing 1 item} other{Compressing {count} items}}} compressed{{count, plural, =1{Compressed 1 item} other{Compressed {count} items}}} other{{count, plural, =1{1 item} other{{count} items}}}}'**
   String filesOperationMany(String step, int count);
 
   /// A copy or move in the status bar. step is what it does and whether it still runs; target is where the items go

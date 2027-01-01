@@ -61,7 +61,9 @@ Future<void> showFailures(BuildContext context, FileOperation operation) =>
 String _failureTitle(FileOperation operation) {
   final l10n = filesL10n();
   final kind = operationKindLabel(operation.kind);
-  if (operation.failures.length < operation.total) {
+  // Several items make one ZIP file, so they fail as one.
+  if (operation.kind != OperationKind.compress &&
+      operation.failures.length < operation.total) {
     return l10n.filesFailedSome(kind, operation.failures.length);
   }
   return operation.total == 1
@@ -76,4 +78,6 @@ String operationKindLabel(OperationKind kind) => switch (kind) {
   OperationKind.trash => 'trash',
   OperationKind.delete || OperationKind.purge => 'delete',
   OperationKind.restore => 'restore',
+  OperationKind.extract => 'extract',
+  OperationKind.compress => 'compress',
 };

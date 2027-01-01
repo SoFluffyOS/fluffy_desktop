@@ -30,6 +30,8 @@ enum FileActionId {
   rename,
   trash,
   deleteForever,
+  extract,
+  compress,
   pin,
   copyPath,
   restore,
@@ -125,6 +127,13 @@ extension FileBrowserActions on FileBrowserState {
               ),
           ],
         ),
+      if (canExtract(items))
+        FileAction(
+          FileActionId.extract,
+          l10n.filesExtract,
+          LucideIcons.packageOpen,
+          extractSelection,
+        ),
       if (folders)
         FileAction(
           FileActionId.openInTab,
@@ -178,6 +187,13 @@ extension FileBrowserActions on FileBrowserState {
           one == null ? null : renameSelected,
           shortcut: shortcutOf(FileShortcuts.rename),
           group: true,
+        ),
+      if (source.can(FileCapability.zip))
+        FileAction(
+          FileActionId.compress,
+          l10n.filesCompress,
+          LucideIcons.fileArchive,
+          compressSelection,
         ),
       if (source.can(FileCapability.trash))
         FileAction(

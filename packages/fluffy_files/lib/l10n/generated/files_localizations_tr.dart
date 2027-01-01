@@ -105,6 +105,15 @@ class FilesLocalizationsTr extends FilesLocalizations {
   String get filesRename => 'Yeniden adlandır';
 
   @override
+  String get filesExtract => 'Ayıkla';
+
+  @override
+  String get filesCompress => 'ZIP dosyasına sıkıştır';
+
+  @override
+  String get filesArchiveName => 'Arşiv';
+
+  @override
   String get filesMoveToTrash => 'Çöp Kutusu’na taşı';
 
   @override
@@ -162,6 +171,12 @@ class FilesLocalizationsTr extends FilesLocalizations {
 
   @override
   String get filesUndoCopy => 'Kopyalamayı geri al';
+
+  @override
+  String get filesUndoExtract => 'Ayıklamayı geri al';
+
+  @override
+  String get filesUndoCompress => 'Sıkıştırmayı geri al';
 
   @override
   String filesUndoFailed(String problem) {
@@ -384,6 +399,14 @@ class FilesLocalizationsTr extends FilesLocalizations {
   String get filesProblemUnsupported => 'Bu konum bunu desteklemiyor.';
 
   @override
+  String get filesProblemUnreadable =>
+      'Bu dosya bozuk ya da burada açılamayan bir ZIP türü.';
+
+  @override
+  String get filesProblemLocked =>
+      'Bu ZIP dosyası parolalı. Bunlar burada henüz açılamıyor.';
+
+  @override
   String filesProblemDisconnected(String place) {
     return '$place bağlı değil.';
   }
@@ -411,6 +434,8 @@ class FilesLocalizationsTr extends FilesLocalizations {
       'trash': '“$name” Çöp Kutusu’na taşınamadı',
       'delete': '“$name” silinemedi',
       'restore': '“$name” geri yüklenemedi',
+      'extract': '“$name” ayıklanamadı',
+      'compress': '“$name” sıkıştırılamadı',
       'other': '“$name” için işlem tamamlanamadı',
     });
     return '$_temp0';
@@ -424,6 +449,8 @@ class FilesLocalizationsTr extends FilesLocalizations {
       'trash': 'Öğeler Çöp Kutusu’na taşınamadı',
       'delete': 'Öğeler silinemedi',
       'restore': 'Öğeler geri yüklenemedi',
+      'extract': 'Öğeler ayıklanamadı',
+      'compress': 'Öğeler sıkıştırılamadı',
       'other': 'Öğeler için işlem tamamlanamadı',
     });
     return '$_temp0';
@@ -464,18 +491,32 @@ class FilesLocalizationsTr extends FilesLocalizations {
     String _temp5 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '$count öğe ayıklanamadı',
+      one: '1 öğe ayıklanamadı',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe sıkıştırılamadı',
+      one: '1 öğe sıkıştırılamadı',
+    );
+    String _temp7 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count öğe başarısız oldu',
       one: '1 öğe başarısız oldu',
     );
-    String _temp6 = intl.Intl.selectLogic(kind, {
+    String _temp8 = intl.Intl.selectLogic(kind, {
       'copy': '$_temp0',
       'move': '$_temp1',
       'trash': '$_temp2',
       'delete': '$_temp3',
       'restore': '$_temp4',
-      'other': '$_temp5',
+      'extract': '$_temp5',
+      'compress': '$_temp6',
+      'other': '$_temp7',
     });
-    return '$_temp6';
+    return '$_temp8';
   }
 
   @override
@@ -536,6 +577,10 @@ class FilesLocalizationsTr extends FilesLocalizations {
       'deleted': '“$name” silindi',
       'restoring': '“$name” geri yükleniyor',
       'restored': '“$name” geri yüklendi',
+      'extracting': '“$name” ayıklanıyor',
+      'extracted': '“$name” ayıklandı',
+      'compressing': '“$name” sıkıştırılıyor',
+      'compressed': '“$name” sıkıştırıldı',
       'other': '“$name”',
     });
     return '$_temp0';
@@ -618,10 +663,34 @@ class FilesLocalizationsTr extends FilesLocalizations {
     String _temp10 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      other: '$count öğe ayıklanıyor',
+      one: '1 öğe ayıklanıyor',
+    );
+    String _temp11 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe ayıklandı',
+      one: '1 öğe ayıklandı',
+    );
+    String _temp12 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe sıkıştırılıyor',
+      one: '1 öğe sıkıştırılıyor',
+    );
+    String _temp13 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe sıkıştırıldı',
+      one: '1 öğe sıkıştırıldı',
+    );
+    String _temp14 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
       other: '$count öğe',
       one: '1 öğe',
     );
-    String _temp11 = intl.Intl.selectLogic(step, {
+    String _temp15 = intl.Intl.selectLogic(step, {
       'copying': '$_temp0',
       'copied': '$_temp1',
       'moving': '$_temp2',
@@ -632,9 +701,13 @@ class FilesLocalizationsTr extends FilesLocalizations {
       'deleted': '$_temp7',
       'restoring': '$_temp8',
       'restored': '$_temp9',
-      'other': '$_temp10',
+      'extracting': '$_temp10',
+      'extracted': '$_temp11',
+      'compressing': '$_temp12',
+      'compressed': '$_temp13',
+      'other': '$_temp14',
     });
-    return '$_temp11';
+    return '$_temp15';
   }
 
   @override
