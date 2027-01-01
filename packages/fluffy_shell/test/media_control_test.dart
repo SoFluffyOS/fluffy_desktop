@@ -137,6 +137,29 @@ void main() {
     expect(media.lastSeek, const Duration(minutes: 1, seconds: 10));
   });
 
+  testWidgets('a tap on the position leaves no outline, a key shows it', (
+    t,
+  ) async {
+    final manager = FocusManager.instance
+      ..highlightStrategy = FocusHighlightStrategy.automatic;
+    media.nowPlaying = song(playing: false);
+    await show(t);
+    final line = find.byKey(const ValueKey('media position'));
+    bool outlined() => t
+        .widgetList<Container>(
+          find.ancestor(of: line, matching: find.byType(Container)),
+        )
+        .any((box) => box.foregroundDecoration != null);
+    await t.tapAt(t.getCenter(line));
+    await t.pump();
+    expect(manager.highlightMode, FocusHighlightMode.touch);
+    expect(outlined(), isFalse);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    media.nowPlaying = song(playing: false);
+    await t.pump();
+    expect(outlined(), isTrue);
+  });
+
   testWidgets('the position moves on while it plays', (t) async {
     media.nowPlaying = DesktopMedia(
       app: const AppId('music'),
