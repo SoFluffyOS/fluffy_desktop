@@ -25,6 +25,7 @@ class DesktopTextArea extends StatefulWidget {
     this.hint,
     this.expands = false,
     this.readOnly = false,
+    this.code = false,
   });
 
   final TextEditingController controller;
@@ -38,6 +39,9 @@ class DesktopTextArea extends StatefulWidget {
 
   /// Fill the parent's height. Otherwise it is as tall as its text.
   final bool expands, readOnly;
+
+  /// Typed as it is: keyboards don't correct it or start it with a capital.
+  final bool code;
 
   @override
   State<DesktopTextArea> createState() => _DesktopTextAreaState();
@@ -97,7 +101,13 @@ class _DesktopTextAreaState extends State<DesktopTextArea>
           _buildMenu(context.fluffyTheme, editable),
       keyboardAppearance: palette.isDark ? Brightness.dark : Brightness.light,
       keyboardType: TextInputType.multiline,
-      textCapitalization: TextCapitalization.sentences,
+      textCapitalization: widget.code
+          ? TextCapitalization.none
+          : TextCapitalization.sentences,
+      autocorrect: !widget.code,
+      enableSuggestions: !widget.code,
+      smartDashesType: widget.code ? SmartDashesType.disabled : null,
+      smartQuotesType: widget.code ? SmartQuotesType.disabled : null,
       rendererIgnoresPointer: true,
       enableInteractiveSelection: true,
       maxLines: null,

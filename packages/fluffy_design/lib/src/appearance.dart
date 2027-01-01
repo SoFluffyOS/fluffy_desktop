@@ -75,6 +75,15 @@ class DesktopStyle {
   static const motion = Duration(milliseconds: 160);
   static const font = 'packages/fluffy_design/Inter';
 
+  /// For code: the system's own font with letters of one width.
+  static const codeFont = 'monospace';
+  static const codeFontFallback = [
+    'Cascadia Mono',
+    'Consolas',
+    'DejaVu Sans Mono',
+    'Menlo',
+  ];
+
   FluffyThemeData get theme {
     final neutrals = dark ? _darkNeutrals : _lightNeutrals;
     return FluffyThemeData(

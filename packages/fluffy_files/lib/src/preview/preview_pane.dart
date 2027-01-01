@@ -258,13 +258,10 @@ class _PreviewPaneState extends State<PreviewPane> {
             style: TextStyle(
               fontSize: 12,
               height: 1.45,
-              fontFamily: entry.kind == FileKind.code ? 'monospace' : null,
-              fontFamilyFallback: const [
-                'Cascadia Mono',
-                'Consolas',
-                'DejaVu Sans Mono',
-                'Menlo',
-              ],
+              fontFamily: entry.kind == FileKind.code
+                  ? DesktopStyle.codeFont
+                  : null,
+              fontFamilyFallback: DesktopStyle.codeFontFallback,
               color: palette.onSurface,
             ),
           ),
