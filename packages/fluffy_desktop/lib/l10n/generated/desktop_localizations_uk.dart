@@ -303,6 +303,33 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get editorRedo => 'Повторити';
 
   @override
+  String get editorFind => 'Знайти';
+
+  @override
+  String get editorFindNext => 'Наступний збіг';
+
+  @override
+  String get editorFindPrevious => 'Попередній збіг';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString з $totalString';
+  }
+
+  @override
+  String get editorFindNone => 'Немає збігів';
+
+  @override
+  String get editorFindClose => 'Закрити пошук';
+
+  @override
   String get editorTextSize => 'Розмір тексту';
 
   @override

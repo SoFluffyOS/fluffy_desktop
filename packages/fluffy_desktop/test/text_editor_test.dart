@@ -114,6 +114,64 @@ void main() {
     expect(field.controller.selection.baseOffset, 14);
   });
 
+  testWidgets('finds words, and goes from one to the next', (t) async {
+    final lines = [for (var i = 0; i < 200; i++) 'Line $i'];
+    lines[150] = 'The Tide table';
+    lines[3] = 'High tide';
+    await mount(t, initial: lines.join('\n'));
+    final field = find.byType(EditableText);
+    final text = t.widget<EditableText>(field).controller;
+    String selected() => text.selection.textInside(text.text);
+    double scrolled() =>
+        t.widget<EditableText>(field.last).scrollController!.offset;
+    Future<void> key(
+      LogicalKeyboardKey key, {
+      LogicalKeyboardKey? with_,
+    }) async {
+      if (with_ != null) await t.sendKeyDownEvent(with_);
+      await t.sendKeyEvent(key);
+      if (with_ != null) await t.sendKeyUpEvent(with_);
+      await t.pumpAndSettle();
+    }
+
+    await t.showKeyboard(field);
+    text.selection = const TextSelection.collapsed(offset: 0);
+    final before = t.getRect(field);
+    await key(LogicalKeyboardKey.keyF, with_: LogicalKeyboardKey.controlLeft);
+    expect(t.getRect(field.last), before, reason: 'the text stays in place');
+    await t.enterText(field.first, 'tide');
+    await t.pumpAndSettle();
+    expect(find.text('1 of 2'), findsOneWidget);
+    expect(selected(), 'tide');
+    expect(scrolled(), 0);
+
+    await key(LogicalKeyboardKey.enter);
+    expect(find.text('2 of 2'), findsOneWidget);
+    expect(selected(), 'Tide');
+    expect(scrolled(), greaterThan(1000));
+    await key(LogicalKeyboardKey.enter);
+    expect(find.text('1 of 2'), findsOneWidget, reason: 'starts over');
+    await key(LogicalKeyboardKey.enter, with_: LogicalKeyboardKey.shiftLeft);
+    expect(find.text('2 of 2'), findsOneWidget);
+
+    await t.enterText(field.first, 'tides');
+    await t.pumpAndSettle();
+    expect(find.text('No matches'), findsOneWidget);
+
+    await t.enterText(field.first, 'high');
+    await t.pumpAndSettle();
+    await key(LogicalKeyboardKey.escape);
+    expect(field, findsOneWidget);
+    expect(selected(), 'High');
+    expect(t.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+
+    // The selected word comes along, and the button does the same.
+    await t.tap(findTooltip('Find'));
+    await t.pumpAndSettle();
+    expect(t.widget<EditableText>(field.first).controller.text, 'High');
+    expect(find.text('1 of 1'), findsOneWidget);
+  });
+
   testWidgets('a host can keep the text, say so and add buttons', (t) async {
     final kept = <String>[];
     await t.pumpWidget(

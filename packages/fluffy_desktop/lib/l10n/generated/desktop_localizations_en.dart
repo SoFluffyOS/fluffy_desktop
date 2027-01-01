@@ -303,6 +303,33 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get editorRedo => 'Redo';
 
   @override
+  String get editorFind => 'Find';
+
+  @override
+  String get editorFindNext => 'Next match';
+
+  @override
+  String get editorFindPrevious => 'Previous match';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString of $totalString';
+  }
+
+  @override
+  String get editorFindNone => 'No matches';
+
+  @override
+  String get editorFindClose => 'Close search';
+
+  @override
   String get editorTextSize => 'Text size';
 
   @override

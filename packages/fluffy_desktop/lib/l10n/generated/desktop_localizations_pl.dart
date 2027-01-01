@@ -303,6 +303,33 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get editorRedo => 'Ponów';
 
   @override
+  String get editorFind => 'Znajdź';
+
+  @override
+  String get editorFindNext => 'Następny wynik';
+
+  @override
+  String get editorFindPrevious => 'Poprzedni wynik';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString z $totalString';
+  }
+
+  @override
+  String get editorFindNone => 'Brak wyników';
+
+  @override
+  String get editorFindClose => 'Zamknij wyszukiwanie';
+
+  @override
   String get editorTextSize => 'Rozmiar tekstu';
 
   @override

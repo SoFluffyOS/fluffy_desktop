@@ -675,6 +675,42 @@ abstract class DesktopLocalizations {
   /// **'Redo'**
   String get editorRedo;
 
+  /// Button and hint: look for words in the text (verb)
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get editorFind;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get editorFindNext;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get editorFindPrevious;
+
+  /// Which match is shown, and how many there are
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {total}'**
+  String editorFindCount(int index, int total);
+
+  /// The words aren't in the text
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get editorFindNone;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get editorFindClose;
+
   /// No description provided for @editorTextSize.
   ///
   /// In en, this message translates to:

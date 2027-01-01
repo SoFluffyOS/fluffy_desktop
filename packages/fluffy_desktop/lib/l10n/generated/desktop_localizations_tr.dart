@@ -303,6 +303,33 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get editorRedo => 'Yinele';
 
   @override
+  String get editorFind => 'Bul';
+
+  @override
+  String get editorFindNext => 'Sonraki eşleşme';
+
+  @override
+  String get editorFindPrevious => 'Önceki eşleşme';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString/$totalString';
+  }
+
+  @override
+  String get editorFindNone => 'Eşleşme yok';
+
+  @override
+  String get editorFindClose => 'Aramayı kapat';
+
+  @override
   String get editorTextSize => 'Metin boyutu';
 
   @override

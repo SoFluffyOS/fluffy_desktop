@@ -301,6 +301,33 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get editorRedo => '重做';
 
   @override
+  String get editorFind => '查找';
+
+  @override
+  String get editorFindNext => '下一个匹配项';
+
+  @override
+  String get editorFindPrevious => '上一个匹配项';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString/$totalString';
+  }
+
+  @override
+  String get editorFindNone => '无匹配项';
+
+  @override
+  String get editorFindClose => '关闭搜索';
+
+  @override
   String get editorTextSize => '文字大小';
 
   @override
@@ -1093,6 +1120,33 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get editorRedo => '重做';
+
+  @override
+  String get editorFind => '尋找';
+
+  @override
+  String get editorFindNext => '下一個相符項目';
+
+  @override
+  String get editorFindPrevious => '上一個相符項目';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString/$totalString';
+  }
+
+  @override
+  String get editorFindNone => '沒有相符項目';
+
+  @override
+  String get editorFindClose => '關閉搜尋';
 
   @override
   String get editorTextSize => '文字大小';

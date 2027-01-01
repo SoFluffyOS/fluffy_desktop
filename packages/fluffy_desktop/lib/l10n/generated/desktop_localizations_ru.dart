@@ -304,6 +304,33 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get editorRedo => 'Повторить';
 
   @override
+  String get editorFind => 'Найти';
+
+  @override
+  String get editorFindNext => 'Следующее совпадение';
+
+  @override
+  String get editorFindPrevious => 'Предыдущее совпадение';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString из $totalString';
+  }
+
+  @override
+  String get editorFindNone => 'Нет совпадений';
+
+  @override
+  String get editorFindClose => 'Закрыть поиск';
+
+  @override
   String get editorTextSize => 'Размер текста';
 
   @override

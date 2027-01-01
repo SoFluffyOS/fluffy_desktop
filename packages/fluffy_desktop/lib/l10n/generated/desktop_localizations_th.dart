@@ -302,6 +302,33 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get editorRedo => 'ทำซ้ำ';
 
   @override
+  String get editorFind => 'ค้นหา';
+
+  @override
+  String get editorFindNext => 'รายการที่ตรงกันถัดไป';
+
+  @override
+  String get editorFindPrevious => 'รายการที่ตรงกันก่อนหน้า';
+
+  @override
+  String editorFindCount(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$indexString/$totalString';
+  }
+
+  @override
+  String get editorFindNone => 'ไม่พบ';
+
+  @override
+  String get editorFindClose => 'ปิดการค้นหา';
+
+  @override
   String get editorTextSize => 'ขนาดตัวอักษร';
 
   @override
