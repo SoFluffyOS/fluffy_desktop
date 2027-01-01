@@ -141,6 +141,55 @@ class FilesLocalizationsIt extends FilesLocalizations {
   String get filesCopyPath => 'Copia percorso';
 
   @override
+  String get filesProperties => 'Proprietà';
+
+  @override
+  String get filesContains => 'Contiene';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString file',
+      one: '1 file',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString cartelle',
+      one: '1 cartella',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size ($bytesString byte)',
+      one: '$size (1 byte)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside =>
+      'Non è stato possibile leggere alcune cartelle, quindi potrebbe esserci altro.';
+
+  @override
   String get filesRestore => 'Ripristina';
 
   @override

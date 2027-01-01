@@ -145,6 +145,61 @@ class FilesLocalizationsPl extends FilesLocalizations {
   String get filesCopyPath => 'Kopiuj ścieżkę';
 
   @override
+  String get filesProperties => 'Właściwości';
+
+  @override
+  String get filesContains => 'Zawiera';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString pliku',
+      many: '$filesString plików',
+      few: '$filesString pliki',
+      one: '$filesString plik',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString folderu',
+      many: '$foldersString folderów',
+      few: '$foldersString foldery',
+      one: '$foldersString folder',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size ($bytesString bajtu)',
+      many: '$size ($bytesString bajtów)',
+      few: '$size ($bytesString bajty)',
+      one: '$size ($bytesString bajt)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside =>
+      'Niektórych folderów nie udało się odczytać, więc może być tego więcej.';
+
+  @override
   String get filesRestore => 'Przywróć';
 
   @override

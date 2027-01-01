@@ -141,6 +141,54 @@ class FilesLocalizationsJa extends FilesLocalizations {
   String get filesCopyPath => 'パスをコピー';
 
   @override
+  String get filesProperties => 'プロパティ';
+
+  @override
+  String get filesContains => '内容';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString ファイル',
+      one: '1 ファイル',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString フォルダ',
+      one: '1 フォルダ',
+    );
+    return '$_temp0、$_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size（$bytesString バイト）',
+      one: '$size（1 バイト）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside => '読み取れないフォルダがあるため、実際はこれより多い可能性があります。';
+
+  @override
   String get filesRestore => '復元';
 
   @override

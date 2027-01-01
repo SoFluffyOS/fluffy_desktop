@@ -142,6 +142,55 @@ class FilesLocalizationsFr extends FilesLocalizations {
   String get filesCopyPath => 'Copier le chemin';
 
   @override
+  String get filesProperties => 'Propriétés';
+
+  @override
+  String get filesContains => 'Contient';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString fichiers',
+      one: '1 fichier',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString dossiers',
+      one: '1 dossier',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size ($bytesString octets)',
+      one: '$size (1 octet)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside =>
+      'Certains dossiers n’ont pas pu être lus, il peut donc y en avoir plus.';
+
+  @override
   String get filesRestore => 'Restaurer';
 
   @override

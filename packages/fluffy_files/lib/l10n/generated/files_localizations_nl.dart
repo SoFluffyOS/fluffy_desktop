@@ -141,6 +141,55 @@ class FilesLocalizationsNl extends FilesLocalizations {
   String get filesCopyPath => 'Pad kopiëren';
 
   @override
+  String get filesProperties => 'Eigenschappen';
+
+  @override
+  String get filesContains => 'Bevat';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString bestanden',
+      one: '1 bestand',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString mappen',
+      one: '1 map',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size ($bytesString bytes)',
+      one: '$size (1 byte)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside =>
+      'Sommige mappen konden niet worden gelezen, dus er kan meer zijn.';
+
+  @override
   String get filesRestore => 'Terugzetten';
 
   @override

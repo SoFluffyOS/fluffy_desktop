@@ -145,6 +145,61 @@ class FilesLocalizationsUk extends FilesLocalizations {
   String get filesCopyPath => 'Копіювати шлях';
 
   @override
+  String get filesProperties => 'Властивості';
+
+  @override
+  String get filesContains => 'Містить';
+
+  @override
+  String filesInside(int files, int folders) {
+    final intl.NumberFormat filesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String filesString = filesNumberFormat.format(files);
+    final intl.NumberFormat foldersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foldersString = foldersNumberFormat.format(folders);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$filesString файлу',
+      many: '$filesString файлів',
+      few: '$filesString файли',
+      one: '$filesString файл',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$foldersString папки',
+      many: '$foldersString папок',
+      few: '$foldersString папки',
+      one: '$foldersString папка',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String filesSizeInFull(String size, int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$size ($bytesString байта)',
+      many: '$size ($bytesString байтів)',
+      few: '$size ($bytesString байти)',
+      one: '$size ($bytesString байт)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnreadInside =>
+      'Деякі папки не вдалося прочитати, тож насправді може бути більше.';
+
+  @override
   String get filesRestore => 'Відновити';
 
   @override

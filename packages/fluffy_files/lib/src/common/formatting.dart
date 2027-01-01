@@ -43,6 +43,10 @@ String formatDate(DateTime? time, {DateTime? now}) {
       : DateFormat('d MMM y', locale).format(time);
 }
 
+/// When [time] was, with the whole date.
+String formatDateInFull(DateTime time) =>
+    DateFormat.yMMMMd(FluffyL10n.current.toLanguageTag()).add_Hm().format(time);
+
 /// The sentence for a problem. [name] is the item and [source] the place.
 String problemText(FileProblem problem, {String? name, String? source}) {
   final l10n = filesL10n();
