@@ -161,6 +161,10 @@ class DesktopController extends ChangeNotifier {
   DesktopWindow? getWindow(WindowId id) =>
       _windows.where((w) => w.id == id).firstOrNull;
   WorkArea get workArea => _area;
+
+  /// The [workArea] without what covers it for a while, such as the
+  /// on-screen keyboard: what programs are to take for their screen.
+  WorkArea get fullWorkArea => _launchArea ?? _area;
   Access get access => _access;
 
   void _emit(DesktopWindow window, WindowEventType type) {
@@ -371,7 +375,7 @@ class DesktopController extends ChangeNotifier {
       return;
     }
     // A keyboard that is open now covers the windows, but doesn't size them.
-    final area = _launchArea ?? _area;
+    final area = fullWorkArea;
     final width = area.width;
     final height = area.height;
     final split =
@@ -413,7 +417,7 @@ class DesktopController extends ChangeNotifier {
     required int desktop,
   }) {
     final offset = (_windows.length % 5) * 32.0;
-    final normal = _launchArea ?? _area;
+    final normal = fullWorkArea;
     int? slot;
     if (app.multiple) {
       final next = _nextSlot[app.id] ?? 0;
@@ -644,7 +648,7 @@ class DesktopController extends ChangeNotifier {
         : window.record.place(Placement.floating);
     // A horizontal drag while an IME covers the lower part of a window
     // must not turn its constrained height into a permanent resize.
-    final normal = _launchArea ?? _area;
+    final normal = fullWorkArea;
     if (_area.height < normal.height) {
       final floating = window._floating;
       final constrained = floating.squeeze(normal, _area);
