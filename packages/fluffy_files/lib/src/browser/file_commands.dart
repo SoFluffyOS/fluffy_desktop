@@ -113,6 +113,8 @@ extension FileCommands on FileBrowserState {
     final tab = this.tab;
     if (tab == null || tab.place.trash || !canExtract(items)) return;
     final folder = tab.place.folder;
+    // In a narrow window the selection's bar hides how far it is.
+    tab.clearSelection();
     _track(
       workspace.extract(
         items,
@@ -133,6 +135,7 @@ extension FileCommands on FileBrowserState {
         ? one!.name.substring(0, dot)
         : one?.name ?? filesL10n().filesArchiveName;
     final folder = tab.place.folder;
+    tab.clearSelection();
     _track(
       workspace.compress(
         items,

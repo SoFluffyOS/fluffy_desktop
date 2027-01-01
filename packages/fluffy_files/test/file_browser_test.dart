@@ -475,6 +475,25 @@ void main() {
     expect(find.text('Compress to ZIP file'), findsNothing);
   });
 
+  testWidgets('a narrow window shows how far unpacking is', (t) async {
+    phone = MemorySource('Phone', tree: {'Things.zip': 'a'});
+    workspace.dispose();
+    workspace = FileWorkspace(sources: [phone]);
+    await mount(t, size: const Size(390, 800));
+    final hold = phone.holdZip = Completer<void>();
+    await t.tap(item('Things.zip'), kind: PointerDeviceKind.mouse);
+    await t.pump(const Duration(milliseconds: 50));
+    await t.tap(item('Things.zip'), kind: PointerDeviceKind.mouse);
+    // Its spinner never settles.
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Extracting "Things.zip"'), findsOneWidget);
+    hold.complete();
+    await settle(t);
+    expect(find.text('1 selected'), findsOneWidget);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+  });
+
   testWidgets('leaving the folder keeps the tab where it went', (t) async {
     phone = MemorySource(
       'Phone',
