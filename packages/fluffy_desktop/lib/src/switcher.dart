@@ -137,11 +137,13 @@ class _Switcher extends StatelessWidget {
 }
 
 /// The app and, when the content names it with [title], what the window
-/// shows.
+/// shows. Many a program's title has its name in it already.
 String _windowName(DesktopWindow window, String title) {
   final app = window.app;
   if (title.trim().isNotEmpty) {
-    return desktopL10n().windowTitled(app.title, title);
+    return title.toLowerCase().contains(app.title.toLowerCase())
+        ? title
+        : desktopL10n().windowTitled(app.title, title);
   }
   return app.multiple
       ? desktopL10n().windowNumberedLong(app.title, window.number)

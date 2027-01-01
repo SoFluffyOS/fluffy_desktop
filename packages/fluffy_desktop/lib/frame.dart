@@ -604,6 +604,17 @@ class _Caption extends StatelessWidget {
       background: button.selected ? palette.selected : null,
     );
 
+    Widget name(String text) => Text(
+      text,
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
+      style: TextStyle(
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
+        color: window.active ? palette.onSurface : palette.secondaryText,
+      ),
+    );
+
     Widget buttonsOf(CaptionPlacement placement, {required bool trailing}) =>
         switch (window.surface) {
           final surface? when !compact => ValueListenableBuilder(
@@ -651,18 +662,17 @@ class _Caption extends StatelessWidget {
               onDoubleTap: grows ? expand : null,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  window.app.title,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: window.active
-                        ? palette.onSurface
-                        : palette.secondaryText,
+                child: switch (window.surface) {
+                  final surface? when surface.titled => ValueListenableBuilder(
+                    valueListenable: surface.title,
+                    builder: (context, title, _) => name(
+                      title.trim().isEmpty
+                          ? window.app.title
+                          : _windowName(window, title),
+                    ),
                   ),
-                ),
+                  _ => name(window.app.title),
+                },
               ),
             ),
           ),

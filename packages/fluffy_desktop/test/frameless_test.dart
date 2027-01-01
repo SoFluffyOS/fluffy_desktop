@@ -13,6 +13,7 @@ class Programs implements ApplicationProvider {
   final sizes = <Size>[];
   final placements = <Placement>[];
   WindowSurface? surface;
+  bool titled = false;
 
   @override
   Iterable<Application> get applications => const [
@@ -24,6 +25,7 @@ class Programs implements ApplicationProvider {
       surface = WindowSurface(
         const ColoredBox(key: content, color: Color(0xff336699)),
         frameless: true,
+        titled: titled,
         onSize: (size, _) => sizes.add(size),
         onPlacement: placements.add,
       );
@@ -255,6 +257,34 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Minimize'), findsOneWidget);
     expect(find.text('Maximize'), findsOneWidget);
+  });
+
+  testWidgets('the title bar names what a program has open', (t) async {
+    programs.titled = true;
+    await start(t);
+    final surface = programs.surface!..frameless.value = false;
+    await t.pumpAndSettle();
+    expect(find.text('Program'), findsOneWidget);
+    surface.title.value = 'notes.txt';
+    await t.pumpAndSettle();
+    expect(find.text('Program — notes.txt'), findsOneWidget);
+    // Many say their own name.
+    surface.title.value = 'notes.txt - program';
+    await t.pumpAndSettle();
+    expect(find.text('notes.txt - program'), findsOneWidget);
+    surface.title.value = '';
+    await t.pumpAndSettle();
+    expect(find.text('Program'), findsOneWidget);
+  });
+
+  testWidgets('content with a heading of its own leaves the title bar to the '
+      'app', (t) async {
+    await start(t);
+    programs.surface!
+      ..frameless.value = false
+      ..title.value = 'notes.txt';
+    await t.pumpAndSettle();
+    expect(find.text('Program'), findsOneWidget);
   });
 
   testWidgets('content adds buttons to its title bar, before the window\'s '
