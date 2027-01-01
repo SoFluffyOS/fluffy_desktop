@@ -5,11 +5,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
+  ({IconData? glyph, Color ink}) look(String name) => itemLook(
+    FileEntry(id: ResourceId('/$name'), name: name, folder: false),
+    const Color(0xff00aa88),
+  );
+
+  test('programs and installers look like no document', () {
+    expect(look('Setup.EXE').glyph, LucideIcons.appWindow);
+    for (final name in ['7z.msi', 'Otter.apk', 'code.deb']) {
+      expect(look(name).glyph, LucideIcons.package, reason: name);
+    }
+    expect(look('exe').glyph, isNull);
+  });
+
   test('letters, sheets, slides, books and PDFs can be told apart', () {
-    ({IconData? glyph, Color ink}) look(String name) => itemLook(
-      FileEntry(id: ResourceId('/$name'), name: name, folder: false),
-      const Color(0xff00aa88),
-    );
     expect(look('Budget.ods').glyph, LucideIcons.sheet);
     expect(look('Budget.XLSX'), look('Budget.ods'));
     expect(look('Talk.odp').glyph, LucideIcons.presentation);
