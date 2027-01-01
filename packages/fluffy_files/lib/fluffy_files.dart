@@ -15,6 +15,7 @@ export 'src/browser/file_browser.dart' show DesktopFileBrowser, FileOpener;
 export 'src/browser/open_scope.dart';
 export 'src/browser/shortcuts.dart';
 export 'src/browser/wallpaper_scope.dart';
+export 'src/common/file_drag.dart' show DraggedFiles;
 export 'src/l10n.dart'
     show FilesL10nContext, filesL10n, filesLocalizationsDelegates;
 export 'src/sidebar/place_labels.dart';

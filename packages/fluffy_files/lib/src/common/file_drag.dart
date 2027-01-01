@@ -8,10 +8,20 @@ import 'package:flutter/widgets.dart';
 import '../workspace/file_ref.dart';
 
 /// Items being dragged. Holding Ctrl when dropping copies within a source.
+///
+/// A host can take them outside the file manager too, with a
+/// `DragTarget<DraggedFiles>`: the pointer is at the details' offset.
 class DraggedFiles {
   const DraggedFiles(this.items);
 
   final List<FileRef> items;
+
+  /// Each item's path on this device, or null when one of them has none, as
+  /// a file on another device.
+  List<String>? get paths {
+    final paths = [for (final item in items) ?item.source.pathOf(item.id)];
+    return paths.length == items.length ? paths : null;
+  }
 
   bool get copy =>
       HardwareKeyboard.instance.isControlPressed ||

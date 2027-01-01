@@ -902,6 +902,49 @@ void main() {
     });
   });
 
+  testWidgets('a host takes files dragged out, by their paths', (t) async {
+    t.view.physicalSize = const Size(1200, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final dropped = <List<String>?>[];
+    await t.pumpWidget(
+      DesktopApp(
+        home: Row(
+          children: [
+            Expanded(child: DesktopFileBrowser(workspace: workspace)),
+            DragTarget<DraggedFiles>(
+              onAcceptWithDetails: (details) => dropped.add(details.data.paths),
+              builder: (_, _, _) => const SizedBox(width: 200, height: 800),
+            ),
+          ],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final gesture = await t.startGesture(
+      t.getCenter(item('Notes.txt')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(20, 0));
+    await t.pump();
+    await gesture.moveTo(const Offset(1100, 400));
+    await t.pump();
+    await gesture.up();
+    await settle(t);
+    expect(dropped, [
+      ['/Notes.txt'],
+    ]);
+  });
+
+  test('files are dragged by path only where all have one', () {
+    FileRef file(FileSource source, String id) =>
+        FileRef(source, FileEntry(id: ResourceId(id), name: id, folder: false));
+    final here = file(phone, '/a'),
+        away = file(_NoPaths('Away', tree: {}), 'b');
+    expect(DraggedFiles([here]).paths, ['/a']);
+    expect(DraggedFiles([here, away]).paths, isNull);
+  });
+
   group('sidebar split', () {
     Finder sidebar() => find.bySemanticsLabel('All files');
 
@@ -974,4 +1017,12 @@ void main() {
       );
     });
   });
+}
+
+/// A source whose files aren't on this device's disk.
+class _NoPaths extends MemorySource {
+  _NoPaths(super.name, {required super.tree});
+
+  @override
+  String? pathOf(ResourceId id) => null;
 }
