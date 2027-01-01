@@ -44,8 +44,13 @@ class GameControls extends ChangeNotifier {
   GameLayout _layout = const GameLayout();
 
   /// Whether keys play the game now.
-  bool get playing => _on && !_editing && !_layout.isEmpty;
+  bool get playing => _on && !_typing && !_editing && !_layout.isEmpty;
   bool _on = true;
+
+  /// Whether keys write in the game's chat, which a key of the controls
+  /// opened, until Enter, Escape or F12.
+  bool get typing => _typing;
+  bool _typing = false;
 
   /// Whether the person is changing the controls. The game gets no input.
   bool get editing => _editing;
@@ -105,13 +110,29 @@ class GameControls extends ChangeNotifier {
     if (_editing) return _editKey(event);
     final usage = event.physicalKey.usbHidUsage;
     if (event is KeyUpEvent) {
+      final found = _layout.find(usage);
       if (!_fingers.release(usage)) return null;
+      if (found case (final index, _)) {
+        if (_layout.controls[index] case TapControl(opensChat: true)) {
+          final looking = _looking;
+          _typing = true;
+          _play();
+          _lookAfter = looking;
+        }
+      }
       notifyListeners();
       return KeyEventResult.handled;
     }
     if (event.physicalKey == GameKey.toggle && !_layout.isEmpty) {
       if (event is KeyDownEvent) toggle();
       return KeyEventResult.handled;
+    }
+    if (_typing &&
+        event is KeyDownEvent &&
+        _endsTyping.contains(event.physicalKey)) {
+      _playOn();
+      // The chat sends or closes with it.
+      return null;
     }
     if (!playing) return null;
     if (_looking && event.physicalKey == PhysicalKeyboardKey.escape) {
@@ -129,6 +150,23 @@ class GameControls extends ChangeNotifier {
     if (!_fingers.press(usage)) return null;
     notifyListeners();
     return KeyEventResult.handled;
+  }
+
+  static final _endsTyping = {
+    PhysicalKeyboardKey.enter,
+    PhysicalKeyboardKey.numpadEnter,
+    PhysicalKeyboardKey.escape,
+  };
+
+  /// Whether the mouse turned the view before the chat opened.
+  bool _lookAfter = false;
+
+  /// Plays again after typing, as before it.
+  void _playOn() {
+    final look = _lookAfter;
+    _typing = false;
+    _play();
+    if (look) _startLooking();
   }
 
   // The mouse.
@@ -182,18 +220,21 @@ class GameControls extends ChangeNotifier {
   void liftAll() {
     if (_disposed) return;
     _looking = false;
+    _lookAfter = false;
     _fingers.liftAll();
     notifyListeners();
   }
 
   /// Turns the controls off, so keys type again, and back on.
   void toggle() {
+    if (_typing) return _playOn();
     _on = !_on;
     _play();
   }
 
   void _play() {
     _looking = false;
+    _lookAfter = false;
     _fingers.layout = playing ? _layout : const GameLayout();
     notifyListeners();
   }
@@ -203,6 +244,7 @@ class GameControls extends ChangeNotifier {
   void edit() {
     if (_editing) return;
     _editing = true;
+    _typing = false;
     _before.clear();
     _step = null;
     _play();
@@ -381,6 +423,15 @@ class GameControls extends ChangeNotifier {
     if (index == null) return;
     if (_layout.controls[index] case final LookControl look) {
       _replace(index, look.paced(faster: faster));
+    }
+  }
+
+  /// Says whether the selected button opens the game's chat.
+  void setChat({required bool opens}) {
+    final index = _selected;
+    if (index == null) return;
+    if (_layout.controls[index] case final TapControl tap) {
+      _replace(index, tap.withChat(opens: opens));
     }
   }
 

@@ -450,6 +450,9 @@ class _Bar extends StatelessWidget {
         null when _forMouse(control) => l10n.gamePressKeyOrMouse,
         null when controls.waiting != null => l10n.gamePressKey,
         null => switch (control) {
+          TapControl(opensChat: true, :final key?) => l10n.gameChatHint(
+            _nameOf(l10n, key),
+          ),
           TapControl() => l10n.gameTapHint,
           MoveControl() => l10n.gameMoveHint,
           LookControl(:final keys, :final speed) => l10n.gameLookHint(
@@ -505,6 +508,13 @@ class _Bar extends StatelessWidget {
           LucideIcons.keyboard,
           l10n.gameChangeKey,
           () => controls.awaitKey(KeySlot.press),
+        ),
+      if (control case TapControl(:final key?, :final opensChat)
+          when controls.waiting == null && !key.isMouse)
+        action(
+          opensChat ? LucideIcons.messageSquareOff : LucideIcons.messageSquare,
+          opensChat ? l10n.gameChatOff : l10n.gameChatOn,
+          () => controls.setChat(opens: !opensChat),
         ),
       if (_forMouse(control))
         for (final (icon, key) in const [

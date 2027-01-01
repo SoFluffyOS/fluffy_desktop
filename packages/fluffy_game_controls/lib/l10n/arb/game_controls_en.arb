@@ -28,6 +28,20 @@
   },
   "gameHint": "Click a button in the game to give it a key.",
   "gameTapHint": "Drag it onto the game's button.",
+  "gameChatHint": "{key} opens the game's chat. Keys write then, until Enter or Esc.",
+  "@gameChatHint": {
+    "description": "Enter and Esc are the names of keys",
+    "placeholders": { "key": { "type": "String" } }
+  },
+  "gameChatOn": "This opens the chat: keys write until Enter",
+  "@gameChatOn": {
+    "description": "Button: says that the chosen button of the game opens its chat"
+  },
+  "gameChatOff": "This doesn't open the chat",
+  "gameTyping": "Typing. Enter or Esc goes back to playing.",
+  "@gameTyping": {
+    "description": "Over the game while keys write in its chat"
+  },
   "gameMoveHint": "Drag it onto the game's stick, and its corner to the stick's edge.",
   "gameLookHint": "Drag it to an empty place where the game turns the view. {key} takes the mouse for it, and Esc gives it back. Speed: {speed}",
   "@gameLookHint": {

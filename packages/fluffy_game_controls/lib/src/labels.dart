@@ -5,6 +5,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'game_controls.dart';
 import 'key.dart';
+import 'l10n.dart';
 import 'layout.dart';
 
 /// The keys' names over the game while playing. They take no input.
@@ -146,4 +147,36 @@ class GameKeyCap extends StatelessWidget {
 
   static Widget _icon(IconData icon) =>
       Icon(icon, size: 15, color: FluffyColors.white);
+}
+
+/// Says that keys write now, and how to play on.
+class GameTyping extends StatelessWidget {
+  const GameTyping({super.key});
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: Padding(
+      padding: const EdgeInsets.all(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: roundedDecoration(
+          BorderRadius.circular(10),
+          color: FluffyColors.black.withValues(alpha: .7),
+        ),
+        child: Semantics(
+          liveRegion: true,
+          child: Text(
+            context.gameControlsL10n.gameTyping,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: FluffyColors.white,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

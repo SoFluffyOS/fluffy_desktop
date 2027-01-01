@@ -41,6 +41,20 @@ class GameControlsLocalizationsEn extends GameControlsLocalizations {
   String get gameTapHint => 'Drag it onto the game\'s button.';
 
   @override
+  String gameChatHint(String key) {
+    return '$key opens the game\'s chat. Keys write then, until Enter or Esc.';
+  }
+
+  @override
+  String get gameChatOn => 'This opens the chat: keys write until Enter';
+
+  @override
+  String get gameChatOff => 'This doesn\'t open the chat';
+
+  @override
+  String get gameTyping => 'Typing. Enter or Esc goes back to playing.';
+
+  @override
   String get gameMoveHint =>
       'Drag it onto the game\'s stick, and its corner to the stick\'s edge.';
 

@@ -158,6 +158,30 @@ abstract class GameControlsLocalizations {
   /// **'Drag it onto the game\'s button.'**
   String get gameTapHint;
 
+  /// Enter and Esc are the names of keys
+  ///
+  /// In en, this message translates to:
+  /// **'{key} opens the game\'s chat. Keys write then, until Enter or Esc.'**
+  String gameChatHint(String key);
+
+  /// Button: says that the chosen button of the game opens its chat
+  ///
+  /// In en, this message translates to:
+  /// **'This opens the chat: keys write until Enter'**
+  String get gameChatOn;
+
+  /// No description provided for @gameChatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn\'t open the chat'**
+  String get gameChatOff;
+
+  /// Over the game while keys write in its chat
+  ///
+  /// In en, this message translates to:
+  /// **'Typing. Enter or Esc goes back to playing.'**
+  String get gameTyping;
+
   /// No description provided for @gameMoveHint.
   ///
   /// In en, this message translates to:

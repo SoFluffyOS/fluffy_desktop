@@ -27,7 +27,11 @@ sealed class GameControl {
           slot: ?GameKey.fromJson(names[slot.name]),
     };
     return switch (json['type']) {
-      TapControl._type => TapControl(at, keys[KeySlot.press]),
+      TapControl._type => TapControl._(
+        at,
+        keys[KeySlot.press],
+        opensChat: json['chat'] == true,
+      ),
       MoveControl._type => MoveControl(
         at,
         keys,
@@ -79,21 +83,35 @@ sealed class GameControl {
 
 /// A finger that is down while its key is.
 class TapControl extends GameControl {
-  TapControl(Spot at, [GameKey? key]) : super(at, {KeySlot.press: ?key});
+  TapControl(Spot at, [GameKey? key]) : this._(at, key);
+
+  TapControl._(Spot at, GameKey? key, {this.opensChat = false})
+    : super(at, {KeySlot.press: ?key});
 
   static const _type = 'tap';
 
   /// Null until the person presses one.
   GameKey? get key => keys[KeySlot.press];
 
-  @override
-  TapControl movedTo(Spot at) => TapControl(at, key);
+  /// Whether the game waits for text after this, so keys write until the
+  /// person is done.
+  final bool opensChat;
 
   @override
-  TapControl withKey(KeySlot slot, GameKey? key) => TapControl(at, key);
+  TapControl movedTo(Spot at) => TapControl._(at, key, opensChat: opensChat);
 
   @override
-  Map<String, Object?> toJson() => _json(_type);
+  TapControl withKey(KeySlot slot, GameKey? key) =>
+      TapControl._(at, key, opensChat: opensChat);
+
+  TapControl withChat({required bool opens}) =>
+      TapControl._(at, key, opensChat: opens);
+
+  @override
+  Map<String, Object?> toJson() => {
+    ..._json(_type),
+    if (opensChat) 'chat': true,
+  };
 }
 
 /// A control with a size: how far its finger goes from the middle.

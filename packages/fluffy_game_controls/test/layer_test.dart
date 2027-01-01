@@ -282,6 +282,98 @@ void main() {
     expect(controls.layout.encode(), before);
   });
 
+  group('a key that opens the chat', () {
+    final chat = TapControl(
+      const Spot(SpotSide.middle, SpotSide.start, 0, .2),
+      const GameKey(0x70017, 'T'),
+    ).withChat(opens: true);
+    final layout = GameLayout(
+      controls: [MoveControl.usual(), LookControl.usual(), chat],
+    );
+
+    testWidgets('has the keys write until Enter, and the mouse back after', (
+      t,
+    ) async {
+      await show(t, layout: GameLayout.decode(layout.encode()));
+      await t.sendKeyEvent(LogicalKeyboardKey.backquote);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyT);
+      await t.pump();
+      expect(sent.map((s) => (s.$1, s.$2)), [
+        (2, FingerPhase.down),
+        (2, FingerPhase.up),
+      ]);
+      sent.clear();
+      expect(controls.looking, isFalse);
+      expect(find.textContaining('Typing.'), findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyW);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyT);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pump();
+      expect(toGame, [
+        LogicalKeyboardKey.keyW,
+        LogicalKeyboardKey.keyT,
+        LogicalKeyboardKey.enter,
+      ]);
+      expect(sent, isEmpty);
+      expect((controls.playing, controls.looking), (true, true));
+      expect(find.textContaining('Typing.'), findsNothing);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyW);
+      expect(sent.first.$1, 0);
+    });
+
+    testWidgets('ends with F12 or Escape too, and the mouse stays with '
+        'another window', (t) async {
+      await show(t, layout: layout);
+      for (final key in [LogicalKeyboardKey.f12, LogicalKeyboardKey.escape]) {
+        await t.sendKeyEvent(LogicalKeyboardKey.backquote);
+        await t.sendKeyEvent(LogicalKeyboardKey.keyT);
+        expect(controls.typing, isTrue);
+        controls.liftAll();
+        await t.sendKeyEvent(key);
+        await t.pump();
+        expect((controls.playing, controls.looking), (true, false));
+      }
+      expect(toGame, [LogicalKeyboardKey.escape]);
+    });
+
+    testWidgets('can be Enter itself', (t) async {
+      await show(
+        t,
+        layout: GameLayout(
+          controls: [
+            chat.withKey(KeySlot.press, const GameKey(0x70028, 'Enter')),
+          ],
+        ),
+      );
+      for (var i = 0; i < 2; i++) {
+        await t.sendKeyEvent(LogicalKeyboardKey.enter);
+        expect(controls.typing, isTrue);
+        await t.sendKeyEvent(LogicalKeyboardKey.enter);
+        expect(controls.playing, isTrue);
+      }
+      expect(sent, hasLength(4));
+      expect(toGame, hasLength(2));
+    });
+
+    testWidgets('is chosen in the editor', (t) async {
+      await show(t, layout: GameLayout(controls: [jump]));
+      controls.edit();
+      await t.pump();
+      await t.tap(find.text('Space'));
+      await t.pump();
+      await t.tap(
+        find.byTooltipText('This opens the chat: keys write until Enter'),
+      );
+      await t.pump();
+      expect(
+        find.textContaining("Space opens the game's chat"),
+        findsOneWidget,
+      );
+      controls.done();
+      expect((saved.single.controls.single as TapControl).opensChat, isTrue);
+    });
+  });
+
   group('files', () {
     Future<void> openFile(WidgetTester t) async {
       await t.ensureVisible(find.text('Open a controls file'));

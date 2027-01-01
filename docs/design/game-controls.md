@@ -83,7 +83,7 @@ First version:
 
 | Control | Does | Settings |
 |---|---|---|
-| **Tap** | The finger is down while the key is | Key |
+| **Tap** | The finger is down while the key is | Key, whether it opens the chat |
 | **Move** | Four keys, eight directions, one finger that slides from the middle | Keys, size, walk key |
 | **Look** | The mouse turns the view | Speed, area, the key that takes the mouse. Up and down apart if people ask |
 
@@ -97,7 +97,7 @@ Then, if people ask: **Skill** (hold a key, aim with the mouse, let go to cast; 
 2. Look has its own area, away from the game's buttons. At its edge the finger lifts and lands again in the middle, and that jump never counts as movement: what the mouse went further goes on from the middle.
 3. Look's speed is in the game's own units, not in the window's pixels, and the same both ways.
 4. While the controls are on, the mouse goes in as a finger and never as a mouse. Shortcuts of ours that a game would hit, such as Ctrl+W, wait.
-5. F12 turns the controls off for typing, and on again. Later they could pause by themselves when the game opens a text field. Escape always gives the pointer back.
+5. F12 turns the controls off for typing, and on again. A Tap can say that it opens the chat: its key opens it, keys write until Enter or Escape, and then they play again. They can't pause by themselves, as Android's keyboard service ignores the text fields of a display that never takes the focus, and the controls need such a display. Escape always gives the pointer back.
 6. A layout says where a button is from its nearest edge, measured by the picture's height. Games keep their buttons at the edges, so this should survive another window size better than fractions of the width. To be tried on real games before the file format is fixed.
 
 ### The labels and the editor
