@@ -71,7 +71,13 @@ class _SwitchOrder {
       final nothingElse =
           windows.length == 1 && windows.single == controller.active;
       if (windows.isEmpty || nothingElse) return null;
-      order = [for (final window in windows) window.id];
+      // The active one first: windows that belong to it can be in front.
+      final active = controller.active;
+      order = [
+        ?active?.id,
+        for (final window in windows)
+          if (window != active) window.id,
+      ];
       // The front window is where the choice starts, unless all are
       // minimized: then the first press chooses the first of them.
       _index = switch ((controller.active, backwards)) {
