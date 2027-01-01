@@ -196,7 +196,8 @@ class DesktopController extends ChangeNotifier {
 
   void _updateActivity(DesktopWindow window) {
     window.surface?.setActivity(
-      visible: _visible && window.shown && !_covered(window),
+      // The active one has the keyboard, even where its dialog covers it.
+      visible: _visible && window.shown && (window.active || !_covered(window)),
       focused: _focused && window.active,
     );
   }
