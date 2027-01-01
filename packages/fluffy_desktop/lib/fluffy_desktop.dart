@@ -1208,6 +1208,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     return MediaQuery(
       data: media.copyWith(
         disableAnimations: media.disableAnimations || preferences.reduceMotion,
+        // The desktop's own theme, which needn't be the system's: windows'
+        // glass goes by it.
+        platformBrightness: style.dark ? Brightness.dark : Brightness.light,
       ),
       child: FluffyTheme(
         data: theme,
