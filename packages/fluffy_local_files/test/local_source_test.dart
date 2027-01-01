@@ -52,6 +52,19 @@ void main() {
     expect(named.label, 'Thư mục nhà');
   });
 
+  test('reads a part of a file', () async {
+    final id = at('Notes/today.txt');
+    Future<String> part(int start, int length) async =>
+        String.fromCharCodes(await source.readPart(id, start, length));
+    expect(await part(1, 3), 'ell');
+    expect(await part(3, 100), 'lo');
+    expect(await part(50, 3), isEmpty);
+    await expectLater(
+      source.readPart(at('gone.txt'), 0, 1),
+      problem(FileProblemKind.notFound),
+    );
+  });
+
   test('lists entries with metadata and marks hidden files', () async {
     final entries = await source.list(source.root);
     expect(entries.map((e) => e.name), unorderedEquals(['Notes', 'photo.JPG']));

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'memory_source.dart';
+import 'windows_program.dart';
 
 /// A picture of this size, as a PNG file.
 Future<Uint8List> _png(int width, int height) async {
@@ -30,9 +31,12 @@ void main() {
       final got = Completer<ui.Image>();
       thumbnails.request(
         'photo $i',
-        side: 50,
-        read: () => Stream.value(photo),
-        limit: 1 << 20,
+        load: (wanted) => smallPicture(
+          Stream.value(photo),
+          50,
+          limit: 1 << 20,
+          wanted: wanted,
+        ),
         onImage: got.complete,
       );
       final image = await got.future;
@@ -54,9 +58,12 @@ void main() {
       for (var i = 0; i < 5; i++)
         thumbnails.request(
           'file $i',
-          side: 20,
-          read: () => (files[i] = StreamController()).stream,
-          limit: 1 << 20,
+          load: (wanted) => smallPicture(
+            (files[i] = StreamController()).stream,
+            20,
+            limit: 1 << 20,
+            wanted: wanted,
+          ),
           onImage: (image) {
             image.dispose();
             done.add(i);
@@ -84,15 +91,15 @@ void main() {
     expect(done, unorderedEquals([0, 3, 4]));
   });
 
-  testWidgets('a photo shows its picture, and a broken one its icon', (
-    t,
-  ) async {
+  testWidgets('photos show their picture, programs their icon', (t) async {
     final photo = await t.runAsync(() => _png(400, 300));
     final source = MemorySource(
       'Phone',
       tree: {
         'Shore.png': photo!,
         'Broken.png': Uint8List.fromList([1, 2, 3]),
+        'Setup.exe': windowsProgram({32: iconBitmap(32)}),
+        'tool.exe': windowsProgram({}),
       },
     );
     final entries = await t.runAsync(() => source.list(source.root));
@@ -108,10 +115,13 @@ void main() {
           ),
         ),
       );
-      await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await t.pump();
+      // Pictures are made outside the test's clock, in a few steps.
+      for (var i = 0; i < 10; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await t.pump();
+      }
     }
 
     await show('Shore.png');
@@ -119,6 +129,18 @@ void main() {
     final image = t.widget<RawImage>(find.byType(RawImage)).image!;
     expect(image.height, 40 * t.view.devicePixelRatio);
     expect(t.getSize(find.byType(Thumbnail)), const Size.square(40));
+
+    // A program's own icon, not larger than it looks well: this one has two
+    // pixels.
+    await show('Setup.exe');
+    expect(find.byType(ItemIcon), findsNothing);
+    expect(t.getSize(find.byType(Thumbnail)), const Size.square(40));
+    expect(
+      t.getSize(find.byType(RawImage)).width,
+      2 * 3 / t.view.devicePixelRatio,
+    );
+    await show('tool.exe');
+    expect(find.byType(ItemIcon), findsOneWidget);
 
     await show('Broken.png');
     expect(find.byType(RawImage), findsNothing);
