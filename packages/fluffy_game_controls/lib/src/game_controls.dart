@@ -6,6 +6,7 @@ import 'fingers.dart';
 import 'key.dart';
 import 'layout.dart';
 import 'spot.dart';
+import 'store.dart';
 
 /// Why a key wasn't taken for a control.
 enum KeyProblem {
@@ -16,6 +17,9 @@ enum KeyProblem {
   reserved,
 }
 
+/// How taking a layout out or in as a file went.
+enum GameNotice { saved, notSaved, notRead, notLayout }
+
 /// The controls over one game: playing with them, and changing them.
 ///
 /// The host shows a `GameControlsLayer` over the game's picture, gives every
@@ -25,11 +29,14 @@ enum KeyProblem {
 /// While [looking], the mouse turns the view. The host should hold its
 /// pointer then, so that no edge of the screen stops it.
 class GameControls extends ChangeNotifier {
-  GameControls({required FingerSink onFinger, this.onSaved})
+  GameControls({required FingerSink onFinger, this.onSaved, this.files})
     : _fingers = GameFingers(onFinger);
 
   /// Told when the person is done changing the layout.
   final ValueChanged<GameLayout>? onSaved;
+
+  /// How layouts go out and in as files. Null leaves that out.
+  final GameLayoutFiles? files;
 
   final GameFingers _fingers;
 
@@ -64,6 +71,10 @@ class GameControls extends ChangeNotifier {
   /// Why the last key wasn't taken, and its name.
   (KeyProblem, String)? get problem => _problem;
   (KeyProblem, String)? _problem;
+
+  /// How the last file went, until the next change.
+  GameNotice? get notice => _notice;
+  GameNotice? _notice;
 
   /// Takes the layout the host kept for the game.
   void load(GameLayout layout) {
@@ -192,6 +203,8 @@ class GameControls extends ChangeNotifier {
   void edit() {
     if (_editing) return;
     _editing = true;
+    _before.clear();
+    _step = null;
     _play();
   }
 
@@ -210,8 +223,76 @@ class GameControls extends ChangeNotifier {
     _selected = null;
     _waiting = null;
     _problem = null;
+    _notice = null;
+    _before.clear();
     _play();
     onSaved?.call(_layout);
+  }
+
+  /// The layouts before each change, the newest last.
+  final _before = <GameLayout>[];
+
+  /// What the last change was, so that a drag is one change.
+  Object? _step;
+
+  bool get canUndo => _before.isNotEmpty;
+
+  void _remember([Object? step]) {
+    _notice = null;
+    if (step != null && step == _step) return;
+    _step = step;
+    _before.add(_layout);
+  }
+
+  /// Takes the last change back.
+  void undo() {
+    if (!_editing || _before.isEmpty) return;
+    _layout = _before.removeLast();
+    _step = null;
+    _selected = null;
+    _waiting = null;
+    _problem = null;
+    _notice = null;
+    _dropKeyless();
+    notifyListeners();
+  }
+
+  /// Puts the layout of a file the person picks in place of this one.
+  Future<void> openFile() => _withFiles((files) async {
+    final text = await files.open();
+    if (text == null) return null;
+    final layout = GameLayout.decode(text);
+    if (layout == null || layout.isEmpty) return GameNotice.notLayout;
+    if (_disposed || !_editing) return null;
+    _remember();
+    _selected = null;
+    _waiting = null;
+    _layout = layout;
+    return null;
+  }, GameNotice.notRead);
+
+  /// Writes this layout to a file where the person wants it.
+  Future<void> saveFile() => _withFiles(
+    (files) async =>
+        await files.save(_layout.encode()) ? GameNotice.saved : null,
+    GameNotice.notSaved,
+  );
+
+  Future<void> _withFiles(
+    Future<GameNotice?> Function(GameLayoutFiles files) run,
+    GameNotice failed,
+  ) async {
+    final files = this.files;
+    if (files == null || !_editing) return;
+    GameNotice? notice;
+    try {
+      notice = await run(files);
+    } on Exception {
+      notice = failed;
+    }
+    if (_disposed || !_editing) return;
+    _notice = notice;
+    notifyListeners();
   }
 
   /// Puts a control on the game's button at [at], and waits for its key.
@@ -244,6 +325,7 @@ class GameControls extends ChangeNotifier {
   /// What a shooter has: a stick, turning with the mouse, and the button
   /// that fires, on the left mouse button.
   void addShooter() {
+    final changes = _before.length;
     addMove();
     addLook();
     _add(
@@ -252,10 +334,13 @@ class GameControls extends ChangeNotifier {
         GameKey.mouseLeft,
       ),
     );
+    // Taken back at once too.
+    _before.length = changes + 1;
     notifyListeners();
   }
 
   void _add(GameControl control) {
+    _remember();
     _set([..._layout.controls, control]);
     _selected = _layout.controls.length - 1;
     _waiting = null;
@@ -268,6 +353,8 @@ class GameControls extends ChangeNotifier {
     _dropKeyless(but: chosen);
     _selected = chosen == null ? null : _layout.controls.indexOf(chosen);
     _problem = null;
+    _notice = null;
+    _step = null;
     notifyListeners();
   }
 
@@ -280,11 +367,11 @@ class GameControls extends ChangeNotifier {
   }
 
   void move(int index, Spot to) =>
-      _replace(index, _layout.controls[index].movedTo(to));
+      _replace(index, _layout.controls[index].movedTo(to), step: #move);
 
   void resizeControl(int index, double radius) {
     if (_layout.controls[index] case final RoundControl round) {
-      _replace(index, round.sized(radius));
+      _replace(index, round.sized(radius), step: #size);
     }
   }
 
@@ -307,6 +394,7 @@ class GameControls extends ChangeNotifier {
   void removeSelected() {
     final index = _selected;
     if (index == null) return;
+    _remember();
     _set([..._layout.controls]..removeAt(index));
     _selected = null;
     _waiting = null;
@@ -314,13 +402,11 @@ class GameControls extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Goes on to the next strength of the labels.
-  void nextLabels() {
-    final next = (_layout.labels.index + 1) % LabelStrength.values.length;
-    _layout = GameLayout(
-      controls: _layout.controls,
-      labels: LabelStrength.values[next],
-    );
+  /// How much the keys' names show while playing.
+  void showLabels(LabelStrength labels) {
+    if (labels == _layout.labels) return;
+    _remember();
+    _layout = GameLayout(controls: _layout.controls, labels: labels);
     notifyListeners();
   }
 
@@ -334,6 +420,13 @@ class GameControls extends ChangeNotifier {
       } else {
         done();
       }
+      return KeyEventResult.handled;
+    }
+    if (_waiting == null &&
+        event.logicalKey == LogicalKeyboardKey.keyZ &&
+        (HardwareKeyboard.instance.isControlPressed ||
+            HardwareKeyboard.instance.isMetaPressed)) {
+      undo();
       return KeyEventResult.handled;
     }
     if (_waiting == null || _selected == null) return KeyEventResult.ignored;
@@ -355,7 +448,11 @@ class GameControls extends ChangeNotifier {
     } else {
       _waiting = null;
       _problem = null;
-      return _replace(index, _layout.controls[index].withKey(slot, key));
+      final control = _layout.controls[index],
+          next = control.withKey(slot, key);
+      if (control.keys.isNotEmpty) return _replace(index, next);
+      // Its first key belongs to the change that added it.
+      _set([..._layout.controls]..[index] = next);
     }
     notifyListeners();
   }
@@ -366,7 +463,8 @@ class GameControls extends ChangeNotifier {
       if (control.keys.isNotEmpty || identical(control, but)) control,
   ]);
 
-  void _replace(int index, GameControl control) {
+  void _replace(int index, GameControl control, {Symbol? step}) {
+    _remember(step == null ? null : (step, index));
     _set([..._layout.controls]..[index] = control);
     notifyListeners();
   }

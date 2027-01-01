@@ -110,13 +110,40 @@ class GameControlsLocalizationsVi extends GameControlsLocalizations {
   String get gameRemove => 'Xóa điều khiển này';
 
   @override
-  String get gameLabelsClear => 'Tên phím khi chơi: rõ';
+  String get gameUndo => 'Hoàn tác';
 
   @override
-  String get gameLabelsFaint => 'Tên phím khi chơi: mờ';
+  String get gameMore => 'Thêm';
 
   @override
-  String get gameLabelsHidden => 'Tên phím khi chơi: ẩn';
+  String get gameLabels => 'Tên phím khi chơi';
+
+  @override
+  String get gameLabelsClear => 'Rõ';
+
+  @override
+  String get gameLabelsFaint => 'Mờ';
+
+  @override
+  String get gameLabelsHidden => 'Ẩn';
+
+  @override
+  String get gameOpenFile => 'Mở tệp phím chơi game';
+
+  @override
+  String get gameSaveFile => 'Lưu thành tệp';
+
+  @override
+  String get gameSaved => 'Đã lưu. Tệp chỉ có các phím và vị trí của chúng.';
+
+  @override
+  String get gameNotSaved => 'Không lưu được tệp vào đó.';
+
+  @override
+  String get gameNotRead => 'Không đọc được tệp đó.';
+
+  @override
+  String get gameNotLayout => 'Tệp đó không có phím chơi game nào.';
 
   @override
   String get gameBarDown => 'Chuyển thanh này xuống dưới';

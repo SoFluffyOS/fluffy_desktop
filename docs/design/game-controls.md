@@ -1,6 +1,6 @@
 # Game controls: playing touch games with a keyboard and mouse
 
-Status, January 2027: Tap, Move, Look, the labels and the editor are built, in `packages/fluffy_game_controls`. Files in and out come next.
+Status, January 2027: everything in the first version is built, in `packages/fluffy_game_controls`, and Otter uses it. Ferret comes next.
 
 Many Android games only know fingers. This is how a keyboard and a mouse could play them: you put controls on top of the game's own buttons, give each one a key, and the app turns keys into touches. Two apps need it, so it belongs here and not in either of them:
 
@@ -105,12 +105,12 @@ Then, if people ask: **Skill** (hold a key, aim with the mouse, let go to cast; 
 - A label is a small key cap over the game's button: clear, faint or hidden. It lights up while its key is down, and never takes a click.
 - **Game controls** in the window's menu opens the editor. The game stays visible and gets no input. Once a game has controls, a button in the title bar turns them off and on.
 - Click the game's button, press a key: that's a Tap. Move and Look come from a small bar, and so do the mouse's buttons, as a click there is a click on the game.
-- A control is dragged into place, and its corner gives the size. Two controls on one key say so at once.
+- A control is dragged into place, and its corner gives the size. Two controls on one key say so at once. Each change can be undone.
 - It starts with W, A, S and D, with what a shooter has, or empty.
 
 ### Files
 
-One JSON file per game: a version number, how strong the labels are, and the controls. Keys go by their place on the keyboard, so W, A, S and D stay under the same fingers in any layout. It holds no account, phone name or anything else about the person. Export and import are files, so sharing needs no server and no sign-in. The same file opens in Otter and Ferret. QtScrcpy's files could be imported later, since people already have them.
+One JSON file per game: a version number, how strong the labels are, and the controls. Keys go by their place on the keyboard, so W, A, S and D stay under the same fingers in any layout. It holds no account, phone name or anything else about the person. Export and import are files, in the bar's menu (`GameLayoutFiles`), so sharing needs no server and no sign-in. The same file opens in Otter and Ferret. QtScrcpy's files could be imported later, since people already have them.
 
 ## Order of work
 
