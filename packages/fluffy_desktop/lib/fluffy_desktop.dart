@@ -428,9 +428,16 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   void _setViewport(Size size) {
     // The host may remove MediaQuery's inset after reducing its body height.
+    final view = View.of(context);
+    // What the keyboard takes of the desktop. Its inset starts at the
+    // screen's edge, below the system's bar, which the host keeps clear.
+    final keyboard =
+        math.max(0, view.viewInsets.bottom - view.viewPadding.bottom) /
+        view.devicePixelRatio;
     controller.viewport(
       size,
-      transient: View.of(context).viewInsets.bottom > 0,
+      transient: view.viewInsets.bottom > 0,
+      normal: Size(size.width, size.height + keyboard),
     );
     if (!_ready && !size.isEmpty) {
       _ready = true;
