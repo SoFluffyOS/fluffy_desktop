@@ -24,6 +24,7 @@ enum FileActionId {
   openInTab,
   openItsFolder,
   preview,
+  share,
   wallpaper,
   cut,
   copy,
@@ -157,6 +158,13 @@ extension FileBrowserActions on FileBrowserState {
           LucideIcons.eye,
           () => update(() => previewing = true),
           shortcut: shortcutOf(FileShortcuts.preview),
+        ),
+      if (widget.onShare != null && items.every((item) => !item.entry.folder))
+        FileAction(
+          FileActionId.share,
+          l10n.filesShare,
+          LucideIcons.share2,
+          () => unawaited(shareSelection()),
         ),
       if (one != null && canBeWallpaper(one))
         FileAction(

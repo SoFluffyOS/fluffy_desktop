@@ -19,6 +19,7 @@
   "filesOpenWith": "เปิดด้วย",
   "filesOpenInNewTab": "{count, plural, =1{เปิดในแท็บใหม่} other{เปิดในแท็บใหม่}}",
   "filesPreview": "แสดงตัวอย่าง",
+  "filesShare": "แชร์…",
   "filesSetAsWallpaper": "ตั้งเป็นวอลเปเปอร์",
   "filesCut": "ตัด",
   "filesCopy": "คัดลอก",

@@ -74,6 +74,9 @@ class FilesLocalizationsId extends FilesLocalizations {
   String get filesPreview => 'Pratinjau';
 
   @override
+  String get filesShare => 'Bagikan…';
+
+  @override
   String get filesSetAsWallpaper => 'Jadikan wallpaper';
 
   @override

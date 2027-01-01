@@ -74,6 +74,9 @@ class FilesLocalizationsTr extends FilesLocalizations {
   String get filesPreview => 'Önizle';
 
   @override
+  String get filesShare => 'Paylaş…';
+
+  @override
   String get filesSetAsWallpaper => 'Duvar kağıdı yap';
 
   @override

@@ -74,6 +74,9 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesPreview => '미리 보기';
 
   @override
+  String get filesShare => '공유…';
+
+  @override
   String get filesSetAsWallpaper => '배경화면으로 설정';
 
   @override

@@ -19,6 +19,7 @@
   "filesOpenWith": "Abrir con",
   "filesOpenInNewTab": "{count, plural, =1{Abrir en una pestaña nueva} other{Abrir en pestañas nuevas}}",
   "filesPreview": "Vista previa",
+  "filesShare": "Compartir…",
   "filesSetAsWallpaper": "Establecer como fondo de pantalla",
   "filesCut": "Cortar",
   "filesCopy": "Copiar",

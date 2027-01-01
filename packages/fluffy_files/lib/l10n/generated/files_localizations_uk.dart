@@ -76,6 +76,9 @@ class FilesLocalizationsUk extends FilesLocalizations {
   String get filesPreview => 'Переглянути';
 
   @override
+  String get filesShare => 'Поділитися…';
+
+  @override
   String get filesSetAsWallpaper => 'Зробити шпалерами';
 
   @override

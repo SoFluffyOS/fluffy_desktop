@@ -19,6 +19,7 @@
   "filesOpenWith": "Otwórz za pomocą",
   "filesOpenInNewTab": "{count, plural, one{Otwórz w nowej karcie} few{Otwórz w nowych kartach} many{Otwórz w nowych kartach} other{Otwórz w nowych kartach}}",
   "filesPreview": "Podgląd",
+  "filesShare": "Udostępnij…",
   "filesSetAsWallpaper": "Ustaw jako tapetę",
   "filesCut": "Wytnij",
   "filesCopy": "Kopiuj",

@@ -41,6 +41,7 @@ void main() {
     ValueChanged<String>? onEditCopy,
     FileOpener? onOpenFile,
     FilePrograms? programs,
+    FileSharer? onShare,
     FluffyDensity density = FluffyDensity.pointer,
     DesktopLook look = DesktopLook.plain,
     bool singleClick = false,
@@ -59,6 +60,7 @@ void main() {
       onEditCopy: onEditCopy,
       onOpenFile: onOpenFile,
       programs: programs,
+      onShare: onShare,
     );
     if (keymap != null) {
       browser = KeymapScope(keymap: keymap, child: browser);
@@ -644,12 +646,62 @@ void main() {
     expect(find.text('Open with'), findsNothing);
     await keys(t, [LogicalKeyboardKey.escape]);
 
+    await click(t, item('Notes.txt'));
+    await keys(t, [LogicalKeyboardKey.space]);
+    // The preview's own, after the toolbar's.
+    await click(t, find.text('Open').last);
+    expect(opened, ['Writer']);
+    await keys(t, [LogicalKeyboardKey.escape]);
+    opened.clear();
+
     await pick('Writer');
     expect(opened, ['Writer']);
     expect(find.text('No Mousepad today'), findsNothing);
     await pick('Mousepad');
     expect(opened, ['Writer', 'Mousepad']);
     expect(find.text('No Mousepad today'), findsOneWidget);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('files are shared, folders are not', (t) async {
+    final shared = <List<String>>[];
+    await mount(
+      t,
+      onShare: (files) async {
+        shared.add([for (final file in files) file.entry.name]);
+        return shared.length == 1 ? null : 'No app for these';
+      },
+    );
+    Future<void> menu(String name) async {
+      await t.tap(
+        item(name),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+    }
+
+    await menu('Documents');
+    expect(find.text('Copy'), findsWidgets);
+    expect(find.text('Share…'), findsNothing);
+    await keys(t, [LogicalKeyboardKey.escape]);
+
+    await click(t, item('Notes.txt'));
+    await t.sendKeyDownEvent(ctrl);
+    await click(t, item('Zebra.txt'));
+    await t.sendKeyUpEvent(ctrl);
+    for (var i = 0; i < 2; i++) {
+      await menu('Zebra.txt');
+      await t.tap(find.text('Share…').last);
+      await settle(t);
+    }
+    expect(shared, [
+      ['Notes.txt', 'Zebra.txt'],
+      ['Notes.txt', 'Zebra.txt'],
+    ]);
+    expect(find.text('No app for these'), findsOneWidget);
+
     await t.pump(const Duration(seconds: 10));
     await t.pumpAndSettle();
   });
@@ -895,7 +947,12 @@ void main() {
   });
 
   testWidgets('a phone width uses a tab button and touch selection', (t) async {
-    await mount(t, size: const Size(390, 760), density: FluffyDensity.touch);
+    await mount(
+      t,
+      size: const Size(390, 760),
+      density: FluffyDensity.touch,
+      onShare: (_) async => null,
+    );
     expect(find.bySemanticsLabel('1 tab'), findsOneWidget);
     expect(find.text('Phone'), findsWidgets);
     final at = t.getRect(item('Notes.txt'));
@@ -906,6 +963,10 @@ void main() {
     await t.tap(item('Zebra.txt'));
     await t.pumpAndSettle();
     expect(find.text('2 selected'), findsOneWidget);
+    // Sharing is a tap away for several; deleting for good isn't.
+    expect(findTooltip('Share…'), findsOneWidget);
+    expect(findTooltip('Move to trash'), findsOneWidget);
+    expect(findTooltip('Delete permanently'), findsNothing);
     await press(t, 'Clear selection');
     expect(find.text('2 selected'), findsNothing);
     expect(t.getRect(item('Notes.txt')), at);

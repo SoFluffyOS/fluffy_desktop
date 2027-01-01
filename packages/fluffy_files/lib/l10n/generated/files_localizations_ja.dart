@@ -74,6 +74,9 @@ class FilesLocalizationsJa extends FilesLocalizations {
   String get filesPreview => 'プレビュー';
 
   @override
+  String get filesShare => '共有…';
+
+  @override
   String get filesSetAsWallpaper => '壁紙に設定';
 
   @override

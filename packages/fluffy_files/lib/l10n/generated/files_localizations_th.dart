@@ -74,6 +74,9 @@ class FilesLocalizationsTh extends FilesLocalizations {
   String get filesPreview => 'แสดงตัวอย่าง';
 
   @override
+  String get filesShare => 'แชร์…';
+
+  @override
   String get filesSetAsWallpaper => 'ตั้งเป็นวอลเปเปอร์';
 
   @override

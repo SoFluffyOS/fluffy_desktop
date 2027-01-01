@@ -75,6 +75,9 @@ class FilesLocalizationsFr extends FilesLocalizations {
   String get filesPreview => 'Aperçu';
 
   @override
+  String get filesShare => 'Partager…';
+
+  @override
   String get filesSetAsWallpaper => 'Définir comme fond d’écran';
 
   @override

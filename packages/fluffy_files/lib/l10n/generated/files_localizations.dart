@@ -234,6 +234,12 @@ abstract class FilesLocalizations {
   /// **'Preview'**
   String get filesPreview;
 
+  /// Action: hands the selected files to an app of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get filesShare;
+
   /// Action on a picture
   ///
   /// In en, this message translates to:

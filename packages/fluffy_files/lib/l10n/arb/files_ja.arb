@@ -19,6 +19,7 @@
   "filesOpenWith": "プログラムから開く",
   "filesOpenInNewTab": "{count, plural, =1{新しいタブで開く} other{それぞれ新しいタブで開く}}",
   "filesPreview": "プレビュー",
+  "filesShare": "共有…",
   "filesSetAsWallpaper": "壁紙に設定",
   "filesCut": "切り取り",
   "filesCopy": "コピー",
