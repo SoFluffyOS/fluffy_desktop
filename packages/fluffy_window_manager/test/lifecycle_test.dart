@@ -256,6 +256,8 @@ void main() {
     final original = desktop.active!.bounds;
     desktop.viewport(const Size(844, 280), transient: true);
     expect(desktop.active!.bounds.height, 280);
+    expect(desktop.workArea, (width: 844.0, height: 280.0));
+    expect(desktop.fullWorkArea, (width: 844.0, height: 620.0));
     desktop.move(id, const Offset(40, 0));
     desktop.resize(id, 1, 0, const Offset(12, 0));
     desktop.saveLayout();
