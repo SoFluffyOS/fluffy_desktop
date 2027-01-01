@@ -141,11 +141,26 @@ class _Switcher extends StatelessWidget {
 String _windowName(DesktopWindow window, String title) {
   final app = window.app;
   if (title.trim().isNotEmpty) {
-    return title.toLowerCase().contains(app.title.toLowerCase())
+    return _saysName(title, app.title)
         ? title
         : desktopL10n().windowTitled(app.title, title);
   }
   return app.multiple
       ? desktopL10n().windowNumberedLong(app.title, window.number)
       : app.title;
+}
+
+/// Whether [title] has the name of its program, [app], in it. Before or
+/// after a dash a shorter one counts too: `song.mp3 - mpv` is from "mpv
+/// Media Player".
+bool _saysName(String title, String app) {
+  final text = title.toLowerCase(), name = app.trim().toLowerCase();
+  if (text.contains(name)) return true;
+  final parts = text.split(RegExp(r'\s+[-–—]\s+'));
+  if (parts.length < 2) return false;
+  final first = name.split(RegExp(r'\s+')).first;
+  return {
+    parts.first,
+    parts.last,
+  }.any((part) => part.split(RegExp(r'\s+')).contains(first));
 }

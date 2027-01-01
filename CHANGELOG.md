@@ -27,6 +27,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🖥️ A desktop that goes from one screen to another can put its open windows back where that screen had them (`DesktopController.arrange`).
 - ⌨️ The desktop hears its shortcuts, and the switcher its arrows, before the window in front: they work over a terminal or another system's program too, which takes every key.
 - 📐 A window never shows smaller than its content can be, where a program would hide its buttons (`WindowSurface.minimumSize`).
+- 🏷️ A window's title doesn't name its program twice when the program calls itself something shorter: `song.mp3 - mpv`, not "mpv Media Player — song.mp3 - mpv".
 - 📌 **Ongoing notifications** sit apart at the top of the notification panel, with a progress bar for a download. They can't be dismissed, Clear all leaves them, and the bell doesn't count them.
 - 🖼️ **A host's own wallpapers**: `DesktopPreferences(wallpapers:)` takes the host's set in place of Fluffy's, and Settings, the desktop and Task view draw them. The built-in wallpapers are still glows of colour, drawn once: the shader that followed the pointer is gone, and nothing runs behind the windows.
 - 🧭 **A host opens Settings on a page of its own**, such as from a notification, with `SettingsRoute`.
