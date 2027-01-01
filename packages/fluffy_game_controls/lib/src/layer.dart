@@ -87,6 +87,7 @@ class _GameControlsLayerState extends State<GameControlsLayer> {
           child: GameLabels(controls: widget.controls, size: size),
         ),
       ),
+      GameControls(typing: true) => const IgnorePointer(child: GameTyping()),
       _ => const SizedBox.expand(),
     },
   );

@@ -41,6 +41,21 @@ class GameControlsLocalizationsVi extends GameControlsLocalizations {
   String get gameTapHint => 'Kéo nó vào đúng nút của game.';
 
   @override
+  String gameChatHint(String key) {
+    return '$key mở khung chat của game. Lúc đó phím dùng để gõ chữ, đến khi nhấn Enter hoặc Esc.';
+  }
+
+  @override
+  String get gameChatOn =>
+      'Nút này mở khung chat: phím gõ chữ đến khi nhấn Enter';
+
+  @override
+  String get gameChatOff => 'Nút này không mở khung chat';
+
+  @override
+  String get gameTyping => 'Đang gõ chữ. Nhấn Enter hoặc Esc để chơi tiếp.';
+
+  @override
   String get gameMoveHint =>
       'Kéo nó vào cần di chuyển của game, rồi kéo góc ra tới mép cần.';
 
