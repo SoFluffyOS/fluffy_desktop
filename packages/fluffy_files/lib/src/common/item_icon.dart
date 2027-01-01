@@ -4,24 +4,33 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-IconData? _kindGlyph(FileKind kind) => switch (kind) {
-  FileKind.image => LucideIcons.image,
-  FileKind.audio => LucideIcons.music,
-  FileKind.video => LucideIcons.film,
-  FileKind.archive => LucideIcons.fileArchive,
-  FileKind.code => LucideIcons.fileCode,
-  FileKind.document => LucideIcons.sheet,
-  _ => null,
-};
-
-Color _kindInk(FileKind kind, Color accent) => switch (kind) {
-  FileKind.image => const Color(0xff2e8b57),
-  FileKind.audio => const Color(0xffc2477a),
-  FileKind.video => const Color(0xff7a4fc4),
-  FileKind.archive => const Color(0xff8a6a3c),
-  FileKind.code => const Color(0xff2f6fb3),
-  FileKind.document => const Color(0xffc0453a),
-  _ => Color.lerp(accent, const Color(0xff35558c), .52)!,
+/// What an item's paper shows: a picture, or lines of text without one, in
+/// its ink.
+@visibleForTesting
+({IconData? glyph, Color ink}) itemLook(
+  FileEntry entry,
+  Color accent,
+) => switch (entry.kind) {
+  FileKind.image => (glyph: LucideIcons.image, ink: const Color(0xff2e8b57)),
+  FileKind.audio => (glyph: LucideIcons.music, ink: const Color(0xffc2477a)),
+  FileKind.video => (glyph: LucideIcons.film, ink: const Color(0xff7a4fc4)),
+  FileKind.archive => (
+    glyph: LucideIcons.fileArchive,
+    ink: const Color(0xff8a6a3c),
+  ),
+  FileKind.code => (glyph: LucideIcons.fileCode, ink: const Color(0xff2f6fb3)),
+  FileKind.document => switch (entry.extension) {
+    'xls' ||
+    'xlsx' ||
+    'ods' => (glyph: LucideIcons.sheet, ink: const Color(0xff2a8050)),
+    'ppt' ||
+    'pptx' ||
+    'odp' => (glyph: LucideIcons.presentation, ink: const Color(0xffc0622a)),
+    'epub' => (glyph: LucideIcons.bookOpen, ink: const Color(0xff8a5a9c)),
+    'pdf' => (glyph: null, ink: const Color(0xffc0453a)),
+    _ => (glyph: null, ink: const Color(0xff2b5fc0)),
+  },
+  _ => (glyph: null, ink: Color.lerp(accent, const Color(0xff35558c), .52)!),
 };
 
 /// Folder and paper art, so a source never has to supply icons.
@@ -33,8 +42,7 @@ class ItemIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.palette.primary;
-    final glyph = _kindGlyph(entry.kind);
+    final (:glyph, :ink) = itemLook(entry, context.palette.primary);
     return SizedBox.square(
       dimension: size,
       child: Stack(
@@ -44,7 +52,7 @@ class ItemIcon extends StatelessWidget {
             child: CustomPaint(
               painter: _ItemArt(
                 folder: entry.folder,
-                ink: _kindInk(entry.kind, accent),
+                ink: ink,
                 lines: glyph == null,
               ),
             ),
@@ -52,11 +60,7 @@ class ItemIcon extends StatelessWidget {
           if (!entry.folder && glyph != null && size >= 28)
             Padding(
               padding: EdgeInsets.only(top: size * .18),
-              child: Icon(
-                glyph,
-                size: size * .34,
-                color: _kindInk(entry.kind, accent),
-              ),
+              child: Icon(glyph, size: size * .34, color: ink),
             ),
         ],
       ),
