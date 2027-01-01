@@ -14,6 +14,7 @@ PlatformMenu desktopPlatformMenu({
   required DesktopController controller,
   required DesktopKeymap keymap,
   bool notifications = true,
+  bool clipboard = false,
   bool snap = true,
 }) => PlatformMenu(
   label: desktopL10n().desktop,
@@ -23,6 +24,7 @@ PlatformMenu desktopPlatformMenu({
         members: [
           for (final command in section.commands)
             if ((notifications || command != DesktopCommand.notifications) &&
+                (clipboard || command != DesktopCommand.clipboard) &&
                 (snap || !command.isSnap))
               PlatformMenuItem(
                 label: command.label,

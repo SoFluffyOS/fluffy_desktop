@@ -189,6 +189,15 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get shortcutsShowNotifications => '알림 보기';
 
   @override
+  String get clipboardHistory => '클립보드 기록';
+
+  @override
+  String get clipboardEmpty => '아직 복사한 항목이 없습니다';
+
+  @override
+  String get clipboardClear => '기록 지우기';
+
+  @override
   String get shortcutsNextWindow => '다음 창';
 
   @override

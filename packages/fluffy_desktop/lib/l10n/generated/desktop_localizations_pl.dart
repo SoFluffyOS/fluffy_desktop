@@ -189,6 +189,15 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Pokaż powiadomienia';
 
   @override
+  String get clipboardHistory => 'Historia schowka';
+
+  @override
+  String get clipboardEmpty => 'Nic jeszcze nie skopiowano';
+
+  @override
+  String get clipboardClear => 'Wyczyść historię';
+
+  @override
   String get shortcutsNextWindow => 'Następne okno';
 
   @override

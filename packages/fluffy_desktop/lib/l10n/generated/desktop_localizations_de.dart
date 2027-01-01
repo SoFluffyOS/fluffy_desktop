@@ -189,6 +189,15 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Benachrichtigungen anzeigen';
 
   @override
+  String get clipboardHistory => 'Zwischenablageverlauf';
+
+  @override
+  String get clipboardEmpty => 'Noch nichts kopiert';
+
+  @override
+  String get clipboardClear => 'Verlauf löschen';
+
+  @override
   String get shortcutsNextWindow => 'Nächstes Fenster';
 
   @override

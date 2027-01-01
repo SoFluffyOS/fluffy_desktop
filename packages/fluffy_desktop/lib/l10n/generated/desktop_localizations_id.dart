@@ -189,6 +189,15 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Tampilkan notifikasi';
 
   @override
+  String get clipboardHistory => 'Riwayat papan klip';
+
+  @override
+  String get clipboardEmpty => 'Belum ada yang disalin';
+
+  @override
+  String get clipboardClear => 'Hapus riwayat';
+
+  @override
   String get shortcutsNextWindow => 'Jendela berikutnya';
 
   @override

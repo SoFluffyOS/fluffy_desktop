@@ -13,6 +13,10 @@ enum ShortcutProfile { standard, navigation }
 enum DesktopCommand {
   launcher('L', 'ctrl+shift+space'),
   notifications('O', 'O'),
+
+  /// The texts copied last. Ctrl + Shift + V pastes in terminals, and
+  /// Ctrl + Alt with a letter types on keyboards that have AltGr.
+  clipboard('ctrl+alt+space', 'ctrl+alt+space'),
   cycle('Y', 'ctrl+alt+pagedown'),
   previous('E', 'ctrl+alt+pageup'),
   close('K', 'K'),
@@ -101,6 +105,7 @@ class DesktopKeymap extends ChangeNotifier {
     for (final key in _letters.split(''))
       if (!_reservedLetters.contains(key)) 'ctrl+shift+$key',
     'ctrl+shift+space',
+    'ctrl+alt+space',
     for (final key in const [
       'left',
       'right',

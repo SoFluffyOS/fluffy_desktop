@@ -104,6 +104,7 @@ class DesktopSettings extends StatefulWidget {
     this.allowWallpaper = true,
     this.allowStartupRestore = false,
     this.allowNotifications = false,
+    this.allowClipboard = false,
     this.allowMedia = false,
     this.allowLanguage = true,
     this.sections = const [],
@@ -120,6 +121,9 @@ class DesktopSettings extends StatefulWidget {
   /// Enable when the desktop has a notification provider, to list its
   /// shortcut.
   final bool allowNotifications;
+
+  /// Whether the desktop has a clipboard history, so its shortcut shows.
+  final bool allowClipboard;
 
   /// Enable when the desktop has a media provider, to offer its controls on
   /// the wallpaper.
@@ -679,6 +683,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     final clashes = keys.conflicts(
       include: (command) =>
           (!command.isSnap || widget.allowSnap) &&
+          (command != DesktopCommand.clipboard || widget.allowClipboard) &&
           (command != DesktopCommand.notifications ||
               widget.allowNotifications),
     );
@@ -700,6 +705,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       final commands = [
         for (final command in section.commands)
           if ((!command.isSnap || widget.allowSnap) &&
+              (command != DesktopCommand.clipboard || widget.allowClipboard) &&
               (command != DesktopCommand.notifications ||
                   widget.allowNotifications))
             command,

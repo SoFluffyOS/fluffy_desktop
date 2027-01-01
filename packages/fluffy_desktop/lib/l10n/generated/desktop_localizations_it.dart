@@ -189,6 +189,15 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Mostra notifiche';
 
   @override
+  String get clipboardHistory => 'Cronologia appunti';
+
+  @override
+  String get clipboardEmpty => 'Ancora nulla di copiato';
+
+  @override
+  String get clipboardClear => 'Cancella cronologia';
+
+  @override
   String get shortcutsNextWindow => 'Finestra successiva';
 
   @override

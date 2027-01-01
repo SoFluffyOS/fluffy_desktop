@@ -188,6 +188,18 @@
   "@shortcutsShowNotifications": {
     "description": "A desktop command"
   },
+  "clipboardHistory": "Clipboard history",
+  "@clipboardHistory": {
+    "description": "A desktop command, and the list it opens: the texts copied last"
+  },
+  "clipboardEmpty": "Nothing copied yet",
+  "@clipboardEmpty": {
+    "description": "In that list, when it is empty"
+  },
+  "clipboardClear": "Clear history",
+  "@clipboardClear": {
+    "description": "In that list: forget all of it (verb)"
+  },
   "shortcutsNextWindow": "Next window",
   "@shortcutsNextWindow": {
     "description": "A desktop command: switch to the next window"

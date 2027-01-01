@@ -21,6 +21,7 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'src/clipboard_history.dart';
 import 'src/l10n.dart';
 import 'src/labels.dart'
     show DesktopCommandLabel, DesktopIconSizeLabel, DesktopWidgetKindLabel;
@@ -41,6 +42,7 @@ export 'src/picture_wallpaper.dart'
         WallpaperStore,
         maxWallpaperBytes,
         pictureSize;
+export 'src/clipboard_history.dart';
 export 'src/preferences.dart';
 export 'l10n/generated/desktop_localizations.dart' show DesktopLocalizations;
 export 'src/l10n.dart'
@@ -92,6 +94,7 @@ class FluffyDesktop extends StatefulWidget {
     this.minimizeOnBack = false,
     this.accessBuilder,
     this.notifications,
+    this.clipboard,
     this.system,
     this.sound,
     this.media,
@@ -132,6 +135,10 @@ class FluffyDesktop extends StatefulWidget {
 
   /// Adds a bell to the dock and a notification panel. The host owns it.
   final NotificationProvider? notifications;
+
+  /// What was copied last, which a shortcut shows to paste it again. Null
+  /// leaves it out.
+  final ClipboardHistory? clipboard;
 
   /// Shows battery status in the dock and the notification panel.
   final SystemStatus? system;
@@ -840,6 +847,71 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (!_notifications) _focusActiveAfterBuild(back: true);
   }
 
+  bool _clipboardShown = false;
+
+  /// Lists what was copied last, and pastes the text the person chooses
+  /// where they were typing.
+  Future<void> _showClipboard(ClipboardHistory history) async {
+    if (_clipboardShown) return;
+    _clipboardShown = true;
+    try {
+      final typing = FocusManager.instance.primaryFocus;
+      await history.look();
+      final area = _workspace.currentContext?.findRenderObject();
+      if (!mounted || area is! RenderBox) return;
+      final l10n = desktopL10n();
+      final texts = history.texts;
+      String? chosen;
+      await showDesktopMenu(
+        context,
+        position: area.localToGlobal(
+          Offset(area.size.width / 2 - 160, area.size.height / 5),
+        ),
+        label: l10n.clipboardHistory,
+        byKeyboard: true,
+        entries: [
+          for (final text in texts)
+            MenuEntry(label: _oneLine(text), onSelected: () => chosen = text),
+          if (texts.isEmpty)
+            MenuEntry(label: l10n.clipboardEmpty)
+          else
+            MenuEntry(
+              label: l10n.clipboardClear,
+              icon: LucideIcons.trash2,
+              startsGroup: true,
+              onSelected: history.clear,
+            ),
+        ],
+      );
+      final text = chosen;
+      if (text == null) return;
+      await Clipboard.setData(ClipboardData(text: text));
+      final target = typing?.context;
+      if (typing == null || target == null || !target.mounted) return;
+      typing.requestFocus();
+      await WidgetsBinding.instance.endOfFrame;
+      if (!target.mounted) return;
+      Actions.maybeInvoke(
+        target,
+        const PasteTextIntent(SelectionChangedCause.keyboard),
+      );
+    } finally {
+      _clipboardShown = false;
+    }
+  }
+
+  /// The start of [text], as a menu shows it.
+  static String _oneLine(String text) {
+    final start = text.trimLeft();
+    final line = start.characters
+        .take(200)
+        .toString()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim()
+        .characters;
+    return line.length > 48 ? '${line.take(47)}…' : '$line';
+  }
+
   /// Bring the notification's app forward when this desktop offers it,
   /// reusing its most recent window, unless the host brings it up itself.
   void openNotification(DesktopNotification notification) {
@@ -1000,6 +1072,16 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       }
       if (_switchKey(event.logicalKey)) return true;
     }
+    // As Windows, Chrome OS and Samsung have it, whatever else is set.
+    final keys = HardwareKeyboard.instance;
+    if (event.logicalKey == LogicalKeyboardKey.keyV &&
+        keys.isMetaPressed &&
+        !keys.isControlPressed &&
+        !keys.isAltPressed &&
+        !keys.isShiftPressed &&
+        defaultTargetPlatform != TargetPlatform.macOS) {
+      return _run(DesktopCommand.clipboard);
+    }
     final action = shortcuts.lookup(DesktopKeymap.chord(event));
     return action != null && _run(action);
   }
@@ -1078,6 +1160,12 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     if (action == DesktopCommand.notifications) {
       if (!canNotify) return false;
       toggleNotifications();
+      return true;
+    }
+    if (action == DesktopCommand.clipboard) {
+      final history = widget.clipboard;
+      if (history == null) return false;
+      unawaited(_showClipboard(history));
       return true;
     }
     if (action == DesktopCommand.settings) {

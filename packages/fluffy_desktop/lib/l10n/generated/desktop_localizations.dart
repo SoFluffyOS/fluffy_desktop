@@ -459,6 +459,24 @@ abstract class DesktopLocalizations {
   /// **'Show notifications'**
   String get shortcutsShowNotifications;
 
+  /// A desktop command, and the list it opens: the texts copied last
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard history'**
+  String get clipboardHistory;
+
+  /// In that list, when it is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing copied yet'**
+  String get clipboardEmpty;
+
+  /// In that list: forget all of it (verb)
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get clipboardClear;
+
   /// A desktop command: switch to the next window
   ///
   /// In en, this message translates to:

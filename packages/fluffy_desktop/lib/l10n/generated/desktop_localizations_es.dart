@@ -189,6 +189,15 @@ class DesktopLocalizationsEs extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Mostrar notificaciones';
 
   @override
+  String get clipboardHistory => 'Historial del portapapeles';
+
+  @override
+  String get clipboardEmpty => 'Aún no has copiado nada';
+
+  @override
+  String get clipboardClear => 'Borrar historial';
+
+  @override
   String get shortcutsNextWindow => 'Ventana siguiente';
 
   @override

@@ -189,6 +189,15 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Показати сповіщення';
 
   @override
+  String get clipboardHistory => 'Історія буфера обміну';
+
+  @override
+  String get clipboardEmpty => 'Ще нічого не скопійовано';
+
+  @override
+  String get clipboardClear => 'Очистити історію';
+
+  @override
   String get shortcutsNextWindow => 'Наступне вікно';
 
   @override

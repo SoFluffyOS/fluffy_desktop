@@ -189,6 +189,15 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Afficher les notifications';
 
   @override
+  String get clipboardHistory => 'Historique du presse-papiers';
+
+  @override
+  String get clipboardEmpty => 'Rien de copié pour l’instant';
+
+  @override
+  String get clipboardClear => 'Effacer l’historique';
+
+  @override
   String get shortcutsNextWindow => 'Fenêtre suivante';
 
   @override

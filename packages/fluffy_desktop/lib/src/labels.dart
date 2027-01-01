@@ -39,6 +39,7 @@ extension DesktopCommandLabel on DesktopCommand {
     return switch (this) {
       DesktopCommand.launcher => l10n.shortcutsShowLauncher,
       DesktopCommand.notifications => l10n.shortcutsShowNotifications,
+      DesktopCommand.clipboard => l10n.clipboardHistory,
       DesktopCommand.cycle => l10n.shortcutsNextWindow,
       DesktopCommand.previous => l10n.shortcutsPreviousWindow,
       DesktopCommand.close => l10n.shortcutsCloseWindow,
@@ -127,6 +128,7 @@ extension DesktopCommandSection on DesktopCommand {
   ShortcutSection get section => switch (this) {
     DesktopCommand.launcher ||
     DesktopCommand.notifications ||
+    DesktopCommand.clipboard ||
     DesktopCommand.settings => ShortcutSection.desktop,
     DesktopCommand.cycle ||
     DesktopCommand.previous ||

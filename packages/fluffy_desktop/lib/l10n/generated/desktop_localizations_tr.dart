@@ -189,6 +189,15 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get shortcutsShowNotifications => 'Bildirimleri göster';
 
   @override
+  String get clipboardHistory => 'Pano geçmişi';
+
+  @override
+  String get clipboardEmpty => 'Henüz bir şey kopyalanmadı';
+
+  @override
+  String get clipboardClear => 'Geçmişi temizle';
+
+  @override
   String get shortcutsNextWindow => 'Sonraki pencere';
 
   @override
