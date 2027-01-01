@@ -164,6 +164,7 @@ class _DockStatusPillState extends State<DockStatusPill> {
           label: [?(provider == null ? null : label), ?batteryLabel].join('. '),
           button: provider != null,
           excludeSemantics: true,
+          onTap: provider == null ? null : widget.onPressed,
           child: DesktopButton(
             tooltip: switch ((widget.keys, provider)) {
               (_, null) => name,

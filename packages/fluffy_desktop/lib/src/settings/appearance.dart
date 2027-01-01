@@ -287,6 +287,8 @@ class _PictureButton extends StatelessWidget {
           : context.desktopL10n.settingsPicture,
       excludeSemantics: true,
       button: true,
+      enabled: onTap != null,
+      onTap: onTap,
       child: SizedBox(
         width: width,
         child: DesktopButton(

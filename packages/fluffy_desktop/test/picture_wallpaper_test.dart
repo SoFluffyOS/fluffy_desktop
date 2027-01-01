@@ -154,6 +154,33 @@ void main() {
       expect(find.byKey(ownWallpaperKey), findsOneWidget);
     });
 
+    testWidgets('a screen reader can press every button in Settings', (
+      t,
+    ) async {
+      final semantics = t.ensureSemantics();
+      await t.pumpWidget(
+        DesktopApp(
+          home: FluffyDesktop(
+            controller: controller,
+            preferences: prefs,
+            wallpaperStore: store,
+            chooseWallpaper: () async => onePixelPng,
+            wallpaper: DesktopSettings(
+              controller: controller,
+              preferences: prefs,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      for (final page in ['Appearance', 'Dock & windows', 'Shortcuts']) {
+        await t.tap(find.text(page).first);
+        await t.pumpAndSettle();
+        expectButtonsWork(page);
+      }
+      semantics.dispose();
+    });
+
     testWidgets('Settings takes a picture from the host', (t) async {
       Uint8List? offered = onePixelPng;
       // Settings shows in a window; here it sits in place of the wallpaper,

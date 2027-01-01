@@ -159,6 +159,19 @@ void main() {
     expect(find.textContaining('%'), findsNothing);
   });
 
+  testWidgets('a screen reader can press every button', (t) async {
+    final semantics = t.ensureSemantics();
+    inbox.post(message('reply'));
+    inbox.post(invoice());
+    await start(t);
+    expectButtonsWork('the dock');
+    await tap(t, find.bySemanticsLabel(RegExp('^Notifications')));
+    expectButtonsWork('the notification panel');
+    await chord(t, LogicalKeyboardKey.keyL);
+    expectButtonsWork('the launcher');
+    semantics.dispose();
+  });
+
   testWidgets('the panel lists notifications newest first with quick tiles', (
     t,
   ) async {

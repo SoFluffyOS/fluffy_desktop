@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:fluffy_desktop/fluffy_desktop.dart' show WindowSwitcher;
 import 'package:flutter_test/flutter_test.dart';
@@ -50,3 +51,25 @@ final switcher = find.byWidgetPredicate(
   (widget) => widget is WindowSwitcher,
   description: 'the window switcher',
 );
+
+/// Every button a screen reader meets has a name and can be pressed. A
+/// `Semantics(excludeSemantics: true)` around a button loses its press, unless
+/// it has an `onTap` of its own. Needs `t.ensureSemantics()`.
+void expectButtonsWork(String where) {
+  final broken = <String>[];
+  var buttons = 0;
+  for (final node in find.semantics.byPredicate((node) => true).evaluate()) {
+    final data = node.getSemanticsData();
+    final flags = data.flagsCollection;
+    if (!flags.isButton || flags.isHidden) continue;
+    buttons++;
+    final name = '${data.label}${data.tooltip}'.trim();
+    if (name.isEmpty) broken.add('no name: ${node.rect}');
+    if (flags.isEnabled != Tristate.isFalse &&
+        !data.hasAction(SemanticsAction.tap)) {
+      broken.add('no press: "$name"');
+    }
+  }
+  expect(buttons, isPositive, reason: where);
+  expect(broken, isEmpty, reason: where);
+}
