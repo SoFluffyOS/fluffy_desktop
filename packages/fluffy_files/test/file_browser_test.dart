@@ -494,6 +494,33 @@ void main() {
     await t.pumpAndSettle();
   });
 
+  testWidgets('what ended is listed inside a narrow window', (t) async {
+    phone = MemorySource('Phone', tree: {'Things.zip': 'a'});
+    workspace.dispose();
+    workspace = FileWorkspace(sources: [phone]);
+    await mount(t, size: const Size(390, 800));
+    final hold = phone.holdZip = Completer<void>();
+    unawaited(
+      workspace.extract([
+        FileRef(phone, await phone.stat(const ResourceId('/Things.zip'))),
+      ], phone.root).finished,
+    );
+    await t.pump();
+    workspace.operations.single.cancel();
+    hold.complete();
+    await settle(t);
+    expect(phone.has('/Things'), isFalse);
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    // Stopped, so it isn't said to be done.
+    final title = find.text('Extracting "Things.zip"');
+    expect(t.getTopLeft(title).dx, greaterThan(0));
+    expect(
+      t.getBottomRight(find.text('Clear finished')).dx,
+      inInclusiveRange(330, 390),
+    );
+  });
+
   testWidgets('leaving the folder keeps the tab where it went', (t) async {
     phone = MemorySource(
       'Phone',

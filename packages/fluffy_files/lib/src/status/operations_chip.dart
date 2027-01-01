@@ -179,10 +179,10 @@ String _title(FileOperation operation) {
       : l10n.filesOperationMany(step, operation.total);
 }
 
-/// What [operation] does, and whether it still runs, as the messages'
+/// What [operation] does, or did once all of it is done, as the messages'
 /// select names it. Not shown.
 String _step(FileOperation operation) {
-  final running = operation.running;
+  final running = operation.state != OperationState.done;
   return switch (operation.kind) {
     OperationKind.copy => running ? 'copying' : 'copied',
     OperationKind.move => running ? 'moving' : 'moved',
