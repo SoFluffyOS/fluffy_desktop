@@ -11,6 +11,15 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
   FileEntry entry,
   Color accent,
 ) => switch (entry.kind) {
+  // Programs and installers, whichever system they are for.
+  _ when const {'exe', 'appimage'}.contains(entry.extension) => (
+    glyph: LucideIcons.appWindow,
+    ink: const Color(0xff4a5fb8),
+  ),
+  _ when const {'msi', 'apk', 'deb', 'rpm'}.contains(entry.extension) => (
+    glyph: LucideIcons.package,
+    ink: const Color(0xff4a5fb8),
+  ),
   FileKind.image => (glyph: LucideIcons.image, ink: const Color(0xff2e8b57)),
   FileKind.audio => (glyph: LucideIcons.music, ink: const Color(0xffc2477a)),
   FileKind.video => (glyph: LucideIcons.film, ink: const Color(0xff7a4fc4)),
