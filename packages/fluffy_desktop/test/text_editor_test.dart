@@ -1,5 +1,6 @@
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'support.dart';
@@ -75,6 +76,43 @@ void main() {
       expect(find.text('3 words   ·   10 characters'), findsOneWidget);
     },
   );
+
+  testWidgets('a file keeps its name, its look and its tabs', (t) async {
+    final kept = <String>[];
+    final editor = DesktopTextEditor(
+      title: 'notes.yaml',
+      code: true,
+      initialText: 'on:\n  push:\n',
+      onChanged: kept.add,
+    );
+    final surface = WindowSurface(editor);
+    addTearDown(surface.dispose);
+    await t.pumpWidget(
+      DesktopApp(
+        home: WindowSurfaceScope(surface: surface, child: editor),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(surface.title.value, 'notes.yaml');
+    expect(find.text('notes.yaml'), findsOneWidget);
+    expect(find.text('Quick note'), findsNothing);
+
+    final field = t.widget<EditableText>(find.byType(EditableText));
+    expect(field.style.fontFamily, 'monospace');
+    expect(field.autocorrect, isFalse);
+    expect(field.textCapitalization, TextCapitalization.none);
+    final span = field.controller.buildTextSpan(
+      context: t.element(find.byType(EditableText)),
+      withComposing: false,
+    );
+    expect(span.children, isNull, reason: 'no heading');
+
+    await t.showKeyboard(find.byType(EditableText));
+    field.controller.selection = const TextSelection.collapsed(offset: 12);
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    expect(kept.last, 'on:\n  push:\n  ');
+    expect(field.controller.selection.baseOffset, 14);
+  });
 
   testWidgets('a host can keep the text, say so and add buttons', (t) async {
     final kept = <String>[];

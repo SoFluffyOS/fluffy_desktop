@@ -1,5 +1,6 @@
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -14,6 +15,7 @@ class DesktopTextEditor extends StatefulWidget {
     super.key,
     this.initialText = '',
     this.title,
+    this.code = false,
     this.onNew,
     this.onChanged,
     this.actions,
@@ -21,9 +23,13 @@ class DesktopTextEditor extends StatefulWidget {
   });
   final String initialText;
 
-  /// Names the draft in its toolbar. Defaults to Quick note, in the
-  /// language on screen.
+  /// The name of the file the text is in, for the toolbar and the window.
+  /// Without one it's a quick note: its first line is a heading, which names
+  /// the window.
   final String? title;
+
+  /// Whether the text is code: in letters of one width, and typed as it is.
+  final bool code;
   final VoidCallback? onNew;
 
   /// Receives the text each time it changes, to keep it.
@@ -44,7 +50,10 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   final _focus = FocusNode(debugLabel: 'Draft');
   final _undo = UndoHistoryController();
   final _scroll = ScrollController();
-  late final _text = _DraftController(text: widget.initialText);
+  late final _text = _DraftController(
+    text: widget.initialText,
+    heading: widget.title == null,
+  );
   late final _contents = ValueNotifier(widget.initialText);
   double _fontSize = 16;
 
@@ -75,10 +84,53 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     });
   }
 
-  /// The first nonblank line names the window in the switcher.
+  @override
+  void didUpdateWidget(DesktopTextEditor old) {
+    super.didUpdateWidget(old);
+    if (old.title == widget.title) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _publishTitle();
+    });
+  }
+
+  /// In a file, Tab indents as its other lines do. In a note it goes to the
+  /// next control.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (widget.title == null ||
+        event is KeyUpEvent ||
+        event.logicalKey != LogicalKeyboardKey.tab ||
+        keys.isShiftPressed ||
+        keys.isControlPressed ||
+        keys.isAltPressed ||
+        keys.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final value = _text.value;
+    if (!value.selection.isValid) return KeyEventResult.ignored;
+    final indent = RegExp(
+      r'^(?:\t| {2,8}(?=\S))',
+      multiLine: true,
+    ).firstMatch(value.text)?.group(0);
+    _text.value = value
+        .replaced(value.selection, indent ?? '\t')
+        .copyWith(
+          selection: TextSelection.collapsed(
+            offset: value.selection.start + (indent ?? '\t').length,
+          ),
+        );
+    return KeyEventResult.handled;
+  }
+
+  /// The file's name, or the first nonblank line, names the window in the
+  /// switcher.
   void _publishTitle() {
     final surface = _surface;
     if (surface == null) return;
+    if (widget.title case final title?) {
+      surface.title.value = title;
+      return;
+    }
     final heading = _text.text
         .split('\n')
         .map((line) => line.trim())
@@ -117,7 +169,13 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
           children: [
             if (width >= 350) ...[
               const SizedBox(width: 6),
-              Icon(LucideIcons.notebookPen, color: colors.primary, size: 20),
+              Icon(
+                widget.title == null
+                    ? LucideIcons.notebookPen
+                    : LucideIcons.filePen,
+                color: colors.primary,
+                size: 20,
+              ),
               const SizedBox(width: 8),
             ],
             Expanded(
@@ -243,14 +301,28 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                 ),
                 child: Semantics(
                   label: _title,
-                  child: DesktopTextArea(
-                    controller: _text,
-                    focusNode: _focus,
-                    undoController: _undo,
-                    scrollController: _scroll,
-                    expands: true,
-                    hint: context.desktopL10n.editorHint,
-                    style: TextStyle(fontSize: _fontSize, height: 1.55),
+                  child: Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onKeyEvent: _onKey,
+                    child: DesktopTextArea(
+                      controller: _text,
+                      focusNode: _focus,
+                      undoController: _undo,
+                      scrollController: _scroll,
+                      expands: true,
+                      code: widget.code,
+                      hint: context.desktopL10n.editorHint,
+                      style: TextStyle(
+                        // Letters of one width look larger than others.
+                        fontSize: widget.code ? _fontSize - 2 : _fontSize,
+                        height: 1.55,
+                        fontFamily: widget.code ? DesktopStyle.codeFont : null,
+                        fontFamilyFallback: widget.code
+                            ? DesktopStyle.codeFontFallback
+                            : null,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -266,16 +338,26 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   }
 }
 
-/// Display the first line as a heading while keeping one continuous plain-text
+/// Display a note's first line as a heading while keeping one continuous plain-text
 /// selection, including in-progress IME composition across a line break.
 class _DraftController extends TextEditingController {
-  _DraftController({super.text});
+  _DraftController({super.text, required this.heading});
+
+  final bool heading;
+
   @override
   TextSpan buildTextSpan({
     required BuildContext context,
     TextStyle? style,
     required bool withComposing,
   }) {
+    if (!heading) {
+      return super.buildTextSpan(
+        context: context,
+        style: style,
+        withComposing: withComposing,
+      );
+    }
     final firstLine = text.indexOf('\n');
     final end = firstLine < 0 ? text.length : firstLine;
     final composing = value.composing;

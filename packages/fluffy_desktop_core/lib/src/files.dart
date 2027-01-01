@@ -99,7 +99,18 @@ class FileEntry {
   FileKind get kind => folder ? FileKind.folder : kindOf(extension);
 
   static FileKind kindOf(String extension) => switch (extension) {
-    'txt' || 'md' || 'markdown' || 'log' || 'csv' || 'rtf' => FileKind.text,
+    'txt' ||
+    'text' ||
+    'md' ||
+    'markdown' ||
+    'log' ||
+    'csv' ||
+    'tsv' ||
+    'srt' ||
+    'vtt' ||
+    'ass' ||
+    'lrc' ||
+    'nfo' => FileKind.text,
     'dart' ||
     'json' ||
     'yaml' ||
@@ -119,9 +130,49 @@ class FileEntry {
     'rs' ||
     'go' ||
     'sh' ||
+    'bash' ||
+    'zsh' ||
+    'fish' ||
+    'bat' ||
+    'cmd' ||
     'ps1' ||
     'toml' ||
-    'ini' => FileKind.code,
+    'ini' ||
+    'cfg' ||
+    'conf' ||
+    'config' ||
+    'env' ||
+    'properties' ||
+    'gradle' ||
+    'reg' ||
+    'desktop' ||
+    'plist' ||
+    'arb' ||
+    'jsx' ||
+    'tsx' ||
+    'mjs' ||
+    'scss' ||
+    'less' ||
+    'vue' ||
+    'svelte' ||
+    'php' ||
+    'rb' ||
+    'lua' ||
+    'pl' ||
+    'r' ||
+    'sql' ||
+    'kts' ||
+    'scala' ||
+    'groovy' ||
+    'cs' ||
+    'cc' ||
+    'hpp' ||
+    'm' ||
+    'zig' ||
+    'tex' ||
+    'diff' ||
+    'patch' ||
+    'vim' => FileKind.code,
     'png' ||
     'jpg' ||
     'jpeg' ||
@@ -158,6 +209,7 @@ class FileEntry {
     'odt' ||
     'ods' ||
     'odp' ||
+    'rtf' ||
     'epub' => FileKind.document,
     _ => FileKind.other,
   };
