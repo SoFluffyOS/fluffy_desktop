@@ -110,6 +110,7 @@ class _MyDesktopState extends State<MyDesktop> {
 | [fluffy_desktop](packages/fluffy_desktop) | The desktop: windows, dock, panels, Settings, the file manager and small tools. Import `package:fluffy_desktop/fluffy_desktop.dart`; it re-exports what a host needs |
 | [fluffy_files](packages/fluffy_files) | The file manager, for a desktop or any app: tabs, a folder tree, previews, copy, move, trash and undo over any `FileSource`. See [its README](packages/fluffy_files/README.md) |
 | [fluffy_shell](packages/fluffy_shell) | The dock, launcher, window switcher, notification panel and media control as widgets that take plain data, for a host with windows of its own. See [shell widgets](docs/design/shell-widgets.md) |
+| [fluffy_game_controls](packages/fluffy_game_controls) | Plays touch games with a keyboard: keys over the game's own buttons, an editor for them and their files, for any host that shows a game and can send it touches. See [game controls](docs/design/game-controls.md) |
 | [fluffy_window_manager](packages/fluffy_window_manager) | Window identity, stacking, focus, lifecycle, resizing and keymaps |
 | [fluffy_design](packages/fluffy_design) | The desktop's theme over sofluffy_ui, the app root, menus, glass panels, islands and wallpapers |
 | [fluffy_desktop_core](packages/fluffy_desktop_core) | Pure Dart: ids, events, the `FileSource` contract, notification, media and battery records, geometry and layouts |
@@ -122,7 +123,7 @@ The folder tree in Files is [fluffy_file_tree](https://github.com/SoFluffyOS/flu
 
 - [Using the desktop](docs/using.md): windows, the dock, Files, Settings and every default shortcut.
 - [Add Fluffy Desktop to an app](docs/integrating.md): the host's side, step by step.
-- Design notes: [shell widgets](docs/design/shell-widgets.md), [virtual desktops](docs/design/virtual-desktops.md), [the file manager](docs/design/file-manager.md), [game controls](docs/design/game-controls.md) (a proposal) and [languages](docs/design/l10n.md).
+- Design notes: [shell widgets](docs/design/shell-widgets.md), [virtual desktops](docs/design/virtual-desktops.md), [the file manager](docs/design/file-manager.md), [game controls](docs/design/game-controls.md) and [languages](docs/design/l10n.md).
 
 ## 🤝 Contributing
 
