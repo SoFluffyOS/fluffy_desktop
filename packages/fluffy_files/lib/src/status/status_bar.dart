@@ -110,7 +110,11 @@ class StatusBar extends StatelessWidget {
             ),
           if (operations.isNotEmpty)
             Flexible(
-              child: OperationsChip(state: state, operations: operations),
+              // Its panel opens from its end, so it has to be at the bar's.
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: OperationsChip(state: state, operations: operations),
+              ),
             ),
         ],
       ),
