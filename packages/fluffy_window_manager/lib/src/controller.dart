@@ -200,13 +200,21 @@ class DesktopController extends ChangeNotifier {
   }
 
   /// [transient] insets (such as an on-screen keyboard) constrain the live
-  /// windows but should not become the normal size of newly opened windows.
-  void viewport(Size size, {bool transient = false}) {
+  /// windows but should not become the normal size of newly opened windows:
+  /// that's [normal], the size without them, when it isn't known yet, as when
+  /// the desktop starts while another app's keyboard is still open.
+  void viewport(Size size, {bool transient = false, Size? normal}) {
     if (_disposed || !size.isFinite || size.width < 0 || size.height < 0) {
       return;
     }
     final next = (width: size.width, height: size.height);
-    if (!transient || _launchArea?.width != size.width) _launchArea = next;
+    if (!transient) {
+      _launchArea = next;
+    } else if (_launchArea?.width != size.width) {
+      _launchArea = normal == null
+          ? next
+          : (width: normal.width, height: normal.height);
+    }
     if (_area == next) return;
     _area = next;
     for (final window in windows) {
@@ -340,8 +348,10 @@ class DesktopController extends ChangeNotifier {
         _area.height <= 0) {
       return;
     }
-    final width = _area.width;
-    final height = _area.height;
+    // A keyboard that is open now covers the windows, but doesn't size them.
+    final area = _launchArea ?? _area;
+    final width = area.width;
+    final height = area.height;
     final split =
         companion != null &&
         companion != primary &&
@@ -353,7 +363,7 @@ class DesktopController extends ChangeNotifier {
         id,
         layout: LayoutRecord(
           id,
-          rectangle.fit(_area),
+          rectangle.fit(area),
           Placement.floating,
           false,
         ),

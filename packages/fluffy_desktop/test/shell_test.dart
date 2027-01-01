@@ -249,6 +249,49 @@ void main() {
     await t.pumpAndSettle();
     expect(keyboard(), isTrue);
   });
+  testWidgets('a desktop that starts over another app\'s keyboard opens its '
+      'windows at their normal size', (t) async {
+    t.view
+      ..devicePixelRatio = 2
+      ..physicalSize = const Size(1600, 1200)
+      ..viewPadding = const FakeViewPadding(bottom: 40)
+      ..viewInsets = const FakeViewPadding(bottom: 600);
+    addTearDown(t.view.reset);
+    // The keyboard takes 300 of 600 points, 20 of them from the system's bar.
+    Widget host(double height) => DesktopApp(
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 800,
+          height: height,
+          child: FluffyDesktop(controller: c, keymap: keys),
+        ),
+      ),
+    );
+    await t.pumpWidget(host(300));
+    await t.pumpAndSettle();
+    c.openWorkspace(app);
+    await t.pumpAndSettle();
+    final first = c.windows.single;
+    expect(first.bounds.y + first.bounds.height, lessThanOrEqualTo(300));
+    final second = c.open(app)!;
+    t.view
+      ..padding = const FakeViewPadding(bottom: 40)
+      ..viewInsets = FakeViewPadding.zero;
+    await t.pumpWidget(host(580));
+    await t.pumpAndSettle();
+    final late = first.bounds;
+    expect(c.getWindow(second)!.bounds.height, 440);
+
+    // As it opens without a keyboard.
+    for (final window in c.windows.toList()) {
+      c.close(window.id);
+    }
+    await t.pumpAndSettle();
+    c.openWorkspace(app);
+    await t.pumpAndSettle();
+    expect(late, c.windows.single.bounds);
+  });
   testWidgets('launcher search, close and cycling keep input local', (t) async {
     final one = c.open(app)!;
     await boot(t);

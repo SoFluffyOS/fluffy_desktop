@@ -159,6 +159,66 @@ void main() {
     expect(find.textContaining('%'), findsNothing);
   });
 
+  testWidgets('by touch, the keyboard comes back after the panel or the '
+      'launcher only if it was open', (t) async {
+    await start(t);
+    final note = controller.open(notes)!;
+    await t.pumpAndSettle();
+    bool keyboard() => t.testTextInput.isVisible;
+    void inset(double bottom) =>
+        t.view.viewInsets = FakeViewPadding(bottom: bottom);
+    addTearDown(t.view.resetViewInsets);
+    await tap(t, find.byType(EditableText));
+    expect(keyboard(), isTrue);
+
+    // Open before: it comes back.
+    inset(200);
+    await t.pumpAndSettle();
+    final bell = findTooltip('Notifications');
+    await tap(t, bell);
+    inset(0);
+    await tap(t, bell);
+    expect(keyboard(), isTrue);
+
+    // Put away before: it stays away, and the note keeps its cursor.
+    t.testTextInput.hide();
+    await tap(t, bell);
+    await tap(t, bell);
+    expect(controller.getWindow(note)!.focus.hasFocus, isTrue);
+    expect(t.testTextInput.hasAnyClients, isTrue);
+    expect(keyboard(), isFalse);
+
+    // The launcher's search opens it, which doesn't count.
+    await chord(t, LogicalKeyboardKey.keyL);
+    inset(200);
+    await t.pumpAndSettle();
+    expect(keyboard(), isTrue);
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTouch;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    await t.tapAt(const Offset(8, 8));
+    await t.pumpAndSettle();
+    expect(find.byType(EditableText), findsOneWidget);
+    expect(controller.getWindow(note)!.focus.hasFocus, isTrue);
+    expect(keyboard(), isFalse);
+  });
+
+  testWidgets('a screen reader can press every button', (t) async {
+    final semantics = t.ensureSemantics();
+    inbox.post(message('reply'));
+    inbox.post(invoice());
+    await start(t);
+    expectButtonsWork('the dock');
+    await tap(t, find.bySemanticsLabel(RegExp('^Notifications')));
+    expectButtonsWork('the notification panel');
+    await chord(t, LogicalKeyboardKey.keyL);
+    expectButtonsWork('the launcher');
+    semantics.dispose();
+  });
+
   testWidgets('the panel lists notifications newest first with quick tiles', (
     t,
   ) async {
