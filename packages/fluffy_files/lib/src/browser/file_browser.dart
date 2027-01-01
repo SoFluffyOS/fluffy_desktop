@@ -28,6 +28,7 @@ import '../toolbar/toolbar.dart';
 import '../workspace/file_ref.dart';
 import '../workspace/file_workspace.dart';
 import '../workspace/view_settings.dart';
+import 'browser_session.dart';
 import 'browser_tab.dart';
 import 'file_commands.dart';
 import 'file_keys.dart';
@@ -46,6 +47,7 @@ class DesktopFileBrowser extends StatefulWidget {
     required this.workspace,
     this.source,
     this.folder,
+    this.session,
     this.onOpenFile,
     this.programs,
     this.onEditCopy,
@@ -56,6 +58,10 @@ class DesktopFileBrowser extends StatefulWidget {
   /// Where the first tab opens. Defaults to the first source's root.
   final SourceId? source;
   final ResourceId? folder;
+
+  /// The tabs to open with, in place of [source] and [folder], and then the
+  /// tabs that are open.
+  final FileBrowserSession? session;
 
   final FileOpener? onOpenFile;
 
@@ -146,7 +152,8 @@ class FileBrowserState extends State<DesktopFileBrowser> {
     filterText.addListener(() {
       if (filtering) tab?.filter = filterText.text;
     });
-    final place = _initialPlace();
+    _openSession();
+    final place = tabs.isEmpty ? _initialPlace() : null;
     if (place != null) openTab(place, activate: true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -158,6 +165,40 @@ class FileBrowserState extends State<DesktopFileBrowser> {
         focus.requestFocus();
       }
     });
+  }
+
+  /// Opens the tabs of the last time whose source is still there.
+  void _openSession() {
+    final session = widget.session;
+    if (session == null) return;
+    final active = session.active;
+    var front = 0;
+    for (final (index, open) in [...session.tabs].indexed) {
+      final source = workspace.source(open.source);
+      if (source == null) continue;
+      if (index <= active) front = tabs.length;
+      tabs.add(
+        BrowserTab(
+          workspace,
+          BrowserPlace(source, open.folder, trash: open.trash),
+          workspace.settings,
+        )..addListener(_onTab),
+      );
+    }
+    if (tabs.isNotEmpty) _activate(front);
+  }
+
+  void _keepSession() {
+    widget.session
+      ?..tabs = [
+        for (final tab in tabs)
+          (
+            source: tab.source.id,
+            folder: tab.place.folder,
+            trash: tab.place.trash,
+          ),
+      ]
+      ..active = activeIndex;
   }
 
   BrowserPlace? _initialPlace() {
@@ -230,6 +271,7 @@ class FileBrowserState extends State<DesktopFileBrowser> {
   }
 
   void _publishTitle() {
+    _keepSession();
     final title = tab?.title ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -330,6 +372,7 @@ class FileBrowserState extends State<DesktopFileBrowser> {
       tabs.insert(to.clamp(0, tabs.length), moved);
       activeIndex = tabs.indexOf(current);
     });
+    _keepSession();
   }
 
   void cycleTab(int delta) {

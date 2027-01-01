@@ -48,12 +48,14 @@ void main() {
     Future<bool> Function(Uint8List bytes)? useWallpaper,
     DesktopKeymap? keymap,
     String language = 'system',
+    FileBrowserSession? session,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     Widget browser = DesktopFileBrowser(
       workspace: workspace,
+      session: session,
       onEditCopy: onEditCopy,
       onOpenFile: onOpenFile,
       programs: programs,
@@ -219,6 +221,40 @@ void main() {
     expect(item('Notes.txt'), findsOneWidget);
     await keys(t, [ctrl, LogicalKeyboardKey.tab]);
     expect(find.bySemanticsLabel(RegExp(r'tab \d of 3$')), findsNWidgets(3));
+  });
+
+  testWidgets('opens with the tabs of the last time', (t) async {
+    final last = FileBrowserSession();
+    await mount(t, session: last);
+    await click(t, item('Documents'), twice: true);
+    await keys(t, [ctrl, LogicalKeyboardKey.keyT]);
+    await press(t, 'Up one level (Alt+Up)');
+    await click(t, item('Pictures'), twice: true);
+    await keys(t, [ctrl, LogicalKeyboardKey.digit1]);
+    expect(last.tabs.map((tab) => tab.folder.value), [
+      '/Documents',
+      '/Pictures',
+    ]);
+    expect(last.active, 0);
+    await t.pumpWidget(const SizedBox());
+
+    await mount(t, session: FileBrowserSession(last.encode()));
+    expect(find.bySemanticsLabel(RegExp(r'tab \d of 2$')), findsNWidgets(2));
+    expect(item('Letter.txt'), findsOneWidget);
+    await keys(t, [ctrl, LogicalKeyboardKey.digit2]);
+    expect(find.text('This folder is empty'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+
+    // A memory card that was taken out, and nonsense, open nothing.
+    final gone = FileBrowserSession()
+      ..tabs = [
+        (source: const SourceId('card'), folder: phone.root, trash: false),
+      ];
+    for (final snapshot in [gone.encode(), '{', '[]', '{"version":1}']) {
+      await mount(t, session: FileBrowserSession(snapshot));
+      expect(item('Notes.txt'), findsOneWidget, reason: snapshot);
+      await t.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('keys follow the keymap a person set', (t) async {
