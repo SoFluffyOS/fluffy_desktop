@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import 'editor.dart';
@@ -25,6 +26,7 @@ class GameControlsLayer extends StatefulWidget {
 
 class _GameControlsLayerState extends State<GameControlsLayer> {
   late final AppLifecycleListener _lifecycle;
+  final _mouse = OverlayPortalController();
   bool _keysNeeded = false;
 
   @override
@@ -54,6 +56,9 @@ class _GameControlsLayerState extends State<GameControlsLayer> {
     final needed = widget.controls.waiting != null;
     if (needed && !_keysNeeded) widget.focusNode.requestFocus();
     _keysNeeded = needed;
+    if (widget.controls.looking != _mouse.isShowing) {
+      widget.controls.looking ? _mouse.show() : _mouse.hide();
+    }
   }
 
   @override
@@ -61,21 +66,62 @@ class _GameControlsLayerState extends State<GameControlsLayer> {
     builder: (context, constraints) {
       final size = constraints.biggest;
       widget.controls.resize(size);
-      return ListenableBuilder(
-        listenable: widget.controls,
-        builder: (context, _) => switch (widget.controls) {
-          GameControls(editing: true) => GameControlsEditor(
-            controls: widget.controls,
-            size: size,
-          ),
-          GameControls(playing: true) => IgnorePointer(
-            child: ExcludeSemantics(
-              child: GameLabels(controls: widget.controls, size: size),
-            ),
-          ),
-          _ => const SizedBox.expand(),
-        },
+      return OverlayPortal(
+        controller: _mouse,
+        overlayLocation: OverlayChildLocation.rootOverlay,
+        overlayChildBuilder: (_) => _MouseTurns(controls: widget.controls),
+        child: _over(size),
       );
     },
+  );
+
+  Widget _over(Size size) => ListenableBuilder(
+    listenable: widget.controls,
+    builder: (context, _) => switch (widget.controls) {
+      GameControls(editing: true) => GameControlsEditor(
+        controls: widget.controls,
+        size: size,
+      ),
+      GameControls(playing: true) => IgnorePointer(
+        child: ExcludeSemantics(
+          child: GameLabels(controls: widget.controls, size: size),
+        ),
+      ),
+      _ => const SizedBox.expand(),
+    },
+  );
+}
+
+/// Takes the mouse while it turns the view. It lies over everything, as the
+/// pointer can be anywhere when that starts, and a click must not go to
+/// another window.
+class _MouseTurns extends StatelessWidget {
+  const _MouseTurns({required this.controls});
+
+  final GameControls controls;
+
+  void _moved(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) {
+      // A finger on the screen wants the pointer back.
+      if (event is PointerDownEvent) controls.stopLooking();
+      return;
+    }
+    controls
+      ..mouseButtons(event.down ? event.buttons : 0)
+      ..turn(event.delta);
+  }
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.none,
+    child: Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: _moved,
+      onPointerHover: _moved,
+      onPointerMove: _moved,
+      onPointerUp: _moved,
+      onPointerCancel: _moved,
+      child: const SizedBox.expand(),
+    ),
   );
 }

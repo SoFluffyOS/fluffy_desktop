@@ -29,6 +29,9 @@ class GameControlsLocalizationsEn extends GameControlsLocalizations {
   String get gameStartMove => 'Start with W A S D';
 
   @override
+  String get gameStartShooter => 'Start for a shooter';
+
+  @override
   String get gameStartEmpty => 'Start empty';
 
   @override
@@ -42,7 +45,20 @@ class GameControlsLocalizationsEn extends GameControlsLocalizations {
       'Drag it onto the game\'s stick, and its corner to the stick\'s edge.';
 
   @override
+  String gameLookHint(String key, double speed) {
+    final intl.NumberFormat speedNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String speedString = speedNumberFormat.format(speed);
+
+    return 'Drag it to an empty place where the game turns the view. $key takes the mouse for it, and Esc gives it back. Speed: $speedString';
+  }
+
+  @override
   String get gamePressKey => 'Press a key on the keyboard.';
+
+  @override
+  String get gamePressKeyOrMouse =>
+      'Press a key on the keyboard, or choose a mouse button here. Mouse buttons work while the mouse turns the view.';
 
   @override
   String gameKeyUsed(String key) {
@@ -60,6 +76,24 @@ class GameControlsLocalizationsEn extends GameControlsLocalizations {
 
   @override
   String get gameAddMove => 'Add movement keys';
+
+  @override
+  String get gameAddLook => 'Look around with the mouse';
+
+  @override
+  String get gameSlower => 'Turn slower';
+
+  @override
+  String get gameFaster => 'Turn faster';
+
+  @override
+  String get gameMouseLeft => 'Left mouse button';
+
+  @override
+  String get gameMouseRight => 'Right mouse button';
+
+  @override
+  String get gameMouseMiddle => 'Middle mouse button';
 
   @override
   String get gameChangeKey => 'Change the key';
@@ -99,6 +133,11 @@ class GameControlsLocalizationsEn extends GameControlsLocalizations {
   String get gameTapNoKey => 'Tap without a key';
 
   @override
+  String gameLookControl(String key) {
+    return 'Looking around: $key';
+  }
+
+  @override
   String gameMoveControl(String keys) {
     return 'Movement: $keys';
   }
@@ -114,6 +153,9 @@ class GameControlsLocalizationsEn extends GameControlsLocalizations {
 
   @override
   String get gameSetRight => 'Set the key for right';
+
+  @override
+  String get gameSetLook => 'Set the key that takes the mouse';
 
   @override
   String get gameClose => 'Close';

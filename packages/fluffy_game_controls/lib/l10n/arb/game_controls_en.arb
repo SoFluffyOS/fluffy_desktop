@@ -18,6 +18,10 @@
   "@gameStartMove": {
     "description": "Button: starts with a movement stick on the keys W, A, S and D"
   },
+  "gameStartShooter": "Start for a shooter",
+  "@gameStartShooter": {
+    "description": "Button: starts with what a shooting game has, a movement stick, the mouse for looking around, and the left mouse button for firing"
+  },
   "gameStartEmpty": "Start empty",
   "@gameStartEmpty": {
     "description": "Button: starts without any control"
@@ -25,7 +29,16 @@
   "gameHint": "Click a button in the game to give it a key.",
   "gameTapHint": "Drag it onto the game's button.",
   "gameMoveHint": "Drag it onto the game's stick, and its corner to the stick's edge.",
+  "gameLookHint": "Drag it to an empty place where the game turns the view. {key} takes the mouse for it, and Esc gives it back. Speed: {speed}",
+  "@gameLookHint": {
+    "description": "Esc is the name of the key",
+    "placeholders": {
+      "key": { "type": "String" },
+      "speed": { "type": "double", "format": "percentPattern" }
+    }
+  },
   "gamePressKey": "Press a key on the keyboard.",
+  "gamePressKeyOrMouse": "Press a key on the keyboard, or choose a mouse button here. Mouse buttons work while the mouse turns the view.",
   "gameKeyUsed": "{key} is already on another control. Press another key.",
   "@gameKeyUsed": {
     "placeholders": { "key": { "type": "String" } }
@@ -39,6 +52,15 @@
   "@gameAddMove": {
     "description": "Button: adds a movement stick on four keys"
   },
+  "gameAddLook": "Look around with the mouse",
+  "@gameAddLook": {
+    "description": "Button: adds a circle where the mouse turns the game's view"
+  },
+  "gameSlower": "Turn slower",
+  "gameFaster": "Turn faster",
+  "gameMouseLeft": "Left mouse button",
+  "gameMouseRight": "Right mouse button",
+  "gameMouseMiddle": "Middle mouse button",
   "gameChangeKey": "Change the key",
   "gameSetWalk": "Set a walking key",
   "@gameSetWalk": {
@@ -60,6 +82,11 @@
     "placeholders": { "key": { "type": "String" } }
   },
   "gameTapNoKey": "Tap without a key",
+  "gameLookControl": "Looking around: {key}",
+  "@gameLookControl": {
+    "description": "Read by a screen reader: the circle where the mouse turns the view, and the key that takes the mouse for it",
+    "placeholders": { "key": { "type": "String" } }
+  },
   "gameMoveControl": "Movement: {keys}",
   "@gameMoveControl": {
     "description": "Read by a screen reader: the movement stick, and its keys",
@@ -69,6 +96,7 @@
   "gameSetLeft": "Set the key for left",
   "gameSetDown": "Set the key for down",
   "gameSetRight": "Set the key for right",
+  "gameSetLook": "Set the key that takes the mouse",
   "gameClose": "Close",
   "@gameClose": {
     "description": "Button: closes the panel without starting"

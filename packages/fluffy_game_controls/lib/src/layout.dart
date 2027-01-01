@@ -6,7 +6,7 @@ import 'key.dart';
 import 'spot.dart';
 
 /// What a key does in its control.
-enum KeySlot { press, up, left, down, right, walk }
+enum KeySlot { press, up, left, down, right, walk, look }
 
 /// How much the labels show while playing.
 enum LabelStrength { clear, faint, hidden }
@@ -31,15 +31,23 @@ sealed class GameControl {
       MoveControl._type => MoveControl(
         at,
         keys,
-        radius: switch (json['radius']) {
-          final num radius => radius.toDouble(),
-          _ => MoveControl.usualRadius,
-        },
+        radius: _number(json['radius']) ?? MoveControl.usualRadius,
+      ),
+      LookControl._type => LookControl(
+        at,
+        keys,
+        radius: _number(json['radius']) ?? LookControl.usualRadius,
+        speed: _number(json['speed']) ?? 1,
       ),
       // From a newer version.
       _ => null,
     };
   }
+
+  static double? _number(Object? json) => switch (json) {
+    final num number when number.isFinite => number.toDouble(),
+    _ => null,
+  };
 
   /// Its middle.
   final Spot at;
@@ -88,11 +96,38 @@ class TapControl extends GameControl {
   Map<String, Object?> toJson() => _json(_type);
 }
 
+/// A control with a size: how far its finger goes from the middle.
+sealed class RoundControl extends GameControl {
+  const RoundControl(super.at, super.keys, this.radius);
+
+  static const leastRadius = .06, mostRadius = .4;
+
+  /// In the picture's shorter side.
+  final double radius;
+
+  RoundControl sized(double radius);
+
+  @override
+  Map<String, Object?> _json(String type) => {
+    ...super._json(type),
+    'radius': _short(radius),
+  };
+
+  static double _short(double value) => (value * 10000).round() / 10000;
+}
+
 /// A stick: a finger that four keys push from its middle, in eight
 /// directions.
-class MoveControl extends GameControl {
-  MoveControl(super.at, super.keys, {double radius = usualRadius})
-    : radius = radius.clamp(leastRadius, mostRadius);
+class MoveControl extends RoundControl {
+  MoveControl(
+    Spot at,
+    Map<KeySlot, GameKey> keys, {
+    double radius = usualRadius,
+  }) : super(
+         at,
+         keys,
+         radius.clamp(RoundControl.leastRadius, RoundControl.mostRadius),
+       );
 
   /// With W, A, S and D, where most games have their stick.
   factory MoveControl.usual() =>
@@ -104,7 +139,7 @@ class MoveControl extends GameControl {
       });
 
   static const _type = 'move';
-  static const usualRadius = .14, leastRadius = .06, mostRadius = .4;
+  static const usualRadius = .14;
 
   static const directions = [
     KeySlot.up,
@@ -113,9 +148,6 @@ class MoveControl extends GameControl {
     KeySlot.right,
   ];
 
-  /// How far the finger goes from the middle, in the picture's shorter side.
-  final double radius;
-
   @override
   MoveControl movedTo(Spot at) => MoveControl(at, keys, radius: radius);
 
@@ -123,13 +155,72 @@ class MoveControl extends GameControl {
   MoveControl withKey(KeySlot slot, GameKey? key) =>
       MoveControl(at, _with(slot, key), radius: radius);
 
+  @override
   MoveControl sized(double radius) => MoveControl(at, keys, radius: radius);
 
   @override
-  Map<String, Object?> toJson() => {
-    ..._json(_type),
-    'radius': (radius * 10000).round() / 10000,
-  };
+  Map<String, Object?> toJson() => _json(_type);
+}
+
+/// Where a finger turns the view as the mouse moves, after its key took the
+/// mouse. It never leaves its circle, so it presses nothing else.
+class LookControl extends RoundControl {
+  LookControl(
+    Spot at,
+    Map<KeySlot, GameKey> keys, {
+    double radius = usualRadius,
+    double speed = 1,
+  }) : speed = speed.clamp(speeds.first, speeds.last),
+       super(
+         at,
+         keys,
+         radius.clamp(RoundControl.leastRadius, RoundControl.mostRadius),
+       );
+
+  /// Right of the middle, where most games turn the view.
+  factory LookControl.usual() => LookControl(
+    const Spot(SpotSide.end, SpotSide.middle, -.55, -.08),
+    const {KeySlot.look: GameKey(0x70035, '~')},
+  );
+
+  static const _type = 'look';
+  static const usualRadius = .24;
+  static const speeds = [.25, .5, .75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0];
+
+  /// How far the finger goes for the mouse, the same across and down.
+  final double speed;
+
+  @override
+  LookControl movedTo(Spot at) => _copy(at: at);
+
+  @override
+  LookControl withKey(KeySlot slot, GameKey? key) =>
+      _copy(keys: _with(slot, key));
+
+  @override
+  LookControl sized(double radius) => _copy(radius: radius);
+
+  /// The next speed up, or down.
+  LookControl paced({required bool faster}) => _copy(
+    speed: faster
+        ? speeds.firstWhere((s) => s > speed, orElse: () => speeds.last)
+        : speeds.lastWhere((s) => s < speed, orElse: () => speeds.first),
+  );
+
+  LookControl _copy({
+    Spot? at,
+    Map<KeySlot, GameKey>? keys,
+    double? radius,
+    double? speed,
+  }) => LookControl(
+    at ?? this.at,
+    keys ?? this.keys,
+    radius: radius ?? this.radius,
+    speed: speed ?? this.speed,
+  );
+
+  @override
+  Map<String, Object?> toJson() => {..._json(_type), 'speed': speed};
 }
 
 /// A game's controls. Its file says nothing about the person or the phone,

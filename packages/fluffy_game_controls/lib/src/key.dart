@@ -25,6 +25,17 @@ class GameKey {
     _ => null,
   };
 
+  /// The mouse's buttons, which press controls while the mouse turns the
+  /// view.
+  static const mouseLeft = GameKey(0x90001, 'Left');
+  static const mouseRight = GameKey(0x90002, 'Right');
+  static const mouseMiddle = GameKey(0x90003, 'Middle');
+
+  bool get isMouse => usage >> 16 == _buttonPage;
+
+  /// USB's page for buttons.
+  static const _buttonPage = 9;
+
   /// USB's page for the places on a real keyboard.
   static const _keyboardPage = 7;
   static const _longest = 10;
@@ -56,6 +67,8 @@ class GameKey {
     LogicalKeyboardKey.shiftLeft || LogicalKeyboardKey.shiftRight => 'Shift',
     LogicalKeyboardKey.controlLeft || LogicalKeyboardKey.controlRight => 'Ctrl',
     LogicalKeyboardKey.altLeft || LogicalKeyboardKey.altRight => 'Alt',
+    // A backquote alone is hard to see.
+    LogicalKeyboardKey.backquote => '~',
     LogicalKeyboardKey.capsLock => 'Caps',
     LogicalKeyboardKey.backspace => 'Bksp',
     LogicalKeyboardKey.pageUp => 'PgUp',
