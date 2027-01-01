@@ -15,6 +15,7 @@
   "filesForward": "前进",
   "filesUpOneLevel": "向上一级",
   "filesOpen": "打开",
+  "filesOpenWith": "打开方式",
   "filesOpenInNewTab": "{count, plural, =1{在新标签页中打开} other{在新标签页中分别打开}}",
   "filesPreview": "预览",
   "filesSetAsWallpaper": "设为壁纸",

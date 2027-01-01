@@ -35,7 +35,10 @@ class FilesToolbar extends StatelessWidget {
       actions = const [];
     } else if (selected && !compact) {
       // On a phone the bar under the folder has the selection's actions.
-      actions = state.itemActions(tab).where((a) => a.run != null).toList();
+      actions = state
+          .itemActions(tab)
+          .where((a) => a.run != null && a.children.isEmpty)
+          .toList();
     } else if (tab.place.trash) {
       actions = state.folderActions(tab).take(1).toList();
     } else {

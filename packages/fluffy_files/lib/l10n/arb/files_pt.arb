@@ -15,6 +15,7 @@
   "filesForward": "Avançar",
   "filesUpOneLevel": "Subir um nível",
   "filesOpen": "Abrir",
+  "filesOpenWith": "Abrir com",
   "filesOpenInNewTab": "{count, plural, =1{Abrir em nova guia} other{Abrir em novas guias}}",
   "filesPreview": "Visualizar",
   "filesSetAsWallpaper": "Definir como papel de parede",

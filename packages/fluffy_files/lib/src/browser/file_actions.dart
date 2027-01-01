@@ -14,11 +14,13 @@ import 'file_browser.dart';
 import 'shortcuts.dart';
 import 'file_commands.dart';
 import 'file_keys.dart';
+import 'file_program.dart';
 
 /// What an action does, so the toolbar and bars pick actions by it rather
 /// than by their words.
 enum FileActionId {
   open,
+  openWith,
   openInTab,
   preview,
   wallpaper,
@@ -56,6 +58,7 @@ class FileAction {
     this.run, {
     this.shortcut,
     this.group = false,
+    this.children = const [],
   });
 
   final FileActionId id;
@@ -69,12 +72,17 @@ class FileAction {
   /// Starts a new group in menus.
   final bool group;
 
+  /// A submenu's entries, which the action opens in menus. Bars leave such
+  /// an action to their menu.
+  final List<MenuEntry> children;
+
   MenuEntry entry({bool first = false}) => MenuEntry(
     label: label,
     icon: icon,
     shortcut: shortcut,
     startsGroup: group && !first,
     onSelected: run ?? () {},
+    children: children,
   );
 }
 
@@ -90,6 +98,9 @@ extension FileBrowserActions on FileBrowserState {
     final pinned = one != null && workspace.isPinned(source.id, one.id);
     final readable =
         source.can(FileCapability.read) || source.can(FileCapability.copy);
+    final programs = one == null || one.entry.folder
+        ? const <FileProgram>[]
+        : widget.programs?.call(one) ?? const <FileProgram>[];
     final l10n = filesL10n();
     return [
       if (one != null)
@@ -99,6 +110,20 @@ extension FileBrowserActions on FileBrowserState {
           one.entry.folder ? LucideIcons.folderOpen : LucideIcons.externalLink,
           () => unawaited(openItem(one)),
           shortcut: 'Enter',
+        ),
+      if (programs.isNotEmpty)
+        FileAction(
+          FileActionId.openWith,
+          l10n.filesOpenWith,
+          LucideIcons.appWindow,
+          () {},
+          children: [
+            for (final program in programs)
+              MenuEntry(
+                label: program.label,
+                onSelected: () => unawaited(openWith(program)),
+              ),
+          ],
         ),
       if (folders)
         FileAction(

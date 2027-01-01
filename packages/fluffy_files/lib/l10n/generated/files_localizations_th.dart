@@ -54,6 +54,9 @@ class FilesLocalizationsTh extends FilesLocalizations {
   String get filesOpen => 'เปิด';
 
   @override
+  String get filesOpenWith => 'เปิดด้วย';
+
+  @override
   String filesOpenInNewTab(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

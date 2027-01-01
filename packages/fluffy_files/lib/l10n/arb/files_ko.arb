@@ -15,6 +15,7 @@
   "filesForward": "앞으로",
   "filesUpOneLevel": "상위 폴더로",
   "filesOpen": "열기",
+  "filesOpenWith": "연결 프로그램",
   "filesOpenInNewTab": "{count, plural, =1{새 탭에서 열기} other{새 탭에서 각각 열기}}",
   "filesPreview": "미리 보기",
   "filesSetAsWallpaper": "배경화면으로 설정",

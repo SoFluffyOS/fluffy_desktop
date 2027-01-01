@@ -54,6 +54,9 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesOpen => '열기';
 
   @override
+  String get filesOpenWith => '연결 프로그램';
+
+  @override
   String filesOpenInNewTab(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -15,6 +15,7 @@
   "filesForward": "Vooruit",
   "filesUpOneLevel": "Eén niveau omhoog",
   "filesOpen": "Openen",
+  "filesOpenWith": "Openen met",
   "filesOpenInNewTab": "{count, plural, =1{Openen in nieuw tabblad} other{Openen in nieuwe tabbladen}}",
   "filesPreview": "Voorbeeld",
   "filesSetAsWallpaper": "Instellen als achtergrond",

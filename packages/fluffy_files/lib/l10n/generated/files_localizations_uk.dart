@@ -54,6 +54,9 @@ class FilesLocalizationsUk extends FilesLocalizations {
   String get filesOpen => 'Відкрити';
 
   @override
+  String get filesOpenWith => 'Відкрити за допомогою';
+
+  @override
   String filesOpenInNewTab(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

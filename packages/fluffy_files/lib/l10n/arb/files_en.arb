@@ -66,6 +66,10 @@
   "@filesOpen": {
     "description": "Action on a file or folder (verb)"
   },
+  "filesOpenWith": "Open with",
+  "@filesOpenWith": {
+    "description": "Opens a list of programs to open the file with"
+  },
   "filesOpenInNewTab": "{count, plural, =1{Open in new tab} other{Open in new tabs}}",
   "@filesOpenInNewTab": {
     "description": "Action: open the selected folders, each in a tab of its own",
