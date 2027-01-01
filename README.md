@@ -122,7 +122,7 @@ The folder tree in Files is [fluffy_file_tree](https://github.com/SoFluffyOS/flu
 
 - [Using the desktop](docs/using.md): windows, the dock, Files, Settings and every default shortcut.
 - [Add Fluffy Desktop to an app](docs/integrating.md): the host's side, step by step.
-- Design notes: [shell widgets](docs/design/shell-widgets.md), [virtual desktops](docs/design/virtual-desktops.md), [the file manager](docs/design/file-manager.md) and [languages](docs/design/l10n.md).
+- Design notes: [shell widgets](docs/design/shell-widgets.md), [virtual desktops](docs/design/virtual-desktops.md), [the file manager](docs/design/file-manager.md), [game controls](docs/design/game-controls.md) (a proposal) and [languages](docs/design/l10n.md).
 
 ## 🤝 Contributing
 
