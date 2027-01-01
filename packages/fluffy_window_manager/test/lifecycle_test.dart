@@ -173,6 +173,15 @@ void main() {
     desktop.maximize(front);
     desktop.activate(behind);
     expect(history.last, isTrue);
+
+    // Its dialog may cover it while it has the keyboard.
+    desktop
+      ..belong(front, to: behind)
+      ..activate(front);
+    expect(history.last, isFalse);
+    desktop.activate(behind);
+    expect(desktop.windows.last.id, front);
+    expect(history.last, isTrue);
   });
 
   testWidgets('relaunch gives the same window new content from its app', (
