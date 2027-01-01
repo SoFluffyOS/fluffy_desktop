@@ -1,6 +1,7 @@
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_game_controls/fluffy_game_controls.dart';
 import 'package:fluffy_game_controls/src/labels.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -273,8 +274,130 @@ void main() {
       controls.select(null);
       await t.pump();
       expect(t.takeException(), isNull);
+      controls.addShooter();
+      for (var i = 0; i < controls.layout.controls.length; i++) {
+        controls.select(i);
+        await t.pump();
+        expect(t.takeException(), isNull);
+      }
     });
   }
+
+  group('with a shooter\'s controls', () {
+    final shooter = GameLayout(
+      controls: [
+        MoveControl.usual(),
+        LookControl.usual(),
+        TapControl(
+          const Spot(SpotSide.end, SpotSide.end, -.2, -.2),
+          GameKey.mouseLeft,
+        ),
+      ],
+    );
+
+    testWidgets('a key takes the mouse, which turns and fires, and Escape '
+        'gives it back', (t) async {
+      await show(t, layout: shooter);
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(700, 500));
+      await mouse.moveBy(const Offset(10, 0));
+      expect(sent, isEmpty);
+
+      await t.sendKeyEvent(LogicalKeyboardKey.backquote);
+      await t.pump();
+      expect(controls.looking, isTrue);
+      // Outside the game, where the pointer happens to be.
+      await mouse.moveBy(const Offset(10, 0));
+      expect(sent.map((s) => (s.$1, s.$2)), [
+        (1, FingerPhase.down),
+        (1, FingerPhase.move),
+      ]);
+      sent.clear();
+      await mouse.down(const Offset(710, 500));
+      expect(sent, [(2, FingerPhase.down, at)]);
+      await mouse.moveBy(const Offset(10, 0));
+      expect(sent.last.$1, 1, reason: 'firing stops no turn');
+      await mouse.up();
+      expect(sent.last, (2, FingerPhase.up, at));
+      expect(touched, 0);
+
+      await mouse.down(const Offset(710, 500));
+      await t.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      sent.clear();
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pump();
+      expect(controls.looking, isFalse);
+      expect(sent.where((s) => s.$2 == FingerPhase.up).map((s) => s.$1), [
+        1,
+        2,
+      ], reason: 'the stick goes on');
+      expect(toGame, isEmpty);
+      await mouse.up();
+      await mouse.moveTo(const Offset(300, 100));
+      await mouse.down(const Offset(300, 100));
+      expect(touched, 1);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+    });
+
+    testWidgets('the pointer comes back when the controls stop', (t) async {
+      await show(t, layout: shooter);
+      for (final stop in [
+        () => t.sendKeyEvent(LogicalKeyboardKey.backquote),
+        () async => controls.liftAll(),
+        () => t.tapAt(const Offset(700, 500)),
+        () async => controls.edit(),
+      ]) {
+        await t.sendKeyEvent(LogicalKeyboardKey.backquote);
+        await t.pump();
+        expect(controls.looking, isTrue);
+        controls.turn(const Offset(5, 5));
+        await stop();
+        await t.pump();
+        expect(controls.looking, isFalse);
+        expect(sent.last.$2, FingerPhase.up);
+      }
+      expect(touched, 0);
+    });
+
+    testWidgets('they are made with one button', (t) async {
+      await show(t);
+      controls.edit();
+      await t.pump();
+      await t.tap(find.text('Start for a shooter'));
+      await t.pump();
+      expect(controls.layout.controls.map((c) => c.runtimeType), [
+        MoveControl,
+        LookControl,
+        TapControl,
+      ]);
+      controls.select(1);
+      await t.pump();
+      expect(find.textContaining('Speed: 100%'), findsOneWidget);
+      await t.tap(find.byTooltipText('Turn faster'));
+      await t.pump();
+      expect(find.textContaining('Speed: 125%'), findsOneWidget);
+    });
+
+    testWidgets('a mouse button is chosen in the bar', (t) async {
+      await show(t, layout: GameLayout(controls: [jump]));
+      controls.edit();
+      await t.pump();
+      await t.tapAt(const Offset(300, 200));
+      await t.pump();
+      expect(find.byTooltipText('Right mouse button'), findsNothing);
+      controls.addLook();
+      await t.pump();
+      await t.tapAt(const Offset(200, 260));
+      await t.pump();
+      await t.tap(find.byTooltipText('Right mouse button'));
+      await t.pump();
+      expect(controls.waiting, isNull);
+      expect(
+        (controls.layout.controls.last as TapControl).key,
+        GameKey.mouseRight,
+      );
+    });
+  });
 }
 
 extension on CommonFinders {

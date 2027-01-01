@@ -4,7 +4,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 
 ## Unreleased
 
-- 🎮 **Touch games with a keyboard**: a new package, `fluffy_game_controls`, puts keys over a game's own buttons, and W, A, S and D on its stick. A host shows its layer over the game and sends the fingers on. A window can now claim keys that would be a shortcut of the desktop, so a game gets them while you play.
+- 🎮 **Touch games with a keyboard**: a new package, `fluffy_game_controls`, puts keys over a game's own buttons, and W, A, S and D on its stick. A host shows its layer over the game and sends the fingers on. A window can now claim keys that would be a shortcut of the desktop, so a game gets them while you play. For shooters, a key takes the mouse to turn the view, its buttons fire, and Escape gives it back.
 - 🍎 **Menus as on a Mac**: the row under the pointer or the keys fills with the accent, and choices sit in submenus: the wallpaper's **View** (icon sizes, show icons), **Arrange** and **Desktops**, and a window's **Snap** (halves and corners) and **Move to**.
 - 🪟 Windows that move, resize, snap to halves and quarters, maximize and minimize, as rounded islands on glass, with several windows per app. A window minimized, or covered all over by another, tells its content to stop drawing.
 - 🧭 A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies, where each app's notifications stack behind its newest.

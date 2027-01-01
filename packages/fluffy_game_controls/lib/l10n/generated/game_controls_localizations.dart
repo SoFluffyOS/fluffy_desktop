@@ -134,6 +134,12 @@ abstract class GameControlsLocalizations {
   /// **'Start with W A S D'**
   String get gameStartMove;
 
+  /// Button: starts with what a shooting game has, a movement stick, the mouse for looking around, and the left mouse button for firing
+  ///
+  /// In en, this message translates to:
+  /// **'Start for a shooter'**
+  String get gameStartShooter;
+
   /// Button: starts without any control
   ///
   /// In en, this message translates to:
@@ -158,11 +164,23 @@ abstract class GameControlsLocalizations {
   /// **'Drag it onto the game\'s stick, and its corner to the stick\'s edge.'**
   String get gameMoveHint;
 
+  /// Esc is the name of the key
+  ///
+  /// In en, this message translates to:
+  /// **'Drag it to an empty place where the game turns the view. {key} takes the mouse for it, and Esc gives it back. Speed: {speed}'**
+  String gameLookHint(String key, double speed);
+
   /// No description provided for @gamePressKey.
   ///
   /// In en, this message translates to:
   /// **'Press a key on the keyboard.'**
   String get gamePressKey;
+
+  /// No description provided for @gamePressKeyOrMouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a key on the keyboard, or choose a mouse button here. Mouse buttons work while the mouse turns the view.'**
+  String get gamePressKeyOrMouse;
 
   /// No description provided for @gameKeyUsed.
   ///
@@ -187,6 +205,42 @@ abstract class GameControlsLocalizations {
   /// In en, this message translates to:
   /// **'Add movement keys'**
   String get gameAddMove;
+
+  /// Button: adds a circle where the mouse turns the game's view
+  ///
+  /// In en, this message translates to:
+  /// **'Look around with the mouse'**
+  String get gameAddLook;
+
+  /// No description provided for @gameSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn slower'**
+  String get gameSlower;
+
+  /// No description provided for @gameFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn faster'**
+  String get gameFaster;
+
+  /// No description provided for @gameMouseLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left mouse button'**
+  String get gameMouseLeft;
+
+  /// No description provided for @gameMouseRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right mouse button'**
+  String get gameMouseRight;
+
+  /// No description provided for @gameMouseMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle mouse button'**
+  String get gameMouseMiddle;
 
   /// No description provided for @gameChangeKey.
   ///
@@ -254,6 +308,12 @@ abstract class GameControlsLocalizations {
   /// **'Tap without a key'**
   String get gameTapNoKey;
 
+  /// Read by a screen reader: the circle where the mouse turns the view, and the key that takes the mouse for it
+  ///
+  /// In en, this message translates to:
+  /// **'Looking around: {key}'**
+  String gameLookControl(String key);
+
   /// Read by a screen reader: the movement stick, and its keys
   ///
   /// In en, this message translates to:
@@ -283,6 +343,12 @@ abstract class GameControlsLocalizations {
   /// In en, this message translates to:
   /// **'Set the key for right'**
   String get gameSetRight;
+
+  /// No description provided for @gameSetLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the key that takes the mouse'**
+  String get gameSetLook;
 
   /// Button: closes the panel without starting
   ///

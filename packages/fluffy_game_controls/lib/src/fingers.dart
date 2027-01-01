@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
@@ -73,6 +74,70 @@ class GameFingers {
         }
       case final MoveControl stick:
         _push(index, stick);
+      case LookControl():
+        // Its key is not for a finger.
+        break;
+    }
+  }
+
+  // Turning the view.
+
+  /// A picture whose shorter side is this long turns as far as the mouse
+  /// goes. Another one gets the same share of its size, so the view turns as
+  /// much in any window.
+  static const _turnUnit = 500.0;
+
+  /// The mouse rests this long before its finger lifts.
+  static const _turnRest = Duration(milliseconds: 500);
+
+  Timer? _turnEnd;
+
+  /// The mouse went [by], and the finger of the [LookControl] at [index]
+  /// follows.
+  void turn(int index, Offset by) {
+    final look = _layout.controls[index];
+    if (look is! LookControl || _size.isEmpty) return;
+    final middle = look.at.within(_size);
+    // All of the circle that is on the picture, on every side.
+    final reach = math.max(
+      8.0,
+      [
+        look.radius * _size.shortestSide,
+        middle.dx,
+        middle.dy,
+        _size.width - 1 - middle.dx,
+        _size.height - 1 - middle.dy,
+      ].reduce(math.min),
+    );
+    var left = by * look.speed * _size.shortestSide / _turnUnit;
+    // A mouse thrown across the desk needs more than one time around.
+    for (var round = 0; round < 8 && left != Offset.zero; round++) {
+      var from = _fingers[index];
+      if (from != null && (from + left - middle).distance > reach) {
+        // At the edge it lifts and lands in the middle, where it goes on.
+        _lift(index);
+        from = null;
+      }
+      if (from == null) _put(index, from = middle);
+      final step = left.distance > reach ? left / left.distance * reach : left;
+      final to = Spot.keepInside(from + step, _size);
+      _fingers[index] = to;
+      _send(index, FingerPhase.move, to);
+      left -= step;
+    }
+    _turnEnd?.cancel();
+    _turnEnd = Timer(_turnRest, () => _lift(index));
+  }
+
+  /// The mouse turns the view no more: its finger and its buttons come up.
+  void endTurn() {
+    _turnEnd?.cancel();
+    _turnEnd = null;
+    for (final (index, control) in _layout.controls.indexed) {
+      if (control is LookControl) _lift(index);
+      for (final key in control.keys.values) {
+        if (key.isMouse) release(key.usage);
+      }
     }
   }
 
@@ -136,6 +201,8 @@ class GameFingers {
   /// keyboard: what comes up later goes elsewhere.
   void liftAll() {
     _keys.clear();
+    _turnEnd?.cancel();
+    _turnEnd = null;
     for (final index in [..._fingers.keys]) {
       _lift(index);
     }

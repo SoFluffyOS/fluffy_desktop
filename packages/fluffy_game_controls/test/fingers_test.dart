@@ -148,4 +148,83 @@ void main() {
     expect(take().last.$3, const Offset(0, 200));
     fingers.liftAll();
   });
+
+  group('the mouse turns the view', () {
+    /// In the middle of 1000 by 500, where a point is a point, reaching 100.
+    void look({double speed = 1, Size size = const Size(1000, 500)}) => fingers
+      ..size = size
+      ..layout = GameLayout(
+        controls: [
+          LookControl(
+            const Spot(SpotSide.middle, SpotSide.middle, 0, 0),
+            const {KeySlot.look: GameKey(0x70035, '~')},
+            radius: .2,
+            speed: speed,
+          ),
+        ],
+      );
+    const middle = Offset(500, 250);
+
+    testWidgets(
+      'a finger follows it from the middle, and lifts when it rests',
+      (t) async {
+        look();
+        fingers
+          ..turn(0, const Offset(30, -10))
+          ..turn(0, const Offset(30, 0));
+        expect(take(), [
+          (0, FingerPhase.down, middle),
+          (0, FingerPhase.move, const Offset(530, 240)),
+          (0, FingerPhase.move, const Offset(560, 240)),
+        ]);
+        await t.pump(const Duration(seconds: 1));
+        expect(take(), [(0, FingerPhase.up, const Offset(560, 240))]);
+      },
+    );
+
+    testWidgets('no movement is lost or added at the edge', (t) async {
+      look();
+      var gone = Offset.zero;
+      for (final by in [
+        for (var i = 0; i < 40; i++) const Offset(23, 7),
+        // Thrown across the desk, in one go.
+        const Offset(-450, 30),
+      ]) {
+        gone += by;
+        fingers.turn(0, by);
+      }
+      var turned = Offset.zero;
+      Offset? at;
+      for (final (_, phase, to) in take()) {
+        expect((to - middle).distance, lessThanOrEqualTo(100.01));
+        switch (phase) {
+          case FingerPhase.down:
+            expect(at, isNull);
+            expect(to, middle);
+          case FingerPhase.move:
+            turned += to - at!;
+          case FingerPhase.up:
+            expect(to, at);
+        }
+        at = phase == FingerPhase.up ? null : to;
+      }
+      expect(turned, offsetMoreOrLessEquals(gone, epsilon: .01));
+      fingers.liftAll();
+    });
+
+    testWidgets('it turns as much in any window, and as fast as chosen', (
+      t,
+    ) async {
+      look(size: const Size(500, 250));
+      fingers.turn(0, const Offset(40, 40));
+      expect(take().last.$3, const Offset(270, 145), reason: 'half as big');
+      look(speed: 2);
+      fingers.turn(0, const Offset(20, 20));
+      expect(take().last.$3, middle + const Offset(40, 40));
+      fingers.liftAll();
+      expect(take().single.$2, FingerPhase.up);
+      await t.pump(const Duration(seconds: 1));
+      expect(take(), isEmpty);
+    });
+  });
 }

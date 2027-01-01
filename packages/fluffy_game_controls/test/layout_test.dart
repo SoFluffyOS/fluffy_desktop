@@ -51,7 +51,7 @@ void main() {
       );
       final text = GameLayout(controls: [tap])
           .encode()
-          .replaceFirst('"controls": [', '"controls": [{"type": "look"}, 7, ')
+          .replaceFirst('"controls": [', '"controls": [{"type": "dance"}, 7, ')
           .replaceFirst('"labels": "clear"', '"labels": "neon"');
       final layout = GameLayout.decode(text)!;
       expect(layout.controls.single, isA<TapControl>());
@@ -61,8 +61,8 @@ void main() {
 
   test('a stick from a file is never too big or too small', () {
     for (final (radius, kept) in [
-      (9, MoveControl.mostRadius),
-      (-1, MoveControl.leastRadius),
+      (9, RoundControl.mostRadius),
+      (-1, RoundControl.leastRadius),
     ]) {
       final json = {...MoveControl.usual().toJson(), 'radius': radius};
       expect((GameControl.fromJson(json)! as MoveControl).radius, kept);
@@ -97,5 +97,27 @@ void main() {
     ]) {
       expect(key(place, name), isNull);
     }
+  });
+
+  test('looking around comes back from its file, with mouse buttons', () {
+    final layout = GameLayout(
+      controls: [
+        LookControl.usual().paced(faster: true).sized(.3),
+        TapControl(
+          const Spot(SpotSide.end, SpotSide.end, -.2, -.2),
+          GameKey.mouseLeft,
+        ),
+      ],
+    );
+    final back = GameLayout.decode(layout.encode())!;
+    expect(back.encode(), layout.encode());
+    final look = back.controls.first as LookControl;
+    expect((look.speed, look.radius), (1.25, .3));
+    expect(back.find(GameKey.mouseLeft.usage), (1, KeySlot.press));
+    var slow = look;
+    for (var i = 0; i < 20; i++) {
+      slow = slow.paced(faster: false);
+    }
+    expect(slow.speed, LookControl.speeds.first);
   });
 }

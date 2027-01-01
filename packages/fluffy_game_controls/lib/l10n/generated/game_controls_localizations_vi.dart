@@ -29,6 +29,9 @@ class GameControlsLocalizationsVi extends GameControlsLocalizations {
   String get gameStartMove => 'Bắt đầu với W A S D';
 
   @override
+  String get gameStartShooter => 'Bắt đầu cho game bắn súng';
+
+  @override
   String get gameStartEmpty => 'Bắt đầu từ trống';
 
   @override
@@ -42,7 +45,20 @@ class GameControlsLocalizationsVi extends GameControlsLocalizations {
       'Kéo nó vào cần di chuyển của game, rồi kéo góc ra tới mép cần.';
 
   @override
+  String gameLookHint(String key, double speed) {
+    final intl.NumberFormat speedNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String speedString = speedNumberFormat.format(speed);
+
+    return 'Kéo nó vào chỗ trống mà game dùng để xoay góc nhìn. Nhấn $key để xoay bằng chuột, nhấn Esc để lấy lại chuột. Tốc độ: $speedString';
+  }
+
+  @override
   String get gamePressKey => 'Nhấn một phím trên bàn phím.';
+
+  @override
+  String get gamePressKeyOrMouse =>
+      'Nhấn một phím trên bàn phím, hoặc chọn nút chuột ở đây. Nút chuột chỉ dùng được khi chuột đang xoay góc nhìn.';
 
   @override
   String gameKeyUsed(String key) {
@@ -60,6 +76,24 @@ class GameControlsLocalizationsVi extends GameControlsLocalizations {
 
   @override
   String get gameAddMove => 'Thêm phím di chuyển';
+
+  @override
+  String get gameAddLook => 'Xoay góc nhìn bằng chuột';
+
+  @override
+  String get gameSlower => 'Xoay chậm hơn';
+
+  @override
+  String get gameFaster => 'Xoay nhanh hơn';
+
+  @override
+  String get gameMouseLeft => 'Nút chuột trái';
+
+  @override
+  String get gameMouseRight => 'Nút chuột phải';
+
+  @override
+  String get gameMouseMiddle => 'Nút chuột giữa';
 
   @override
   String get gameChangeKey => 'Đổi phím';
@@ -99,6 +133,11 @@ class GameControlsLocalizationsVi extends GameControlsLocalizations {
   String get gameTapNoKey => 'Chạm, chưa có phím';
 
   @override
+  String gameLookControl(String key) {
+    return 'Xoay góc nhìn: $key';
+  }
+
+  @override
   String gameMoveControl(String keys) {
     return 'Di chuyển: $keys';
   }
@@ -114,6 +153,9 @@ class GameControlsLocalizationsVi extends GameControlsLocalizations {
 
   @override
   String get gameSetRight => 'Đặt phím phải';
+
+  @override
+  String get gameSetLook => 'Đặt phím để xoay bằng chuột';
 
   @override
   String get gameClose => 'Đóng';

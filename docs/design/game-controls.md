@@ -1,6 +1,6 @@
 # Game controls: playing touch games with a keyboard and mouse
 
-Status, January 2027: Tap, Move, the labels and the editor are built, in `packages/fluffy_game_controls`. Looking around with the mouse, and files in and out, come next.
+Status, January 2027: Tap, Move, Look, the labels and the editor are built, in `packages/fluffy_game_controls`. Files in and out come next.
 
 Many Android games only know fingers. This is how a keyboard and a mouse could play them: you put controls on top of the game's own buttons, give each one a key, and the app turns keys into touches. Two apps need it, so it belongs here and not in either of them:
 
@@ -85,7 +85,7 @@ First version:
 |---|---|---|
 | **Tap** | The finger is down while the key is | Key |
 | **Move** | Four keys, eight directions, one finger that slides from the middle | Keys, size, walk key |
-| **Look** | The mouse turns the view | Speed, up and down apart, area, the key that turns it on |
+| **Look** | The mouse turns the view | Speed, area, the key that takes the mouse. Up and down apart if people ask |
 
 Firing is a Tap on the left mouse button, with a finger of its own, so a turn never stops for it.
 
@@ -94,7 +94,7 @@ Then, if people ask: **Skill** (hold a key, aim with the mouse, let go to cast; 
 ### Rules that come from the complaints
 
 1. Every finger lifts when the window loses focus, the layout changes, the controls turn off, the link drops, or the app closes. One test for each.
-2. Look has its own area, away from the game's buttons. At its edge the finger lifts and lands again in the middle, and that jump never counts as movement.
+2. Look has its own area, away from the game's buttons. At its edge the finger lifts and lands again in the middle, and that jump never counts as movement: what the mouse went further goes on from the middle.
 3. Look's speed is in the game's own units, not in the window's pixels, and the same both ways.
 4. While the controls are on, the mouse goes in as a finger and never as a mouse. Shortcuts of ours that a game would hit, such as Ctrl+W, wait.
 5. F12 turns the controls off for typing, and on again. Later they could pause by themselves when the game opens a text field. Escape always gives the pointer back.
@@ -104,9 +104,9 @@ Then, if people ask: **Skill** (hold a key, aim with the mouse, let go to cast; 
 
 - A label is a small key cap over the game's button: clear, faint or hidden. It lights up while its key is down, and never takes a click.
 - **Game controls** in the window's menu opens the editor. The game stays visible and gets no input. Once a game has controls, a button in the title bar turns them off and on.
-- Click the game's button, press a key: that's a Tap. Move comes from a small bar, and so will Look.
+- Click the game's button, press a key: that's a Tap. Move and Look come from a small bar, and so do the mouse's buttons, as a click there is a click on the game.
 - A control is dragged into place, and its corner gives the size. Two controls on one key say so at once.
-- It starts with W, A, S and D, or empty. A third start for shooters comes with Look.
+- It starts with W, A, S and D, with what a shooter has, or empty.
 
 ### Files
 

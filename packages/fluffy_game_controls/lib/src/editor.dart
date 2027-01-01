@@ -8,6 +8,7 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import '../l10n/generated/game_controls_localizations.dart';
 import 'game_controls.dart';
+import 'key.dart';
 import 'l10n.dart';
 import 'labels.dart';
 import 'layout.dart';
@@ -38,16 +39,19 @@ class _GameControlsEditorState extends State<GameControlsEditor> {
 
   GameControls get _controls => widget.controls;
 
+  void _start([VoidCallback? add]) {
+    setState(() => _started = true);
+    add?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_started) {
       return _Shade(
         child: _Start(
-          onMove: () => setState(() {
-            _started = true;
-            _controls.addMove();
-          }),
-          onEmpty: () => setState(() => _started = true),
+          onMove: () => _start(_controls.addMove),
+          onShooter: () => _start(_controls.addShooter),
+          onEmpty: () => _start(),
           onClose: _controls.done,
         ),
       );
@@ -105,11 +109,12 @@ class _Shade extends StatelessWidget {
 class _Start extends StatelessWidget {
   const _Start({
     required this.onMove,
+    required this.onShooter,
     required this.onEmpty,
     required this.onClose,
   });
 
-  final VoidCallback onMove, onEmpty, onClose;
+  final VoidCallback onMove, onShooter, onEmpty, onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +170,11 @@ class _Start extends StatelessWidget {
                       ),
                       Button(
                         variant: ButtonVariant.ghost,
+                        label: l10n.gameStartShooter,
+                        onPressed: onShooter,
+                      ),
+                      Button(
+                        variant: ButtonVariant.ghost,
                         label: l10n.gameStartEmpty,
                         onPressed: onEmpty,
                       ),
@@ -217,11 +227,14 @@ class _Handle extends StatelessWidget {
       button: true,
       selected: _selected,
       label: switch (control) {
-        TapControl(:final key?) => l10n.gameTapControl(key.label),
+        TapControl(:final key?) => l10n.gameTapControl(_nameOf(l10n, key)),
         TapControl() => l10n.gameTapNoKey,
         MoveControl(:final keys) => l10n.gameMoveControl(
           [for (final slot in MoveControl.directions) ?keys[slot]?.label]
               .join(' '),
+        ),
+        LookControl(:final keys) => l10n.gameLookControl(
+          keys[KeySlot.look]?.label ?? '?',
         ),
       },
       onTap: () => controls.select(index),
@@ -243,14 +256,14 @@ class _Handle extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: GameKeyCap.of(key, outlined: _selected),
+                child: GameKeyCap(key, outlined: _selected),
               ),
             ),
           ),
-          final MoveControl stick => _Stick(
+          final RoundControl round => _Round(
             controls: controls,
             index: index,
-            stick: stick,
+            round: round,
             size: size,
           ),
         },
@@ -259,19 +272,26 @@ class _Handle extends StatelessWidget {
   }
 }
 
-/// The movement stick in the editor: as far as the finger goes, its keys,
-/// and a corner that makes it bigger or smaller.
-class _Stick extends StatelessWidget {
-  const _Stick({
+String _nameOf(GameControlsLocalizations l10n, GameKey key) => switch (key) {
+  GameKey.mouseLeft => l10n.gameMouseLeft,
+  GameKey.mouseRight => l10n.gameMouseRight,
+  GameKey.mouseMiddle => l10n.gameMouseMiddle,
+  _ => key.label,
+};
+
+/// A stick or the circle that turns the view, in the editor: as far as the
+/// finger goes, its keys, and a corner that makes it bigger or smaller.
+class _Round extends StatelessWidget {
+  const _Round({
     required this.controls,
     required this.index,
-    required this.stick,
+    required this.round,
     required this.size,
   });
 
   final GameControls controls;
   final int index;
-  final MoveControl stick;
+  final RoundControl round;
   final Size size;
 
   @override
@@ -279,7 +299,7 @@ class _Stick extends StatelessWidget {
     final l10n = context.gameControlsL10n;
     final palette = context.palette;
     final selected = controls.selected == index;
-    final reach = stick.radius * size.shortestSide;
+    final reach = round.radius * size.shortestSide;
     // Room for the caps and the corner around the circle.
     final half = reach + _Handle._room / 2;
     final middle = Offset(half, half);
@@ -304,12 +324,15 @@ class _Stick extends StatelessWidget {
               ),
             ),
           ),
-          for (final (slot, way, name) in [
-            (KeySlot.up, const Offset(0, -1), l10n.gameSetUp),
-            (KeySlot.left, const Offset(-1, 0), l10n.gameSetLeft),
-            (KeySlot.down, const Offset(0, 1), l10n.gameSetDown),
-            (KeySlot.right, const Offset(1, 0), l10n.gameSetRight),
-          ])
+          for (final (slot, way, name) in switch (round) {
+            MoveControl() => [
+              (KeySlot.up, const Offset(0, -1), l10n.gameSetUp),
+              (KeySlot.left, const Offset(-1, 0), l10n.gameSetLeft),
+              (KeySlot.down, const Offset(0, 1), l10n.gameSetDown),
+              (KeySlot.right, const Offset(1, 0), l10n.gameSetRight),
+            ],
+            LookControl() => [(KeySlot.look, Offset.zero, l10n.gameSetLook)],
+          })
             CenteredAt(
               middle + way * reach,
               child: Semantics(
@@ -321,8 +344,9 @@ class _Stick extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => _ask(slot),
-                  child: GameKeyCap.of(
-                    stick.keys[slot],
+                  child: GameKeyCap(
+                    round.keys[slot],
+                    forMouse: slot == KeySlot.look,
                     outlined: selected && controls.waiting == slot,
                   ),
                 ),
@@ -361,9 +385,9 @@ class _Stick extends StatelessWidget {
     final selected = controls.selected;
     if (selected == null) return;
     // As it is now: it may have moved twice since this was built.
-    if (controls.layout.controls[selected] case MoveControl(:final radius)) {
+    if (controls.layout.controls[selected] case RoundControl(:final radius)) {
       final further = (details.delta.dx + details.delta.dy) * math.sqrt1_2;
-      controls.resizeMove(selected, radius + further / size.shortestSide);
+      controls.resizeControl(selected, radius + further / size.shortestSide);
     }
   }
 
@@ -389,13 +413,25 @@ class _Bar extends StatelessWidget {
         (KeyProblem.used, final key) => l10n.gameKeyUsed(key),
         (KeyProblem.reserved, '') => l10n.gameKeyUnknown,
         (KeyProblem.reserved, final key) => l10n.gameKeyReserved(key),
+        null when _forMouse(control) => l10n.gamePressKeyOrMouse,
         null when controls.waiting != null => l10n.gamePressKey,
         null => switch (control) {
           TapControl() => l10n.gameTapHint,
           MoveControl() => l10n.gameMoveHint,
+          LookControl(:final keys, :final speed) => l10n.gameLookHint(
+            keys[KeySlot.look]?.label ?? '?',
+            speed,
+          ),
           null => l10n.gameHint,
         },
       };
+
+  /// Whether a button of the mouse can press [control], whose key is
+  /// awaited. They only do while the mouse turns the view.
+  bool _forMouse(GameControl? control) =>
+      control is TapControl &&
+      controls.waiting != null &&
+      controls.layout.controls.any((c) => c is LookControl);
 
   @override
   Widget build(BuildContext context) {
@@ -409,89 +445,128 @@ class _Bar extends StatelessWidget {
     Widget action(IconData icon, String label, VoidCallback onPressed) =>
         _action(context, icon, label, onPressed);
 
+    final text = Semantics(
+      liveRegion: true,
+      child: Text(
+        _say(l10n, control),
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 13,
+          color: controls.problem == null ? palette.onSurface : palette.error,
+        ),
+      ),
+    );
+    final actions = [
+      if (control case TapControl(:final key?)
+          when controls.waiting == null && key.label.isNotEmpty)
+        action(
+          LucideIcons.keyboard,
+          l10n.gameChangeKey,
+          () => controls.awaitKey(KeySlot.press),
+        ),
+      if (_forMouse(control))
+        for (final (icon, key) in const [
+          (LucideIcons.mouseLeft, GameKey.mouseLeft),
+          (LucideIcons.mouseRight, GameKey.mouseRight),
+        ])
+          action(icon, _nameOf(l10n, key), () => controls.take(key)),
+      if (control is LookControl) ...[
+        action(
+          LucideIcons.minus,
+          l10n.gameSlower,
+          () => controls.pace(faster: false),
+        ),
+        action(
+          LucideIcons.plus,
+          l10n.gameFaster,
+          () => controls.pace(faster: true),
+        ),
+      ],
+      if (control is MoveControl)
+        switch (control.keys[KeySlot.walk]) {
+          final key? => action(
+            LucideIcons.footprints,
+            l10n.gameClearWalk(key.label),
+            () => controls.clearKey(KeySlot.walk),
+          ),
+          null => action(
+            LucideIcons.footprints,
+            l10n.gameSetWalk,
+            () => controls.awaitKey(KeySlot.walk),
+          ),
+        },
+      if (control != null)
+        action(LucideIcons.trash2, l10n.gameRemove, controls.removeSelected)
+      else ...[
+        if (!layout.controls.any((c) => c is MoveControl))
+          action(LucideIcons.move, l10n.gameAddMove, controls.addMove),
+        if (!layout.controls.any((c) => c is LookControl))
+          action(LucideIcons.mouse, l10n.gameAddLook, controls.addLook),
+        action(
+          switch (layout.labels) {
+            LabelStrength.clear => LucideIcons.eye,
+            LabelStrength.faint => LucideIcons.eyeClosed,
+            LabelStrength.hidden => LucideIcons.eyeOff,
+          },
+          switch (layout.labels) {
+            LabelStrength.clear => l10n.gameLabelsClear,
+            LabelStrength.faint => l10n.gameLabelsFaint,
+            LabelStrength.hidden => l10n.gameLabelsHidden,
+          },
+          controls.nextLabels,
+        ),
+        action(
+          below ? LucideIcons.panelTop : LucideIcons.panelBottom,
+          below ? l10n.gameBarUp : l10n.gameBarDown,
+          onMoveBar,
+        ),
+      ],
+    ];
+    final done = Button(
+      variant: ButtonVariant.primary,
+      label: l10n.gameDone,
+      onPressed: controls.done,
+    );
+
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 520),
+      constraints: const BoxConstraints(maxWidth: 560),
       child: GlassPanel(
         blur: false,
         radius: 14,
         child: Padding(
           padding: const EdgeInsets.all(6),
-          child: Row(
-            spacing: 2,
-            children: [
-              const SizedBox(width: 4),
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    _say(l10n, control),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: controls.problem == null
-                          ? palette.onSurface
-                          : palette.error,
-                    ),
+          child: LayoutBuilder(
+            builder: (context, room) => room.maxWidth < 400
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+                        child: text,
+                      ),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 2,
+                        runSpacing: 2,
+                        children: [...actions, done],
+                      ),
+                    ],
+                  )
+                : Row(
+                    spacing: 2,
+                    children: [
+                      const SizedBox(width: 4),
+                      Expanded(child: text),
+                      const SizedBox(width: 4),
+                      ...actions,
+                      const SizedBox(width: 4),
+                      done,
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              if (control case TapControl(:final key?)
-                  when controls.waiting == null && key.label.isNotEmpty)
-                action(
-                  LucideIcons.keyboard,
-                  l10n.gameChangeKey,
-                  () => controls.awaitKey(KeySlot.press),
-                ),
-              if (control is MoveControl)
-                switch (control.keys[KeySlot.walk]) {
-                  final key? => action(
-                    LucideIcons.footprints,
-                    l10n.gameClearWalk(key.label),
-                    () => controls.clearKey(KeySlot.walk),
-                  ),
-                  null => action(
-                    LucideIcons.footprints,
-                    l10n.gameSetWalk,
-                    () => controls.awaitKey(KeySlot.walk),
-                  ),
-                },
-              if (control != null)
-                action(
-                  LucideIcons.trash2,
-                  l10n.gameRemove,
-                  controls.removeSelected,
-                )
-              else ...[
-                if (!layout.controls.any((c) => c is MoveControl))
-                  action(LucideIcons.move, l10n.gameAddMove, controls.addMove),
-                action(
-                  switch (layout.labels) {
-                    LabelStrength.clear => LucideIcons.eye,
-                    LabelStrength.faint => LucideIcons.eyeClosed,
-                    LabelStrength.hidden => LucideIcons.eyeOff,
-                  },
-                  switch (layout.labels) {
-                    LabelStrength.clear => l10n.gameLabelsClear,
-                    LabelStrength.faint => l10n.gameLabelsFaint,
-                    LabelStrength.hidden => l10n.gameLabelsHidden,
-                  },
-                  controls.nextLabels,
-                ),
-                action(
-                  below ? LucideIcons.panelTop : LucideIcons.panelBottom,
-                  below ? l10n.gameBarUp : l10n.gameBarDown,
-                  onMoveBar,
-                ),
-              ],
-              const SizedBox(width: 4),
-              Button(
-                variant: ButtonVariant.primary,
-                label: l10n.gameDone,
-                onPressed: controls.done,
-              ),
-            ],
           ),
         ),
       ),

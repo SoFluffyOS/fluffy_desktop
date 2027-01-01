@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -20,6 +21,9 @@ enum KeyProblem {
 /// The host shows a `GameControlsLayer` over the game's picture, gives every
 /// key event to [keyEvent] before the game gets it, and calls [liftAll] when
 /// the game loses the keyboard.
+///
+/// While [looking], the mouse turns the view. The host should hold its
+/// pointer then, so that no edge of the screen stops it.
 class GameControls extends ChangeNotifier {
   GameControls({required FingerSink onFinger, this.onSaved})
     : _fingers = GameFingers(onFinger);
@@ -48,6 +52,15 @@ class GameControls extends ChangeNotifier {
   KeySlot? get waiting => _waiting;
   KeySlot? _waiting;
 
+  /// Whether the mouse turns the view now.
+  bool get looking => _looking;
+  bool _looking = false;
+
+  int? get _look {
+    final index = _layout.controls.indexWhere((c) => c is LookControl);
+    return index < 0 ? null : index;
+  }
+
   /// Why the last key wasn't taken, and its name.
   (KeyProblem, String)? get problem => _problem;
   (KeyProblem, String)? _problem;
@@ -62,13 +75,17 @@ class GameControls extends ChangeNotifier {
   /// The size of the game's picture, in the points fingers come in.
   void resize(Size size) => _fingers.size = size;
 
-  /// Whether the key at [usage] is down in a control.
-  bool isDown(int usage) => _fingers.isDown(usage);
+  /// Whether [key] is down in a control, or has the mouse turn the view.
+  bool isActive(KeySlot slot, GameKey key) =>
+      slot == KeySlot.look ? _looking : _fingers.isDown(key.usage);
 
   /// Whether [event] belongs to the controls even where it is a shortcut of
   /// the host, as Ctrl+W may close a window.
   bool claims(KeyEvent event) {
     if (_editing) return _waiting != null;
+    if (_looking && event.physicalKey == PhysicalKeyboardKey.escape) {
+      return true;
+    }
     return playing && _layout.find(event.physicalKey.usbHidUsage) != null;
   }
 
@@ -86,20 +103,74 @@ class GameControls extends ChangeNotifier {
       return KeyEventResult.handled;
     }
     if (!playing) return null;
+    if (_looking && event.physicalKey == PhysicalKeyboardKey.escape) {
+      if (event is KeyDownEvent) stopLooking();
+      return KeyEventResult.handled;
+    }
     // A key held since before the controls had it repeats, and is no press.
     if (event is KeyRepeatEvent) {
       return _layout.find(usage) == null ? null : KeyEventResult.handled;
+    }
+    if (_layout.find(usage) case (_, KeySlot.look)) {
+      _looking ? stopLooking() : _startLooking();
+      return KeyEventResult.handled;
     }
     if (!_fingers.press(usage)) return null;
     notifyListeners();
     return KeyEventResult.handled;
   }
 
-  /// Lifts every finger, as when the game loses the keyboard.
+  // The mouse.
+
+  int _buttons = 0;
+
+  void _startLooking() {
+    _looking = true;
+    _buttons = 0;
+    notifyListeners();
+  }
+
+  /// Gives the pointer back. Keys go on playing.
+  void stopLooking() {
+    if (_disposed || !_looking) return;
+    _looking = false;
+    _fingers.endTurn();
+    notifyListeners();
+  }
+
+  /// The mouse went [by] while [looking].
+  void turn(Offset by) {
+    if (!_looking) return;
+    if (_look case final index?) _fingers.turn(index, by);
+  }
+
+  /// The mouse's [buttons] that are down now, as in a [PointerEvent]. While
+  /// [looking] they press the controls that have them.
+  void mouseButtons(int buttons) {
+    if (!_looking || buttons == _buttons) return;
+    for (final (flag, key) in const [
+      (kPrimaryMouseButton, GameKey.mouseLeft),
+      (kSecondaryMouseButton, GameKey.mouseRight),
+      (kMiddleMouseButton, GameKey.mouseMiddle),
+    ]) {
+      if ((buttons ^ _buttons) & flag == 0) continue;
+      if (buttons & flag != 0) {
+        _fingers.press(key.usage);
+      } else {
+        _fingers.release(key.usage);
+      }
+    }
+    _buttons = buttons;
+    notifyListeners();
+  }
+
+  /// Lifts every finger and gives the pointer back, as when the game loses
+  /// the keyboard.
   ///
   /// A window may let go of the game after the host disposed these.
   void liftAll() {
     if (_disposed) return;
+    _looking = false;
     _fingers.liftAll();
     notifyListeners();
   }
@@ -111,6 +182,7 @@ class GameControls extends ChangeNotifier {
   }
 
   void _play() {
+    _looking = false;
     _fingers.layout = playing ? _layout : const GameLayout();
     notifyListeners();
   }
@@ -160,6 +232,29 @@ class GameControls extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Adds the circle where the mouse turns the view.
+  void addLook() {
+    _dropKeyless();
+    final look = LookControl.usual();
+    final free = _layout.find(look.keys[KeySlot.look]!.usage) == null;
+    _add(free ? look : look.withKey(KeySlot.look, null));
+    free ? notifyListeners() : awaitKey(KeySlot.look);
+  }
+
+  /// What a shooter has: a stick, turning with the mouse, and the button
+  /// that fires, on the left mouse button.
+  void addShooter() {
+    addMove();
+    addLook();
+    _add(
+      TapControl(
+        const Spot(SpotSide.end, SpotSide.end, -.25, -.3),
+        GameKey.mouseLeft,
+      ),
+    );
+    notifyListeners();
+  }
+
   void _add(GameControl control) {
     _set([..._layout.controls, control]);
     _selected = _layout.controls.length - 1;
@@ -187,9 +282,18 @@ class GameControls extends ChangeNotifier {
   void move(int index, Spot to) =>
       _replace(index, _layout.controls[index].movedTo(to));
 
-  void resizeMove(int index, double radius) {
-    if (_layout.controls[index] case final MoveControl stick) {
-      _replace(index, stick.sized(radius));
+  void resizeControl(int index, double radius) {
+    if (_layout.controls[index] case final RoundControl round) {
+      _replace(index, round.sized(radius));
+    }
+  }
+
+  /// Makes the mouse turn the view a step faster or slower.
+  void pace({required bool faster}) {
+    final index = _look;
+    if (index == null) return;
+    if (_layout.controls[index] case final LookControl look) {
+      _replace(index, look.paced(faster: faster));
     }
   }
 
@@ -232,21 +336,28 @@ class GameControls extends ChangeNotifier {
       }
       return KeyEventResult.handled;
     }
-    final slot = _waiting, index = _selected;
-    if (slot == null || index == null) return KeyEventResult.ignored;
-    final key = GameKey.of(event);
-    if (key == null) {
+    if (_waiting == null || _selected == null) return KeyEventResult.ignored;
+    if (GameKey.of(event) case final key?) {
+      take(key);
+    } else {
       _problem = (KeyProblem.reserved, event.logicalKey.keyLabel);
-    } else if (_layout.find(key.usage) case final found?
-        when found != (index, slot)) {
+      notifyListeners();
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// Gives the slot that waits for a key [key].
+  void take(GameKey key) {
+    final slot = _waiting, index = _selected;
+    if (slot == null || index == null) return;
+    if (_layout.find(key.usage) case final found? when found != (index, slot)) {
       _problem = (KeyProblem.used, key.label);
     } else {
       _waiting = null;
       _problem = null;
-      _replace(index, _layout.controls[index].withKey(slot, key));
+      return _replace(index, _layout.controls[index].withKey(slot, key));
     }
     notifyListeners();
-    return KeyEventResult.handled;
   }
 
   /// A tap nobody gave a key has no use.
@@ -268,6 +379,7 @@ class GameControls extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _looking = false;
     _fingers.liftAll();
     super.dispose();
   }
