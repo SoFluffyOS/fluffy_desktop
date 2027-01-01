@@ -534,15 +534,21 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     // A press in the content may be on its text, and a program's window
     // answers it with the keyboard right away.
     if (next.id == _touchedContent) return;
+    // Going between two windows that show, an open keyboard stays open.
+    final left = before == null ? null : controller.getWindow(before);
+    if (_keyboardOpen && (left?.shown ?? false)) return;
+    _hideKeyboard();
+  }
+
+  bool get _keyboardOpen => View.of(context).viewInsets.bottom > 0;
+
+  /// Puts the on-screen keyboard away after a touch, once the focus that was
+  /// asked for before this has moved, in a microtask of its own.
+  void _hideKeyboard() {
     if (!widget.visible ||
         FocusManager.instance.highlightMode != FocusHighlightMode.touch) {
       return;
     }
-    // Going between two windows that show, an open keyboard stays open.
-    final left = before == null ? null : controller.getWindow(before);
-    final open = View.of(context).viewInsets.bottom > 0;
-    if (open && (left?.shown ?? false)) return;
-    // The focus moves in a microtask of its own, asked for before this.
     scheduleMicrotask(
       () => unawaited(
         SystemChannels.textInput.invokeMethod<void>('TextInput.hide'),
@@ -550,7 +556,23 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     );
   }
 
-  void _focusActiveAfterBuild() {
+  /// Whether the on-screen keyboard was open when the launcher, the
+  /// notification panel or task view took the focus from the windows.
+  bool _keyboardWasOpen = false;
+
+  /// The launcher, the panel or task view is about to open or close.
+  void _noteKeyboard() {
+    if (!_launcher && !_notifications && !_overview) {
+      _keyboardWasOpen = _keyboardOpen;
+    }
+  }
+
+  /// Gives the window in front the focus. [back] when the launcher, the panel
+  /// or task view had it: a keyboard that wasn't open before stays away.
+  void _focusActiveAfterBuild({bool back = false}) {
+    // A window the launcher opens may want the keyboard.
+    final known = controller.active;
+    final returns = back && known?.focus.context != null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           !widget.visible ||
@@ -564,6 +586,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       }
       final target = controller.active?.focus ?? _focus;
       if (!target.hasFocus && target.context != null) target.requestFocus();
+      if (returns && !_keyboardWasOpen && controller.active == known) {
+        _hideKeyboard();
+      }
     });
   }
 
@@ -613,13 +638,14 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   /// Opens or closes task view: this desktop's windows, and the desktops.
   void toggleOverview() {
     if (!available) return;
+    _noteKeyboard();
     if (_overview) {
       setState(() {
         _overview = false;
         _overviewShot = false;
       });
       _activity();
-      _focusActiveAfterBuild();
+      _focusActiveAfterBuild(back: true);
       return;
     }
     setState(() {
@@ -725,7 +751,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       _overview = false;
       _overviewShot = false;
     });
-    selectWindow(id);
+    selectWindow(id, back: true);
   }
 
   /// Keeps what desktop [desktop]'s windows show now, for their cards and
@@ -769,6 +795,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   void toggleLauncher() {
     if (!available) return;
+    _noteKeyboard();
     setState(() {
       _launcher = !_launcher;
       _notifications = false;
@@ -777,7 +804,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       _switcher.clear();
     });
     _activity();
-    if (!_launcher) _focusActiveAfterBuild();
+    if (!_launcher) _focusActiveAfterBuild(back: true);
   }
 
   String? snapShortcut(Placement target) => shortcuts.binding(switch (target) {
@@ -794,6 +821,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   void toggleNotifications() {
     if (!canNotify && !_notifications) return;
+    _noteKeyboard();
     setState(() {
       _notifications = !_notifications;
       _launcher = false;
@@ -802,7 +830,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       _switcher.clear();
     });
     _activity();
-    if (!_notifications) _focusActiveAfterBuild();
+    if (!_notifications) _focusActiveAfterBuild(back: true);
   }
 
   /// Bring the notification's app forward when this desktop offers it,
@@ -847,7 +875,8 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _focusActiveAfterBuild();
   }
 
-  void selectWindow(WindowId id) {
+  void selectWindow(WindowId id, {bool back = false}) {
+    final returns = back || _launcher;
     if (_launcher) toggleLauncher();
     if (_switcher.open) {
       _switcher.choose(id);
@@ -855,7 +884,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       return;
     }
     controller.activate(id);
-    _focusActiveAfterBuild();
+    _focusActiveAfterBuild(back: returns);
   }
 
   void _cycle(bool backwards) {
