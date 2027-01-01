@@ -376,8 +376,12 @@ class _PositionLine extends StatelessWidget {
                 },
                 child: ListenableBuilder(
                   listenable: focusNode,
+                  // A tap moves the focus here too, but shows nothing by it.
                   builder: (context, child) => Container(
-                    foregroundDecoration: focusNode.hasFocus
+                    foregroundDecoration:
+                        focusNode.hasFocus &&
+                            FocusManager.instance.highlightMode !=
+                                FocusHighlightMode.touch
                         ? roundedDecoration(
                             BorderRadius.circular(MediaControl.seekHeight / 2),
                             side: BorderSide(
