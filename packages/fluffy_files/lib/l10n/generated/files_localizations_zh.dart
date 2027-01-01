@@ -36,7 +36,10 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesOpenFolderInNewTab => '在新标签页中打开文件夹';
 
   @override
-  String get filesFilterFolder => '筛选此文件夹';
+  String get filesOpenItsFolder => '打开所在文件夹';
+
+  @override
+  String get filesFilterFolder => '搜索此文件夹';
 
   @override
   String get filesTypeLocation => '输入位置';
@@ -783,6 +786,15 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesFiltered => '已筛选';
 
   @override
+  String get filesSearching => '正在搜索子文件夹…';
+
+  @override
+  String get filesSearchingStill => '正在搜索子文件夹…';
+
+  @override
+  String get filesFoundMore => '仅显示最先找到的项目';
+
+  @override
   String get filesReadOnly => '只读';
 
   @override
@@ -975,11 +987,11 @@ class FilesLocalizationsZh extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return '筛选 $folder';
+    return '搜索 $folder';
   }
 
   @override
-  String get filesCloseFilter => '关闭筛选';
+  String get filesCloseFilter => '关闭搜索';
 
   @override
   String get filesHideSidebar => '隐藏边栏';
@@ -1185,7 +1197,10 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
   String get filesOpenFolderInNewTab => '在新分頁中開啟資料夾';
 
   @override
-  String get filesFilterFolder => '篩選此資料夾';
+  String get filesOpenItsFolder => '打開所在的資料夾';
+
+  @override
+  String get filesFilterFolder => '搜尋此資料夾';
 
   @override
   String get filesTypeLocation => '輸入位置';
@@ -1932,6 +1947,15 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
   String get filesFiltered => '已篩選';
 
   @override
+  String get filesSearching => '正在搜尋子資料夾…';
+
+  @override
+  String get filesSearchingStill => '正在搜尋子資料夾…';
+
+  @override
+  String get filesFoundMore => '僅顯示最先找到的項目';
+
+  @override
   String get filesReadOnly => '唯讀';
 
   @override
@@ -2124,11 +2148,11 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
 
   @override
   String filesFilterNamed(String folder) {
-    return '篩選 $folder';
+    return '搜尋 $folder';
   }
 
   @override
-  String get filesCloseFilter => '關閉篩選';
+  String get filesCloseFilter => '關閉搜尋';
 
   @override
   String get filesHideSidebar => '隱藏側邊欄';

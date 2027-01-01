@@ -36,7 +36,10 @@ class FilesLocalizationsJa extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'フォルダを新しいタブで開く';
 
   @override
-  String get filesFilterFolder => 'このフォルダを絞り込む';
+  String get filesOpenItsFolder => '入っているフォルダを開く';
+
+  @override
+  String get filesFilterFolder => 'このフォルダを検索';
 
   @override
   String get filesTypeLocation => '場所を入力';
@@ -784,6 +787,15 @@ class FilesLocalizationsJa extends FilesLocalizations {
   String get filesFiltered => '絞り込み中';
 
   @override
+  String get filesSearching => '中のフォルダを検索中…';
+
+  @override
+  String get filesSearchingStill => '中のフォルダを検索中…';
+
+  @override
+  String get filesFoundMore => '最初に見つかった項目だけを表示しています';
+
+  @override
   String get filesReadOnly => '読み取り専用';
 
   @override
@@ -976,11 +988,11 @@ class FilesLocalizationsJa extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return '$folder を絞り込む';
+    return '$folder を検索';
   }
 
   @override
-  String get filesCloseFilter => '絞り込みを閉じる';
+  String get filesCloseFilter => '検索を閉じる';
 
   @override
   String get filesHideSidebar => 'サイドバーを隠す';

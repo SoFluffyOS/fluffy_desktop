@@ -22,6 +22,7 @@ enum FileActionId {
   open,
   openWith,
   openInTab,
+  openItsFolder,
   preview,
   wallpaper,
   cut,
@@ -126,6 +127,13 @@ extension FileBrowserActions on FileBrowserState {
                 onSelected: () => unawaited(openWith(program)),
               ),
           ],
+        ),
+      if (one?.folder != null)
+        FileAction(
+          FileActionId.openItsFolder,
+          l10n.filesOpenItsFolder,
+          LucideIcons.folderSearch,
+          () => openItsFolder(one!),
         ),
       if (canExtract(items))
         FileAction(

@@ -112,7 +112,8 @@ extension FileCommands on FileBrowserState {
   void extractFiles(List<FileRef> items) {
     final tab = this.tab;
     if (tab == null || tab.place.trash || !canExtract(items)) return;
-    final folder = tab.place.folder;
+    // Something a search found comes out where it is.
+    final folder = items.first.folder ?? tab.place.folder;
     // In a narrow window the selection's bar hides how far it is.
     tab.clearSelection();
     _track(
@@ -284,8 +285,9 @@ extension FileCommands on FileBrowserState {
       final renamed = await workspace.rename(
         item,
         trimmed,
-        from: tab.place.folder,
+        from: item.folder ?? tab.place.folder,
       );
+      tab.renamed(item.id, renamed);
       await tab.refresh();
       tab.reveal(renamed.id);
     } on Object catch (error) {

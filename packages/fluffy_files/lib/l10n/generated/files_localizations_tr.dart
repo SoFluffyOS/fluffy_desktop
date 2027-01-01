@@ -36,7 +36,10 @@ class FilesLocalizationsTr extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'Klasörü yeni sekmede aç';
 
   @override
-  String get filesFilterFolder => 'Bu klasörü filtrele';
+  String get filesOpenItsFolder => 'Bulunduğu klasörü aç';
+
+  @override
+  String get filesFilterFolder => 'Bu klasörde ara';
 
   @override
   String get filesTypeLocation => 'Konum yaz';
@@ -789,6 +792,15 @@ class FilesLocalizationsTr extends FilesLocalizations {
   String get filesFiltered => 'filtrelendi';
 
   @override
+  String get filesSearching => 'Alt klasörlerde aranıyor…';
+
+  @override
+  String get filesSearchingStill => 'alt klasörlerde aranıyor…';
+
+  @override
+  String get filesFoundMore => 'yalnızca ilk sonuçlar gösteriliyor';
+
+  @override
   String get filesReadOnly => 'Salt okunur';
 
   @override
@@ -986,11 +998,11 @@ class FilesLocalizationsTr extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return '$folder klasörünü filtrele';
+    return '$folder içinde ara';
   }
 
   @override
-  String get filesCloseFilter => 'Filtreyi kapat';
+  String get filesCloseFilter => 'Aramayı kapat';
 
   @override
   String get filesHideSidebar => 'Kenar çubuğunu gizle';

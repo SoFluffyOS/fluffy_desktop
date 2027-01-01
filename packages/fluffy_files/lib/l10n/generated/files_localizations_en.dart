@@ -36,7 +36,10 @@ class FilesLocalizationsEn extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'Open folder in new tab';
 
   @override
-  String get filesFilterFolder => 'Filter this folder';
+  String get filesOpenItsFolder => 'Open its folder';
+
+  @override
+  String get filesFilterFolder => 'Search this folder';
 
   @override
   String get filesTypeLocation => 'Type a location';
@@ -792,6 +795,15 @@ class FilesLocalizationsEn extends FilesLocalizations {
   String get filesFiltered => 'filtered';
 
   @override
+  String get filesSearching => 'Searching the folders inside…';
+
+  @override
+  String get filesSearchingStill => 'searching the folders inside…';
+
+  @override
+  String get filesFoundMore => 'only the first ones found are shown';
+
+  @override
   String get filesReadOnly => 'Read only';
 
   @override
@@ -989,11 +1001,11 @@ class FilesLocalizationsEn extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return 'Filter $folder';
+    return 'Search $folder';
   }
 
   @override
-  String get filesCloseFilter => 'Close filter';
+  String get filesCloseFilter => 'Close search';
 
   @override
   String get filesHideSidebar => 'Hide sidebar';

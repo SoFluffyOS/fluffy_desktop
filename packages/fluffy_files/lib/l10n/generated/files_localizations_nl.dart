@@ -36,7 +36,10 @@ class FilesLocalizationsNl extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'Map openen in nieuw tabblad';
 
   @override
-  String get filesFilterFolder => 'Deze map filteren';
+  String get filesOpenItsFolder => 'Bijbehorende map openen';
+
+  @override
+  String get filesFilterFolder => 'In deze map zoeken';
 
   @override
   String get filesTypeLocation => 'Locatie typen';
@@ -794,6 +797,15 @@ class FilesLocalizationsNl extends FilesLocalizations {
   String get filesFiltered => 'gefilterd';
 
   @override
+  String get filesSearching => 'Zoeken in submappen…';
+
+  @override
+  String get filesSearchingStill => 'zoeken in submappen…';
+
+  @override
+  String get filesFoundMore => 'alleen de eerste resultaten worden getoond';
+
+  @override
   String get filesReadOnly => 'Alleen-lezen';
 
   @override
@@ -992,11 +1004,11 @@ class FilesLocalizationsNl extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return '$folder filteren';
+    return 'Zoeken in $folder';
   }
 
   @override
-  String get filesCloseFilter => 'Filter sluiten';
+  String get filesCloseFilter => 'Zoeken sluiten';
 
   @override
   String get filesHideSidebar => 'Zijbalk verbergen';

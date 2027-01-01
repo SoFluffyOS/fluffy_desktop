@@ -4,10 +4,14 @@ import 'package:flutter/foundation.dart';
 /// An item together with the source it belongs to.
 @immutable
 class FileRef {
-  const FileRef(this.source, this.entry);
+  const FileRef(this.source, this.entry, {this.folder});
 
   final FileSource source;
   final FileEntry entry;
+
+  /// The folder it's in, where that isn't the one on screen: a search found
+  /// it further inside.
+  final ResourceId? folder;
 
   ResourceId get id => entry.id;
 

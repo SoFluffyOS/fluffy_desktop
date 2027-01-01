@@ -46,7 +46,12 @@ class StatusBar extends StatelessWidget {
     return [
       l10n.filesItemCount(tab.entries.length),
       if (hidden > 0) l10n.filesHiddenCount(hidden),
-      if (tab.filter.isNotEmpty) l10n.filesFiltered,
+      if (tab.searching)
+        l10n.filesSearchingStill
+      else if (tab.foundMore)
+        l10n.filesFoundMore
+      else if (tab.filter.isNotEmpty)
+        l10n.filesFiltered,
     ].join(' · ');
   }
 

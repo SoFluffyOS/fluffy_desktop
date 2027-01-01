@@ -36,7 +36,10 @@ class FilesLocalizationsVi extends FilesLocalizations {
   String get filesOpenFolderInNewTab => 'Mở thư mục trong thẻ mới';
 
   @override
-  String get filesFilterFolder => 'Lọc thư mục này';
+  String get filesOpenItsFolder => 'Mở thư mục chứa nó';
+
+  @override
+  String get filesFilterFolder => 'Tìm trong thư mục này';
 
   @override
   String get filesTypeLocation => 'Nhập vị trí';
@@ -753,6 +756,15 @@ class FilesLocalizationsVi extends FilesLocalizations {
   String get filesFiltered => 'đã lọc';
 
   @override
+  String get filesSearching => 'Đang tìm trong các thư mục con…';
+
+  @override
+  String get filesSearchingStill => 'đang tìm trong các thư mục con…';
+
+  @override
+  String get filesFoundMore => 'chỉ hiện những mục tìm thấy đầu tiên';
+
+  @override
   String get filesReadOnly => 'Chỉ đọc';
 
   @override
@@ -946,11 +958,11 @@ class FilesLocalizationsVi extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return 'Lọc $folder';
+    return 'Tìm trong $folder';
   }
 
   @override
-  String get filesCloseFilter => 'Đóng bộ lọc';
+  String get filesCloseFilter => 'Đóng tìm kiếm';
 
   @override
   String get filesHideSidebar => 'Ẩn thanh bên';

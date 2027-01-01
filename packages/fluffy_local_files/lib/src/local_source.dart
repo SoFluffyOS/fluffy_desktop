@@ -8,6 +8,7 @@ import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
 
 import 'errors.dart';
+import 'search.dart';
 import 'trash.dart';
 import 'zip.dart';
 
@@ -47,7 +48,7 @@ class LocalFileSource extends FileSource {
   final FilePictures? pictures;
 
   static const _chunk = 1024 * 1024;
-  static const _partSuffix = '.fluffy-part';
+  static const _partSuffix = partSuffix;
 
   @override
   Set<FileCapability> get capabilities => {
@@ -102,13 +103,16 @@ class LocalFileSource extends FileSource {
       folder: folder,
       size: folder ? null : stat.size,
       modified: stat.modified,
-      hidden:
-          name.startsWith('.') ||
-          (Platform.isWindows &&
-              (_systemNames.contains(name.toLowerCase()) ||
-                  path != rootPath && _hiddenOnWindows(path))),
+      hidden: isHidden(path, name, root: path == rootPath),
     );
   }
+
+  /// Whether the system keeps the item at [path] out of sight.
+  static bool isHidden(String path, String name, {bool root = false}) =>
+      name.startsWith('.') ||
+      (Platform.isWindows &&
+          (_systemNames.contains(name.toLowerCase()) ||
+              !root && _hiddenOnWindows(path)));
 
   static final _attributes = Platform.isWindows
       ? DynamicLibrary.open('kernel32.dll').lookupFunction<
@@ -198,6 +202,30 @@ class LocalFileSource extends FileSource {
     } on Object {
       return const Stream.empty();
     }
+  }
+
+  @override
+  Stream<List<FoundFile>> search(
+    ResourceId folder,
+    String query, {
+    bool hidden = false,
+  }) {
+    final String from;
+    try {
+      from = _path(folder);
+    } on FileProblem catch (problem) {
+      return Stream.error(problem);
+    }
+    return searchBeside(from, query, hidden: hidden).map(
+      (batch) => [
+        for (final (path, stat) in batch)
+          (
+            entry: _entry(path, stat),
+            folder: ResourceId(p.dirname(path)),
+            where: p.relative(p.dirname(path), from: from),
+          ),
+      ],
+    );
   }
 
   @override

@@ -36,7 +36,10 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesOpenFolderInNewTab => '새 탭에서 폴더 열기';
 
   @override
-  String get filesFilterFolder => '이 폴더 필터링';
+  String get filesOpenItsFolder => '들어 있는 폴더 열기';
+
+  @override
+  String get filesFilterFolder => '이 폴더에서 검색';
 
   @override
   String get filesTypeLocation => '위치 입력';
@@ -783,6 +786,15 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesFiltered => '필터링됨';
 
   @override
+  String get filesSearching => '하위 폴더 검색 중…';
+
+  @override
+  String get filesSearchingStill => '하위 폴더 검색 중…';
+
+  @override
+  String get filesFoundMore => '먼저 찾은 항목만 표시됨';
+
+  @override
   String get filesReadOnly => '읽기 전용';
 
   @override
@@ -975,11 +987,11 @@ class FilesLocalizationsKo extends FilesLocalizations {
 
   @override
   String filesFilterNamed(String folder) {
-    return '$folder 필터링';
+    return '$folder에서 검색';
   }
 
   @override
-  String get filesCloseFilter => '필터 닫기';
+  String get filesCloseFilter => '검색 닫기';
 
   @override
   String get filesHideSidebar => '사이드바 가리기';
