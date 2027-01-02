@@ -462,8 +462,24 @@ class FilesLocalizationsNl extends FilesLocalizations {
       'Dit bestand is beschadigd, of ingepakt op een manier die hier niet geopend kan worden.';
 
   @override
-  String get filesProblemLocked =>
-      'Dit zipbestand heeft een wachtwoord. Zulke bestanden kunnen hier nog niet worden geopend.';
+  String get filesProblemLocked => 'Dit zipbestand heeft een wachtwoord.';
+
+  @override
+  String get filesProblemWrongPassword => 'Dat wachtwoord klopt niet.';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return 'Wachtwoord voor \"$name\"';
+  }
+
+  @override
+  String get filesPassword => 'Wachtwoord';
+
+  @override
+  String get filesPasswordShow => 'Wachtwoord tonen';
+
+  @override
+  String get filesPasswordHide => 'Wachtwoord verbergen';
 
   @override
   String filesProblemDisconnected(String place) {

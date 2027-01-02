@@ -283,6 +283,9 @@ enum FileProblemKind {
 
   /// A file that only opens with a password.
   locked,
+
+  /// A password that isn't the file's.
+  wrongPassword,
   cancelled,
   failed,
 }
@@ -540,10 +543,12 @@ abstract class FileSource {
 
   /// Unpacks the archive [id] into [folder]: its one file or folder, or a
   /// folder named after it that holds everything. Takes a free name instead
-  /// of an item's place. Requires [FileCapability.zip].
+  /// of an item's place. Fails with [FileProblemKind.locked] when it needs a
+  /// [password]. Requires [FileCapability.zip].
   Future<FileEntry> extract(
     ResourceId id,
     ResourceId folder, {
+    String? password,
     FileTransfer? transfer,
   }) => _unsupported();
 

@@ -150,13 +150,21 @@ class MemorySource extends FileSource {
   Future<FileEntry> extract(
     ResourceId id,
     ResourceId folder, {
+    String? password,
     FileTransfer? transfer,
   }) async {
     _need(FileCapability.zip);
-    final text = utf8.decode(_items[id]!);
+    var text = utf8.decode(_items[id]!);
     if (holdZip case final hold?) await hold.future;
     transfer?.check();
-    if (text == 'locked') throw FileProblem(FileProblemKind.locked, id);
+    // One with a password says so, and holds one file.
+    if (text.startsWith('locked ')) {
+      if (password == null) throw FileProblem(FileProblemKind.locked, id);
+      if (text != 'locked $password') {
+        throw FileProblem(FileProblemKind.wrongPassword, id);
+      }
+      text = 'diary';
+    }
     transfer?.report(text.length);
     final made = _child(folder, unpackedName(_name(id))!);
     _put(made, null);

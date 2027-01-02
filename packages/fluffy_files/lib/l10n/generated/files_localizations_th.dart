@@ -458,7 +458,24 @@ class FilesLocalizationsTh extends FilesLocalizations {
       'ไฟล์นี้เสียหาย หรือถูกบีบอัดในแบบที่เปิดที่นี่ไม่ได้';
 
   @override
-  String get filesProblemLocked => 'ไฟล์ ZIP นี้มีรหัสผ่าน ยังเปิดที่นี่ไม่ได้';
+  String get filesProblemLocked => 'ไฟล์ ZIP นี้มีรหัสผ่าน';
+
+  @override
+  String get filesProblemWrongPassword => 'รหัสผ่านไม่ถูกต้อง';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return 'รหัสผ่านของ \"$name\"';
+  }
+
+  @override
+  String get filesPassword => 'รหัสผ่าน';
+
+  @override
+  String get filesPasswordShow => 'แสดงรหัสผ่าน';
+
+  @override
+  String get filesPasswordHide => 'ซ่อนรหัสผ่าน';
 
   @override
   String filesProblemDisconnected(String place) {

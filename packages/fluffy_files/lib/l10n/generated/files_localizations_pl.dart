@@ -481,8 +481,24 @@ class FilesLocalizationsPl extends FilesLocalizations {
       'Ten plik jest uszkodzony albo spakowany w sposób, którego nie można tu otworzyć.';
 
   @override
-  String get filesProblemLocked =>
-      'Ten plik ZIP ma hasło. Takich plików nie można tu jeszcze otworzyć.';
+  String get filesProblemLocked => 'Ten plik ZIP ma hasło.';
+
+  @override
+  String get filesProblemWrongPassword => 'To hasło jest nieprawidłowe.';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return 'Hasło do „$name”';
+  }
+
+  @override
+  String get filesPassword => 'Hasło';
+
+  @override
+  String get filesPasswordShow => 'Pokaż hasło';
+
+  @override
+  String get filesPasswordHide => 'Ukryj hasło';
 
   @override
   String filesProblemDisconnected(String place) {

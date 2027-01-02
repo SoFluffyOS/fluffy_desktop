@@ -532,6 +532,7 @@ class LocalFileSource extends FileSource {
   Future<FileEntry> extract(
     ResourceId id,
     ResourceId folder, {
+    String? password,
     FileTransfer? transfer,
   }) => _guard(id, () async {
     _writable();
@@ -545,7 +546,12 @@ class LocalFileSource extends FileSource {
     try {
       if (await part.exists()) await part.delete(recursive: true);
       final top = await switch (packingOf(file)!) {
-        Packing.zip => extractZip(zip, part.path, transfer: transfer),
+        Packing.zip => extractZip(
+          zip,
+          part.path,
+          password: password,
+          transfer: transfer,
+        ),
         Packing.tar => extractTar(zip, part.path, transfer: transfer),
         Packing.one => extractOne(zip, part.path, name, transfer: transfer),
       };

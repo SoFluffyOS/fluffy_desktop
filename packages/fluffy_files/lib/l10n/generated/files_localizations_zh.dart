@@ -454,7 +454,24 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesProblemUnreadable => '此文件已损坏，或是用这里打不开的方式压缩的。';
 
   @override
-  String get filesProblemLocked => '此 ZIP 文件有密码，目前还打不开。';
+  String get filesProblemLocked => '此 ZIP 文件有密码。';
+
+  @override
+  String get filesProblemWrongPassword => '密码不对。';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return '“$name”的密码';
+  }
+
+  @override
+  String get filesPassword => '密码';
+
+  @override
+  String get filesPasswordShow => '显示密码';
+
+  @override
+  String get filesPasswordHide => '隐藏密码';
 
   @override
   String filesProblemDisconnected(String place) {
@@ -1666,7 +1683,24 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
   String get filesProblemUnreadable => '這個檔案已損毀，或是用這裡無法打開的方式壓縮的。';
 
   @override
-  String get filesProblemLocked => '這個 ZIP 檔案有密碼，目前還無法打開。';
+  String get filesProblemLocked => '這個 ZIP 檔案有密碼。';
+
+  @override
+  String get filesProblemWrongPassword => '密碼不對。';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return '「$name」的密碼';
+  }
+
+  @override
+  String get filesPassword => '密碼';
+
+  @override
+  String get filesPasswordShow => '顯示密碼';
+
+  @override
+  String get filesPasswordHide => '隱藏密碼';
 
   @override
   String filesProblemDisconnected(String place) {

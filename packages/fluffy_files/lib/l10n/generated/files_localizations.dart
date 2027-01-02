@@ -783,8 +783,38 @@ abstract class FilesLocalizations {
   /// No description provided for @filesProblemLocked.
   ///
   /// In en, this message translates to:
-  /// **'This ZIP file has a password. Files can\'t open those yet.'**
+  /// **'This ZIP file has a password.'**
   String get filesProblemLocked;
+
+  /// No description provided for @filesProblemWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password isn\'t right.'**
+  String get filesProblemWrongPassword;
+
+  /// Asks for the password of an archive
+  ///
+  /// In en, this message translates to:
+  /// **'Password for \"{name}\"'**
+  String filesPasswordTitle(String name);
+
+  /// No description provided for @filesPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get filesPassword;
+
+  /// No description provided for @filesPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get filesPasswordShow;
+
+  /// No description provided for @filesPasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get filesPasswordHide;
 
   /// No description provided for @filesProblemDisconnected.
   ///

@@ -1,5 +1,12 @@
 part of 'file_workspace.dart';
 
+/// Asks for the password of an archive. [wrong] says that the last one the
+/// person gave wasn't right.
+typedef PasswordAsker = Future<String?> Function(
+  FileRef item, {
+  required bool wrong,
+});
+
 enum OperationKind {
   copy,
   move,
@@ -388,14 +395,42 @@ extension FileWorkspaceOperations on FileWorkspace {
   }
 
   /// Unpacks each of the archives [items] into the folder it's in: its own
-  /// where a search found it, else [folder].
+  /// where a search found it, else [folder]. One with a password asks for it
+  /// with [password], again after a wrong one: null gives up. The one that
+  /// opened an archive is tried on the next.
   FileOperation extract(
     List<FileRef> items,
     ResourceId folder, {
+    PasswordAsker? password,
     void Function(FileEntry made)? onMade,
   }) {
     final operation = _begin(OperationKind.extract, items, null);
     final made = <(FileSource, ResourceId, ResourceId)>[];
+    String? known;
+    Future<FileEntry> unpack(FileRef item, ResourceId into) async {
+      for (var asked = false; ; asked = true) {
+        try {
+          return await item.source.extract(
+            item.id,
+            into,
+            password: known,
+            transfer: operation._transfer(),
+          );
+        } on FileProblem catch (problem) {
+          final wrong = problem.kind == FileProblemKind.wrongPassword;
+          if (password == null ||
+              !wrong && problem.kind != FileProblemKind.locked) {
+            rethrow;
+          }
+          known = await password(item, wrong: wrong && asked);
+          if (known == null) {
+            throw const FileProblem(FileProblemKind.cancelled);
+          }
+          operation._check();
+        }
+      }
+    }
+
     _run(_sourceOf(items), operation, () async {
       try {
         for (final item in items) {
@@ -403,11 +438,7 @@ extension FileWorkspaceOperations on FileWorkspace {
           operation._start(item.entry.name);
           final into = item.folder ?? folder;
           try {
-            final entry = await item.source.extract(
-              item.id,
-              into,
-              transfer: operation._transfer(),
-            );
+            final entry = await unpack(item, into);
             made.add((item.source, entry.id, into));
             _changed(item.source.id, into);
             onMade?.call(entry);

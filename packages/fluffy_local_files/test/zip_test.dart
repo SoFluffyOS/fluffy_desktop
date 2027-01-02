@@ -235,13 +235,66 @@ void main() {
     }
   });
 
-  test('a file with a password says so', () async {
-    await expectLater(
-      extract(zipOf([part('a.txt', 'one', flags: 1)])),
-      problem(FileProblemKind.locked),
-    );
-    expect(everything(), ['Things.zip']);
-  });
+  /// Files other programs made, with "mật khẩu" for a password.
+  const locked = {
+    'zip':
+        ('UEsDBBQACQAIAM9MIl4JQQtmIgAAACwBAAAIABwAbGlzdC50eHRVVAkAAyZjOGsmYzhr'
+        'dXgLAAEE9gEAAAQAAAAAO3rSpr+HLBdtb4/ngp5hseX03Uc/j+fXkeseDHYsyIqLKlBL'
+        'BwgJQQtmIgAAACwBAABQSwMECgAJAAAAz0wiXqwqk9gOAAAAAgAAAAYAHABoaS50eHRV'
+        'VAkAAyZjOGsmYzhrdXgLAAEE9gEAAAQAAAAAsRO0b+Gc1WerBkMbDkBQSwcIrCqT2A4A'
+        'AAACAAAAUEsBAh4DFAAJAAgAz0wiXglBC2YiAAAALAEAAAgAGAAAAAAAAQAAAKSBAAAA'
+        'AGxpc3QudHh0VVQFAAMmYzhrdXgLAAEE9gEAAAQAAAAAUEsBAh4DCgAJAAAAz0wiXqwq'
+        'k9gOAAAAAgAAAAYAGAAAAAAAAQAAAKSBdAAAAGhpLnR4dFVUBQADJmM4a3V4CwABBPYB'
+        'AAAEAAAAAFBLBQYAAAAAAgACAJoAAADSAAAAAAA='),
+    'bsdtar, AES-128':
+        ('UEsDBBQACQBjAM9MIl4AAAAAAAAAAAAAAAAIACsAbGlzdC50eHR1eAsAAQT2AQAABAAA'
+        'AAABmQcAAQBBRQEIAFVUDQAHJmM4ayZjOGsmYzhroHQ+DNPgqWtfULu+SeyJQEZ7oBMK'
+        'vR46vdzaO1yJvy+d+xTdLTGAYQsHUEsHCAlBC2YqAAAALAEAAFBLAwQUAAkAYwDPTCJe'
+        'AAAAAAAAAAAAAAAABgArAGhpLnR4dHV4CwABBPYBAAAEAAAAAAGZBwACAEFFAQgAVVQN'
+        'AAcmYzhrJmM4ayZjOGuBqPR2K/NpdynvDwD6iYAouvzHT+ImIbFQSwcIAAAAABgAAAAC'
+        'AAAAUEsBAhQDFAAJAGMAz0wiXglBC2YqAAAALAEAAAgAIwAAAAAAAAAAAKSBAAAAAGxp'
+        'c3QudHh0dXgLAAEE9gEAAAQAAAAAAZkHAAEAQUUBCABVVAUAASZjOGtQSwECFAMUAAkA'
+        'YwDPTCJeAAAAABgAAAACAAAABgAjAAAAAAAAAAAApIGLAAAAaGkudHh0dXgLAAEE9gEA'
+        'AAQAAAAAAZkHAAIAQUUBCABVVAUAASZjOGtQSwUGAAAAAAIAAgCwAAAAAgEAAAAA'),
+    'bsdtar, AES-256':
+        ('UEsDBBQACQBjAM9MIl4AAAAAAAAAAAAAAAAIACsAbGlzdC50eHR1eAsAAQT2AQAABAAA'
+        'AAABmQcAAQBBRQMIAFVUDQAHJmM4ayZjOGsmYzhr9EhqkuiR4zxI7EP0M06pKgwyJq06'
+        'KdYtU1Tsgzs9kWGS9m9wfc4ZYXy/Zv1/EF/3DqtQSwcICUELZjIAAAAsAQAAUEsDBBQA'
+        'CQBjAM9MIl4AAAAAAAAAAAAAAAAGACsAaGkudHh0dXgLAAEE9gEAAAQAAAAAAZkHAAIA'
+        'QUUDCABVVA0AByZjOGsmYzhrJmM4a1Tt3tMUNMRT3NWW9s++EEub+S5+UNdVUaJ/osG5'
+        'aFeGUEsHCAAAAAAgAAAAAgAAAFBLAQIUAxQACQBjAM9MIl4JQQtmMgAAACwBAAAIACMA'
+        'AAAAAAAAAACkgQAAAABsaXN0LnR4dHV4CwABBPYBAAAEAAAAAAGZBwABAEFFAwgAVVQF'
+        'AAEmYzhrUEsBAhQDFAAJAGMAz0wiXgAAAAAgAAAAAgAAAAYAIwAAAAAAAAAAAKSBkwAA'
+        'AGhpLnR4dHV4CwABBPYBAAAEAAAAAAGZBwACAEFFAwgAVVQFAAEmYzhrUEsFBgAAAAAC'
+        'AAIAsAAAABIBAAAAAA=='),
+  };
+  for (final MapEntry(key: program, value: text) in locked.entries) {
+    test('a file with a password opens with it: $program', () async {
+      final bytes = base64.decode(text);
+      Future<FileEntry> open(String? password) async {
+        await File(p.join(home, 'Things.zip')).writeAsBytes(bytes);
+        return source.extract(
+          at('Things.zip'),
+          source.root,
+          password: password,
+        );
+      }
+
+      await expectLater(open(null), problem(FileProblemKind.locked));
+      for (final wrong in ['', 'mat khau']) {
+        await expectLater(open(wrong), problem(FileProblemKind.wrongPassword));
+      }
+      expect(everything(), ['Things.zip']);
+      await open('mật khẩu');
+      expect(read('Things/hi.txt'), 'hi');
+      expect(read('Things/list.txt'), 'Milk and bread\n' * 20);
+
+      // Changed on its way: no file comes out.
+      bytes[30 + bytes[26] + bytes[28] + 20] ^= 1;
+      await expectLater(open('mật khẩu'), throwsA(isA<FileProblem>()));
+      expect(everything(), hasLength(4));
+    });
+  }
 
   test('what is packed comes out the same', () async {
     final noise = Uint8List.fromList(

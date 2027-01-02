@@ -77,6 +77,7 @@ String problemText(FileProblem problem, {String? name, String? source}) {
           : l10n.filesProblemDisconnected(source),
     FileProblemKind.unreadable => l10n.filesProblemUnreadable,
     FileProblemKind.locked => l10n.filesProblemLocked,
+    FileProblemKind.wrongPassword => l10n.filesProblemWrongPassword,
     FileProblemKind.cancelled => l10n.filesProblemCancelled,
     FileProblemKind.failed => l10n.filesProblemFailed,
   };
