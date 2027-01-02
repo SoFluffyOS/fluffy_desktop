@@ -14,6 +14,7 @@ class LayoutRecord {
     this.slot,
     this.beforeMaximize = Placement.floating,
     this.desktop = 0,
+    this.seams = const {},
   });
 
   /// How many desktops a layout can have.
@@ -32,36 +33,35 @@ class LayoutRecord {
   /// The virtual desktop the window is on, from 0.
   final int desktop;
 
-  LayoutRecord withBounds(Bounds normal) => LayoutRecord(
+  /// Where the seams beside the window are that somebody moved. Windows that
+  /// share a seam all have it at the same place.
+  final Seams seams;
+
+  LayoutRecord _with({
+    Bounds? bounds,
+    bool? minimized,
+    int? desktop,
+    Seams? seams,
+  }) => LayoutRecord(
     app,
-    normal,
+    bounds ?? this.bounds,
     placement,
-    minimized,
+    minimized ?? this.minimized,
     slot: slot,
     beforeMaximize: beforeMaximize,
-    desktop: desktop,
+    desktop: desktop ?? this.desktop,
+    seams: seams ?? this.seams,
   );
 
-  LayoutRecord withVisibility(bool visible) => LayoutRecord(
-    app,
-    bounds,
-    placement,
-    !visible,
-    slot: slot,
-    beforeMaximize: beforeMaximize,
-    desktop: desktop,
-  );
+  LayoutRecord withBounds(Bounds normal) => _with(bounds: normal);
+
+  LayoutRecord withVisibility(bool visible) => _with(minimized: !visible);
 
   /// The same window on virtual desktop [index].
-  LayoutRecord onDesktop(int index) => LayoutRecord(
-    app,
-    bounds,
-    placement,
-    minimized,
-    slot: slot,
-    beforeMaximize: beforeMaximize,
-    desktop: index,
-  );
+  LayoutRecord onDesktop(int index) => _with(desktop: index);
+
+  /// The same window between other [seams].
+  LayoutRecord between(Seams seams) => _with(seams: seams);
 
   LayoutRecord place(Placement mode) {
     final previous = switch ((mode, placement)) {
@@ -77,6 +77,7 @@ class LayoutRecord {
       slot: slot,
       beforeMaximize: previous,
       desktop: desktop,
+      seams: mode == Placement.floating ? const {} : seams,
     );
   }
 
@@ -109,6 +110,11 @@ class LayoutRecord {
           if (r.placement == Placement.maximized &&
               r.beforeMaximize != Placement.floating)
             'previous': r.beforeMaximize.name,
+          if (r.seams.isNotEmpty)
+            'seams': {
+              for (final MapEntry(:key, :value) in r.seams.entries)
+                key.name: value,
+            },
         },
     ],
   });
@@ -195,6 +201,12 @@ class LayoutRecord {
         slot: slot as int?,
         beforeMaximize: previous ?? Placement.floating,
         desktop: desktop,
+        seams: {
+          if (item['seams'] case final Map<String, Object?> seams)
+            for (final seam in Seam.values)
+              if (seams[seam.name] case final num at when at > 0 && at < 1)
+                seam: at.toDouble(),
+        },
       );
     }
     return null;

@@ -52,6 +52,9 @@ extension DesktopCommandLabel on DesktopCommand {
       DesktopCommand.topRight => l10n.shortcutsSnapTopRight,
       DesktopCommand.bottomLeft => l10n.shortcutsSnapBottomLeft,
       DesktopCommand.bottomRight => l10n.shortcutsSnapBottomRight,
+      DesktopCommand.leftThird => l10n.snapLeftThird,
+      DesktopCommand.middleThird => l10n.snapMiddleThird,
+      DesktopCommand.rightThird => l10n.snapRightThird,
       DesktopCommand.settings => l10n.shortcutsOpenSettings,
       DesktopCommand.previousDesktop => l10n.shortcutsPreviousDesktop,
       DesktopCommand.nextDesktop => l10n.shortcutsNextDesktop,
@@ -141,7 +144,10 @@ extension DesktopCommandSection on DesktopCommand {
     DesktopCommand.topLeft ||
     DesktopCommand.topRight ||
     DesktopCommand.bottomLeft ||
-    DesktopCommand.bottomRight => ShortcutSection.snap,
+    DesktopCommand.bottomRight ||
+    DesktopCommand.leftThird ||
+    DesktopCommand.middleThird ||
+    DesktopCommand.rightThird => ShortcutSection.snap,
     DesktopCommand.previousDesktop ||
     DesktopCommand.nextDesktop ||
     DesktopCommand.moveToPreviousDesktop ||

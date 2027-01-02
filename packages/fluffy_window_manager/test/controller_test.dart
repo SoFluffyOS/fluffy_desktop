@@ -40,6 +40,90 @@ class Elsewhere extends Provider {
 }
 
 void main() {
+  testWidgets('windows side by side share the edge between them', (t) async {
+    final store = Store();
+    final c = DesktopController(Provider(), store: store);
+    addTearDown(c.dispose);
+    c.viewport(const Size(1200, 800));
+    final ids = [for (var i = 0; i < 3; i++) c.open(const AppId('b'))!];
+    final [a, b, other] = ids;
+    Bounds at(WindowId id) => c.getWindow(id)!.bounds;
+    c
+      ..place(a, Placement.left)
+      ..place(b, Placement.topRight)
+      ..place(other, Placement.bottomRight);
+    expect(c.getWindow(a)!.canResize(1, 0), isTrue);
+    expect(c.getWindow(a)!.canResize(-1, 0), isFalse);
+    expect(c.getWindow(a)!.canResize(0, 1), isFalse);
+
+    c.resize(a, 1, 0, const Offset(240, 0));
+    expect(at(a), const Bounds(0, 0, 840, 800));
+    expect(at(b), const Bounds(840, 0, 360, 400));
+    // The corner between three of them moves both lines.
+    c.resize(other, -1, -1, const Offset(-120, 200));
+    expect(at(a), const Bounds(0, 0, 720, 800));
+    expect(at(b), const Bounds(720, 0, 480, 600));
+    expect(at(other), const Bounds(720, 600, 480, 200));
+    // Each keeps room for what is in it.
+    c
+      ..limit(b, const Size(400, 200))
+      ..resize(a, 1, 0, const Offset(900, 0));
+    expect(at(b).width, 400);
+    expect(at(other).width, 400);
+
+    // Maximized and back, or minimized meanwhile, they still meet.
+    c
+      ..maximize(a)
+      ..restore(a);
+    expect(at(a).right, at(b).x);
+    c
+      ..minimize(a)
+      ..resize(b, -1, 0, const Offset(-200, 0))
+      ..restore(a);
+    expect(at(a), const Bounds(0, 0, 600, 800));
+    c.resize(b, -1, 0, const Offset(-200, 0));
+    expect(at(a).width, 400);
+
+    // Saved, and found again.
+    expect(c.saveLayout(), isTrue);
+    c
+      ..resize(a, 1, 0, const Offset(300, 0))
+      ..restoreLayout();
+    expect(at(a).width, closeTo(400, .001));
+
+    // A window that joins them takes their edge, and the first on an empty
+    // desktop starts even.
+    final late = c.open(const AppId('b'))!;
+    expect(c.boundsAt(late, Placement.left)!.width, closeTo(400, .001));
+    c.place(late, Placement.left);
+    expect(at(late), at(a));
+    for (final id in ids) {
+      c.minimize(id);
+    }
+    c.place(late, Placement.left);
+    expect(at(late).width, 600);
+  });
+
+  testWidgets('three windows fit side by side, each with its room', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.viewport(const Size(1500, 800));
+    final [a, b, d] = [for (var i = 0; i < 3; i++) c.open(const AppId('b'))!];
+    Bounds at(WindowId id) => c.getWindow(id)!.bounds;
+    c
+      ..place(a, Placement.leftThird)
+      ..place(b, Placement.middleThird)
+      ..place(d, Placement.rightThird);
+    expect([at(a).width, at(b).width, at(d).width], [500, 500, 500]);
+    c
+      ..resize(b, -1, 0, const Offset(-100, 0))
+      ..resize(d, -1, 0, const Offset(150, 0));
+    expect([at(a).width, at(b).width, at(d).width], [400, 750, 350]);
+    c.resize(a, 1, 0, const Offset(2000, 0));
+    expect(at(b).width, closeTo(Bounds.minimumWidth, .001));
+    expect(at(a).right, closeTo(at(b).x, .001));
+  });
+
   testWidgets('a dialog stays in front of the window it belongs to', (t) async {
     final c = DesktopController(Provider());
     addTearDown(c.dispose);

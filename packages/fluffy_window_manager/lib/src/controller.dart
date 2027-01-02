@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:flutter/widgets.dart';
@@ -59,7 +60,19 @@ class DesktopWindow extends ChangeNotifier {
   bool get shown => !minimized && onCurrentDesktop;
   bool get active => _active;
   Placement get placement => _record.placement;
-  Bounds get bounds => _floating.place(placement, _area, normal: _normal);
+  Bounds get bounds =>
+      _floating.place(placement, _area, normal: _normal, seams: _record.seams);
+
+  /// Whether the edge [horizontal] × [vertical], each -1, 0 or 1, can be
+  /// dragged to size the window. One that sits beside others only has those
+  /// it shares with them.
+  bool canResize(int horizontal, int vertical) {
+    if (!resizable || horizontal == 0 && vertical == 0) return false;
+    if (placement == Placement.floating) return true;
+    return (horizontal == 0 ||
+            placement.seamBeside(horizontal, _area) != null) &&
+        (vertical == 0 || placement.seamAbove(vertical, _area) != null);
+  }
 
   /// Where it floats, whatever it does now: as the person left it, but no
   /// smaller than its content can be.
@@ -324,7 +337,7 @@ class DesktopController extends ChangeNotifier {
     for (final window in _windows) {
       final at = window.desktop;
       if (at == index) {
-        window._update(window.record.onDesktop(into));
+        window._update(_joined(window, window.record.onDesktop(into)));
       } else if (at > index) {
         window._update(window.record.onDesktop(at - 1));
       }
@@ -352,7 +365,7 @@ class DesktopController extends ChangeNotifier {
     if (index == _desktops && addDesktop() == null) return false;
     if (index >= _desktops) return false;
     if (index != window.desktop) {
-      window._update(window.record.onDesktop(index));
+      window._update(_joined(window, window.record.onDesktop(index)));
     }
     if (follow) {
       _setDesktop(index);
@@ -438,6 +451,7 @@ class DesktopController extends ChangeNotifier {
       slot: slot,
       beforeMaximize: layout?.beforeMaximize ?? Placement.floating,
       desktop: desktop,
+      seams: layout?.seams ?? const {},
     );
     final taken = {
       for (final other in _windows)
@@ -538,7 +552,9 @@ class DesktopController extends ChangeNotifier {
     final window = getWindow(id);
     if (window == null) return;
     if (!window.onCurrentDesktop) _setDesktop(window.desktop);
-    if (window.minimized) window._update(window.record.withVisibility(true));
+    if (window.minimized) {
+      window._update(_joined(window, window.record.withVisibility(true)));
+    }
     _chosen = window;
     final family = [
       window,
@@ -671,11 +687,23 @@ class DesktopController extends ChangeNotifier {
     _updateCovering();
   }
 
+  /// Drags an edge or a corner of a window by [delta]. Where it shares the
+  /// edge with the windows beside it, they all change.
   void resize(WindowId id, int horizontal, int vertical, Offset delta) {
     final window = getWindow(id);
     if (window == null ||
-        window.placement != Placement.floating ||
-        !delta.isFinite) {
+        !delta.isFinite ||
+        !window.canResize(horizontal, vertical)) {
+      return;
+    }
+    if (window.placement != Placement.floating) {
+      final (beside, above) = (
+        window.placement.seamBeside(horizontal, _area),
+        window.placement.seamAbove(vertical, _area),
+      );
+      if (beside != null) _moveSeam(window, beside, horizontal, delta.dx);
+      if (above != null) _moveSeam(window, above, vertical, delta.dy);
+      _updateCovering();
       return;
     }
     _float(
@@ -690,6 +718,104 @@ class DesktopController extends ChangeNotifier {
         leastHeight: window._least.height,
       ),
     );
+  }
+
+  /// Moves [seam], at the left or top of [window] with [side] -1 and at its
+  /// right or bottom with 1, as far as the windows beside it let it.
+  void _moveSeam(DesktopWindow window, Seam seam, int side, double by) {
+    final across = seam != Seam.left && seam != Seam.right;
+    final size = across ? _area.width : _area.height;
+    final minimum = across ? Bounds.minimumWidth : Bounds.minimumHeight;
+    (double, double) span(Bounds bounds) =>
+        across ? (bounds.x, bounds.right) : (bounds.y, bounds.bottom);
+    final beside = [
+      for (final other in _windows)
+        if (other.desktop == window.desktop) other,
+    ];
+
+    final (start, end) = span(window.bounds);
+    final now = side < 0 ? start : end;
+    var low = minimum, high = size - minimum;
+    if (seam == Seam.first || seam == Seam.second) {
+      // The middle third keeps its room, also while nothing is there.
+      final (first, second) = span(
+        window.bounds.place(
+          Placement.middleThird,
+          _area,
+          seams: window.record.seams,
+        ),
+      );
+      if (seam == Seam.first) high = second - minimum;
+      if (seam == Seam.second) low = first + minimum;
+    }
+    for (final other in beside) {
+      if (!other.shown) continue;
+      final (start, end) = span(other.bounds);
+      final least = math.max(
+        minimum,
+        across ? other._least.width : other._least.height,
+      );
+      Seam? at(int side) => across
+          ? other.placement.seamBeside(side, _area)
+          : other.placement.seamAbove(side, _area);
+      if (at(1) == seam) low = math.max(low, start + least);
+      if (at(-1) == seam) high = math.min(high, end - least);
+    }
+    // One that has less than it needs already stays as it is.
+    low = math.min(low, now);
+    high = math.max(high, now);
+    final next = (now + by).clamp(low, high).toDouble();
+    if (next == now) return;
+    for (final other in beside) {
+      if (!_seamsOf(other.record).contains(seam)) continue;
+      other._update(
+        other.record.between({...other.record.seams, seam: next / size}),
+      );
+    }
+  }
+
+  /// The seams [record] sits between, or will once it isn't maximized.
+  static Set<Seam> _seamsOf(LayoutRecord record) =>
+      (record.placement == Placement.maximized
+              ? record.beforeMaximize
+              : record.placement)
+          .seams;
+
+  /// [next] for [window], between the same seams as the windows it gets
+  /// beside. Where there are none, they stay where it had them, or are even
+  /// again when it's [fresh] there.
+  LayoutRecord _joined(
+    DesktopWindow window,
+    LayoutRecord next, {
+    bool fresh = false,
+  }) {
+    final seams = <Seam, double>{};
+    for (final seam in _seamsOf(next)) {
+      final beside = _windows.reversed
+          .where(
+            (other) =>
+                other != window &&
+                !other.minimized &&
+                other.desktop == next.desktop &&
+                other.placement.seams.contains(seam),
+          )
+          .firstOrNull;
+      final at = beside != null
+          ? beside.record.seams[seam]
+          : fresh
+          ? null
+          : next.seams[seam];
+      if (at != null) seams[seam] = at;
+    }
+    return next.between(seams);
+  }
+
+  /// Where [id] would be if it were placed by [mode] now.
+  Bounds? boundsAt(WindowId id, Placement mode) {
+    final window = getWindow(id);
+    if (window == null) return null;
+    final record = _joined(window, window.record.place(mode), fresh: true);
+    return window._floating.place(mode, _area, seams: record.seams);
   }
 
   /// Keeps a window at least as big as [least], frame and all, while it
@@ -754,7 +880,7 @@ class DesktopController extends ChangeNotifier {
   void restore(WindowId id) {
     final window = getWindow(id);
     if (window == null) return;
-    window._update(window.record.restore());
+    window._update(_joined(window, window.record.restore()));
     activate(id);
   }
 
@@ -762,7 +888,8 @@ class DesktopController extends ChangeNotifier {
     final window = getWindow(id);
     if (window == null) return;
     if (mode != Placement.floating && !window.resizable) return;
-    window._update(window.record.place(mode));
+    final next = window.record.place(mode);
+    window._update(_joined(window, next, fresh: mode != Placement.maximized));
     activate(id);
   }
 
@@ -863,6 +990,7 @@ class DesktopController extends ChangeNotifier {
           slot: current.record.slot,
           beforeMaximize: record.beforeMaximize,
           desktop: record.desktop,
+          seams: record.seams,
         ),
       );
     }
@@ -894,6 +1022,7 @@ class DesktopController extends ChangeNotifier {
           slot: now.slot,
           beforeMaximize: place.beforeMaximize,
           desktop: now.desktop,
+          seams: place.seams,
         ),
       );
     }

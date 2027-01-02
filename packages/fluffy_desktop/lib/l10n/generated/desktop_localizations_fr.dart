@@ -76,6 +76,15 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get snapBottomRight => 'En bas à droite';
 
   @override
+  String get snapLeftThird => 'Tiers gauche';
+
+  @override
+  String get snapMiddleThird => 'Tiers central';
+
+  @override
+  String get snapRightThird => 'Tiers droit';
+
+  @override
   String get dockShow => 'Afficher le Dock';
 
   @override

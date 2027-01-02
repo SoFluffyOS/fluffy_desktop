@@ -76,6 +76,15 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get snapBottomRight => '오른쪽 아래';
 
   @override
+  String get snapLeftThird => '왼쪽 1/3';
+
+  @override
+  String get snapMiddleThird => '가운데 1/3';
+
+  @override
+  String get snapRightThird => '오른쪽 1/3';
+
+  @override
   String get dockShow => 'Dock 보기';
 
   @override

@@ -75,6 +75,18 @@
   "@snapBottomRight": {
     "description": "Where a dragged window will snap"
   },
+  "snapLeftThird": "Left third",
+  "@snapLeftThird": {
+    "description": "Where a window snaps: a column as wide as a third of the screen. Also a desktop command"
+  },
+  "snapMiddleThird": "Middle third",
+  "@snapMiddleThird": {
+    "description": "Where a window snaps: a column as wide as a third of the screen. Also a desktop command"
+  },
+  "snapRightThird": "Right third",
+  "@snapRightThird": {
+    "description": "Where a window snaps: a column as wide as a third of the screen. Also a desktop command"
+  },
   "dockShow": "Show dock",
   "dockPin": "Pin to dock",
   "dockUnpin": "Unpin from dock",

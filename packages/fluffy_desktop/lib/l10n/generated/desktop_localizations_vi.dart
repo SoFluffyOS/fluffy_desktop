@@ -76,6 +76,15 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get snapBottomRight => 'Góc dưới bên phải';
 
   @override
+  String get snapLeftThird => 'Một phần ba bên trái';
+
+  @override
+  String get snapMiddleThird => 'Một phần ba ở giữa';
+
+  @override
+  String get snapRightThird => 'Một phần ba bên phải';
+
+  @override
   String get dockShow => 'Hiện dock';
 
   @override

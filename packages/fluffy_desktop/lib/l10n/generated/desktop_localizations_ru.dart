@@ -76,6 +76,15 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get snapBottomRight => 'Внизу справа';
 
   @override
+  String get snapLeftThird => 'Левая треть';
+
+  @override
+  String get snapMiddleThird => 'Средняя треть';
+
+  @override
+  String get snapRightThird => 'Правая треть';
+
+  @override
   String get dockShow => 'Показать Dock';
 
   @override

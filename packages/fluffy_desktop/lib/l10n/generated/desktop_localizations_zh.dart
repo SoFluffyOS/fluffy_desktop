@@ -76,6 +76,15 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get snapBottomRight => '右下角';
 
   @override
+  String get snapLeftThird => '左侧三分之一';
+
+  @override
+  String get snapMiddleThird => '中间三分之一';
+
+  @override
+  String get snapRightThird => '右侧三分之一';
+
+  @override
   String get dockShow => '显示程序坞';
 
   @override
@@ -933,6 +942,15 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get snapBottomRight => '右下角';
+
+  @override
+  String get snapLeftThird => '左側三分之一';
+
+  @override
+  String get snapMiddleThird => '中間三分之一';
+
+  @override
+  String get snapRightThird => '右側三分之一';
 
   @override
   String get dockShow => '顯示 Dock';

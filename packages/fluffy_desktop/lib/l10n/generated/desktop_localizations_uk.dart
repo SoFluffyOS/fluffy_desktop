@@ -76,6 +76,15 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get snapBottomRight => 'Унизу праворуч';
 
   @override
+  String get snapLeftThird => 'Ліва третина';
+
+  @override
+  String get snapMiddleThird => 'Середня третина';
+
+  @override
+  String get snapRightThird => 'Права третина';
+
+  @override
   String get dockShow => 'Показати Dock';
 
   @override

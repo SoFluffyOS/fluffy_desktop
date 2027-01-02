@@ -202,10 +202,7 @@ class _Workspace extends StatelessWidget {
                             Positioned.fill(
                               child: _SnapPreview(
                                 drop: shell._drop,
-                                area: (
-                                  width: viewport.width,
-                                  height: viewport.height,
-                                ),
+                                controller: shell.controller,
                                 shortcut: shell.snapShortcut,
                               ),
                             ),
@@ -316,11 +313,11 @@ class _AccessCard extends StatelessWidget {
 class _SnapPreview extends StatelessWidget {
   const _SnapPreview({
     required this.drop,
-    required this.area,
+    required this.controller,
     required this.shortcut,
   });
   final ValueNotifier<_Drop?> drop;
-  final WorkArea area;
+  final DesktopController controller;
 
   /// The chord that places a window the same way, if any.
   final String? Function(Placement target) shortcut;
@@ -330,7 +327,8 @@ class _SnapPreview extends StatelessWidget {
       valueListenable: drop,
       builder: (context, preview, _) {
         if (preview == null) return const SizedBox.shrink();
-        final bounds = const Bounds(0, 0, 0, 0).place(preview.target, area);
+        final bounds = controller.boundsAt(preview.window, preview.target);
+        if (bounds == null) return const SizedBox.shrink();
         final palette = context.palette;
         final label = switch (preview.target) {
           Placement.left => desktopL10n().snapLeftHalf,
@@ -339,6 +337,9 @@ class _SnapPreview extends StatelessWidget {
           Placement.topRight => desktopL10n().snapTopRight,
           Placement.bottomLeft => desktopL10n().snapBottomLeft,
           Placement.bottomRight => desktopL10n().snapBottomRight,
+          Placement.leftThird => desktopL10n().snapLeftThird,
+          Placement.middleThird => desktopL10n().snapMiddleThird,
+          Placement.rightThird => desktopL10n().snapRightThird,
           _ => desktopL10n().windowMaximize,
         };
         final keys = shortcut(preview.target);

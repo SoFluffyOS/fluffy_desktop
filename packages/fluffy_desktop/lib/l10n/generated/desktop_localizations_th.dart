@@ -76,6 +76,15 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get snapBottomRight => 'ขวาล่าง';
 
   @override
+  String get snapLeftThird => 'หนึ่งในสามด้านซ้าย';
+
+  @override
+  String get snapMiddleThird => 'หนึ่งในสามตรงกลาง';
+
+  @override
+  String get snapRightThird => 'หนึ่งในสามด้านขวา';
+
+  @override
   String get dockShow => 'แสดง Dock';
 
   @override

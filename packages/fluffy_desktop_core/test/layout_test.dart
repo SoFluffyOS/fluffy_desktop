@@ -81,6 +81,10 @@ void main() {
     expect(Placement.target(16, 809, area), Placement.bottomLeft);
     expect(Placement.target(600, -10, area), Placement.maximized);
     expect(Placement.target(270, 300, area), isNull);
+    expect(Placement.target(300, 795, area), Placement.leftThird);
+    expect(Placement.target(600, 795, area), Placement.middleThird);
+    expect(Placement.target(900, 795, area), Placement.rightThird);
+    expect(Placement.target(300, 795, (width: 800, height: 800)), isNull);
     expect(Placement.target(2, 200, (width: 390, height: 710)), isNull);
     expect(
       normal.place(Placement.topRight, area),
@@ -98,6 +102,43 @@ void main() {
       normal.anchor(600, 220, .25, 20, area),
       const Bounds(445, 200, 620, 415),
     );
+  });
+
+  test('windows meet where their seam is, and keep their minimum', () {
+    Bounds at(Placement mode, [Seams seams = const {}]) =>
+        normal.place(mode, area, seams: seams);
+    expect(at(Placement.middleThird), const Bounds(400, 0, 400, 800));
+    const moved = {Seam.middle: .7, Seam.left: .25, Seam.first: .01};
+    expect(at(Placement.left, moved), const Bounds(0, 0, 840, 800));
+    expect(at(Placement.topRight, moved), const Bounds(840, 0, 360, 400));
+    expect(at(Placement.bottomLeft, moved), const Bounds(0, 200, 840, 600));
+    expect(at(Placement.leftThird, moved), const Bounds(0, 0, 280, 800));
+    expect(at(Placement.middleThird, moved), const Bounds(280, 0, 520, 800));
+    expect(
+      at(Placement.right, const {Seam.middle: .99}),
+      const Bounds(920, 0, 280, 800),
+    );
+    // Too narrow for three: the nearest thing that fits.
+    const narrow = (width: 800.0, height: 600.0);
+    expect(
+      normal.place(Placement.rightThird, narrow),
+      const Bounds(400, 0, 400, 600),
+    );
+    expect(Placement.rightThird.seamBeside(-1, narrow), isNull);
+  });
+
+  test('moved seams are saved with the window, and bad ones left out', () {
+    final saved = record.place(Placement.left).between({Seam.middle: .7});
+    final [read] = LayoutRecord.decode(LayoutRecord.encode([saved]));
+    expect(read.seams, {Seam.middle: .7});
+    expect(read.place(Placement.maximized).restore().seams, read.seams);
+    expect(read.place(Placement.floating).seams, isEmpty);
+    final [bad] = LayoutRecord.decode(
+      '{"version":1,"windows":[{"app":"a","bounds":[0,0,300,200],'
+      '"mode":"left","minimized":false,'
+      '"seams":{"middle":7,"left":"x","nowhere":0.5}}]}',
+    );
+    expect(bad.seams, isEmpty);
   });
 
   test('every position remains reachable through fractional, stale and zero-sized work areas', () {

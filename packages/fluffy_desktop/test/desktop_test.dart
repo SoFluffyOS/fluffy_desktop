@@ -587,6 +587,56 @@ void main() {
     },
   );
 
+  testWidgets('the line between two snapped windows sizes both', (t) async {
+    final left = controller.open(files)!, right = controller.open(options)!;
+    await start(t);
+    controller
+      ..place(left, Placement.left)
+      ..place(right, Placement.right);
+    await t.pumpAndSettle();
+    apps.updates.clear();
+    await t.dragFrom(
+      const Offset(398, 300),
+      const Offset(-80, 40),
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    expect(controller.getWindow(left)!.bounds.width, 320);
+    expect(controller.getWindow(right)!.bounds.x, 320);
+    expect(controller.getWindow(right)!.placement, Placement.right);
+    // Both programs hear of it.
+    final widths = apps.updates.map((size) => size.width);
+    expect(widths.any((width) => width < 320), isTrue);
+    expect(widths.any((width) => width > 420), isTrue);
+  });
+
+  testWidgets('a wide desktop takes windows in thirds', (t) async {
+    final id = controller.open(notes)!;
+    t.view
+      ..physicalSize = const Size(1200, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await start(t, size: const Size(1200, 700));
+    final mouse = await t.startGesture(
+      t.getCenter(find.text('Notes')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await mouse.moveTo(const Offset(500, 300));
+    await t.pump();
+    await mouse.moveTo(Offset(600, controller.workArea.height - 2));
+    await t.pump();
+    expect(find.text('Middle third'), findsOne);
+    await mouse.up();
+    await t.pumpAndSettle();
+    expect(controller.getWindow(id)!.bounds.x, 400);
+    expect(controller.getWindow(id)!.bounds.width, 400);
+
+    await hold(t);
+    await t.sendKeyEvent(LogicalKeyboardKey.digit6);
+    await release(t);
+    expect(controller.getWindow(id)!.placement, Placement.rightThird);
+  });
+
   testWidgets(
     'resize delivers a final logical size and protects editor selection',
     (t) async {

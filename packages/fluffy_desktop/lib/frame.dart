@@ -131,7 +131,7 @@ class _FrameState extends State<_Frame> {
   }
 
   void _beginResize(int horizontal, int vertical) {
-    if (window.placement != Placement.floating) return;
+    if (!window.canResize(horizontal, vertical)) return;
     _follow(
       (event) =>
           controller.resize(window.id, horizontal, vertical, event.delta),
@@ -256,7 +256,6 @@ class _FrameState extends State<_Frame> {
     final inset = island ? look.spacing : 0.0;
     _limit(surface, caption, inset);
     _fit(surface, caption, inset);
-    final fixed = surface?.fixedSize.value != null;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     if (surface?.onSize != null) {
       final flush = _finalResize;
@@ -371,13 +370,10 @@ class _FrameState extends State<_Frame> {
                     ),
                     // Square resize targets include the transparent corners
                     // outside the rounded window's visual clip.
-                    if (window.placement == Placement.floating &&
-                        !fixed &&
-                        bounds.width >= 48 &&
-                        bounds.height >= 48)
+                    if (bounds.width >= 48 && bounds.height >= 48)
                       for (final x in [-1, 0, 1])
                         for (final y in [-1, 0, 1])
-                          if (x != 0 || y != 0)
+                          if (window.canResize(x, y))
                             _Handle(
                               x: x,
                               y: y,

@@ -29,6 +29,9 @@ enum DesktopCommand {
   topRight('9', '9'),
   bottomLeft('1', '1'),
   bottomRight('3', '3'),
+  leftThird('4', '4'),
+  middleThird('0', '0'),
+  rightThird('6', '6'),
   settings('ctrl+,', 'ctrl+,'),
   // Ctrl + Shift + [ and ], as Chrome OS goes between its desks.
   previousDesktop('ctrl+shift+[', 'ctrl+shift+['),
@@ -90,7 +93,15 @@ enum DesktopCommand {
   }
 
   bool get isSnap => switch (this) {
-    left || right || topLeft || topRight || bottomLeft || bottomRight => true,
+    left ||
+    right ||
+    topLeft ||
+    topRight ||
+    bottomLeft ||
+    bottomRight ||
+    leftThird ||
+    middleThird ||
+    rightThird => true,
     _ => false,
   };
 }
