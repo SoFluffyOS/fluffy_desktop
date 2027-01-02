@@ -833,6 +833,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     Placement.topRight => DesktopCommand.topRight,
     Placement.bottomLeft => DesktopCommand.bottomLeft,
     Placement.bottomRight => DesktopCommand.bottomRight,
+    Placement.leftThird => DesktopCommand.leftThird,
+    Placement.middleThird => DesktopCommand.middleThird,
+    Placement.rightThird => DesktopCommand.rightThird,
     _ => DesktopCommand.maximize,
   });
 

@@ -76,6 +76,15 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get snapBottomRight => 'Kanan bawah';
 
   @override
+  String get snapLeftThird => 'Sepertiga kiri';
+
+  @override
+  String get snapMiddleThird => 'Sepertiga tengah';
+
+  @override
+  String get snapRightThird => 'Sepertiga kanan';
+
+  @override
   String get dockShow => 'Tampilkan Dock';
 
   @override

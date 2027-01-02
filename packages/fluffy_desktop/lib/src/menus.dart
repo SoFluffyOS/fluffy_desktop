@@ -31,6 +31,12 @@ void _windowAction(
       controller.place(id, Placement.bottomLeft);
     case DesktopCommand.bottomRight:
       controller.place(id, Placement.bottomRight);
+    case DesktopCommand.leftThird:
+      controller.place(id, Placement.leftThird);
+    case DesktopCommand.middleThird:
+      controller.place(id, Placement.middleThird);
+    case DesktopCommand.rightThird:
+      controller.place(id, Placement.rightThird);
     default:
       break;
   }
@@ -266,6 +272,15 @@ void _windowMenu(
             DesktopCommand.bottomRight,
           ])
             action(corner.label, LucideIcons.layoutGrid, corner),
+          if (Placement.hasThirds(controller.workArea)) ...[
+            null,
+            for (final third in const [
+              DesktopCommand.leftThird,
+              DesktopCommand.middleThird,
+              DesktopCommand.rightThird,
+            ])
+              action(third.label, LucideIcons.columns3, third),
+          ],
         ]),
       _submenu(desktopL10n().windowMoveTo, LucideIcons.monitorUp, [
         for (var index = 0; index < controller.desktops; index++)

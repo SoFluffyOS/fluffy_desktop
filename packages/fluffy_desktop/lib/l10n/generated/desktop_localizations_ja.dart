@@ -76,6 +76,15 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get snapBottomRight => '右下';
 
   @override
+  String get snapLeftThird => '左3分の1';
+
+  @override
+  String get snapMiddleThird => '中央3分の1';
+
+  @override
+  String get snapRightThird => '右3分の1';
+
+  @override
   String get dockShow => 'Dock を表示';
 
   @override

@@ -76,6 +76,15 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get snapBottomRight => 'Prawy dolny róg';
 
   @override
+  String get snapLeftThird => 'Lewa jedna trzecia';
+
+  @override
+  String get snapMiddleThird => 'Środkowa jedna trzecia';
+
+  @override
+  String get snapRightThird => 'Prawa jedna trzecia';
+
+  @override
   String get dockShow => 'Pokaż Dock';
 
   @override

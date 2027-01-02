@@ -2,7 +2,7 @@
 
 What a person can do on a Fluffy Desktop, and its default keys. Try each of these in the [playground](../examples/playground/README.md).
 
-- Drag the title bar to move a window. Double-click its title to maximize or restore. Resize floating windows from any edge or corner. Drag to an edge to preview a snap. Narrow displays use the available space and retain the floating bounds.
+- Drag the title bar to move a window. Double-click its title to maximize or restore. Resize floating windows from any edge or corner. Drag to the left or right edge for a half, into a corner for a quarter, to the top to maximize, and to the bottom for a third of a wide screen: a preview shows where it lands. Drag the line between windows that sit side by side and they all change size. Narrow displays use the available space and retain the floating bounds.
 - A long dock indicator marks the active window. A dot marks another running instance and a hollow ring marks a minimized one. Select the active icon to minimize it. Select a minimized icon to restore it. Use the mouse wheel or swipe a crowded dock. With assistive technology, use the dock to switch windows. Only the front window exposes its controls.
 - The dock floats clear of windows. When a window covers it, it attaches to its edge as a slim strip with smaller icons, and floats back a moment after the window leaves. The work area always leaves the strip free, so maximized windows never resize. In **Dock & windows** it can instead hide, let windows go over it or stay docked, count only the active window, sit on the bottom, left or right edge, take another floating or docked icon size, span the edge and magnify on hover.
 - Virtual desktops hold separate sets of windows. Choose **New desktop** in the wallpaper's menu, or **Move to a new desktop** in a window's menu. With two or more, the dock shows the current desktop's number: select it to go to another desktop, add one or close this one, or scroll over it to go to the next. Closing a desktop moves its windows to the one before it. The dock lists every desktop's windows, and choosing one goes to its desktop. The window switcher and the dock's shrinking count only the current desktop's windows. A badge names the desktop after each switch. See [the design](design/virtual-desktops.md).
@@ -36,6 +36,7 @@ What a person can do on a Fluffy Desktop, and its default keys. Try each of thes
 | Restore | Ctrl + Shift + 5 | Ctrl + Shift + 5 |
 | Left or right half | Ctrl + Shift + H or M | Ctrl + Alt + Left or Right |
 | Top left, top right, bottom left, bottom right | Ctrl + Shift + 7, 9, 1, 3 | Same |
+| Left, middle and right third, on a wide screen | Ctrl + Shift + 4, 0, 6 | Same |
 | Settings | Ctrl + , | Ctrl + , |
 | Previous or next desktop | Ctrl + Shift + [ or ] | Same |
 | Desktop 1 to 9 | Alt + 1 to 9 | Same |

@@ -76,6 +76,15 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get snapBottomRight => 'Sağ alt';
 
   @override
+  String get snapLeftThird => 'Sol üçte bir';
+
+  @override
+  String get snapMiddleThird => 'Orta üçte bir';
+
+  @override
+  String get snapRightThird => 'Sağ üçte bir';
+
+  @override
   String get dockShow => 'Dock’u göster';
 
   @override

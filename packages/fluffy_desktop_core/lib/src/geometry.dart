@@ -3,6 +3,30 @@ import 'dart:math';
 /// Logical pixels in the work area, excluding the reserved dock.
 typedef WorkArea = ({double width, double height});
 
+/// A line where snapped windows meet.
+enum Seam {
+  /// Between the left and the right half, corners included.
+  middle(1 / 2),
+
+  /// Between the two corners on the left.
+  left(1 / 2),
+
+  /// Between the two corners on the right.
+  right(1 / 2),
+
+  /// On either side of the middle third.
+  first(1 / 3),
+  second(2 / 3);
+
+  const Seam(this.even);
+
+  /// Where it is until somebody moves it, as a part of the work area.
+  final double even;
+}
+
+/// Where seams are that somebody moved, as parts of the work area.
+typedef Seams = Map<Seam, double>;
+
 enum Placement {
   floating,
   left,
@@ -11,11 +35,56 @@ enum Placement {
   topLeft,
   topRight,
   bottomLeft,
-  bottomRight;
+  bottomRight,
+  leftThird,
+  middleThird,
+  rightThird;
 
   bool get isLeft => this == left || this == topLeft || this == bottomLeft;
   bool get isUpper => this == topLeft || this == topRight;
   bool get isLower => this == bottomLeft || this == bottomRight;
+  bool get isThird =>
+      this == leftThird || this == middleThird || this == rightThird;
+
+  /// Whether [area] is wide enough for three windows side by side.
+  static bool hasThirds(WorkArea area) => area.width >= 3 * Bounds.minimumWidth;
+
+  /// The seams that decide where a window placed like this is.
+  Set<Seam> get seams => switch (this) {
+    floating || maximized => const {},
+    left || right => const {Seam.middle},
+    topLeft || bottomLeft => const {Seam.middle, Seam.left},
+    topRight || bottomRight => const {Seam.middle, Seam.right},
+    leftThird || middleThird || rightThird => const {Seam.first, Seam.second},
+  };
+
+  /// The seam at the window's left edge, with [side] -1, or its right one,
+  /// with 1. Null at the work area's own edge, and where [area] is too narrow
+  /// for windows side by side.
+  Seam? seamBeside(int side, WorkArea area) {
+    if (isThird) {
+      if (!hasThirds(area)) return null;
+      return switch ((this, side)) {
+        (leftThird, 1) || (middleThird, -1) => Seam.first,
+        (middleThird, 1) || (rightThird, -1) => Seam.second,
+        _ => null,
+      };
+    }
+    if (!seams.contains(Seam.middle)) return null;
+    if (area.width < 2 * Bounds.minimumWidth) return null;
+    return side == (isLeft ? 1 : -1) ? Seam.middle : null;
+  }
+
+  /// The seam at the window's top, with [side] -1, or its bottom, with 1.
+  Seam? seamAbove(int side, WorkArea area) {
+    if (!isUpper && !isLower) return null;
+    if (area.width < 2 * Bounds.minimumWidth ||
+        area.height < 2 * Bounds.minimumHeight) {
+      return null;
+    }
+    if (side != (isUpper ? 1 : -1)) return null;
+    return isLeft ? Seam.left : Seam.right;
+  }
 
   /// Uses pointer position rather than clamped window bounds. This keeps a
   /// window that starts next to an edge from snapping on every small drag.
@@ -36,6 +105,10 @@ enum Placement {
       return leftEdge ? left : right;
     }
     if (y <= edge) return maximized;
+    if (y >= area.height - edge && hasThirds(area)) {
+      if (x < area.width / 3) return leftThird;
+      return x < area.width * 2 / 3 ? middleThird : rightThird;
+    }
     return null;
   }
 }
@@ -93,24 +166,74 @@ class Bounds {
     return Bounds(x, above, width, min(height, room)).fit(area);
   }
 
-  /// Compact desktops fall back from a quarter to a half or a full window.
+  /// Compact desktops fall back from a quarter or a third to a half or a full
+  /// window. [seams] are those somebody moved: each window keeps its minimum
+  /// size beside them.
   /// The original floating rectangle is unchanged when the viewport grows.
   /// A floating window in an area shorter than [normal] keeps its gaps: see
   /// [squeeze].
-  Bounds place(Placement mode, WorkArea area, {WorkArea? normal}) {
+  Bounds place(
+    Placement mode,
+    WorkArea area, {
+    WorkArea? normal,
+    Seams seams = const {},
+  }) {
     if (mode == Placement.floating) {
       return normal == null ? fit(area) : squeeze(normal, area);
     }
-    final half = area.width / 2;
-    if (mode == Placement.maximized || half < minimumWidth) {
-      return Bounds(0, 0, area.width, area.height);
+    final full = Bounds(0, 0, area.width, area.height);
+    if (mode == Placement.maximized || area.width < 2 * minimumWidth) {
+      return full;
     }
-    final x = mode.isLeft ? 0.0 : half;
+    double at(Seam seam, double size, double low, double high) =>
+        (size * (seams[seam] ?? seam.even)).clamp(low, high).toDouble();
+    if (mode.isThird) {
+      if (!Placement.hasThirds(area)) {
+        return switch (mode) {
+          Placement.leftThird => place(Placement.left, area),
+          Placement.rightThird => place(Placement.right, area),
+          _ => full,
+        };
+      }
+      final width = area.width;
+      final first = at(
+        Seam.first,
+        width,
+        minimumWidth,
+        width - 2 * minimumWidth,
+      );
+      final second = at(
+        Seam.second,
+        width,
+        first + minimumWidth,
+        width - minimumWidth,
+      );
+      return switch (mode) {
+        Placement.leftThird => Bounds(0, 0, first, area.height),
+        Placement.middleThird => Bounds(first, 0, second - first, area.height),
+        _ => Bounds(second, 0, width - second, area.height),
+      };
+    }
+    final middle = at(
+      Seam.middle,
+      area.width,
+      minimumWidth,
+      area.width - minimumWidth,
+    );
+    final x = mode.isLeft ? 0.0 : middle;
+    final width = mode.isLeft ? middle : area.width - middle;
     if ((mode.isUpper || mode.isLower) && area.height >= 2 * minimumHeight) {
-      final h = area.height / 2;
-      return Bounds(x, mode.isUpper ? 0 : h, half, h);
+      final h = at(
+        mode.isLeft ? Seam.left : Seam.right,
+        area.height,
+        minimumHeight,
+        area.height - minimumHeight,
+      );
+      return mode.isUpper
+          ? Bounds(x, 0, width, h)
+          : Bounds(x, h, width, area.height - h);
     }
-    return Bounds(x, 0, half, area.height);
+    return Bounds(x, 0, width, area.height);
   }
 
   Bounds drag(double dx, double dy, WorkArea area) =>

@@ -249,6 +249,24 @@ abstract class DesktopLocalizations {
   /// **'Bottom right'**
   String get snapBottomRight;
 
+  /// Where a window snaps: a column as wide as a third of the screen. Also a desktop command
+  ///
+  /// In en, this message translates to:
+  /// **'Left third'**
+  String get snapLeftThird;
+
+  /// Where a window snaps: a column as wide as a third of the screen. Also a desktop command
+  ///
+  /// In en, this message translates to:
+  /// **'Middle third'**
+  String get snapMiddleThird;
+
+  /// Where a window snaps: a column as wide as a third of the screen. Also a desktop command
+  ///
+  /// In en, this message translates to:
+  /// **'Right third'**
+  String get snapRightThird;
+
   /// No description provided for @dockShow.
   ///
   /// In en, this message translates to:

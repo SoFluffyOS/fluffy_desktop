@@ -22,7 +22,7 @@ Your app wants a desktop: a phone that drives a monitor, a remote device shown o
   <img src="docs/images/desktop.webp" alt="Files and Notes side by side on Fluffy Desktop, with the dock below" width="820">
 </p>
 
-- 🪟 **Windows.** Move, resize, snap to halves and quarters, maximize, minimize, and several windows of one app. Windows sit as rounded islands on glass, with continuous corners that nest.
+- 🪟 **Windows.** Move, resize, snap to halves, quarters and thirds, maximize, minimize, and several windows of one app. Windows sit as rounded islands on glass, with continuous corners that nest.
 - 🧭 **A shell to get around.** A dock that floats clear of windows and docks to an edge when one covers it, a launcher, a window switcher, virtual desktops and a notification panel with inline replies, ongoing status with progress bars, and a media control for what plays.
 - ⚙️ **Settings people can change.** Theme, accent, wallpaper, glass, corner radius and spacing, the dock's edge, size and behaviour, and every shortcut, with profiles and conflict checks.
 - 🗂️ **A file manager.** Tabs, several sources in one window, copy and move across them, conflicts, trash and undo. The local disk comes built in; any other storage is one class away.
