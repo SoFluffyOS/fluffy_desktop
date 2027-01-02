@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
@@ -76,6 +78,44 @@ void main() {
       expect(find.text('3 words   ·   10 characters'), findsOneWidget);
     },
   );
+
+  testWidgets('a text from elsewhere leaves the cursor by its words, and can '
+      'be undone', (t) async {
+    final texts = StreamController<String>.broadcast(sync: true);
+    addTearDown(texts.close);
+    final kept = <String>[];
+    await t.pumpWidget(
+      DesktopApp(
+        home: DesktopTextEditor(
+          title: 'list.txt',
+          initialText: 'Milk\nBread\nEggs',
+          onChanged: kept.add,
+          replacements: texts.stream,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final field = find.byType(EditableText);
+    await t.showKeyboard(field);
+    final controller = t.widget<EditableText>(field).controller;
+    String beforeCursor() => controller.selection.textBefore(controller.text);
+
+    controller.selection = const TextSelection.collapsed(offset: 11);
+    await t.pump(const Duration(seconds: 1));
+    texts.add('Milk\nButter\nTea\nEggs');
+    await t.pump(const Duration(seconds: 1));
+    expect(beforeCursor(), 'Milk\nButter\nTea\n', reason: 'before Eggs');
+    texts.add('Milk\nButter\nTea\nEggs\nSalt');
+    expect(beforeCursor(), 'Milk\nButter\nTea\n');
+    texts.add('Milk');
+    expect(beforeCursor(), 'Milk', reason: 'its words are gone');
+    expect(kept.last, 'Milk');
+    await t.pump(const Duration(seconds: 1));
+
+    await t.tap(find.bySemanticsLabel('Undo'));
+    await t.pump();
+    expect(controller.text, startsWith('Milk\nButter\nTea'));
+  });
 
   testWidgets('a file keeps its name, its look and its tabs', (t) async {
     final kept = <String>[];

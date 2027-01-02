@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +24,7 @@ class DesktopTextEditor extends StatefulWidget {
     this.onChanged,
     this.actions,
     this.status,
+    this.replacements,
   });
   final String initialText;
 
@@ -42,6 +46,10 @@ class DesktopTextEditor extends StatefulWidget {
   /// Says where the text is, at the end of the bottom line. Defaults to
   /// saying that it's in memory only.
   final WidgetBuilder? status;
+
+  /// Texts that take the place of the one it shows, as when another program
+  /// changed the file. Undo brings back the one before.
+  final Stream<String>? replacements;
 
   @override
   State<DesktopTextEditor> createState() => _DesktopTextEditorState();
@@ -87,6 +95,42 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   void initState() {
     super.initState();
     _text.addListener(_updateContents);
+    _replacements = widget.replacements?.listen(_replace);
+  }
+
+  StreamSubscription<String>? _replacements;
+
+  /// Shows [text] instead, with the cursor by the same words if they are
+  /// still there.
+  void _replace(String text) {
+    final old = _text.text;
+    if (text == old) return;
+    final shorter = math.min(old.length, text.length);
+    var start = 0;
+    while (start < shorter && old.codeUnitAt(start) == text.codeUnitAt(start)) {
+      start++;
+    }
+    var end = 0;
+    while (end < shorter - start &&
+        old.codeUnitAt(old.length - 1 - end) ==
+            text.codeUnitAt(text.length - 1 - end)) {
+      end++;
+    }
+    int moved(int offset) => switch (offset) {
+      _ when offset <= start => offset,
+      _ when offset >= old.length - end => offset + text.length - old.length,
+      _ => start,
+    };
+    final selection = _text.selection;
+    _text.value = TextEditingValue(
+      text: text,
+      selection: selection.isValid
+          ? TextSelection(
+              baseOffset: moved(selection.baseOffset),
+              extentOffset: moved(selection.extentOffset),
+            )
+          : const TextSelection.collapsed(offset: -1),
+    );
   }
 
   void _updateContents() {
@@ -113,6 +157,10 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   @override
   void didUpdateWidget(DesktopTextEditor old) {
     super.didUpdateWidget(old);
+    if (old.replacements != widget.replacements) {
+      unawaited(_replacements?.cancel());
+      _replacements = widget.replacements?.listen(_replace);
+    }
     if (old.title == widget.title) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _publishTitle();
@@ -181,6 +229,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
 
   @override
   void dispose() {
+    unawaited(_replacements?.cancel());
     _text.dispose();
     _contents.dispose();
     _undo.dispose();
