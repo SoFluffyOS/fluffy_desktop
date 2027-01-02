@@ -195,6 +195,9 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get clipboardEmpty => 'Henüz bir şey kopyalanmadı';
 
   @override
+  String get clipboardRemove => 'Bir metni kaldır';
+
+  @override
   String get clipboardClear => 'Geçmişi temizle';
 
   @override

@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "Показать уведомления",
   "clipboardHistory": "Журнал буфера обмена",
   "clipboardEmpty": "Пока ничего не скопировано",
+  "clipboardRemove": "Удалить один текст",
   "clipboardClear": "Очистить журнал",
   "shortcutsNextWindow": "Следующее окно",
   "shortcutsPreviousWindow": "Предыдущее окно",

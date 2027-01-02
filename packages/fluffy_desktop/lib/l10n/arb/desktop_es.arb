@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "Mostrar notificaciones",
   "clipboardHistory": "Historial del portapapeles",
   "clipboardEmpty": "Aún no has copiado nada",
+  "clipboardRemove": "Quitar un texto",
   "clipboardClear": "Borrar historial",
   "shortcutsNextWindow": "Ventana siguiente",
   "shortcutsPreviousWindow": "Ventana anterior",

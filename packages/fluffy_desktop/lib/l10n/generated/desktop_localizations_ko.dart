@@ -195,6 +195,9 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get clipboardEmpty => '아직 복사한 항목이 없습니다';
 
   @override
+  String get clipboardRemove => '텍스트 하나 삭제';
+
+  @override
   String get clipboardClear => '기록 지우기';
 
   @override

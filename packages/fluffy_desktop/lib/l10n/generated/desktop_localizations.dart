@@ -471,6 +471,12 @@ abstract class DesktopLocalizations {
   /// **'Nothing copied yet'**
   String get clipboardEmpty;
 
+  /// In that list: opens the same texts again, to forget the one chosen (verb)
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a text'**
+  String get clipboardRemove;
+
   /// In that list: forget all of it (verb)
   ///
   /// In en, this message translates to:

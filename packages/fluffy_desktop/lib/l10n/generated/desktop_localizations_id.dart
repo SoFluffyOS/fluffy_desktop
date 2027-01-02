@@ -195,6 +195,9 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get clipboardEmpty => 'Belum ada yang disalin';
 
   @override
+  String get clipboardRemove => 'Hapus satu teks';
+
+  @override
   String get clipboardClear => 'Hapus riwayat';
 
   @override

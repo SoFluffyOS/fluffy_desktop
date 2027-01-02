@@ -879,13 +879,27 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
             MenuEntry(label: _oneLine(text), onSelected: () => chosen = text),
           if (texts.isEmpty)
             MenuEntry(label: l10n.clipboardEmpty)
-          else
+          else ...[
+            if (texts.length > 1)
+              MenuEntry(
+                label: l10n.clipboardRemove,
+                icon: LucideIcons.x,
+                startsGroup: true,
+                children: [
+                  for (final text in texts)
+                    MenuEntry(
+                      label: _oneLine(text),
+                      onSelected: () => history.remove(text),
+                    ),
+                ],
+              ),
             MenuEntry(
               label: l10n.clipboardClear,
               icon: LucideIcons.trash2,
-              startsGroup: true,
+              startsGroup: texts.length == 1,
               onSelected: history.clear,
             ),
+          ],
         ],
       );
       final text = chosen;
