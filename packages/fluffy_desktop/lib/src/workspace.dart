@@ -13,7 +13,7 @@ class _Workspace extends StatelessWidget {
     final drawn = ExcludeSemantics(
       child: RepaintBoundary(child: wallpaper.draw(context, prefs.dark)),
     );
-    final store = shell.widget.wallpaperStore;
+    final store = shell._pictures;
     final picture = prefs.picture;
     if (store == null || picture == null || !prefs.showPicture) return drawn;
     return PictureWallpaper(

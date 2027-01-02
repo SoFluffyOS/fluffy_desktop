@@ -82,6 +82,39 @@ enum WallpaperFit {
   };
 }
 
+/// What one screen shows behind its windows.
+class _Wallpaper {
+  _Wallpaper(this.drawn);
+
+  DesktopWallpaper drawn;
+
+  /// The id of the picture the host's store holds.
+  String? picture;
+  bool showPicture = false;
+  WallpaperFit fit = WallpaperFit.fill;
+
+  Map<String, Object?> toJson() => {
+    'wallpaper': drawn.id,
+    'picture': {'id': picture, 'show': showPicture, 'fit': fit.name},
+  };
+
+  void restore(Map json, List<DesktopWallpaper> wallpapers) {
+    // One the host no longer offers leaves its default.
+    drawn =
+        wallpapers.where((v) => v.id == json['wallpaper']).firstOrNull ?? drawn;
+    final saved = json['picture'];
+    if (saved is! Map) return;
+    picture = switch (saved['id']) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    };
+    if (saved['show'] case bool show) showPicture = show;
+    fit =
+        WallpaperFit.values.where((v) => v.name == saved['fit']).firstOrNull ??
+        fit;
+  }
+}
+
 /// Desktop appearance, dock and keymap preferences. A host can retain a
 /// snapshot through [encode]. No window content or layout data is included.
 class DesktopPreferences extends ChangeNotifier {
@@ -97,7 +130,7 @@ class DesktopPreferences extends ChangeNotifier {
        wallpapers = List.unmodifiable(wallpapers),
        _theme = theme ?? (dark ? DesktopTheme.dark : DesktopTheme.light),
        _accent = accent,
-       _wallpaper = wallpaper ?? wallpapers.first,
+       _first = _Wallpaper(wallpaper ?? wallpapers.first),
        _start = (
          theme: theme ?? (dark ? DesktopTheme.dark : DesktopTheme.light),
          accent: accent,
@@ -144,10 +177,11 @@ class DesktopPreferences extends ChangeNotifier {
   DesktopTheme _theme;
   bool _systemDark = true;
   DesktopAccent _accent;
-  DesktopWallpaper _wallpaper;
-  String? _picture;
-  bool _showPicture = false;
-  WallpaperFit _pictureFit = WallpaperFit.fill;
+  final _Wallpaper _first;
+
+  /// Null until one is chosen for the second screen.
+  _Wallpaper? _second;
+  bool _secondWallpaper = false;
   bool _restoreOnStart = false;
   bool _showClock = true;
   DockBehavior _dockBehavior = DockBehavior.shrink;
@@ -207,50 +241,73 @@ class DesktopPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the desktop is on a second screen with a wallpaper of its own,
+  /// as the host says. [wallpaper] and the picture are then that screen's:
+  /// a choice leaves the first screen's alone. Until the first choice it
+  /// shows the first screen's [wallpaper], without the picture. Not part of
+  /// [encode], which keeps the wallpapers of both.
+  bool get secondWallpaper => _secondWallpaper;
+  set secondWallpaper(bool value) {
+    if (value == _secondWallpaper) return;
+    _secondWallpaper = value;
+    notifyListeners();
+  }
+
+  /// What the desktop shows now.
+  _Wallpaper get _shown =>
+      _secondWallpaper ? _second ?? _Wallpaper(_first.drawn) : _first;
+
+  /// The same, to change.
+  _Wallpaper get _chosen =>
+      _secondWallpaper ? _second ??= _Wallpaper(_first.drawn) : _first;
+
   /// The wallpaper the desktop draws, one of [wallpapers]. Choosing one
   /// shows it in place of a picture.
-  DesktopWallpaper get wallpaper => _wallpaper;
+  DesktopWallpaper get wallpaper => _shown.drawn;
   set wallpaper(DesktopWallpaper value) {
     assert(wallpapers.contains(value), 'Not one of this desktop\'s wallpapers');
-    if (value == _wallpaper && !_showPicture) return;
-    _wallpaper = value;
-    _showPicture = false;
+    if (value == _shown.drawn && !_shown.showPicture) return;
+    _chosen
+      ..drawn = value
+      ..showPicture = false;
     notifyListeners();
   }
 
   /// The id of the picture the host's wallpaper store holds, or null when
   /// it holds none. A new picture gets a new id.
-  String? get picture => _picture;
+  String? get picture => _shown.picture;
 
   /// Whether the desktop shows [picture] rather than [wallpaper].
-  bool get showPicture => _showPicture && _picture != null;
+  bool get showPicture => _shown.showPicture && picture != null;
   set showPicture(bool value) {
-    if (value && _picture == null) return;
-    if (value == _showPicture) return;
-    _showPicture = value;
+    if (value && picture == null) return;
+    if (value == _shown.showPicture) return;
+    _chosen.showPicture = value;
     notifyListeners();
   }
 
-  WallpaperFit get pictureFit => _pictureFit;
+  WallpaperFit get pictureFit => _shown.fit;
   set pictureFit(WallpaperFit value) {
-    if (value == _pictureFit) return;
-    _pictureFit = value;
+    if (value == pictureFit) return;
+    _chosen.fit = value;
     notifyListeners();
   }
 
   /// Shows the picture the store now holds as [id].
   void usePicture(String id) {
-    if (id.isEmpty || (id == _picture && _showPicture)) return;
-    _picture = id;
-    _showPicture = true;
+    if (id.isEmpty || (id == picture && _shown.showPicture)) return;
+    _chosen
+      ..picture = id
+      ..showPicture = true;
     notifyListeners();
   }
 
   /// The store no longer holds a picture: back to [wallpaper].
   void forgetPicture() {
-    if (_picture == null && !_showPicture) return;
-    _picture = null;
-    _showPicture = false;
+    if (picture == null && !_shown.showPicture) return;
+    _chosen
+      ..picture = null
+      ..showPicture = false;
     notifyListeners();
   }
 
@@ -632,8 +689,8 @@ class DesktopPreferences extends ChangeNotifier {
     // For a host that still reads the older key.
     'dark': dark,
     'accent': accent.name,
-    'wallpaper': wallpaper.id,
-    'picture': {'id': picture, 'show': _showPicture, 'fit': pictureFit.name},
+    ..._first.toJson(),
+    'second_wallpaper': ?_second?.toJson(),
     'restore_on_start': restoreOnStart,
     'show_clock': showClock,
     'dock': {
@@ -747,7 +804,6 @@ class DesktopPreferences extends ChangeNotifier {
       if (json['desktop_badge'] case bool badge) _desktopBadge = badge;
       if (json['translucent'] case bool glass) _translucent = glass;
       if (json['look'] case Map look) _restoreLook(look);
-      if (json['picture'] case Map picture) _restorePicture(picture);
       if (json['language'] case String tag) {
         _language = FluffyL10n.language(tag)?.tag ?? FluffyL10n.system;
       }
@@ -758,10 +814,10 @@ class DesktopPreferences extends ChangeNotifier {
               .where((v) => v.name == json['accent'])
               .firstOrNull ??
           _accent;
-      // One the host no longer offers leaves its default.
-      _wallpaper =
-          wallpapers.where((v) => v.id == json['wallpaper']).firstOrNull ??
-          _wallpaper;
+      _first.restore(json, wallpapers);
+      if (json['second_wallpaper'] case Map second) {
+        (_second ??= _Wallpaper(_first.drawn)).restore(second, wallpapers);
+      }
       if (json['unpinned'] case List items) {
         _unpinned.addAll(
           items.whereType<String>().where((id) => id.isNotEmpty).map(AppId.new),
@@ -835,19 +891,6 @@ class DesktopPreferences extends ChangeNotifier {
       columns: kind.columns,
       rows: kind.rows,
     ));
-  }
-
-  void _restorePicture(Map picture) {
-    _picture = switch (picture['id']) {
-      final String id when id.isNotEmpty => id,
-      _ => null,
-    };
-    if (picture['show'] case bool show) _showPicture = show;
-    _pictureFit =
-        WallpaperFit.values
-            .where((v) => v.name == picture['fit'])
-            .firstOrNull ??
-        _pictureFit;
   }
 
   void _restoreLook(Map look) {
