@@ -268,6 +268,9 @@ class ShellLocalizationsFr extends ShellLocalizations {
   String get soundVolume => 'Volume';
 
   @override
+  String get soundMute => 'Couper le son';
+
+  @override
   String get soundPlayHere => 'Lire le son ici';
 
   @override

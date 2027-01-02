@@ -261,6 +261,9 @@ class ShellLocalizationsJa extends ShellLocalizations {
   String get soundVolume => '音量';
 
   @override
+  String get soundMute => 'ミュート';
+
+  @override
   String get soundPlayHere => 'ここで音を再生';
 
   @override

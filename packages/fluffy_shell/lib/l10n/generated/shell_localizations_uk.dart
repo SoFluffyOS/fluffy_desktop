@@ -281,6 +281,9 @@ class ShellLocalizationsUk extends ShellLocalizations {
   String get soundVolume => 'Гучність';
 
   @override
+  String get soundMute => 'Вимкнути звук';
+
+  @override
   String get soundPlayHere => 'Відтворювати звук тут';
 
   @override

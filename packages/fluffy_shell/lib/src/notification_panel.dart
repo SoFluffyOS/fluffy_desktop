@@ -761,7 +761,7 @@ class _NotificationCard extends StatelessWidget {
 }
 
 /// The device's sound: a speaker that plays it here or leaves it on the
-/// device, when the host can change that, and its volume.
+/// device, when the host can change that, or turns it off, and its volume.
 class _SoundRow extends StatelessWidget {
   const _SoundRow({required this.sound});
   final SoundOutput sound;
@@ -773,6 +773,10 @@ class _SoundRow extends StatelessWidget {
       final colors = context.palette;
       final here = sound.playsHere;
       final silent = here == false || sound.volume == 0;
+      final muted = switch (sound) {
+        final MutableSound sound when here == null => sound.muted,
+        _ => null,
+      };
       return Container(
         key: const ValueKey('sound'),
         height: _QuickTiles.height,
@@ -785,15 +789,20 @@ class _SoundRow extends StatelessWidget {
           spacing: 8,
           children: [
             Semantics(
-              toggled: here,
+              toggled: here ?? muted,
               child: DesktopIconButton(
-                label: shellL10n().soundPlayHere,
+                label: muted == null
+                    ? shellL10n().soundPlayHere
+                    : shellL10n().soundMute,
                 icon: silent ? LucideIcons.volumeX : LucideIcons.volume2,
                 size: 32,
                 iconSize: 18,
-                onPressed: switch (here) {
-                  final here? => () => sound.setPlaysHere(!here),
-                  null => null,
+                onPressed: switch ((here, sound)) {
+                  (final here?, _) => () => sound.setPlaysHere(!here),
+                  (_, final MutableSound sound) => () => sound.setMuted(
+                    !sound.muted,
+                  ),
+                  _ => null,
                 },
               ),
             ),

@@ -262,6 +262,9 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get soundVolume => 'Âm lượng';
 
   @override
+  String get soundMute => 'Tắt tiếng';
+
+  @override
   String get soundPlayHere => 'Phát âm thanh ở đây';
 
   @override

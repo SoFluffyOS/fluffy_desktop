@@ -64,6 +64,7 @@
   "notificationInProgress": "En cours",
   "mediaUnknownTitle": "Titre inconnu",
   "soundVolume": "Volume",
+  "soundMute": "Couper le son",
   "soundPlayHere": "Lire le son ici",
   "panelSettings": "Paramètres"
 }

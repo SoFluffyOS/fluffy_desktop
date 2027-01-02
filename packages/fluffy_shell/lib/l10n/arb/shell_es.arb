@@ -64,6 +64,7 @@
   "notificationInProgress": "En curso",
   "mediaUnknownTitle": "Título desconocido",
   "soundVolume": "Volumen",
+  "soundMute": "Silenciar",
   "soundPlayHere": "Reproducir el sonido aquí",
   "panelSettings": "Ajustes"
 }

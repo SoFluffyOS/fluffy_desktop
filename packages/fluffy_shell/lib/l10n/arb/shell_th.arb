@@ -64,6 +64,7 @@
   "notificationInProgress": "กำลังดำเนินการ",
   "mediaUnknownTitle": "ไม่ทราบชื่อ",
   "soundVolume": "ระดับเสียง",
+  "soundMute": "ปิดเสียง",
   "soundPlayHere": "เล่นเสียงที่นี่",
   "panelSettings": "การตั้งค่า"
 }

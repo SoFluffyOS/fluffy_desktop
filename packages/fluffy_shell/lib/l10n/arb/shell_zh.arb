@@ -64,6 +64,7 @@
   "notificationInProgress": "进行中",
   "mediaUnknownTitle": "未知标题",
   "soundVolume": "音量",
+  "soundMute": "静音",
   "soundPlayHere": "在这里播放声音",
   "panelSettings": "设置"
 }

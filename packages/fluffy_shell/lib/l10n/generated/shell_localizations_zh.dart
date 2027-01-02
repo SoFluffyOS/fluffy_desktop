@@ -261,6 +261,9 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get soundVolume => '音量';
 
   @override
+  String get soundMute => '静音';
+
+  @override
   String get soundPlayHere => '在这里播放声音';
 
   @override
@@ -521,6 +524,9 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get soundVolume => '音量';
+
+  @override
+  String get soundMute => '靜音';
 
   @override
   String get soundPlayHere => '在這裡播放聲音';
