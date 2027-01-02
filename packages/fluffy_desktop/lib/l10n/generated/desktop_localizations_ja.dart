@@ -195,6 +195,9 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get clipboardEmpty => 'コピーした項目はまだありません';
 
   @override
+  String get clipboardRemove => 'テキストを1つ削除';
+
+  @override
   String get clipboardClear => '履歴を消去';
 
   @override

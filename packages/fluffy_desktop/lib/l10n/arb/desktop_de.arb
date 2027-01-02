@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "Benachrichtigungen anzeigen",
   "clipboardHistory": "Zwischenablageverlauf",
   "clipboardEmpty": "Noch nichts kopiert",
+  "clipboardRemove": "Einen Text entfernen",
   "clipboardClear": "Verlauf löschen",
   "shortcutsNextWindow": "Nächstes Fenster",
   "shortcutsPreviousWindow": "Vorheriges Fenster",

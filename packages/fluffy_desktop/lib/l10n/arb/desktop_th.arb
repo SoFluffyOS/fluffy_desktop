@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "แสดงการแจ้งเตือน",
   "clipboardHistory": "ประวัติคลิปบอร์ด",
   "clipboardEmpty": "ยังไม่ได้คัดลอกอะไร",
+  "clipboardRemove": "ลบข้อความเดียว",
   "clipboardClear": "ล้างประวัติ",
   "shortcutsNextWindow": "หน้าต่างถัดไป",
   "shortcutsPreviousWindow": "หน้าต่างก่อนหน้า",

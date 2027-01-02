@@ -195,6 +195,9 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get clipboardEmpty => 'Пока ничего не скопировано';
 
   @override
+  String get clipboardRemove => 'Удалить один текст';
+
+  @override
   String get clipboardClear => 'Очистить журнал';
 
   @override

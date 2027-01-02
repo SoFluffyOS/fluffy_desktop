@@ -101,6 +101,17 @@ void main() {
     );
 
     await open();
+    await openSubmenu(t, 'Remove a text');
+    await t.tap(find.text('first').last);
+    await t.pumpAndSettle();
+    expect(history.texts, ['second\n   line', 'newest']);
+    expect(
+      t.widget<EditableText>(field).controller.text,
+      'Say: second\n   line',
+      reason: 'nothing is pasted',
+    );
+
+    await open();
     await t.tap(find.text('Clear history'));
     await t.pumpAndSettle();
     expect(history.texts, isEmpty);

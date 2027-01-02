@@ -195,6 +195,9 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get clipboardEmpty => 'Chưa sao chép gì';
 
   @override
+  String get clipboardRemove => 'Xóa một mục';
+
+  @override
   String get clipboardClear => 'Xóa lịch sử';
 
   @override

@@ -195,6 +195,9 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get clipboardEmpty => '还没有复制任何内容';
 
   @override
+  String get clipboardRemove => '删除一条';
+
+  @override
   String get clipboardClear => '清除历史记录';
 
   @override
@@ -1049,6 +1052,9 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get clipboardEmpty => '尚未複製任何內容';
+
+  @override
+  String get clipboardRemove => '刪除一則';
 
   @override
   String get clipboardClear => '清除歷程記錄';

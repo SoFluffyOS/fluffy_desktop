@@ -18,6 +18,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🗂️ **Task view over a blurred wallpaper**: the windows make way for it, and each desktop's card shows its wallpaper and what its windows last showed.
 - 🖼️ **Desktop icons**: **Add to desktop** in an app's menu puts it on the wallpaper. Double-click to open, drag to arrange, make them large, medium or small (Ctrl and the wheel too), and **Show desktop icons** hides them. **Refresh** (F5), first in the wallpaper's menu, pops them back with a ripple from the pointer.
 - 🖥️ A host that moves the desktop between two screens can give the second one a wallpaper of its own, built-in or a picture.
+- 📋 **Clipboard history** (Ctrl + Alt + Space), where the host keeps one: pick a text copied before to paste it where you were typing, remove one, or clear them all.
 - 🧷 A host can keep an app out of the dock when it shows the app there itself, as a tray button.
 - 🔘 Window content can put its title bar buttons at the start, before the window's own, or in the window menu.
 - 📲 A host's app can open outside the desktop, such as full screen on a phone, in place of a window (`Application.onOpen`).

@@ -195,6 +195,9 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get clipboardEmpty => 'Ще нічого не скопійовано';
 
   @override
+  String get clipboardRemove => 'Вилучити один текст';
+
+  @override
   String get clipboardClear => 'Очистити історію';
 
   @override

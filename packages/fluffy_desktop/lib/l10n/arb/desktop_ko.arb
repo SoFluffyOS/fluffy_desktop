@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "알림 보기",
   "clipboardHistory": "클립보드 기록",
   "clipboardEmpty": "아직 복사한 항목이 없습니다",
+  "clipboardRemove": "텍스트 하나 삭제",
   "clipboardClear": "기록 지우기",
   "shortcutsNextWindow": "다음 창",
   "shortcutsPreviousWindow": "이전 창",

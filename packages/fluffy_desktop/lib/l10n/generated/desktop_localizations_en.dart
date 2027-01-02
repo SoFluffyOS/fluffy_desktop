@@ -195,6 +195,9 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get clipboardEmpty => 'Nothing copied yet';
 
   @override
+  String get clipboardRemove => 'Remove a text';
+
+  @override
   String get clipboardClear => 'Clear history';
 
   @override

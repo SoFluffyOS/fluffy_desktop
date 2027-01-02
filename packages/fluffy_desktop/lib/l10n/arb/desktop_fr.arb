@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "Afficher les notifications",
   "clipboardHistory": "Historique du presse-papiers",
   "clipboardEmpty": "Rien de copié pour l’instant",
+  "clipboardRemove": "Retirer un texte",
   "clipboardClear": "Effacer l’historique",
   "shortcutsNextWindow": "Fenêtre suivante",
   "shortcutsPreviousWindow": "Fenêtre précédente",

@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "Показати сповіщення",
   "clipboardHistory": "Історія буфера обміну",
   "clipboardEmpty": "Ще нічого не скопійовано",
+  "clipboardRemove": "Вилучити один текст",
   "clipboardClear": "Очистити історію",
   "shortcutsNextWindow": "Наступне вікно",
   "shortcutsPreviousWindow": "Попереднє вікно",

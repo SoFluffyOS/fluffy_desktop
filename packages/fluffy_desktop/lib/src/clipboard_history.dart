@@ -26,6 +26,9 @@ class ClipboardHistory {
     }
   }
 
+  /// Forgets [text] alone.
+  void remove(String text) => _texts.remove(text);
+
   void clear() => _texts.clear();
 
   /// Lets the host add what it only reads when the person asks, before the

@@ -195,6 +195,9 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get clipboardEmpty => 'ยังไม่ได้คัดลอกอะไร';
 
   @override
+  String get clipboardRemove => 'ลบข้อความเดียว';
+
+  @override
   String get clipboardClear => 'ล้างประวัติ';
 
   @override

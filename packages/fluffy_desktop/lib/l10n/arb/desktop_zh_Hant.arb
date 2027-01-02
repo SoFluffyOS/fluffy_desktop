@@ -58,6 +58,7 @@
   "shortcutsShowNotifications": "顯示通知",
   "clipboardHistory": "剪貼簿歷程記錄",
   "clipboardEmpty": "尚未複製任何內容",
+  "clipboardRemove": "刪除一則",
   "clipboardClear": "清除歷程記錄",
   "shortcutsNextWindow": "下一個視窗",
   "shortcutsPreviousWindow": "上一個視窗",
