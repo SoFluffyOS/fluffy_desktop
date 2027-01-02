@@ -461,8 +461,24 @@ class FilesLocalizationsIt extends FilesLocalizations {
       'Questo file è danneggiato, o è compresso in un modo che qui non si può aprire.';
 
   @override
-  String get filesProblemLocked =>
-      'Questo file ZIP ha una password. Qui non si può ancora aprire.';
+  String get filesProblemLocked => 'Questo file ZIP ha una password.';
+
+  @override
+  String get filesProblemWrongPassword => 'La password non è corretta.';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return 'Password di \"$name\"';
+  }
+
+  @override
+  String get filesPassword => 'Password';
+
+  @override
+  String get filesPasswordShow => 'Mostra password';
+
+  @override
+  String get filesPasswordHide => 'Nascondi password';
 
   @override
   String filesProblemDisconnected(String place) {

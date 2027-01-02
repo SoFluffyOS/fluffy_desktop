@@ -483,8 +483,24 @@ class FilesLocalizationsRu extends FilesLocalizations {
       'Файл повреждён или упакован так, что здесь его не открыть.';
 
   @override
-  String get filesProblemLocked =>
-      'Этот ZIP-файл защищён паролем. Такие файлы здесь пока не открываются.';
+  String get filesProblemLocked => 'Этот ZIP-файл защищён паролем.';
+
+  @override
+  String get filesProblemWrongPassword => 'Пароль неверный.';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return 'Пароль для «$name»';
+  }
+
+  @override
+  String get filesPassword => 'Пароль';
+
+  @override
+  String get filesPasswordShow => 'Показать пароль';
+
+  @override
+  String get filesPasswordHide => 'Скрыть пароль';
 
   @override
   String filesProblemDisconnected(String place) {

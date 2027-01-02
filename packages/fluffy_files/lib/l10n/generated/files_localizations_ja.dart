@@ -454,7 +454,24 @@ class FilesLocalizationsJa extends FilesLocalizations {
   String get filesProblemUnreadable => 'このファイルは壊れているか、ここでは開けない形式で圧縮されています。';
 
   @override
-  String get filesProblemLocked => 'この ZIP ファイルにはパスワードがかかっています。まだここでは開けません。';
+  String get filesProblemLocked => 'この ZIP ファイルにはパスワードがかかっています。';
+
+  @override
+  String get filesProblemWrongPassword => 'パスワードが違います。';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return '「$name」のパスワード';
+  }
+
+  @override
+  String get filesPassword => 'パスワード';
+
+  @override
+  String get filesPasswordShow => 'パスワードを表示';
+
+  @override
+  String get filesPasswordHide => 'パスワードを隠す';
 
   @override
   String filesProblemDisconnected(String place) {

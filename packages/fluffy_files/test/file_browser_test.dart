@@ -473,17 +473,48 @@ void main() {
     await t.pumpAndSettle();
   });
 
-  testWidgets('a ZIP file that stays shut says why', (t) async {
-    phone = MemorySource('Phone', tree: {'Secret.zip': 'locked'});
+  testWidgets('a ZIP file with a password asks for it', (t) async {
+    phone = MemorySource(
+      'Phone',
+      tree: {'One.zip': 'locked sesame', 'Two.zip': 'locked sesame'},
+    );
     workspace.dispose();
     workspace = FileWorkspace(sources: [phone]);
     await mount(t);
-    await click(t, item('Secret.zip'), twice: true);
-    expect(find.text('Couldn\'t extract "Secret.zip"'), findsWidgets);
-    expect(
-      find.text("This ZIP file has a password. Files can't open those yet."),
-      findsOneWidget,
+    final field = find.byType(EditableText).last;
+    final extract = find.ancestor(
+      of: find.text('Extract'),
+      matching: find.byType(Button),
     );
+
+    await click(t, item('One.zip'), twice: true);
+    expect(find.text('Password for "One.zip"'), findsOneWidget);
+    expect(find.text("That password isn't right."), findsNothing);
+    expect(t.widget<Button>(extract).onPressed, isNull);
+    expect(t.widget<EditableText>(field).obscureText, isTrue);
+    await t.tap(find.byIcon(LucideIcons.eye));
+    await t.pump();
+    expect(t.widget<EditableText>(field).obscureText, isFalse);
+
+    await t.enterText(field, 'nope');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(find.text("That password isn't right."), findsOneWidget);
+    await t.enterText(field, 'sesame');
+    await t.pump();
+    await t.tap(extract);
+    await settle(t);
+    expect(find.text('Password for "One.zip"'), findsNothing);
+    expect(phone.text('/One/diary'), 'diary');
+
+    // Giving up leaves it alone, and isn't a failure.
+    await click(t, item('Two.zip'), twice: true);
+    await t.tap(find.text('Cancel'));
+    await settle(t);
+    expect(phone.has('/Two'), isFalse);
+    expect(find.textContaining("Couldn't"), findsNothing);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
   });
 
   testWidgets('a file is only unpacked where it can be', (t) async {

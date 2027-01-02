@@ -463,8 +463,24 @@ class FilesLocalizationsId extends FilesLocalizations {
       'File ini rusak, atau dikompres dengan cara yang tidak bisa dibuka di sini.';
 
   @override
-  String get filesProblemLocked =>
-      'File ZIP ini memakai kata sandi. Jenis ini belum bisa dibuka di sini.';
+  String get filesProblemLocked => 'File ZIP ini memakai kata sandi.';
+
+  @override
+  String get filesProblemWrongPassword => 'Kata sandi itu salah.';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return 'Kata sandi untuk \"$name\"';
+  }
+
+  @override
+  String get filesPassword => 'Kata sandi';
+
+  @override
+  String get filesPasswordShow => 'Tampilkan kata sandi';
+
+  @override
+  String get filesPasswordHide => 'Sembunyikan kata sandi';
 
   @override
   String filesProblemDisconnected(String place) {

@@ -531,7 +531,21 @@
   "filesProblemBusyItem": "This item is in use. Close it and try again.",
   "filesProblemUnsupported": "This place doesn't support that.",
   "filesProblemUnreadable": "This file is damaged, or packed in a way Files can't open.",
-  "filesProblemLocked": "This ZIP file has a password. Files can't open those yet.",
+  "filesProblemLocked": "This ZIP file has a password.",
+  "filesProblemWrongPassword": "That password isn't right.",
+  "filesPasswordTitle": "Password for \"{name}\"",
+  "@filesPasswordTitle": {
+    "description": "Asks for the password of an archive",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Photos.zip"
+      }
+    }
+  },
+  "filesPassword": "Password",
+  "filesPasswordShow": "Show password",
+  "filesPasswordHide": "Hide password",
   "filesProblemDisconnected": "{place} isn't connected.",
   "@filesProblemDisconnected": {
     "placeholders": {

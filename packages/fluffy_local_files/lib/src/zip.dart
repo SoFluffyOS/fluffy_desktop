@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart' show AesCtr, ZipFile;
+import 'package:crypto/crypto.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
 
@@ -24,16 +26,21 @@ const _max16 = 0xffff;
 
 const _stored = 0;
 const _deflated = 8;
+
+/// Stands for "see the field about AES".
+const _locked = 99;
 const _chunk = 256 * 1024;
 
 /// Unpacks the ZIP file at [zip] into [folder], which it makes. Returns the
 /// names at the top of it. It runs beside the UI, and a failure or a stop
-/// leaves [folder] for the caller to remove.
+/// leaves [folder] for the caller to remove. Without the right [password], one
+/// that has one fails before anything is written.
 Future<List<String>> extractZip(
   String zip,
   String folder, {
+  String? password,
   FileTransfer? transfer,
-}) => beside(transfer, (pace) => _Unpack(zip, folder, pace).run());
+}) => beside(transfer, (pace) => _Unpack(zip, folder, password, pace).run());
 
 /// Packs [paths], with everything in them, into a new ZIP file at [target].
 /// It runs beside the UI, and a failure or a stop leaves [target] for the
@@ -49,7 +56,9 @@ typedef _Item = ({
   List<String> parts,
   bool folder,
   int method,
-  int crc,
+
+  /// Null where the file is checked in another way.
+  int? crc,
   int packed,
   int size,
   int offset,
@@ -57,13 +66,18 @@ typedef _Item = ({
 
   /// Whether it's a program, where its system keeps that.
   bool runs,
+
+  /// How a password locks it: in the old way, with the byte that tells a
+  /// wrong one, or with AES and a key of some length. Null without one.
+  ({int check, int? aes})? lock,
 });
 
 class _Unpack {
-  _Unpack(this.zip, this.folder, this.pace);
+  _Unpack(this.zip, this.folder, this.password, this.pace);
 
   final String zip;
   final String folder;
+  final String? password;
   final Pace pace;
   final _programs = <String>[];
 
@@ -71,6 +85,8 @@ class _Unpack {
     final file = File(zip).openSync();
     try {
       final items = _directory(file);
+      final locked = items.where((item) => item.lock != null).firstOrNull;
+      if (locked != null) _unlock(file, locked);
       Directory(folder).createSync();
       final places = Places(folder);
       for (final item in items) {
@@ -92,11 +108,52 @@ class _Unpack {
     }
   }
 
-  Future<void> _file(RandomAccessFile file, _Item item, String target) async {
+  /// Goes to where [item]'s data begins.
+  void _find(RandomAccessFile file, _Item item) {
     file.setPositionSync(item.offset);
     final header = _View(file.readSync(30));
     if (header.length < 30 || header.u32(0) != _localHeader) throw broken;
     file.setPositionSync(item.offset + 30 + header.u16(26) + header.u16(28));
+  }
+
+  /// Reads what opens [item] with the password, up to its data.
+  _Lock? _unlock(RandomAccessFile file, _Item item) {
+    final lock = item.lock;
+    if (lock == null) return null;
+    final password = this.password;
+    if (password == null) throw const FileProblem(FileProblemKind.locked);
+    _find(file, item);
+    final key = utf8.encode(password);
+    return switch (lock.aes) {
+      final length? => _AesLock(file, password, length),
+      null => _OldLock(file, key, lock.check),
+    };
+  }
+
+  Future<void> _file(RandomAccessFile file, _Item item, String target) async {
+    final lock = _unlock(file, item);
+    if (lock == null) _find(file, item);
+    try {
+      await _data(file, item, target, lock);
+    } on FileProblem catch (problem) {
+      // The old way lets one wrong password in 256 through.
+      if (lock is _OldLock && problem.kind == FileProblemKind.unreadable) {
+        throw _wrong;
+      }
+      rethrow;
+    }
+    if (item.runs) _programs.add(target);
+    if (item.modified case final modified?) {
+      setModified(target, modified);
+    }
+  }
+
+  Future<void> _data(
+    RandomAccessFile file,
+    _Item item,
+    String target,
+    _Lock? lock,
+  ) async {
     final filter = item.method == _deflated
         ? RawZLibFilter.inflateFilter(raw: true)
         : null;
@@ -112,11 +169,13 @@ class _Unpack {
     }
 
     try {
-      var left = item.packed;
+      var left = item.packed - (lock?.around ?? 0);
+      if (left < 0) throw broken;
       while (left > 0) {
         final bytes = file.readSync(left < _chunk ? left : _chunk);
         if (bytes.isEmpty) throw broken;
         left -= bytes.length;
+        lock?.open(bytes);
         if (filter == null) {
           write(bytes);
         } else {
@@ -147,11 +206,9 @@ class _Unpack {
     } finally {
       out.closeSync();
     }
-    if (written != item.size || crc.value != item.crc) throw broken;
-    if (item.runs) _programs.add(target);
-    if (item.modified case final modified?) {
-      setModified(target, modified);
-    }
+    lock?.end(file);
+    if (written != item.size) throw broken;
+    if (item.crc case final right? when crc.value != right) throw broken;
   }
 
   List<_Item> _directory(RandomAccessFile file) {
@@ -222,7 +279,9 @@ class _Unpack {
 
   static _Item? _item(_View view, int at, int names, int extras, int before) {
     final flags = view.u16(at + 8);
-    final method = view.u16(at + 10);
+    var method = view.u16(at + 10);
+    int? crc = view.u32(at + 16);
+    int? aes;
     var packed = view.u32(at + 20);
     var size = view.u32(at + 24);
     var offset = view.u32(at + 42);
@@ -253,6 +312,12 @@ class _Unpack {
           modified = DateTime.fromMillisecondsSinceEpoch(
             view.i32(field + 1) * 1000,
           );
+        // Locked with AES: how, and what is in there.
+        case 0x9901 when method == _locked && length >= 7:
+          aes = const {1: 16, 2: 24, 3: 32}[view.u8(field + 4)];
+          method = view.u16(field + 5);
+          // The second version only has a checksum that needs the password.
+          if (view.u16(field) == 2) crc = null;
         // The name in Unicode, beside one in an older encoding.
         case 0x7075 when length > 5 && view.u8(field) == 1:
           if (view.u32(field + 1) == (_Crc32()..add(raw)).value) {
@@ -269,23 +334,32 @@ class _Unpack {
     final parts = safeParts(name.split(RegExp(r'[/\\]')));
     // macOS keeps its own notes about the files in this folder.
     if (parts.isEmpty || parts.first == '__MACOSX') return null;
+    final locked = !folder && flags & 1 != 0;
     if (!folder) {
-      if (flags & 1 != 0) throw const FileProblem(FileProblemKind.locked);
+      // Another program's own way, which nearly nothing opens.
+      if (locked && flags & 0x40 != 0) throw broken;
       if (method != _stored && method != _deflated) throw broken;
       if (packed < 0 || size < 0 || offset < 0) throw broken;
-      if (method == _stored && packed != size) throw broken;
+      if (method == _stored && !locked && packed != size) throw broken;
     }
     return (
       parts: parts,
       folder: folder,
       method: method,
-      crc: view.u32(at + 16),
+      crc: crc,
       packed: packed,
       size: size,
       offset: before + offset,
       modified: modified,
       // Made on Unix, a file that its owner may run.
       runs: view.u8(at + 5) == 3 && view.u32(at + 38) >> 16 & 0xf040 == 0x8040,
+      lock: locked
+          ? (
+              // Programs that write as they go don't know the checksum yet.
+              check: flags & 8 != 0 ? view.u8(at + 13) : view.u8(at + 19),
+              aes: aes,
+            )
+          : null,
     );
   }
 
@@ -323,6 +397,115 @@ class _Unpack {
       (time & 31) * 2,
     );
   }
+}
+
+const _wrong = FileProblem(FileProblemKind.wrongPassword);
+
+/// Undoes what a password did to one file, piece by piece. Made where the
+/// file's data begins, it reads what comes before the real data.
+abstract interface class _Lock {
+  /// How many bytes it takes before and after the data.
+  int get around;
+
+  void open(Uint8List bytes);
+
+  /// Reads what comes after the data, and checks it.
+  void end(RandomAccessFile file);
+}
+
+Uint8List _take(RandomAccessFile file, int length) {
+  final bytes = file.readSync(length);
+  if (bytes.length < length) throw broken;
+  return bytes;
+}
+
+/// The way ZIP files had first, still the most common one.
+class _OldLock implements _Lock {
+  _OldLock(RandomAccessFile file, List<int> password, int check) {
+    password.forEach(_turn);
+    final head = _take(file, 12);
+    open(head);
+    if (head.last != check) throw _wrong;
+  }
+
+  static final _table = _Crc32._table;
+  int _a = 0x12345678, _b = 0x23456789, _c = 0x34567890;
+
+  @override
+  int get around => 12;
+
+  void _turn(int byte) {
+    _a = _table[(_a ^ byte) & 0xff] ^ _a >> 8;
+    _b = ((_b + (_a & 0xff)) * 134775813 + 1) & 0xffffffff;
+    _c = _table[(_c ^ _b >> 24) & 0xff] ^ _c >> 8;
+  }
+
+  @override
+  void open(Uint8List bytes) {
+    for (var i = 0; i < bytes.length; i++) {
+      final mix = _c & 0xffff | 2;
+      _turn(bytes[i] ^= mix * (mix ^ 1) >> 8 & 0xff);
+    }
+  }
+
+  @override
+  void end(RandomAccessFile file) {}
+}
+
+/// AES, as WinZip and 7-Zip use it.
+/// https://www.winzip.com/en/support/aes-encryption/
+class _AesLock implements _Lock {
+  _AesLock(RandomAccessFile file, String password, this._length) {
+    final salt = _take(file, _length ~/ 2);
+    final keys = ZipFile.deriveKey(password, salt, derivedKeyLength: _length);
+    final check = _take(file, 2);
+    if (check[0] != keys[_length * 2] || check[1] != keys[_length * 2 + 1]) {
+      throw _wrong;
+    }
+    _aes = AesCtr(
+      keys.sublist(0, _length),
+      Uint8List(16)..[0] = 1,
+      littleEndianCounter: true,
+    );
+    _sum = Hmac(
+      sha1,
+      keys.sublist(_length, _length * 2),
+    ).startChunkedConversion(_digest);
+  }
+
+  static const _sumLength = 10;
+  final int _length;
+  late final AesCtr _aes;
+  late final ByteConversionSink _sum;
+  final _digest = _DigestSink();
+
+  @override
+  int get around => _length ~/ 2 + 2 + _sumLength;
+
+  @override
+  void open(Uint8List bytes) {
+    _sum.add(bytes);
+    _aes.process(bytes);
+  }
+
+  @override
+  void end(RandomAccessFile file) {
+    _sum.close();
+    final right = _take(file, _sumLength);
+    for (final (i, byte) in right.indexed) {
+      if (byte != _digest.value.bytes[i]) throw broken;
+    }
+  }
+}
+
+class _DigestSink implements Sink<Digest> {
+  late Digest value;
+
+  @override
+  void add(Digest data) => value = data;
+
+  @override
+  void close() {}
 }
 
 /// One file, folder or link on its way into a ZIP file.

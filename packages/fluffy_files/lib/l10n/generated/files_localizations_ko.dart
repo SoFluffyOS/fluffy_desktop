@@ -454,7 +454,24 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesProblemUnreadable => '파일이 손상되었거나 여기서 열 수 없는 방식으로 압축되었어요.';
 
   @override
-  String get filesProblemLocked => '비밀번호가 걸린 ZIP 파일이에요. 아직 여기서 열 수 없어요.';
+  String get filesProblemLocked => '비밀번호가 걸린 ZIP 파일이에요.';
+
+  @override
+  String get filesProblemWrongPassword => '비밀번호가 맞지 않아요.';
+
+  @override
+  String filesPasswordTitle(String name) {
+    return '\'$name\'의 비밀번호';
+  }
+
+  @override
+  String get filesPassword => '비밀번호';
+
+  @override
+  String get filesPasswordShow => '비밀번호 표시';
+
+  @override
+  String get filesPasswordHide => '비밀번호 숨기기';
 
   @override
   String filesProblemDisconnected(String place) {

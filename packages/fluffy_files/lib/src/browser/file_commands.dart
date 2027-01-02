@@ -8,6 +8,7 @@ import '../common/formatting.dart';
 import '../dialogs/confirm.dart';
 import '../dialogs/conflict.dart';
 import '../dialogs/failures.dart';
+import '../dialogs/password.dart';
 import '../dialogs/properties.dart';
 import '../l10n.dart';
 import '../workspace/file_ref.dart';
@@ -121,6 +122,9 @@ extension FileCommands on FileBrowserState {
       workspace.extract(
         items,
         folder,
+        password: (item, {required wrong}) async => mounted
+            ? askPassword(context, item.entry.name, wrong: wrong)
+            : null,
         onMade: (made) => unawaited(_show(tab, folder, made)),
       ),
     );
