@@ -902,6 +902,37 @@ class DesktopController extends ChangeNotifier {
     );
   }
 
+  /// Puts a floating window in the lower right corner, as wide as a quarter
+  /// of the desktop and in the shape of [aspect]: out of the way, as a video
+  /// that plays along.
+  void tuck(WindowId id, {double aspect = 16 / 9}) {
+    final window = getWindow(id);
+    if (window == null ||
+        window.placement != Placement.floating ||
+        !aspect.isFinite ||
+        aspect <= 0) {
+      return;
+    }
+    const gap = 16.0;
+    final area = fullWorkArea;
+    // No smaller than a window gets, in its own shape.
+    final least = math.max(Bounds.minimumWidth, Bounds.minimumHeight * aspect);
+    final width = math.min(
+      math.max(least, math.min(area.width / 4, 480.0)),
+      area.width - gap * 2,
+    );
+    final height = width / aspect;
+    _float(
+      window,
+      Bounds(
+        area.width - gap - width,
+        area.height - gap - height,
+        width,
+        height,
+      ).fit(area),
+    );
+  }
+
   void maximize(WindowId id) => place(id, Placement.maximized);
   void snap(WindowId id, {required bool left}) =>
       place(id, left ? Placement.left : Placement.right);
