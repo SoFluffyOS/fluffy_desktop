@@ -64,6 +64,7 @@
   "notificationInProgress": "Выполняется",
   "mediaUnknownTitle": "Неизвестное название",
   "soundVolume": "Громкость",
+  "soundMute": "Выключить звук",
   "soundPlayHere": "Воспроизводить звук здесь",
   "panelSettings": "Настройки"
 }

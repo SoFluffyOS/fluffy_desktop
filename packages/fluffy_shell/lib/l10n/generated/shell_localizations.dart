@@ -504,6 +504,12 @@ abstract class ShellLocalizations {
   /// **'Volume'**
   String get soundVolume;
 
+  /// The speaker button in the notification panel, which stays pressed while the sound is off
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get soundMute;
+
   /// The speaker button in the notification panel: plays the device's sound on this computer, or leaves it on the device
   ///
   /// In en, this message translates to:

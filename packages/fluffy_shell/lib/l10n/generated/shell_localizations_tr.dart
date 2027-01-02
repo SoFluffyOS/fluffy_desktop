@@ -262,6 +262,9 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String get soundVolume => 'Ses düzeyi';
 
   @override
+  String get soundMute => 'Sessize al';
+
+  @override
   String get soundPlayHere => 'Sesi burada çal';
 
   @override

@@ -64,6 +64,7 @@
   "notificationInProgress": "Sürüyor",
   "mediaUnknownTitle": "Bilinmeyen başlık",
   "soundVolume": "Ses düzeyi",
+  "soundMute": "Sessize al",
   "soundPlayHere": "Sesi burada çal",
   "panelSettings": "Ayarlar"
 }

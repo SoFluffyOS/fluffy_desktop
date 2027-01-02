@@ -269,6 +269,9 @@ class ShellLocalizationsPt extends ShellLocalizations {
   String get soundVolume => 'Volume';
 
   @override
+  String get soundMute => 'Silenciar';
+
+  @override
   String get soundPlayHere => 'Tocar o som aqui';
 
   @override

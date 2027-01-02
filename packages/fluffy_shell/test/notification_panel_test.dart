@@ -329,4 +329,30 @@ void main() {
     await t.pump();
     expect(sound.volume, greaterThan(.9));
   });
+
+  testWidgets('the speaker mutes sound that always plays here', (t) async {
+    final sound = _Muted();
+    addTearDown(sound.dispose);
+    await show(t, sound: sound);
+    final speaker = find.bySemanticsLabel('Mute');
+    expect(find.byIcon(LucideIcons.volume2), findsOne);
+    await t.tap(speaker);
+    await t.pump();
+    expect(sound.muted, isTrue);
+    expect(find.byIcon(LucideIcons.volumeX), findsOne);
+    await t.tap(speaker);
+    await t.pump();
+    expect(sound.volume, .5);
+    expect(find.byIcon(LucideIcons.volume2), findsOne);
+  });
+}
+
+class _Muted extends MemorySound implements MutableSound {
+  _Muted() : super(volume: .5, playsHere: null);
+
+  @override
+  bool get muted => volume == 0;
+
+  @override
+  void setMuted(bool muted) => setVolume(muted ? 0 : .5);
 }

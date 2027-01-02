@@ -268,6 +268,9 @@ class ShellLocalizationsIt extends ShellLocalizations {
   String get soundVolume => 'Volume';
 
   @override
+  String get soundMute => 'Disattiva audio';
+
+  @override
   String get soundPlayHere => 'Riproduci l’audio qui';
 
   @override

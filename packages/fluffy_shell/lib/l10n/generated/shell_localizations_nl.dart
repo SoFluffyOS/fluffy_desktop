@@ -269,6 +269,9 @@ class ShellLocalizationsNl extends ShellLocalizations {
   String get soundVolume => 'Volume';
 
   @override
+  String get soundMute => 'Dempen';
+
+  @override
   String get soundPlayHere => 'Geluid hier afspelen';
 
   @override

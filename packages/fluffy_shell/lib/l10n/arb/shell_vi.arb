@@ -64,6 +64,7 @@
   "notificationInProgress": "Đang xử lý",
   "mediaUnknownTitle": "Không rõ tên",
   "soundVolume": "Âm lượng",
+  "soundMute": "Tắt tiếng",
   "soundPlayHere": "Phát âm thanh ở đây",
   "panelSettings": "Cài đặt"
 }

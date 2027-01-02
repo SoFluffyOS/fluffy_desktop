@@ -64,6 +64,7 @@
   "notificationInProgress": "Läuft",
   "mediaUnknownTitle": "Unbekannter Titel",
   "soundVolume": "Lautstärke",
+  "soundMute": "Stumm",
   "soundPlayHere": "Ton hier abspielen",
   "panelSettings": "Einstellungen"
 }

@@ -294,6 +294,10 @@
     "description": "Shown in the media control when the player gives no title"
   },
   "soundVolume": "Volume",
+  "soundMute": "Mute",
+  "@soundMute": {
+    "description": "The speaker button in the notification panel, which stays pressed while the sound is off"
+  },
   "soundPlayHere": "Play sound here",
   "@soundPlayHere": {
     "description": "The speaker button in the notification panel: plays the device's sound on this computer, or leaves it on the device"

@@ -281,6 +281,9 @@ class ShellLocalizationsRu extends ShellLocalizations {
   String get soundVolume => 'Громкость';
 
   @override
+  String get soundMute => 'Выключить звук';
+
+  @override
   String get soundPlayHere => 'Воспроизводить звук здесь';
 
   @override

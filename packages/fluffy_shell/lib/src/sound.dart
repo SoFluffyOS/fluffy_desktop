@@ -15,6 +15,16 @@ abstract interface class SoundOutput implements Listenable {
   void setPlaysHere(bool here);
 }
 
+/// A [SoundOutput] the speaker in the notification panel turns off and on
+/// again, for a host that can't change where the sound plays.
+abstract interface class MutableSound implements SoundOutput {
+  /// Its [volume] is 0 meanwhile.
+  bool get muted;
+
+  /// Turned on again, the sound is as loud as it was.
+  void setMuted(bool muted);
+}
+
 /// A complete in-memory [SoundOutput] for demos, tests and hosts that
 /// keep the sound's settings themselves.
 class MemorySound extends ChangeNotifier implements SoundOutput {
