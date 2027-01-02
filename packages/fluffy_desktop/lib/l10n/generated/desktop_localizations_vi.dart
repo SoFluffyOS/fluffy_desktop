@@ -340,6 +340,32 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get editorFindClose => 'Đóng tìm kiếm';
 
   @override
+  String get editorFindReplace => 'Tìm và thay thế';
+
+  @override
+  String get editorReplaceWith => 'Thay bằng';
+
+  @override
+  String get editorReplace => 'Thay thế';
+
+  @override
+  String get editorReplaceAll => 'Thay thế tất cả';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thay $countString chỗ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => 'Cỡ chữ';
 
   @override

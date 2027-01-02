@@ -341,6 +341,33 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get editorFindClose => 'Chiudi ricerca';
 
   @override
+  String get editorFindReplace => 'Cerca e sostituisci';
+
+  @override
+  String get editorReplaceWith => 'Sostituisci con';
+
+  @override
+  String get editorReplace => 'Sostituisci';
+
+  @override
+  String get editorReplaceAll => 'Sostituisci tutto';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString sostituiti',
+      one: '1 sostituito',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => 'Dimensione testo';
 
   @override

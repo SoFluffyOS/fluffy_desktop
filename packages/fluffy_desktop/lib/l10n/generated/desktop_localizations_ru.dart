@@ -340,6 +340,32 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get editorFindClose => 'Закрыть поиск';
 
   @override
+  String get editorFindReplace => 'Найти и заменить';
+
+  @override
+  String get editorReplaceWith => 'Заменить на';
+
+  @override
+  String get editorReplace => 'Заменить';
+
+  @override
+  String get editorReplaceAll => 'Заменить все';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Заменено: $countString',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => 'Размер текста';
 
   @override

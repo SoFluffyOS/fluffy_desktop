@@ -337,6 +337,32 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get editorFindClose => '关闭搜索';
 
   @override
+  String get editorFindReplace => '查找和替换';
+
+  @override
+  String get editorReplaceWith => '替换为';
+
+  @override
+  String get editorReplace => '替换';
+
+  @override
+  String get editorReplaceAll => '全部替换';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已替换 $countString 处',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => '文字大小';
 
   @override
@@ -1165,6 +1191,32 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get editorFindClose => '關閉搜尋';
+
+  @override
+  String get editorFindReplace => '尋找與取代';
+
+  @override
+  String get editorReplaceWith => '取代為';
+
+  @override
+  String get editorReplace => '取代';
+
+  @override
+  String get editorReplaceAll => '全部取代';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已取代 $countString 處',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get editorTextSize => '文字大小';

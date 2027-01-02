@@ -339,6 +339,32 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get editorFindClose => 'Aramayı kapat';
 
   @override
+  String get editorFindReplace => 'Bul ve değiştir';
+
+  @override
+  String get editorReplaceWith => 'Şununla değiştir';
+
+  @override
+  String get editorReplace => 'Değiştir';
+
+  @override
+  String get editorReplaceAll => 'Tümünü değiştir';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString değiştirildi',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => 'Metin boyutu';
 
   @override

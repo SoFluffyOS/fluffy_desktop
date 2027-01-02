@@ -391,6 +391,32 @@
   "@editorFindClose": {
     "description": "Button"
   },
+  "editorFindReplace": "Find and replace",
+  "@editorFindReplace": {
+    "description": "Button: shows or hides the field for the words to put in place of those found"
+  },
+  "editorReplaceWith": "Replace with",
+  "@editorReplaceWith": {
+    "description": "Hint in the field for the new words"
+  },
+  "editorReplace": "Replace",
+  "@editorReplace": {
+    "description": "Button (verb): puts the new words in place of the match that is shown"
+  },
+  "editorReplaceAll": "Replace all",
+  "@editorReplaceAll": {
+    "description": "Button (verb): puts the new words in place of every match"
+  },
+  "editorReplaced": "{count, plural, =1{1 replaced} other{{count} replaced}}",
+  "@editorReplaced": {
+    "description": "How many matches got the new words, where the number of matches stood",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "editorTextSize": "Text size",
   "editorSizeSmall": "Small",
   "@editorSizeSmall": {

@@ -69,10 +69,13 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   final _area = GlobalKey<EditableTextState>();
   final _query = TextEditingController();
   final _queryFocus = FocusNode(debugLabel: 'Find');
-  bool _finding = false;
+  final _replacement = TextEditingController();
+  final _replacementFocus = FocusNode(debugLabel: 'Replace');
+  bool _finding = false, _replacing = false;
 
-  /// Opens the search, for the selected word if there is one.
-  void _find() {
+  /// Opens the search, for the selected word if there is one. With [replace],
+  /// the field for other words comes too.
+  void _find({bool replace = false}) {
     final selection = _text.selection;
     if (selection.isValid && !selection.isCollapsed) {
       final selected = selection.textInside(_text.text);
@@ -82,12 +85,21 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
       baseOffset: 0,
       extentOffset: _query.text.length,
     );
-    setState(() => _finding = true);
-    _queryFocus.requestFocus();
+    setState(() {
+      _finding = true;
+      if (replace) _replacing = true;
+    });
+    (replace && _query.text.isNotEmpty ? _replacementFocus : _queryFocus)
+        .requestFocus();
+  }
+
+  void _switchReplacing() {
+    setState(() => _replacing = !_replacing);
+    (_replacing ? _replacementFocus : _queryFocus).requestFocus();
   }
 
   void _closeFind() {
-    setState(() => _finding = false);
+    setState(() => _finding = _replacing = false);
     _focus.requestFocus();
   }
 
@@ -170,13 +182,16 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
   KeyEventResult _onEditorKey(FocusNode node, KeyEvent event) {
     final keys = HardwareKeyboard.instance;
     if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.keyF ||
+        !(event.logicalKey == LogicalKeyboardKey.keyF ||
+            // On a Mac, Command + H hides the program.
+            event.logicalKey == LogicalKeyboardKey.keyH &&
+                keys.isControlPressed) ||
         !(keys.isControlPressed || keys.isMetaPressed) ||
         keys.isShiftPressed ||
         keys.isAltPressed) {
       return KeyEventResult.ignored;
     }
-    _find();
+    _find(replace: event.logicalKey == LogicalKeyboardKey.keyH);
     return KeyEventResult.handled;
   }
 
@@ -237,19 +252,24 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
     _focus.dispose();
     _query.dispose();
     _queryFocus.dispose();
+    _replacement.dispose();
+    _replacementFocus.dispose();
     super.dispose();
   }
 
   String get _title => widget.title ?? context.desktopL10n.editorQuickNote;
 
-  Widget _toolbar(DesktopPalette colors, double width) {
+  Widget _toolbar(DesktopPalette colors, Size size) {
     final l10n = context.desktopL10n;
+    final width = size.width;
+    final canReplace = width >= 340 && size.height >= 120;
+    final replacing = _finding && _replacing && canReplace;
     Widget action(String label, IconData icon, VoidCallback? callback) =>
         DesktopIconButton(label: label, icon: icon, onPressed: callback);
 
     return TextFieldTapRegion(
       child: Container(
-        height: 51,
+        height: FindBar.height + (replacing ? FindBar.rowHeight : 0),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: DesktopLook.of(context).sidebarFill(colors.sidebar),
@@ -264,6 +284,10 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
                 onShow: () =>
                     _area.currentState?.bringIntoView(_text.selection.extent),
                 onClose: _closeFind,
+                replacement: _replacement,
+                replacementFocus: _replacementFocus,
+                replacing: replacing,
+                onReplacing: canReplace ? _switchReplacing : null,
               )
             : Row(
                 children: [
@@ -397,7 +421,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_finding || box.maxWidth >= 240 && box.maxHeight >= 145)
-                _toolbar(colors, box.maxWidth),
+                _toolbar(colors, box.biggest),
               Expanded(
                 key: const ValueKey('draft'),
                 child: Padding(

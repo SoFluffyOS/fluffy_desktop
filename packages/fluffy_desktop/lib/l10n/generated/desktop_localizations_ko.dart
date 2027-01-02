@@ -337,6 +337,32 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get editorFindClose => '검색 닫기';
 
   @override
+  String get editorFindReplace => '찾아 바꾸기';
+
+  @override
+  String get editorReplaceWith => '바꿀 내용';
+
+  @override
+  String get editorReplace => '바꾸기';
+
+  @override
+  String get editorReplaceAll => '모두 바꾸기';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString개 바꿈',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => '글자 크기';
 
   @override
