@@ -120,6 +120,29 @@ class DesktopWindow extends ChangeNotifier {
     _change();
   }
 
+  /// Gives the focus to what had it in the window. When nothing had it yet,
+  /// what asked for it with `autofocus` gets it: Flutter tries that once, as
+  /// it's built, and passes over it in a window that is hidden then.
+  void takeFocus() {
+    if (focus.focusedChild == null) {
+      for (final node in focus.descendants) {
+        if (node.enclosingScope == focus &&
+            node.canRequestFocus &&
+            _autofocus(node)) {
+          return node.requestFocus();
+        }
+      }
+    }
+    focus.requestFocus();
+  }
+
+  static bool _autofocus(FocusNode node) {
+    final context = node.context;
+    if (context?.widget case Focus(autofocus: true)) return true;
+    final text = context?.findAncestorWidgetOfExactType<EditableText>();
+    return text != null && text.focusNode == node && text.autofocus;
+  }
+
   void _change() {
     if (!_closed) notifyListeners();
   }
@@ -596,7 +619,7 @@ class DesktopController extends ChangeNotifier {
         target != null &&
         target.focus.context != null &&
         !target.focus.hasFocus) {
-      target.focus.requestFocus();
+      target.takeFocus();
     }
     notifyListeners();
   }

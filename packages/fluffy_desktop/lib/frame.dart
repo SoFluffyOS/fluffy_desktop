@@ -77,7 +77,7 @@ class _FrameState extends State<_Frame> {
     _down = event;
     _lastDown = event.position;
     if (!window.active) controller.activate(window.id);
-    if (!window.focus.hasFocus) window.focus.requestFocus();
+    if (!window.focus.hasFocus) window.takeFocus();
     shell._touchedContent = null;
   }
 
