@@ -448,6 +448,31 @@ void main() {
     await t.pumpAndSettle();
   });
 
+  testWidgets('archives for Linux open like ZIP files', (t) async {
+    phone = MemorySource(
+      'Phone',
+      tree: {'tool.tar.xz': 'run', 'log.txt.gz': 'a', 'other.7z': 'a'},
+    );
+    workspace.dispose();
+    workspace = FileWorkspace(sources: [phone]);
+    await mount(t);
+    await click(t, item('tool.tar.xz'), twice: true);
+    expect(phone.text('/tool/run'), 'run');
+    await click(t, item('log.txt.gz'), twice: true);
+    expect(phone.has('/log.txt'), isTrue);
+
+    // Nothing here opens this one, so nothing offers to.
+    await t.tap(
+      item('other.7z'),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Extract'), findsNothing);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+  });
+
   testWidgets('a ZIP file that stays shut says why', (t) async {
     phone = MemorySource('Phone', tree: {'Secret.zip': 'locked'});
     workspace.dispose();

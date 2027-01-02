@@ -109,7 +109,7 @@
   "filesProblemBusy": "「{name}」正在使用中。請關閉它後再試一次。",
   "filesProblemBusyItem": "這個項目正在使用中。請關閉它後再試一次。",
   "filesProblemUnsupported": "這個位置不支援此動作。",
-  "filesProblemUnreadable": "這個檔案已損毀，或是這裡無法打開的 ZIP 類型。",
+  "filesProblemUnreadable": "這個檔案已損毀，或是用這裡無法打開的方式壓縮的。",
   "filesProblemLocked": "這個 ZIP 檔案有密碼，目前還無法打開。",
   "filesProblemDisconnected": "{place} 未連線。",
   "filesProblemDisconnectedDevice": "裝置未連線。",

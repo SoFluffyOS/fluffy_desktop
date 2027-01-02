@@ -29,7 +29,7 @@ enum FileCapability {
   watch,
   paths,
 
-  /// Unpacks ZIP files and makes them.
+  /// Unpacks the files [packingOf] knows, and makes ZIP files.
   zip,
 }
 
@@ -44,6 +44,37 @@ enum FileKind {
   document,
   other,
 }
+
+/// How what's in an archive is packed.
+enum Packing {
+  /// Many files, each compressed on its own.
+  zip,
+
+  /// Many files one after another, compressed as one or not at all.
+  tar,
+
+  /// One file, compressed.
+  one,
+}
+
+final _packed = RegExp(
+  r'^(.+?)(?:\.(zip)|\.(tar|tar\.(?:gz|xz|bz2|zst)|tgz|txz|tbz2?|tzst)'
+  r'|\.(?:gz|xz|bz2|zst))$',
+  caseSensitive: false,
+);
+
+/// How the archive called [name] is packed, or null when it's none that a
+/// place with [FileCapability.zip] unpacks.
+Packing? packingOf(String name) => switch (_packed.firstMatch(name)) {
+  null => null,
+  final match when match[2] != null => Packing.zip,
+  final match when match[3] != null => Packing.tar,
+  _ => Packing.one,
+};
+
+/// What the archive called [name] unpacks to, as "Photos" for
+/// "Photos.tar.gz", or null when it's none that can be unpacked.
+String? unpackedName(String name) => _packed.firstMatch(name)?[1];
 
 /// Icons a place may ask for. The UI maps them to its own icon set.
 enum PlaceIcon {
@@ -198,6 +229,12 @@ class FileEntry {
     'gz' ||
     'bz2' ||
     'xz' ||
+    'zst' ||
+    'tgz' ||
+    'tbz2' ||
+    'tbz' ||
+    'txz' ||
+    'tzst' ||
     'apk' => FileKind.archive,
     'pdf' ||
     'doc' ||
@@ -501,7 +538,7 @@ abstract class FileSource {
     FileTransfer? transfer,
   }) => _unsupported();
 
-  /// Unpacks the ZIP file [id] into [folder]: its one file or folder, or a
+  /// Unpacks the archive [id] into [folder]: its one file or folder, or a
   /// folder named after it that holds everything. Takes a free name instead
   /// of an item's place. Requires [FileCapability.zip].
   Future<FileEntry> extract(

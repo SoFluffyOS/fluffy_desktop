@@ -109,7 +109,7 @@
   "filesProblemBusy": "«{name}» використовується. Закрийте його й спробуйте ще раз.",
   "filesProblemBusyItem": "Цей елемент використовується. Закрийте його й спробуйте ще раз.",
   "filesProblemUnsupported": "Це розташування не підтримує цієї дії.",
-  "filesProblemUnreadable": "Файл пошкоджено, або це такий різновид ZIP, який тут не відкрити.",
+  "filesProblemUnreadable": "Файл пошкоджено або запаковано так, що тут його не відкрити.",
   "filesProblemLocked": "Цей ZIP-файл захищено паролем. Такі файли тут поки не відкриваються.",
   "filesProblemDisconnected": "{place} не підключено.",
   "filesProblemDisconnectedDevice": "Пристрій не підключено.",

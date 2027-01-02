@@ -478,7 +478,7 @@ class FilesLocalizationsUk extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Файл пошкоджено, або це такий різновид ZIP, який тут не відкрити.';
+      'Файл пошкоджено або запаковано так, що тут його не відкрити.';
 
   @override
   String get filesProblemLocked =>

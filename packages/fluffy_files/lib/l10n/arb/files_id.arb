@@ -109,7 +109,7 @@
   "filesProblemBusy": "“{name}” sedang dipakai. Tutup, lalu coba lagi.",
   "filesProblemBusyItem": "Item ini sedang dipakai. Tutup, lalu coba lagi.",
   "filesProblemUnsupported": "Lokasi ini tidak mendukung tindakan itu.",
-  "filesProblemUnreadable": "File ini rusak, atau jenis ZIP yang tidak bisa dibuka di sini.",
+  "filesProblemUnreadable": "File ini rusak, atau dikompres dengan cara yang tidak bisa dibuka di sini.",
   "filesProblemLocked": "File ZIP ini memakai kata sandi. Jenis ini belum bisa dibuka di sini.",
   "filesProblemDisconnected": "{place} tidak terhubung.",
   "filesProblemDisconnectedDevice": "Perangkat tidak terhubung.",

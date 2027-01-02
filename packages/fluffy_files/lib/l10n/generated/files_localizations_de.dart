@@ -460,7 +460,7 @@ class FilesLocalizationsDe extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Diese Datei ist beschädigt oder eine Art ZIP-Datei, die sich hier nicht öffnen lässt.';
+      'Diese Datei ist beschädigt oder so gepackt, dass sie sich hier nicht öffnen lässt.';
 
   @override
   String get filesProblemLocked =>

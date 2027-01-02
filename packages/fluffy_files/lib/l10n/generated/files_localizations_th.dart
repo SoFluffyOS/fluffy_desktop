@@ -455,7 +455,7 @@ class FilesLocalizationsTh extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'ไฟล์นี้เสียหาย หรือเป็นไฟล์ ZIP ชนิดที่เปิดที่นี่ไม่ได้';
+      'ไฟล์นี้เสียหาย หรือถูกบีบอัดในแบบที่เปิดที่นี่ไม่ได้';
 
   @override
   String get filesProblemLocked => 'ไฟล์ ZIP นี้มีรหัสผ่าน ยังเปิดที่นี่ไม่ได้';

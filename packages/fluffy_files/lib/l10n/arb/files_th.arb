@@ -109,7 +109,7 @@
   "filesProblemBusy": "“{name}” กำลังใช้งานอยู่ ปิดแล้วลองอีกครั้ง",
   "filesProblemBusyItem": "รายการนี้กำลังใช้งานอยู่ ปิดแล้วลองอีกครั้ง",
   "filesProblemUnsupported": "ตำแหน่งนี้ไม่รองรับการทำงานนั้น",
-  "filesProblemUnreadable": "ไฟล์นี้เสียหาย หรือเป็นไฟล์ ZIP ชนิดที่เปิดที่นี่ไม่ได้",
+  "filesProblemUnreadable": "ไฟล์นี้เสียหาย หรือถูกบีบอัดในแบบที่เปิดที่นี่ไม่ได้",
   "filesProblemLocked": "ไฟล์ ZIP นี้มีรหัสผ่าน ยังเปิดที่นี่ไม่ได้",
   "filesProblemDisconnected": "{place} ไม่ได้เชื่อมต่อ",
   "filesProblemDisconnectedDevice": "อุปกรณ์ไม่ได้เชื่อมต่อ",

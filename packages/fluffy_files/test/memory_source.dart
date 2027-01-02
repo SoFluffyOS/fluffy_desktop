@@ -158,7 +158,7 @@ class MemorySource extends FileSource {
     transfer?.check();
     if (text == 'locked') throw FileProblem(FileProblemKind.locked, id);
     transfer?.report(text.length);
-    final made = _child(folder, _name(id).replaceAll('.zip', ''));
+    final made = _child(folder, unpackedName(_name(id))!);
     _put(made, null);
     for (final name in text.split('\n')) {
       _put(_child(made, name), utf8.encode(name));

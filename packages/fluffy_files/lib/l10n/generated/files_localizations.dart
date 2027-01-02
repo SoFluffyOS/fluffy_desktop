@@ -288,7 +288,7 @@ abstract class FilesLocalizations {
   /// **'Rename'**
   String get filesRename;
 
-  /// Action: unpacks a ZIP file
+  /// Action: unpacks a ZIP file or another archive
   ///
   /// In en, this message translates to:
   /// **'Extract'**
@@ -777,7 +777,7 @@ abstract class FilesLocalizations {
   /// No description provided for @filesProblemUnreadable.
   ///
   /// In en, this message translates to:
-  /// **'This file is damaged, or a kind of ZIP file Files can\'t open.'**
+  /// **'This file is damaged, or packed in a way Files can\'t open.'**
   String get filesProblemUnreadable;
 
   /// No description provided for @filesProblemLocked.

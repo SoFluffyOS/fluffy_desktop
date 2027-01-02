@@ -419,7 +419,7 @@ class FileBrowserState extends State<DesktopFileBrowser> {
       _go(BrowserPlace(item.source, item.id));
       return;
     }
-    // Opening a ZIP file unpacks it beside itself.
+    // Opening an archive unpacks it beside itself.
     if (canExtract([item])) {
       extractFiles([item]);
       return;

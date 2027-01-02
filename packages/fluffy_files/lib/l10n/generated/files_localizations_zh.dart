@@ -451,7 +451,7 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesProblemUnsupported => '此位置不支持该操作。';
 
   @override
-  String get filesProblemUnreadable => '此文件已损坏，或是这里打不开的 ZIP 类型。';
+  String get filesProblemUnreadable => '此文件已损坏，或是用这里打不开的方式压缩的。';
 
   @override
   String get filesProblemLocked => '此 ZIP 文件有密码，目前还打不开。';
@@ -1663,7 +1663,7 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
   String get filesProblemUnsupported => '這個位置不支援此動作。';
 
   @override
-  String get filesProblemUnreadable => '這個檔案已損毀，或是這裡無法打開的 ZIP 類型。';
+  String get filesProblemUnreadable => '這個檔案已損毀，或是用這裡無法打開的方式壓縮的。';
 
   @override
   String get filesProblemLocked => '這個 ZIP 檔案有密碼，目前還無法打開。';

@@ -109,7 +109,7 @@
   "filesProblemBusy": "“{name}” kullanımda. Kapatıp tekrar dene.",
   "filesProblemBusyItem": "Bu öğe kullanımda. Kapatıp tekrar dene.",
   "filesProblemUnsupported": "Bu konum bunu desteklemiyor.",
-  "filesProblemUnreadable": "Bu dosya bozuk ya da burada açılamayan bir ZIP türü.",
+  "filesProblemUnreadable": "Bu dosya bozuk ya da burada açılamayan bir biçimde sıkıştırılmış.",
   "filesProblemLocked": "Bu ZIP dosyası parolalı. Bunlar burada henüz açılamıyor.",
   "filesProblemDisconnected": "{place} bağlı değil.",
   "filesProblemDisconnectedDevice": "Cihaz bağlı değil.",

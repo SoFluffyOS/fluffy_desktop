@@ -109,7 +109,7 @@
   "filesProblemBusy": "“{name}”正在使用中。请关闭它后重试。",
   "filesProblemBusyItem": "此项目正在使用中。请关闭它后重试。",
   "filesProblemUnsupported": "此位置不支持该操作。",
-  "filesProblemUnreadable": "此文件已损坏，或是这里打不开的 ZIP 类型。",
+  "filesProblemUnreadable": "此文件已损坏，或是用这里打不开的方式压缩的。",
   "filesProblemLocked": "此 ZIP 文件有密码，目前还打不开。",
   "filesProblemDisconnected": "{place} 未连接。",
   "filesProblemDisconnectedDevice": "设备未连接。",

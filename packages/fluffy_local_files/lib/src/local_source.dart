@@ -10,6 +10,8 @@ import 'package:path/path.dart' as p;
 import 'errors.dart';
 import 'search.dart';
 import 'trash.dart';
+import 'tar.dart';
+import 'unpacking.dart';
 import 'zip.dart';
 
 /// Files under one folder of the local disk. IDs are absolute paths, and
@@ -528,13 +530,19 @@ class LocalFileSource extends FileSource {
     _writable();
     final zip = _path(id);
     final into = _path(folder);
-    final name = p.basenameWithoutExtension(zip);
+    final file = p.basename(zip);
+    final name = unpackedName(file);
+    if (name == null) throw FileProblem(FileProblemKind.unsupported, id);
     // Out of sight until everything is there.
-    final part = Directory(p.join(into, '.${p.basename(zip)}$_partSuffix'));
+    final part = Directory(p.join(into, '.$file$_partSuffix'));
     _writing.add(part.path);
     try {
       if (await part.exists()) await part.delete(recursive: true);
-      final top = await extractZip(zip, part.path, transfer: transfer);
+      final top = await switch (packingOf(file)!) {
+        Packing.zip => extractZip(zip, part.path, transfer: transfer),
+        Packing.tar => extractTar(zip, part.path, transfer: transfer),
+        Packing.one => extractOne(zip, part.path, name, transfer: transfer),
+      };
       transfer?.check();
       // A lone folder or file needs no other folder around it.
       final lone = top.length == 1 ? p.join(part.path, top.single) : null;

@@ -451,7 +451,7 @@ class FilesLocalizationsKo extends FilesLocalizations {
   String get filesProblemUnsupported => '이 위치에서는 지원하지 않는 작업이에요.';
 
   @override
-  String get filesProblemUnreadable => '파일이 손상되었거나 여기서 열 수 없는 종류의 ZIP 파일이에요.';
+  String get filesProblemUnreadable => '파일이 손상되었거나 여기서 열 수 없는 방식으로 압축되었어요.';
 
   @override
   String get filesProblemLocked => '비밀번호가 걸린 ZIP 파일이에요. 아직 여기서 열 수 없어요.';

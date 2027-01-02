@@ -458,7 +458,7 @@ class FilesLocalizationsEn extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'This file is damaged, or a kind of ZIP file Files can\'t open.';
+      'This file is damaged, or packed in a way Files can\'t open.';
 
   @override
   String get filesProblemLocked =>

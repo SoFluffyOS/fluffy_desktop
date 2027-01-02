@@ -478,7 +478,7 @@ class FilesLocalizationsPl extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Ten plik jest uszkodzony albo jest rodzajem pliku ZIP, którego nie można tu otworzyć.';
+      'Ten plik jest uszkodzony albo spakowany w sposób, którego nie można tu otworzyć.';
 
   @override
   String get filesProblemLocked =>
