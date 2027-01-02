@@ -459,7 +459,7 @@ class FilesLocalizationsEs extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Este archivo está dañado o es un tipo de ZIP que no se puede abrir aquí.';
+      'Este archivo está dañado o comprimido de una forma que no se puede abrir aquí.';
 
   @override
   String get filesProblemLocked =>

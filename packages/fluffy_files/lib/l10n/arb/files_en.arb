@@ -136,7 +136,7 @@
   },
   "filesExtract": "Extract",
   "@filesExtract": {
-    "description": "Action: unpacks a ZIP file"
+    "description": "Action: unpacks a ZIP file or another archive"
   },
   "filesCompress": "Compress to ZIP file",
   "@filesCompress": {
@@ -530,7 +530,7 @@
   },
   "filesProblemBusyItem": "This item is in use. Close it and try again.",
   "filesProblemUnsupported": "This place doesn't support that.",
-  "filesProblemUnreadable": "This file is damaged, or a kind of ZIP file Files can't open.",
+  "filesProblemUnreadable": "This file is damaged, or packed in a way Files can't open.",
   "filesProblemLocked": "This ZIP file has a password. Files can't open those yet.",
   "filesProblemDisconnected": "{place} isn't connected.",
   "@filesProblemDisconnected": {

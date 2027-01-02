@@ -460,7 +460,7 @@ class FilesLocalizationsId extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'File ini rusak, atau jenis ZIP yang tidak bisa dibuka di sini.';
+      'File ini rusak, atau dikompres dengan cara yang tidak bisa dibuka di sini.';
 
   @override
   String get filesProblemLocked =>

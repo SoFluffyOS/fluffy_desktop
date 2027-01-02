@@ -447,7 +447,7 @@ class FilesLocalizationsVi extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Tệp này bị hỏng, hoặc là loại ZIP chưa mở được ở đây.';
+      'Tệp này bị hỏng, hoặc được nén theo kiểu chưa mở được ở đây.';
 
   @override
   String get filesProblemLocked =>

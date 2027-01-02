@@ -109,7 +109,7 @@
   "filesProblemBusy": "“{name}” is in gebruik. Sluit het en probeer het opnieuw.",
   "filesProblemBusyItem": "Dit item is in gebruik. Sluit het en probeer het opnieuw.",
   "filesProblemUnsupported": "Deze locatie ondersteunt dat niet.",
-  "filesProblemUnreadable": "Dit bestand is beschadigd, of een soort zipbestand dat hier niet geopend kan worden.",
+  "filesProblemUnreadable": "Dit bestand is beschadigd, of ingepakt op een manier die hier niet geopend kan worden.",
   "filesProblemLocked": "Dit zipbestand heeft een wachtwoord. Zulke bestanden kunnen hier nog niet worden geopend.",
   "filesProblemDisconnected": "{place} is niet verbonden.",
   "filesProblemDisconnectedDevice": "Het apparaat is niet verbonden.",

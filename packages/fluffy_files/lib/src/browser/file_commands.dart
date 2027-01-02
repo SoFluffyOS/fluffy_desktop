@@ -98,13 +98,13 @@ extension FileCommands on FileBrowserState {
     _track(operation);
   }
 
-  /// Whether all of [items] are ZIP files this place can unpack.
+  /// Whether all of [items] are archives this place can unpack.
   bool canExtract(List<FileRef> items) =>
       items.isNotEmpty &&
       items.every(
         (item) =>
             !item.entry.folder &&
-            item.entry.extension == 'zip' &&
+            packingOf(item.entry.name) != null &&
             item.source.can(FileCapability.zip),
       );
 

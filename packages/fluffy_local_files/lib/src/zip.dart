@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
+
+import 'unpacking.dart';
 
 // The layout of a ZIP file: each file's header and data one after another,
 // then a directory that lists them all, then the directory's own end.
@@ -32,7 +33,7 @@ Future<List<String>> extractZip(
   String zip,
   String folder, {
   FileTransfer? transfer,
-}) => _beside(transfer, (pace) => _Unpack(zip, folder, pace).run());
+}) => beside(transfer, (pace) => _Unpack(zip, folder, pace).run());
 
 /// Packs [paths], with everything in them, into a new ZIP file at [target].
 /// It runs beside the UI, and a failure or a stop leaves [target] for the
@@ -41,81 +42,7 @@ Future<void> makeZip(
   List<String> paths,
   String target, {
   FileTransfer? transfer,
-}) => _beside(transfer, (pace) => _Pack(paths, target, pace).run());
-
-/// Runs [work] in an isolate of its own, passing its progress to [transfer]
-/// and a stop back to it.
-Future<T> _beside<T>(
-  FileTransfer? transfer,
-  Future<T> Function(_Pace pace) work,
-) async {
-  transfer?.check();
-  final news = ReceivePort();
-  SendPort? stop;
-  final heard = news.listen((message) {
-    switch (message) {
-      case final SendPort port:
-        stop = port;
-      case (final int bytes, final int? total):
-        if (total != null) transfer?.expect(total);
-        if (bytes > 0) transfer?.report(bytes);
-    }
-    if (transfer?.cancelled ?? false) stop?.send(null);
-  });
-  try {
-    return await _spawn(news.sendPort, work);
-  } finally {
-    await heard.cancel();
-    news.close();
-  }
-}
-
-// On its own, so that what the isolate gets holds no transfer: that one
-// belongs to the UI and can't be sent.
-Future<T> _spawn<T>(SendPort news, Future<T> Function(_Pace pace) work) =>
-    Isolate.run(() async {
-      final pace = _Pace(news);
-      try {
-        return await work(pace);
-      } finally {
-        pace.close();
-      }
-    });
-
-/// The working side of a [FileTransfer]: tells how far it is, and lets a
-/// stop come in.
-class _Pace {
-  _Pace(this._news) {
-    _stop.listen((_) => _stopped = true);
-    _news.send(_stop.sendPort);
-  }
-
-  final SendPort _news;
-  final _stop = ReceivePort();
-  final _since = Stopwatch()..start();
-  bool _stopped = false;
-  int _bytes = 0;
-
-  void expect(int total) => _news.send((0, total));
-
-  Future<void> step(int bytes) async {
-    _bytes += bytes;
-    if (_since.elapsedMilliseconds < 50) return;
-    _news.send((_bytes, null));
-    _bytes = 0;
-    // A turn of the event loop, for a stop to arrive in.
-    await Future<void>.delayed(Duration.zero);
-    _since.reset();
-    if (_stopped) throw const FileProblem(FileProblemKind.cancelled);
-  }
-
-  void close() {
-    _news.send((_bytes, null));
-    _stop.close();
-  }
-}
-
-const _broken = FileProblem(FileProblemKind.unreadable);
+}) => beside(transfer, (pace) => _Pack(paths, target, pace).run());
 
 /// One file or folder in a ZIP file's directory.
 typedef _Item = ({
@@ -137,7 +64,7 @@ class _Unpack {
 
   final String zip;
   final String folder;
-  final _Pace pace;
+  final Pace pace;
   final _programs = <String>[];
 
   Future<List<String>> run() async {
@@ -145,20 +72,17 @@ class _Unpack {
     try {
       final items = _directory(file);
       Directory(folder).createSync();
-      // Names the disk sees as one, such as "A" and "a", get one folder,
-      // and a second file with the same name gets a name of its own.
-      final folders = <String, String>{'': folder};
-      final taken = <String>{};
+      final places = Places(folder);
       for (final item in items) {
         final parts = item.parts;
         final parent = item.folder ? parts : parts.sublist(0, parts.length - 1);
-        final into = _folderFor(parent, folders, taken);
+        final into = places.folder(parent);
         if (!item.folder) {
-          await _file(file, item, _free(into, parts.last, taken));
+          await _file(file, item, places.free(into, parts.last));
         }
         await pace.step(0);
       }
-      _allowPrograms();
+      allowPrograms(_programs);
       return [
         for (final entry in Directory(folder).listSync(followLinks: false))
           p.basename(entry.path),
@@ -168,58 +92,10 @@ class _Unpack {
     }
   }
 
-  /// Lets programs run as they did where they came from.
-  void _allowPrograms() {
-    if (Platform.isWindows) return;
-    for (var at = 0; at < _programs.length; at += 200) {
-      try {
-        Process.runSync('chmod', ['+x', '--', ..._programs.skip(at).take(200)]);
-      } on ProcessException {
-        return;
-      }
-    }
-  }
-
-  static String _folderFor(
-    List<String> parts,
-    Map<String, String> folders,
-    Set<String> taken,
-  ) {
-    var key = '';
-    var path = folders['']!;
-    for (final part in parts) {
-      key = '$key/${part.toLowerCase()}';
-      final known = folders[key];
-      if (known == null) {
-        path = _free(path, part, taken, folder: true);
-        Directory(path).createSync();
-        folders[key] = path;
-      } else {
-        path = known;
-      }
-    }
-    return path;
-  }
-
-  static String _free(
-    String parent,
-    String name,
-    Set<String> taken, {
-    bool folder = false,
-  }) {
-    for (var n = 1; ; n++) {
-      final path = p.join(
-        parent,
-        n == 1 ? name : numberedName(name, n, folder: folder),
-      );
-      if (taken.add(path.toLowerCase())) return path;
-    }
-  }
-
   Future<void> _file(RandomAccessFile file, _Item item, String target) async {
     file.setPositionSync(item.offset);
     final header = _View(file.readSync(30));
-    if (header.length < 30 || header.u32(0) != _localHeader) throw _broken;
+    if (header.length < 30 || header.u32(0) != _localHeader) throw broken;
     file.setPositionSync(item.offset + 30 + header.u16(26) + header.u16(28));
     final filter = item.method == _deflated
         ? RawZLibFilter.inflateFilter(raw: true)
@@ -230,7 +106,7 @@ class _Unpack {
     void write(List<int> bytes) {
       written += bytes.length;
       // More than the directory promised: made to fill the disk, or broken.
-      if (written > item.size) throw _broken;
+      if (written > item.size) throw broken;
       crc.add(bytes);
       out.writeFromSync(bytes);
     }
@@ -239,7 +115,7 @@ class _Unpack {
       var left = item.packed;
       while (left > 0) {
         final bytes = file.readSync(left < _chunk ? left : _chunk);
-        if (bytes.isEmpty) throw _broken;
+        if (bytes.isEmpty) throw broken;
         left -= bytes.length;
         if (filter == null) {
           write(bytes);
@@ -267,18 +143,14 @@ class _Unpack {
         }
       }
     } on FormatException {
-      throw _broken;
+      throw broken;
     } finally {
       out.closeSync();
     }
-    if (written != item.size || crc.value != item.crc) throw _broken;
+    if (written != item.size || crc.value != item.crc) throw broken;
     if (item.runs) _programs.add(target);
     if (item.modified case final modified?) {
-      try {
-        File(target).setLastModifiedSync(modified);
-      } on FileSystemException {
-        // Some disks keep no dates of their own.
-      }
+      setModified(target, modified);
     }
   }
 
@@ -294,7 +166,7 @@ class _Unpack {
             at + 22 + last.u16(at + 20) > last.length)) {
       at--;
     }
-    if (at < 0) throw _broken;
+    if (at < 0) throw broken;
     final end = length - tail + at;
     var disk = last.u16(at + 4);
     var count = last.u16(at + 10);
@@ -306,7 +178,7 @@ class _Unpack {
       if (locator != null && locator.u32(0) == _directoryLocator64) {
         final at64 = locator.u64(8);
         final end64 = _read(file, at64, 56);
-        if (end64.u32(0) != _directoryEnd64) throw _broken;
+        if (end64.u32(0) != _directoryEnd64) throw broken;
         disk = end64.u32(16);
         count = end64.u64(32);
         size = end64.u64(40);
@@ -315,26 +187,26 @@ class _Unpack {
       }
     }
     // One of a ZIP file split into several.
-    if (disk != 0) throw _broken;
-    if (size < 0 || offset < 0 || size > after) throw _broken;
+    if (disk != 0) throw broken;
+    if (size < 0 || offset < 0 || size > after) throw broken;
     // A program that unpacks itself comes before its files, and not every
     // one counts itself in the offsets.
     var before = 0;
     if (count > 0 && _read(file, offset, 4).u32(0) != _directoryHeader) {
       before = after - size - offset;
-      if (before < 0) throw _broken;
+      if (before < 0) throw broken;
     }
     final directory = _read(file, before + offset, size);
     final items = <_Item>[];
     for (var pos = 0, n = 0; n < count; n++) {
       if (pos + 46 > directory.length ||
           directory.u32(pos) != _directoryHeader) {
-        throw _broken;
+        throw broken;
       }
       final names = directory.u16(pos + 28);
       final extras = directory.u16(pos + 30);
       final next = pos + 46 + names + extras + directory.u16(pos + 32);
-      if (next > directory.length) throw _broken;
+      if (next > directory.length) throw broken;
       final item = _item(directory, pos, names, extras, before);
       if (item != null) items.add(item);
       pos = next;
@@ -343,7 +215,7 @@ class _Unpack {
   }
 
   static _View _read(RandomAccessFile file, int at, int length) {
-    if (at < 0 || at + length > file.lengthSync()) throw _broken;
+    if (at < 0 || at + length > file.lengthSync()) throw broken;
     file.setPositionSync(at);
     return _View(file.readSync(length));
   }
@@ -369,7 +241,7 @@ class _Unpack {
         case 0x0001:
           int wide(int narrow) {
             if (narrow != _max32) return narrow;
-            if (field + 8 > stop) throw _broken;
+            if (field + 8 > stop) throw broken;
             field += 8;
             return view.u64(field - 8);
           }
@@ -394,20 +266,14 @@ class _Unpack {
     }
     final name = unicode ?? _name(raw, flags & 0x800 != 0);
     final folder = name.endsWith('/') || name.endsWith(r'\');
-    final parts = <String>[];
-    for (final part in name.split(RegExp(r'[/\\]'))) {
-      if (part.isEmpty || part == '.') continue;
-      // A name that leads out of the folder is never there by mistake.
-      if (part == '..') throw _broken;
-      parts.add(safeName(part));
-    }
+    final parts = safeParts(name.split(RegExp(r'[/\\]')));
     // macOS keeps its own notes about the files in this folder.
     if (parts.isEmpty || parts.first == '__MACOSX') return null;
     if (!folder) {
       if (flags & 1 != 0) throw const FileProblem(FileProblemKind.locked);
-      if (method != _stored && method != _deflated) throw _broken;
-      if (packed < 0 || size < 0 || offset < 0) throw _broken;
-      if (method == _stored && packed != size) throw _broken;
+      if (method != _stored && method != _deflated) throw broken;
+      if (packed < 0 || size < 0 || offset < 0) throw broken;
+      if (method == _stored && packed != size) throw broken;
     }
     return (
       parts: parts,
@@ -459,25 +325,6 @@ class _Unpack {
   }
 }
 
-/// [name] with what common disks refuse replaced, so that a file from
-/// another system still comes out.
-String safeName(String name) {
-  var safe = name.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '_');
-  safe = safe.replaceFirst(RegExp(r'[ .]$'), '_');
-  final stem = safe.split('.').first.toUpperCase();
-  return RegExp(r'^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$').hasMatch(stem)
-      ? '_$safe'
-      : safe;
-}
-
-/// [name] with [n] before its ending, as in "Report (2).pdf".
-String numberedName(String name, int n, {bool folder = false}) {
-  final dot = folder ? -1 : name.lastIndexOf('.');
-  return dot > 0
-      ? '${name.substring(0, dot)} ($n)${name.substring(dot)}'
-      : '$name ($n)';
-}
-
 /// One file, folder or link on its way into a ZIP file.
 typedef _Source = ({String path, String name, FileStat stat, String? link});
 
@@ -486,7 +333,7 @@ class _Pack {
 
   final List<String> paths;
   final String target;
-  final _Pace pace;
+  final Pace pace;
 
   Future<void> run() async {
     final sources = <_Source>[];

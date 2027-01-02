@@ -109,7 +109,7 @@
   "filesProblemBusy": "“{name}” está en uso. Ciérralo e inténtalo de nuevo.",
   "filesProblemBusyItem": "Este elemento está en uso. Ciérralo e inténtalo de nuevo.",
   "filesProblemUnsupported": "Este lugar no admite esa acción.",
-  "filesProblemUnreadable": "Este archivo está dañado o es un tipo de ZIP que no se puede abrir aquí.",
+  "filesProblemUnreadable": "Este archivo está dañado o comprimido de una forma que no se puede abrir aquí.",
   "filesProblemLocked": "Este archivo ZIP tiene contraseña. Todavía no se pueden abrir aquí.",
   "filesProblemDisconnected": "{place} no está conectado.",
   "filesProblemDisconnectedDevice": "El dispositivo no está conectado.",

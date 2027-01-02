@@ -387,7 +387,7 @@ extension FileWorkspaceOperations on FileWorkspace {
     return operation;
   }
 
-  /// Unpacks each of the ZIP files [items] into the folder it's in: its own
+  /// Unpacks each of the archives [items] into the folder it's in: its own
   /// where a search found it, else [folder].
   FileOperation extract(
     List<FileRef> items,

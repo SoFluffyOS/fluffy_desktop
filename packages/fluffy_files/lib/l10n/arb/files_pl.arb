@@ -109,7 +109,7 @@
   "filesProblemBusy": "„{name}” jest w użyciu. Zamknij go i spróbuj ponownie.",
   "filesProblemBusyItem": "Ten element jest w użyciu. Zamknij go i spróbuj ponownie.",
   "filesProblemUnsupported": "To miejsce tego nie obsługuje.",
-  "filesProblemUnreadable": "Ten plik jest uszkodzony albo jest rodzajem pliku ZIP, którego nie można tu otworzyć.",
+  "filesProblemUnreadable": "Ten plik jest uszkodzony albo spakowany w sposób, którego nie można tu otworzyć.",
   "filesProblemLocked": "Ten plik ZIP ma hasło. Takich plików nie można tu jeszcze otworzyć.",
   "filesProblemDisconnected": "Urządzenie {place} nie jest połączone.",
   "filesProblemDisconnectedDevice": "Urządzenie nie jest połączone.",

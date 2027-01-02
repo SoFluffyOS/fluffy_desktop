@@ -455,7 +455,7 @@ class FilesLocalizationsTr extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Bu dosya bozuk ya da burada açılamayan bir ZIP türü.';
+      'Bu dosya bozuk ya da burada açılamayan bir biçimde sıkıştırılmış.';
 
   @override
   String get filesProblemLocked =>

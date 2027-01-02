@@ -480,7 +480,7 @@ class FilesLocalizationsRu extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Файл повреждён или это такой вид ZIP, который здесь не открыть.';
+      'Файл повреждён или упакован так, что здесь его не открыть.';
 
   @override
   String get filesProblemLocked =>

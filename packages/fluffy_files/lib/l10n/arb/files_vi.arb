@@ -109,7 +109,7 @@
   "filesProblemBusy": "\"{name}\" đang được dùng. Hãy đóng nó rồi thử lại.",
   "filesProblemBusyItem": "Mục này đang được dùng. Hãy đóng nó rồi thử lại.",
   "filesProblemUnsupported": "Nơi này không hỗ trợ việc đó.",
-  "filesProblemUnreadable": "Tệp này bị hỏng, hoặc là loại ZIP chưa mở được ở đây.",
+  "filesProblemUnreadable": "Tệp này bị hỏng, hoặc được nén theo kiểu chưa mở được ở đây.",
   "filesProblemLocked": "Tệp ZIP này có mật khẩu. Hiện chưa mở được loại này.",
   "filesProblemDisconnected": "{place} chưa kết nối.",
   "filesProblemDisconnectedDevice": "Thiết bị chưa kết nối.",

@@ -459,7 +459,7 @@ class FilesLocalizationsNl extends FilesLocalizations {
 
   @override
   String get filesProblemUnreadable =>
-      'Dit bestand is beschadigd, of een soort zipbestand dat hier niet geopend kan worden.';
+      'Dit bestand is beschadigd, of ingepakt op een manier die hier niet geopend kan worden.';
 
   @override
   String get filesProblemLocked =>

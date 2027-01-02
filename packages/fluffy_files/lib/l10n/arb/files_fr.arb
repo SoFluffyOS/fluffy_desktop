@@ -109,7 +109,7 @@
   "filesProblemBusy": "« {name} » est en cours d’utilisation. Fermez-le et réessayez.",
   "filesProblemBusyItem": "Cet élément est en cours d’utilisation. Fermez-le et réessayez.",
   "filesProblemUnsupported": "Cet emplacement ne permet pas cela.",
-  "filesProblemUnreadable": "Ce fichier est endommagé, ou c’est un type de ZIP qui ne peut pas être ouvert ici.",
+  "filesProblemUnreadable": "Ce fichier est endommagé, ou compressé d’une façon qui ne peut pas être ouverte ici.",
   "filesProblemLocked": "Ce fichier ZIP a un mot de passe. Il ne peut pas encore être ouvert ici.",
   "filesProblemDisconnected": "{place} n’est pas connecté.",
   "filesProblemDisconnectedDevice": "L’appareil n’est pas connecté.",
