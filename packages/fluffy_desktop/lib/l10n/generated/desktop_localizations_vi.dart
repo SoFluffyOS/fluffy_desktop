@@ -172,6 +172,9 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get windowSnap => 'Ghim cạnh';
 
   @override
+  String get windowKeepOnTop => 'Luôn ở trên cùng';
+
+  @override
   String get windowMoveTo => 'Chuyển tới';
 
   @override

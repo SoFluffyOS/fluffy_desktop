@@ -51,6 +51,7 @@
   "desktopClose": "Cerrar escritorio {number}",
   "windowMoveToNewDesktop": "Mover a un escritorio nuevo",
   "windowSnap": "Ajustar",
+  "windowKeepOnTop": "Mantener encima",
   "windowMoveTo": "Mover a",
   "settingsLanguage": "Idioma",
   "settingsLanguageSystem": "Sistema",

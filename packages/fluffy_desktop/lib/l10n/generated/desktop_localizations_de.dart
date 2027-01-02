@@ -172,6 +172,9 @@ class DesktopLocalizationsDe extends DesktopLocalizations {
   String get windowSnap => 'Andocken';
 
   @override
+  String get windowKeepOnTop => 'Im Vordergrund halten';
+
+  @override
   String get windowMoveTo => 'Verschieben nach';
 
   @override

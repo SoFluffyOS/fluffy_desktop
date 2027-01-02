@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'contracts.dart';
 import 'geometry.dart';
 
-/// Versioned metadata in back-to-front order. The normal rectangle is retained
+/// Versioned metadata, the window used last at the end. The normal rectangle is retained
 /// even while hidden, snapped, maximized or temporarily constrained by an IME.
 class LayoutRecord {
   const LayoutRecord(
@@ -15,6 +15,7 @@ class LayoutRecord {
     this.beforeMaximize = Placement.floating,
     this.desktop = 0,
     this.seams = const {},
+    this.onTop = false,
   });
 
   /// How many desktops a layout can have.
@@ -37,11 +38,15 @@ class LayoutRecord {
   /// share a seam all have it at the same place.
   final Seams seams;
 
+  /// Whether the window stays in front of the others.
+  final bool onTop;
+
   LayoutRecord _with({
     Bounds? bounds,
     bool? minimized,
     int? desktop,
     Seams? seams,
+    bool? onTop,
   }) => LayoutRecord(
     app,
     bounds ?? this.bounds,
@@ -51,6 +56,7 @@ class LayoutRecord {
     beforeMaximize: beforeMaximize,
     desktop: desktop ?? this.desktop,
     seams: seams ?? this.seams,
+    onTop: onTop ?? this.onTop,
   );
 
   LayoutRecord withBounds(Bounds normal) => _with(bounds: normal);
@@ -62,6 +68,9 @@ class LayoutRecord {
 
   /// The same window between other [seams].
   LayoutRecord between(Seams seams) => _with(seams: seams);
+
+  /// The same window, in front of the others from now on or not.
+  LayoutRecord keptOnTop(bool on) => _with(onTop: on);
 
   LayoutRecord place(Placement mode) {
     final previous = switch ((mode, placement)) {
@@ -78,6 +87,7 @@ class LayoutRecord {
       beforeMaximize: previous,
       desktop: desktop,
       seams: mode == Placement.floating ? const {} : seams,
+      onTop: onTop,
     );
   }
 
@@ -107,6 +117,7 @@ class LayoutRecord {
           'minimized': r.minimized,
           if (r.slot != null) 'slot': r.slot,
           if (r.desktop != 0) 'desktop': r.desktop,
+          if (r.onTop) 'top': true,
           if (r.placement == Placement.maximized &&
               r.beforeMaximize != Placement.floating)
             'previous': r.beforeMaximize.name,
@@ -207,6 +218,7 @@ class LayoutRecord {
               if (seams[seam.name] case final num at when at > 0 && at < 1)
                 seam: at.toDouble(),
         },
+        onTop: item['top'] == true,
       );
     }
     return null;

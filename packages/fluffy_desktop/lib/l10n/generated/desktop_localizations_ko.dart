@@ -172,6 +172,9 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get windowSnap => '맞추기';
 
   @override
+  String get windowKeepOnTop => '항상 위에 표시';
+
+  @override
   String get windowMoveTo => '이동';
 
   @override

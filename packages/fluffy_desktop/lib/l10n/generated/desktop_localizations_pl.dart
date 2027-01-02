@@ -172,6 +172,9 @@ class DesktopLocalizationsPl extends DesktopLocalizations {
   String get windowSnap => 'Przyciągnij';
 
   @override
+  String get windowKeepOnTop => 'Trzymaj na wierzchu';
+
+  @override
   String get windowMoveTo => 'Przenieś do';
 
   @override

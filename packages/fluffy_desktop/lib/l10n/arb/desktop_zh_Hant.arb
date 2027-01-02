@@ -51,6 +51,7 @@
   "desktopClose": "關閉桌面 {number}",
   "windowMoveToNewDesktop": "移到新桌面",
   "windowSnap": "貼齊",
+  "windowKeepOnTop": "保持在最上層",
   "windowMoveTo": "移至",
   "settingsLanguage": "語言",
   "settingsLanguageSystem": "依照系統",

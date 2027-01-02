@@ -51,6 +51,7 @@
   "desktopClose": "Bureaublad {number} sluiten",
   "windowMoveToNewDesktop": "Verplaatsen naar een nieuw bureaublad",
   "windowSnap": "Uitlijnen",
+  "windowKeepOnTop": "Op voorgrond houden",
   "windowMoveTo": "Verplaatsen naar",
   "settingsLanguage": "Taal",
   "settingsLanguageSystem": "Systeem",

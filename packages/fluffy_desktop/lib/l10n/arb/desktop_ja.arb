@@ -51,6 +51,7 @@
   "desktopClose": "デスクトップ {number} を閉じる",
   "windowMoveToNewDesktop": "新しいデスクトップに移動",
   "windowSnap": "スナップ",
+  "windowKeepOnTop": "常に手前に表示",
   "windowMoveTo": "移動先",
   "settingsLanguage": "言語",
   "settingsLanguageSystem": "システム",

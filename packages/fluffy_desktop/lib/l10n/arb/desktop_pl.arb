@@ -51,6 +51,7 @@
   "desktopClose": "Zamknij pulpit {number}",
   "windowMoveToNewDesktop": "Przenieś na nowy pulpit",
   "windowSnap": "Przyciągnij",
+  "windowKeepOnTop": "Trzymaj na wierzchu",
   "windowMoveTo": "Przenieś do",
   "settingsLanguage": "Język",
   "settingsLanguageSystem": "Systemowy",

@@ -172,6 +172,9 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get windowSnap => 'Прикріпити';
 
   @override
+  String get windowKeepOnTop => 'Поверх інших вікон';
+
+  @override
   String get windowMoveTo => 'Перемістити на';
 
   @override

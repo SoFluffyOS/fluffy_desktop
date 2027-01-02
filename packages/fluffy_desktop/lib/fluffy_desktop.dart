@@ -205,7 +205,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   /// The cards in task view: this desktop's windows, front first.
   List<DesktopWindow> get _overviewWindows => [
-    for (final window in controller.windows.reversed)
+    for (final window in controller.recentWindows)
       if (window.onCurrentDesktop) window,
   ];
   bool _reveal = false;
@@ -940,9 +940,9 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     final handled = widget.notifications?.open(notification.id) ?? false;
     if (_notifications) toggleNotifications();
     if (handled) return;
-    final recent = controller.windows
+    final recent = controller.recentWindows
         .where((window) => window.app.id == notification.app)
-        .lastOrNull;
+        .firstOrNull;
     if (recent != null) {
       selectWindow(recent.id);
     } else if (controller.provider.applications.any(

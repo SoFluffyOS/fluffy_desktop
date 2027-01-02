@@ -51,6 +51,7 @@
   "desktopClose": "Chiudi desktop {number}",
   "windowMoveToNewDesktop": "Sposta su un nuovo desktop",
   "windowSnap": "Aggancia",
+  "windowKeepOnTop": "Tieni in primo piano",
   "windowMoveTo": "Sposta in",
   "settingsLanguage": "Lingua",
   "settingsLanguageSystem": "Sistema",

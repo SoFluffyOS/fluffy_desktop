@@ -172,6 +172,9 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get windowSnap => 'Snap';
 
   @override
+  String get windowKeepOnTop => 'Keep on top';
+
+  @override
   String get windowMoveTo => 'Move to';
 
   @override

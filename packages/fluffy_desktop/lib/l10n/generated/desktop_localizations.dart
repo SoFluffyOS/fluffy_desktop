@@ -429,6 +429,12 @@ abstract class DesktopLocalizations {
   /// **'Snap'**
   String get windowSnap;
 
+  /// In a window's menu, with a check mark while on: the window stays in front of the others
+  ///
+  /// In en, this message translates to:
+  /// **'Keep on top'**
+  String get windowKeepOnTop;
+
   /// Window submenu: moving the window to another virtual desktop
   ///
   /// In en, this message translates to:

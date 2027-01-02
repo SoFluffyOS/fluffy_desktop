@@ -51,6 +51,7 @@
   "desktopClose": "Tutup desktop {number}",
   "windowMoveToNewDesktop": "Pindahkan ke desktop baru",
   "windowSnap": "Tempel",
+  "windowKeepOnTop": "Selalu di depan",
   "windowMoveTo": "Pindahkan ke",
   "settingsLanguage": "Bahasa",
   "settingsLanguageSystem": "Sistem",

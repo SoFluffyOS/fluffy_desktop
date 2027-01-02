@@ -51,6 +51,7 @@
   "desktopClose": "Fermer le bureau {number}",
   "windowMoveToNewDesktop": "Déplacer vers un nouveau bureau",
   "windowSnap": "Ancrer",
+  "windowKeepOnTop": "Garder au premier plan",
   "windowMoveTo": "Déplacer vers",
   "settingsLanguage": "Langue",
   "settingsLanguageSystem": "Système",

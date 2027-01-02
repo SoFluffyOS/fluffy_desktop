@@ -51,6 +51,7 @@
   "desktopClose": "{number}. masaüstünü kapat",
   "windowMoveToNewDesktop": "Yeni bir masaüstüne taşı",
   "windowSnap": "Yasla",
+  "windowKeepOnTop": "Hep üstte tut",
   "windowMoveTo": "Şuraya taşı",
   "settingsLanguage": "Dil",
   "settingsLanguageSystem": "Sistem",

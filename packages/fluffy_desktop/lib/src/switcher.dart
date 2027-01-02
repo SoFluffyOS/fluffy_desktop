@@ -65,7 +65,7 @@ class _SwitchOrder {
   WindowId? advance(DesktopController controller, bool backwards) {
     if (!open) {
       final windows = [
-        for (final window in controller.windows.reversed)
+        for (final window in controller.recentWindows)
           if (window.onCurrentDesktop) window,
       ];
       final nothingElse =

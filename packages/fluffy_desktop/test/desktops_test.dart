@@ -274,6 +274,36 @@ void main() {
     expect(controller.desktop, 0);
   });
 
+  testWidgets('the window menu keeps a window on top', (t) async {
+    final video = controller.open(notes)!;
+    await start(t);
+    Future<void> choose() async {
+      await t.longPress(findTooltip('Notes · 1'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Keep on top'));
+      await settleDock(t);
+    }
+
+    await choose();
+    final other = controller.open(notes)!;
+    await settleDock(t);
+    expect(controller.active!.id, other);
+    expect(controller.windows.last.id, video);
+
+    // Chosen again, it is let go.
+    await choose();
+    controller.activate(other);
+    expect(controller.windows.last.id, other);
+
+    // A maximized one gives way, so there is nothing to choose.
+    controller.maximize(video);
+    await settleDock(t);
+    await t.longPress(findTooltip('Notes · 1'));
+    await t.pumpAndSettle();
+    expect(find.text('Move to'), findsOneWidget);
+    expect(find.text('Keep on top'), findsNothing);
+  });
+
   testWidgets('the window menu moves a window to another desktop', (t) async {
     final window = controller.open(notes)!;
     await start(t);
