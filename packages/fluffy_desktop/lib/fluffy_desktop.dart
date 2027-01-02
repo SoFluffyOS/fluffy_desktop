@@ -60,6 +60,7 @@ part 'src/desktop_widgets.dart';
 part 'src/widget_contents.dart';
 part 'src/menus.dart';
 part 'src/overview.dart';
+part 'src/screenshot.dart';
 part 'src/switcher.dart';
 part 'src/workspace.dart';
 
@@ -98,6 +99,7 @@ class FluffyDesktop extends StatefulWidget {
     this.clipboard,
     this.system,
     this.sound,
+    this.onScreenshot,
     this.media,
   });
 
@@ -150,6 +152,10 @@ class FluffyDesktop extends StatefulWidget {
 
   /// The device's sound here, with its volume, in the notification panel.
   final SoundOutput? sound;
+
+  /// Takes a picture of the whole desktop, which a button in the notification
+  /// panel and a shortcut make. The host disposes it. Null leaves both out.
+  final ValueChanged<ui.Image>? onScreenshot;
 
   /// What plays, with its controls, at the top of the notification panel.
   /// Everything inside the desktop finds it with [DesktopMediaScope.maybeOf],
@@ -649,6 +655,7 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     _drop.dispose();
     _desktopSwitch.dispose();
     _refreshes.dispose();
+    _flashes.dispose();
     _widgetDrag.dispose();
     _owned?.dispose();
     super.dispose();
@@ -771,6 +778,37 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
       _overviewShot = false;
     });
     selectWindow(id, back: true);
+  }
+
+  final _whole = GlobalKey(debugLabel: 'Desktop');
+
+  /// Goes up with each picture taken, for the flash.
+  final _flashes = ValueNotifier(0);
+
+  /// Gives the host a picture of the desktop, as it shows now. Taken from
+  /// the notification panel, that one closes first.
+  Future<void> takeScreenshot() async {
+    if (_notifications) {
+      toggleNotifications();
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final boundary = _whole.currentContext?.findRenderObject();
+    final taken = widget.onScreenshot;
+    if (taken == null ||
+        boundary is! RenderRepaintBoundary ||
+        !boundary.hasSize ||
+        boundary.size.isEmpty) {
+      return;
+    }
+    // A size such as 540.845 points is 720 pixels and a rounding error, which
+    // would make one more, empty row.
+    final scale = MediaQuery.devicePixelRatioOf(context) * (1 - 1e-9);
+    final image = await boundary.toImage(pixelRatio: scale);
+    if (!mounted) return image.dispose();
+    _flashes.value++;
+    taken(image);
   }
 
   /// Keeps what desktop [desktop]'s windows show now, for their cards and
@@ -1137,6 +1175,11 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
   /// such as a window command with no window.
   bool _run(DesktopCommand action) {
     if (!widget.visible) return false;
+    if (action == DesktopCommand.screenshot) {
+      if (widget.onScreenshot == null) return false;
+      unawaited(takeScreenshot());
+      return true;
+    }
     if ((_launcher &&
             action != DesktopCommand.launcher &&
             action != DesktopCommand.notifications) ||
@@ -1345,7 +1388,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
                           child: ListenableBuilder(
                             listenable: controller,
                             builder: _backScope,
-                            child: _Workspace(shell: this),
+                            child: _Pictured(
+                              shell: this,
+                              child: _Workspace(shell: this),
+                            ),
                           ),
                         ),
                       ),

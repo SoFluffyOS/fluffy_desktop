@@ -293,6 +293,10 @@
   "@mediaUnknownTitle": {
     "description": "Shown in the media control when the player gives no title"
   },
+  "takeScreenshot": "Take a screenshot",
+  "@takeScreenshot": {
+    "description": "A button in the notification panel, and a shortcut: takes a picture of the whole desktop"
+  },
   "soundVolume": "Volume",
   "soundMute": "Mute",
   "@soundMute": {

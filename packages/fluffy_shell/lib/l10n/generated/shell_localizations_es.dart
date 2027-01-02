@@ -265,6 +265,9 @@ class ShellLocalizationsEs extends ShellLocalizations {
   String get mediaUnknownTitle => 'Título desconocido';
 
   @override
+  String get takeScreenshot => 'Hacer una captura de pantalla';
+
+  @override
   String get soundVolume => 'Volumen';
 
   @override

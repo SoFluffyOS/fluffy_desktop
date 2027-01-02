@@ -64,6 +64,7 @@
   "clipboardEmpty": "コピーした項目はまだありません",
   "clipboardRemove": "テキストを1つ削除",
   "clipboardClear": "履歴を消去",
+  "shortcutsScreenshot": "スクリーンショットを撮る",
   "shortcutsNextWindow": "次のウインドウ",
   "shortcutsPreviousWindow": "前のウインドウ",
   "shortcutsCloseWindow": "ウインドウを閉じる",

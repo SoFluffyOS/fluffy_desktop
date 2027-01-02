@@ -29,6 +29,7 @@ import '../workspace/file_ref.dart';
 import '../workspace/file_workspace.dart';
 import '../workspace/view_settings.dart';
 import 'browser_session.dart';
+import 'files_route.dart';
 import 'browser_tab.dart';
 import 'file_commands.dart';
 import 'file_keys.dart';
@@ -48,6 +49,7 @@ class DesktopFileBrowser extends StatefulWidget {
     this.source,
     this.folder,
     this.session,
+    this.route,
     this.onOpenFile,
     this.programs,
     this.onShare,
@@ -63,6 +65,9 @@ class DesktopFileBrowser extends StatefulWidget {
   /// The tabs to open with, in place of [source] and [folder], and then the
   /// tabs that are open.
   final FileBrowserSession? session;
+
+  /// Takes this browser to a folder from elsewhere. The host owns it.
+  final FilesRoute? route;
 
   final FileOpener? onOpenFile;
 
@@ -158,6 +163,8 @@ class FileBrowserState extends State<DesktopFileBrowser> {
       if (filtering) tab?.filter = filterText.text;
     });
     _openSession();
+    widget.route?.addListener(_follow);
+    _follow();
     final place = tabs.isEmpty ? _initialPlace() : null;
     if (place != null) openTab(place, activate: true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -170,6 +177,34 @@ class FileBrowserState extends State<DesktopFileBrowser> {
         focus.requestFocus();
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(DesktopFileBrowser oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.route == widget.route) return;
+    oldWidget.route?.removeListener(_follow);
+    widget.route?.addListener(_follow);
+    _follow();
+  }
+
+  /// Goes where [DesktopFileBrowser.route] asks: to the tab that shows the
+  /// folder already, or to a new one.
+  void _follow() {
+    final asked = widget.route?.take();
+    if (asked == null) return;
+    final source = workspace.source(asked.source);
+    if (source == null) return;
+    final place = BrowserPlace(source, asked.folder);
+    final open = tabs.indexWhere((tab) => tab.place == place);
+    if (open < 0) {
+      openTab(place);
+    } else {
+      setState(() => _activate(open));
+      // The file may be newer than what it lists.
+      unawaited(tabs[open].refresh());
+    }
+    if (asked.item case final item?) tab?.reveal(item);
   }
 
   /// Opens the tabs of the last time whose source is still there.
@@ -230,6 +265,7 @@ class FileBrowserState extends State<DesktopFileBrowser> {
   @override
   void dispose() {
     workspace.removeListener(_onWorkspace);
+    widget.route?.removeListener(_follow);
     _trees.dispose();
     surface.dispose();
     panes.dispose();

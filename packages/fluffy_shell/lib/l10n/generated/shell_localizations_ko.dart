@@ -258,6 +258,9 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get mediaUnknownTitle => '알 수 없는 제목';
 
   @override
+  String get takeScreenshot => '스크린샷 찍기';
+
+  @override
   String get soundVolume => '볼륨';
 
   @override

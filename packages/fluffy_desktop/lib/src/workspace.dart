@@ -254,6 +254,10 @@ class _Workspace extends StatelessWidget {
                     notifications: shell.widget.notifications!,
                     system: shell.widget.system,
                     sound: shell.widget.sound,
+                    onScreenshot: shell.widget.onScreenshot == null
+                        ? null
+                        : () => unawaited(shell.takeScreenshot()),
+                    screenshotKeys: _keys(shell, DesktopCommand.screenshot),
                     onSettings: switch (shell.widget.settingsId) {
                       final settings? => () {
                         shell.toggleNotifications();

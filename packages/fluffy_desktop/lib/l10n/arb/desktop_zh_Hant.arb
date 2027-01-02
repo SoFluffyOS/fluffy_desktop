@@ -64,6 +64,7 @@
   "clipboardEmpty": "尚未複製任何內容",
   "clipboardRemove": "刪除一則",
   "clipboardClear": "清除歷程記錄",
+  "shortcutsScreenshot": "擷取螢幕畫面",
   "shortcutsNextWindow": "下一個視窗",
   "shortcutsPreviousWindow": "上一個視窗",
   "shortcutsCloseWindow": "關閉視窗",

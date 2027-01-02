@@ -213,6 +213,9 @@ class DesktopLocalizationsPt extends DesktopLocalizations {
   String get clipboardClear => 'Limpar histórico';
 
   @override
+  String get shortcutsScreenshot => 'Capturar a tela';
+
+  @override
   String get shortcutsNextWindow => 'Próxima janela';
 
   @override

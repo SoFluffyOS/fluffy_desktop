@@ -213,6 +213,9 @@ class DesktopLocalizationsEn extends DesktopLocalizations {
   String get clipboardClear => 'Clear history';
 
   @override
+  String get shortcutsScreenshot => 'Take a screenshot';
+
+  @override
   String get shortcutsNextWindow => 'Next window';
 
   @override

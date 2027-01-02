@@ -213,6 +213,9 @@ class DesktopLocalizationsUk extends DesktopLocalizations {
   String get clipboardClear => 'Очистити історію';
 
   @override
+  String get shortcutsScreenshot => 'Зробити знімок екрана';
+
+  @override
   String get shortcutsNextWindow => 'Наступне вікно';
 
   @override

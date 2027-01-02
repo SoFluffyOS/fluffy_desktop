@@ -213,6 +213,9 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get clipboardClear => '履歴を消去';
 
   @override
+  String get shortcutsScreenshot => 'スクリーンショットを撮る';
+
+  @override
   String get shortcutsNextWindow => '次のウインドウ';
 
   @override

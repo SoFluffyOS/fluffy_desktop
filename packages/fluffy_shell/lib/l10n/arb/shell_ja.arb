@@ -63,6 +63,7 @@
   "notificationProgress": "{percent}% 完了",
   "notificationInProgress": "処理中",
   "mediaUnknownTitle": "不明なタイトル",
+  "takeScreenshot": "スクリーンショットを撮る",
   "soundVolume": "音量",
   "soundMute": "ミュート",
   "soundPlayHere": "ここで音を再生",

@@ -258,6 +258,9 @@ class ShellLocalizationsJa extends ShellLocalizations {
   String get mediaUnknownTitle => '不明なタイトル';
 
   @override
+  String get takeScreenshot => 'スクリーンショットを撮る';
+
+  @override
   String get soundVolume => '音量';
 
   @override

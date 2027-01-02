@@ -64,6 +64,7 @@
   "clipboardEmpty": "Rien de copié pour l’instant",
   "clipboardRemove": "Retirer un texte",
   "clipboardClear": "Effacer l’historique",
+  "shortcutsScreenshot": "Faire une capture d’écran",
   "shortcutsNextWindow": "Fenêtre suivante",
   "shortcutsPreviousWindow": "Fenêtre précédente",
   "shortcutsCloseWindow": "Fermer la fenêtre",

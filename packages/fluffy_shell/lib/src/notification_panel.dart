@@ -27,6 +27,8 @@ class NotificationPanel extends StatefulWidget {
     required this.onClose,
     this.system,
     this.sound,
+    this.onScreenshot,
+    this.screenshotKeys,
     this.onSettings,
     this.settingsKeys,
     this.media,
@@ -45,6 +47,12 @@ class NotificationPanel extends StatefulWidget {
 
   /// The device's sound here: its volume, and where it plays.
   final SoundOutput? sound;
+
+  /// Takes a picture of the desktop, from a camera beside the gear.
+  final VoidCallback? onScreenshot;
+
+  /// The keys that take one, for the camera's tooltip.
+  final String? screenshotKeys;
 
   /// Opens the desktop's Settings, from a gear beside the close button.
   final VoidCallback? onSettings;
@@ -316,6 +324,19 @@ class _NotificationPanelState extends State<NotificationPanel> {
                     shellL10n().notificationsClearAll,
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
+                ),
+              if (widget.onScreenshot case final onScreenshot?)
+                DesktopIconButton(
+                  label: shellL10n().takeScreenshot,
+                  tooltip: switch (widget.screenshotKeys) {
+                    final keys? => shellL10n().withKeys(
+                      shellL10n().takeScreenshot,
+                      keys,
+                    ),
+                    null => null,
+                  },
+                  icon: LucideIcons.camera,
+                  onPressed: onScreenshot,
                 ),
               if (widget.onSettings case final onSettings?)
                 DesktopIconButton(

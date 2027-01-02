@@ -213,6 +213,9 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get clipboardClear => '清除历史记录';
 
   @override
+  String get shortcutsScreenshot => '截屏';
+
+  @override
   String get shortcutsNextWindow => '下一个窗口';
 
   @override
@@ -1082,6 +1085,9 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get clipboardClear => '清除歷程記錄';
+
+  @override
+  String get shortcutsScreenshot => '擷取螢幕畫面';
 
   @override
   String get shortcutsNextWindow => '下一個視窗';

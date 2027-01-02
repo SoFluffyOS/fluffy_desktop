@@ -64,6 +64,7 @@
   "clipboardEmpty": "Henüz bir şey kopyalanmadı",
   "clipboardRemove": "Bir metni kaldır",
   "clipboardClear": "Geçmişi temizle",
+  "shortcutsScreenshot": "Ekran görüntüsü al",
   "shortcutsNextWindow": "Sonraki pencere",
   "shortcutsPreviousWindow": "Önceki pencere",
   "shortcutsCloseWindow": "Pencereyi kapat",

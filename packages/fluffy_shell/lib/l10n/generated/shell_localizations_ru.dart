@@ -278,6 +278,9 @@ class ShellLocalizationsRu extends ShellLocalizations {
   String get mediaUnknownTitle => 'Неизвестное название';
 
   @override
+  String get takeScreenshot => 'Сделать снимок экрана';
+
+  @override
   String get soundVolume => 'Громкость';
 
   @override

@@ -266,6 +266,9 @@ class ShellLocalizationsNl extends ShellLocalizations {
   String get mediaUnknownTitle => 'Onbekende titel';
 
   @override
+  String get takeScreenshot => 'Schermafbeelding maken';
+
+  @override
   String get soundVolume => 'Volume';
 
   @override

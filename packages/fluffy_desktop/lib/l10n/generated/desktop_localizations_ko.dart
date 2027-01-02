@@ -213,6 +213,9 @@ class DesktopLocalizationsKo extends DesktopLocalizations {
   String get clipboardClear => '기록 지우기';
 
   @override
+  String get shortcutsScreenshot => '스크린샷 찍기';
+
+  @override
   String get shortcutsNextWindow => '다음 창';
 
   @override

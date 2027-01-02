@@ -63,6 +63,7 @@
   "notificationProgress": "{percent}% selesai",
   "notificationInProgress": "Sedang berjalan",
   "mediaUnknownTitle": "Judul tidak dikenal",
+  "takeScreenshot": "Ambil tangkapan layar",
   "soundVolume": "Volume",
   "soundMute": "Bisukan",
   "soundPlayHere": "Putar suara di sini",

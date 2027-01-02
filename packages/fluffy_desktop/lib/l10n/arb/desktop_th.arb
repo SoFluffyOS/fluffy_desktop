@@ -64,6 +64,7 @@
   "clipboardEmpty": "ยังไม่ได้คัดลอกอะไร",
   "clipboardRemove": "ลบข้อความเดียว",
   "clipboardClear": "ล้างประวัติ",
+  "shortcutsScreenshot": "จับภาพหน้าจอ",
   "shortcutsNextWindow": "หน้าต่างถัดไป",
   "shortcutsPreviousWindow": "หน้าต่างก่อนหน้า",
   "shortcutsCloseWindow": "ปิดหน้าต่าง",

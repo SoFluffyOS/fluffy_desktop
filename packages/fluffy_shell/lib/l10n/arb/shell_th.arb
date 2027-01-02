@@ -63,6 +63,7 @@
   "notificationProgress": "เสร็จแล้ว {percent}%",
   "notificationInProgress": "กำลังดำเนินการ",
   "mediaUnknownTitle": "ไม่ทราบชื่อ",
+  "takeScreenshot": "จับภาพหน้าจอ",
   "soundVolume": "ระดับเสียง",
   "soundMute": "ปิดเสียง",
   "soundPlayHere": "เล่นเสียงที่นี่",

@@ -213,6 +213,9 @@ class DesktopLocalizationsRu extends DesktopLocalizations {
   String get clipboardClear => 'Очистить журнал';
 
   @override
+  String get shortcutsScreenshot => 'Сделать снимок экрана';
+
+  @override
   String get shortcutsNextWindow => 'Следующее окно';
 
   @override

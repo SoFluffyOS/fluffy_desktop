@@ -258,6 +258,9 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get mediaUnknownTitle => '未知标题';
 
   @override
+  String get takeScreenshot => '截屏';
+
+  @override
   String get soundVolume => '音量';
 
   @override
@@ -521,6 +524,9 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get mediaUnknownTitle => '未知標題';
+
+  @override
+  String get takeScreenshot => '擷取螢幕畫面';
 
   @override
   String get soundVolume => '音量';

@@ -64,6 +64,7 @@
   "clipboardEmpty": "Пока ничего не скопировано",
   "clipboardRemove": "Удалить один текст",
   "clipboardClear": "Очистить журнал",
+  "shortcutsScreenshot": "Сделать снимок экрана",
   "shortcutsNextWindow": "Следующее окно",
   "shortcutsPreviousWindow": "Предыдущее окно",
   "shortcutsCloseWindow": "Закрыть окно",
