@@ -332,6 +332,34 @@ void main() {
     expect(fade((false, false)), findsOneWidget);
   });
 
+  testWidgets('a dialog is at its window\'s icon, which minimizes and brings '
+      'back both', (t) async {
+    final window = await small(t), dialog = await small(t);
+    controller.belong(dialog, to: window);
+    await start(t);
+    expect(controller.active?.id, dialog);
+    void press({required bool active}) {
+      final dock = t.widget<Dock<WindowId>>(find.byType(Dock<WindowId>));
+      final entry = [
+        ...dock.pinned,
+        ...dock.running,
+      ].singleWhere((e) => e.app.id == notes);
+      expect(
+        (entry.window, entry.active, entry.multiple),
+        (window, active, false),
+      );
+      dock.onPress(entry);
+    }
+
+    press(active: true);
+    await settleDock(t);
+    expect(controller.windows.map((w) => w.minimized), [true, true]);
+    press(active: false);
+    await settleDock(t);
+    expect(controller.windows.map((w) => w.minimized), [false, false]);
+    expect(controller.windows.last.id, dialog);
+  });
+
   testWidgets('magnify enlarges the icon under the pointer', (t) async {
     prefs.dockMagnify = true;
     await start(t);

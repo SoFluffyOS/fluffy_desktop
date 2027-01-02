@@ -20,7 +20,7 @@ class DesktopWindow extends ChangeNotifier {
 
   /// The window's number among its app's open windows, from 1: the
   /// lowest that none of them had when it opened. Labels tell an app's
-  /// windows apart by it.
+  /// windows apart by it. A dialog has the number of its window.
   int get number => _number;
   int _number;
   final focus = FocusScopeNode();
@@ -33,9 +33,11 @@ class DesktopWindow extends ChangeNotifier {
   bool _active = false;
 
   /// The window this one stays in front of: see [DesktopController.belong].
+  DesktopWindow? get owner => _owner;
   DesktopWindow? _owner;
 
-  bool _belongsTo(DesktopWindow other) {
+  /// Whether it belongs to [other], or to a window that does.
+  bool belongsTo(DesktopWindow other) {
     for (var at = _owner; at != null; at = at._owner) {
       if (at == other) return true;
     }
@@ -180,7 +182,7 @@ class DesktopController extends ChangeNotifier {
     final chosen = _chosen;
     for (final window in _windows.reversed) {
       if (!window.shown) continue;
-      if (chosen == null || !chosen.shown || !window._belongsTo(chosen)) {
+      if (chosen == null || !chosen.shown || !window.belongsTo(chosen)) {
         return window;
       }
     }
@@ -387,8 +389,10 @@ class DesktopController extends ChangeNotifier {
     if (window == null || index < 0) return false;
     if (index == _desktops && addDesktop() == null) return false;
     if (index >= _desktops) return false;
-    if (index != window.desktop) {
-      window._update(_joined(window, window.record.onDesktop(index)));
+    for (final one in _familyOf(window)) {
+      if (index != one.desktop) {
+        one._update(_joined(one, one.record.onDesktop(index)));
+      }
     }
     if (follow) {
       _setDesktop(index);
@@ -499,7 +503,7 @@ class DesktopController extends ChangeNotifier {
   int _numberFor(Application app) {
     final taken = {
       for (final other in _windows)
-        if (other.app.id == app.id) other.number,
+        if (other.app.id == app.id && other.owner == null) other.number,
     };
     var number = 1;
     while (taken.contains(number)) {
@@ -590,7 +594,9 @@ class DesktopController extends ChangeNotifier {
   void giveTo(WindowId id, AppId app) {
     final window = getWindow(id), next = _resolve(app);
     if (window == null || next == null || window.app.id == app) return;
-    final slot = _slotFor(next), number = _numberFor(next);
+    final slot = _slotFor(next);
+    final owner = window.owner;
+    final number = owner?.app.id == app ? owner!.number : _numberFor(next);
     window
       .._app = next
       .._number = number
@@ -604,14 +610,16 @@ class DesktopController extends ChangeNotifier {
     final window = getWindow(id);
     if (window == null) return;
     if (!window.onCurrentDesktop) _setDesktop(window.desktop);
-    if (window.minimized) {
-      window._update(_joined(window, window.record.withVisibility(true)));
+    for (final one in _familyOf(window)) {
+      if (one.minimized) {
+        one._update(_joined(one, one.record.withVisibility(true)));
+      }
     }
     _chosen = window;
     final family = [
       window,
       for (final other in _windows)
-        if (other._belongsTo(window)) other,
+        if (other.belongsTo(window)) other,
     ];
     _windows
       ..removeWhere(family.contains)
@@ -619,21 +627,37 @@ class DesktopController extends ChangeNotifier {
     _sync();
   }
 
-  /// Keeps [id] in front of [owner] from now on, as a dialog of the window
-  /// it belongs to, whichever of them has the keyboard.
+  /// The window [window] belongs to in the end, and all that belong to
+  /// that one: they come, go and change desktop together.
+  List<DesktopWindow> _familyOf(DesktopWindow window) {
+    var head = window;
+    while (head.owner != null) {
+      head = head.owner!;
+    }
+    return [
+      for (final other in _windows)
+        if (other == head || other.belongsTo(head)) other,
+    ];
+  }
+
+  /// Keeps [id] in front of the window [to] from now on, as its dialog,
+  /// whichever of them has the keyboard. They minimize and move to another
+  /// desktop as one, and share a place in the dock.
   void belong(WindowId id, {required WindowId to}) {
     final window = getWindow(id), owner = getWindow(to);
     if (window == null ||
         owner == null ||
         window == owner ||
-        owner._belongsTo(window)) {
+        owner.belongsTo(window)) {
       return;
     }
     window._owner = owner;
-    if (_windows.indexOf(window) > _windows.indexOf(owner)) return;
-    _windows
-      ..remove(window)
-      ..insert(_windows.indexOf(owner) + 1, window);
+    if (window.app.id == owner.app.id) window._number = owner.number;
+    if (_windows.indexOf(window) < _windows.indexOf(owner)) {
+      _windows
+        ..remove(window)
+        ..insert(_windows.indexOf(owner) + 1, window);
+    }
     _sync();
   }
 
@@ -656,7 +680,9 @@ class DesktopController extends ChangeNotifier {
   void minimize(WindowId id) {
     final window = getWindow(id);
     if (window == null || window.minimized) return;
-    window._update(window.record.withVisibility(false));
+    for (final one in _familyOf(window)) {
+      if (!one.minimized) one._update(one.record.withVisibility(false));
+    }
     _sync();
   }
 
@@ -676,7 +702,9 @@ class DesktopController extends ChangeNotifier {
     _windows.remove(window);
     if (_chosen == window) _chosen = null;
     for (final other in _windows) {
-      if (other._owner == window) other._owner = window._owner;
+      if (other._owner != window) continue;
+      if (window._owner == null) other._number = _numberFor(other.app);
+      other._owner = window._owner;
     }
     window.dispose();
     _sync();

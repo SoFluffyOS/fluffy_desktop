@@ -495,14 +495,15 @@ Widget _launcherPanel(BuildContext context, _DesktopState shell) {
             apps: shell.controller.provider.applications.toList(),
             windows: [
               for (final window in shell.controller.recentWindows)
-                LauncherWindow(
-                  id: window.id,
-                  app: window.app,
-                  label: shellL10n().windowNumbered(
-                    window.app.title,
-                    window.number,
+                if (window.owner == null)
+                  LauncherWindow(
+                    id: window.id,
+                    app: window.app,
+                    label: shellL10n().windowNumbered(
+                      window.app.title,
+                      window.number,
+                    ),
                   ),
-                ),
             ],
             recent: shell.controller.recentApps.toList(),
             section: shell.widget.launcherSection?.call(),
