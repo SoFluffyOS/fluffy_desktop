@@ -302,6 +302,10 @@
   "@soundMute": {
     "description": "The speaker button in the notification panel, which stays pressed while the sound is off"
   },
+  "soundChooseOutput": "Choose where sound plays",
+  "@soundChooseOutput": {
+    "description": "Tooltip of a button that opens the phone's list of speakers, monitors and headphones."
+  },
   "soundPlayHere": "Play sound here",
   "@soundPlayHere": {
     "description": "The speaker button in the notification panel: plays the device's sound on this computer, or leaves it on the device"

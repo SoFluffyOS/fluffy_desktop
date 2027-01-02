@@ -66,6 +66,7 @@
   "takeScreenshot": "จับภาพหน้าจอ",
   "soundVolume": "ระดับเสียง",
   "soundMute": "ปิดเสียง",
+  "soundChooseOutput": "เลือกอุปกรณ์ที่จะเล่นเสียง",
   "soundPlayHere": "เล่นเสียงที่นี่",
   "panelSettings": "การตั้งค่า"
 }

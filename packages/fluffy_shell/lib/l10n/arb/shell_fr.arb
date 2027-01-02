@@ -66,6 +66,7 @@
   "takeScreenshot": "Faire une capture d’écran",
   "soundVolume": "Volume",
   "soundMute": "Couper le son",
+  "soundChooseOutput": "Choisir où lire le son",
   "soundPlayHere": "Lire le son ici",
   "panelSettings": "Paramètres"
 }

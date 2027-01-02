@@ -66,6 +66,7 @@
   "takeScreenshot": "Zrób zrzut ekranu",
   "soundVolume": "Głośność",
   "soundMute": "Wycisz",
+  "soundChooseOutput": "Wybierz, gdzie odtwarzać dźwięk",
   "soundPlayHere": "Odtwarzaj dźwięk tutaj",
   "panelSettings": "Ustawienia"
 }

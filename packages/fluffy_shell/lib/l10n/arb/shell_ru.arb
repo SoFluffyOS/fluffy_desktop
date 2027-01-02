@@ -66,6 +66,7 @@
   "takeScreenshot": "Сделать снимок экрана",
   "soundVolume": "Громкость",
   "soundMute": "Выключить звук",
+  "soundChooseOutput": "Выбрать, где воспроизводить звук",
   "soundPlayHere": "Воспроизводить звук здесь",
   "panelSettings": "Настройки"
 }

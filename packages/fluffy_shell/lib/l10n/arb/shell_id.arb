@@ -66,6 +66,7 @@
   "takeScreenshot": "Ambil tangkapan layar",
   "soundVolume": "Volume",
   "soundMute": "Bisukan",
+  "soundChooseOutput": "Pilih tempat suara diputar",
   "soundPlayHere": "Putar suara di sini",
   "panelSettings": "Setelan"
 }

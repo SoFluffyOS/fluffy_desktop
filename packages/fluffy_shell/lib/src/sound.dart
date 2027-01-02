@@ -25,6 +25,14 @@ abstract interface class MutableSound implements SoundOutput {
   void setMuted(bool muted);
 }
 
+/// A [SoundOutput] of a device that lists its speakers, monitors and
+/// headphones itself, for a button in the notification panel to open.
+abstract interface class RoutedSound implements SoundOutput {
+  /// Opens the device's list. Null while there is nothing to choose from,
+  /// and the button is away.
+  VoidCallback? get chooseOutput;
+}
+
 /// A complete in-memory [SoundOutput] for demos, tests and hosts that
 /// keep the sound's settings themselves.
 class MemorySound extends ChangeNotifier implements SoundOutput {

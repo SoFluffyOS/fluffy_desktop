@@ -268,6 +268,9 @@ class ShellLocalizationsTh extends ShellLocalizations {
   String get soundMute => 'ปิดเสียง';
 
   @override
+  String get soundChooseOutput => 'เลือกอุปกรณ์ที่จะเล่นเสียง';
+
+  @override
   String get soundPlayHere => 'เล่นเสียงที่นี่';
 
   @override

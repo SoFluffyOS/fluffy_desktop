@@ -516,6 +516,12 @@ abstract class ShellLocalizations {
   /// **'Mute'**
   String get soundMute;
 
+  /// Tooltip of a button that opens the phone's list of speakers, monitors and headphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where sound plays'**
+  String get soundChooseOutput;
+
   /// The speaker button in the notification panel: plays the device's sound on this computer, or leaves it on the device
   ///
   /// In en, this message translates to:

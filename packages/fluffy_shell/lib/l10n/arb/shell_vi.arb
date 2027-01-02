@@ -66,6 +66,7 @@
   "takeScreenshot": "Chụp màn hình",
   "soundVolume": "Âm lượng",
   "soundMute": "Tắt tiếng",
+  "soundChooseOutput": "Chọn nơi phát âm thanh",
   "soundPlayHere": "Phát âm thanh ở đây",
   "panelSettings": "Cài đặt"
 }

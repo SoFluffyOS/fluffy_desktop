@@ -66,6 +66,7 @@
   "takeScreenshot": "截屏",
   "soundVolume": "音量",
   "soundMute": "静音",
+  "soundChooseOutput": "选择声音播放位置",
   "soundPlayHere": "在这里播放声音",
   "panelSettings": "设置"
 }

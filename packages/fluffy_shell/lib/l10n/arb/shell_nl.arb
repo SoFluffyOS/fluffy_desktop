@@ -66,6 +66,7 @@
   "takeScreenshot": "Schermafbeelding maken",
   "soundVolume": "Volume",
   "soundMute": "Dempen",
+  "soundChooseOutput": "Kiezen waar geluid wordt afgespeeld",
   "soundPlayHere": "Geluid hier afspelen",
   "panelSettings": "Instellingen"
 }
