@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "Mục này đang được dùng. Hãy đóng nó rồi thử lại.",
   "filesProblemUnsupported": "Nơi này không hỗ trợ việc đó.",
   "filesProblemUnreadable": "Tệp này bị hỏng, hoặc được nén theo kiểu chưa mở được ở đây.",
-  "filesProblemLocked": "Tệp ZIP này có mật khẩu.",
+  "filesProblemLocked": "Tệp nén này có mật khẩu.",
   "filesProblemWrongPassword": "Mật khẩu chưa đúng.",
   "filesPasswordTitle": "Mật khẩu của \"{name}\"",
   "filesPassword": "Mật khẩu",

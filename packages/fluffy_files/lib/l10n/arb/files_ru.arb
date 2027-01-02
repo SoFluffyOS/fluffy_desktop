@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "Этот элемент используется. Закройте его и повторите попытку.",
   "filesProblemUnsupported": "Это расположение не поддерживает такое действие.",
   "filesProblemUnreadable": "Файл повреждён или упакован так, что здесь его не открыть.",
-  "filesProblemLocked": "Этот ZIP-файл защищён паролем.",
+  "filesProblemLocked": "Этот архив защищён паролем.",
   "filesProblemWrongPassword": "Пароль неверный.",
   "filesPasswordTitle": "Пароль для «{name}»",
   "filesPassword": "Пароль",

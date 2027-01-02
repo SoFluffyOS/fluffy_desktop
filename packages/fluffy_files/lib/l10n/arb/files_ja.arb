@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "この項目は使用中です。閉じてからもう一度お試しください。",
   "filesProblemUnsupported": "この場所ではその操作はできません。",
   "filesProblemUnreadable": "このファイルは壊れているか、ここでは開けない形式で圧縮されています。",
-  "filesProblemLocked": "この ZIP ファイルにはパスワードがかかっています。",
+  "filesProblemLocked": "このアーカイブにはパスワードがかかっています。",
   "filesProblemWrongPassword": "パスワードが違います。",
   "filesPasswordTitle": "「{name}」のパスワード",
   "filesPassword": "パスワード",

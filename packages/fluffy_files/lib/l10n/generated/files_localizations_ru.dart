@@ -483,7 +483,7 @@ class FilesLocalizationsRu extends FilesLocalizations {
       'Файл повреждён или упакован так, что здесь его не открыть.';
 
   @override
-  String get filesProblemLocked => 'Этот ZIP-файл защищён паролем.';
+  String get filesProblemLocked => 'Этот архив защищён паролем.';
 
   @override
   String get filesProblemWrongPassword => 'Пароль неверный.';

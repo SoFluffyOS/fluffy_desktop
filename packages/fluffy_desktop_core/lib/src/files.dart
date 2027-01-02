@@ -50,6 +50,9 @@ enum Packing {
   /// Many files, each compressed on its own.
   zip,
 
+  /// Many files, compressed in one or more blocks.
+  sevenZip,
+
   /// Many files one after another, compressed as one or not at all.
   tar,
 
@@ -58,7 +61,7 @@ enum Packing {
 }
 
 final _packed = RegExp(
-  r'^(.+?)(?:\.(zip)|\.(tar|tar\.(?:gz|xz|bz2|zst)|tgz|txz|tbz2?|tzst)'
+  r'^(.+?)(?:\.(zip)|\.(tar|tar\.(?:gz|xz|bz2|zst)|tgz|txz|tbz2?|tzst)|\.(7z)'
   r'|\.(?:gz|xz|bz2|zst))$',
   caseSensitive: false,
 );
@@ -69,6 +72,7 @@ Packing? packingOf(String name) => switch (_packed.firstMatch(name)) {
   null => null,
   final match when match[2] != null => Packing.zip,
   final match when match[3] != null => Packing.tar,
+  final match when match[4] != null => Packing.sevenZip,
   _ => Packing.one,
 };
 

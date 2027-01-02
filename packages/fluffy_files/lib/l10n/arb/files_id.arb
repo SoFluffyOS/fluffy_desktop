@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "Item ini sedang dipakai. Tutup, lalu coba lagi.",
   "filesProblemUnsupported": "Lokasi ini tidak mendukung tindakan itu.",
   "filesProblemUnreadable": "File ini rusak, atau dikompres dengan cara yang tidak bisa dibuka di sini.",
-  "filesProblemLocked": "File ZIP ini memakai kata sandi.",
+  "filesProblemLocked": "Arsip ini memakai kata sandi.",
   "filesProblemWrongPassword": "Kata sandi itu salah.",
   "filesPasswordTitle": "Kata sandi untuk \"{name}\"",
   "filesPassword": "Kata sandi",

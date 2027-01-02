@@ -461,7 +461,7 @@ class FilesLocalizationsEn extends FilesLocalizations {
       'This file is damaged, or packed in a way Files can\'t open.';
 
   @override
-  String get filesProblemLocked => 'This ZIP file has a password.';
+  String get filesProblemLocked => 'This archive has a password.';
 
   @override
   String get filesProblemWrongPassword => 'That password isn\'t right.';

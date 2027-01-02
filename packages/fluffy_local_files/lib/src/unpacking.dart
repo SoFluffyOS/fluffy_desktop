@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:crypto/crypto.dart' show Digest;
+import 'package:ffi/ffi.dart';
 import 'package:fluffy_desktop_core/fluffy_desktop_core.dart';
 import 'package:path/path.dart' as p;
 
@@ -15,68 +18,75 @@ Future<T> beside<T>(
 ) async {
   transfer?.check();
   final news = ReceivePort();
-  SendPort? stop;
+  // Both sides see this byte: work that never pauses hears no messages.
+  final stop = calloc<Uint8>();
   final heard = news.listen((message) {
-    switch (message) {
-      case final SendPort port:
-        stop = port;
-      case (final int bytes, final int? total):
-        if (total != null) transfer?.expect(total);
-        if (bytes > 0) transfer?.report(bytes);
+    if (message case (final int bytes, final int? total)) {
+      if (total != null) transfer?.expect(total);
+      if (bytes > 0) transfer?.report(bytes);
     }
-    if (transfer?.cancelled ?? false) stop?.send(null);
+    if (transfer?.cancelled ?? false) stop.value = 1;
   });
   try {
-    return await _spawn(news.sendPort, work);
+    return await _spawn(news.sendPort, stop.address, work);
   } finally {
     await heard.cancel();
     news.close();
+    calloc.free(stop);
   }
 }
 
 // On its own, so that what the isolate gets holds no transfer: that one
 // belongs to the UI and can't be sent.
-Future<T> _spawn<T>(SendPort news, Future<T> Function(Pace pace) work) =>
-    Isolate.run(() async {
-      final pace = Pace(news);
-      try {
-        return await work(pace);
-      } finally {
-        pace.close();
-      }
-    });
+Future<T> _spawn<T>(
+  SendPort news,
+  int stop,
+  Future<T> Function(Pace pace) work,
+) => Isolate.run(() async {
+  final pace = Pace(news, Pointer.fromAddress(stop));
+  try {
+    return await work(pace);
+  } finally {
+    pace.close();
+  }
+});
 
 /// The working side of a [FileTransfer]: tells how far it is, and lets a
 /// stop come in.
 class Pace {
-  Pace(this._news) {
-    _stop.listen((_) => _stopped = true);
-    _news.send(_stop.sendPort);
-  }
+  Pace(this._news, this._stop);
 
   final SendPort _news;
-  final _stop = ReceivePort();
+  final Pointer<Uint8> _stop;
   final _since = Stopwatch()..start();
-  bool _stopped = false;
   int _bytes = 0;
 
   void expect(int total) => _news.send((0, total));
 
-  Future<void> step(int bytes) async {
+  /// [bytes] more are done.
+  void now(int bytes) {
     _bytes += bytes;
     if (_since.elapsedMilliseconds < 50) return;
     _news.send((_bytes, null));
     _bytes = 0;
-    // A turn of the event loop, for a stop to arrive in.
-    await Future<void>.delayed(Duration.zero);
     _since.reset();
-    if (_stopped) throw const FileProblem(FileProblemKind.cancelled);
+    if (_stop.value != 0) throw const FileProblem(FileProblemKind.cancelled);
   }
 
-  void close() {
-    _news.send((_bytes, null));
-    _stop.close();
-  }
+  Future<void> step(int bytes) async => now(bytes);
+
+  void close() => _news.send((_bytes, null));
+}
+
+/// Keeps the sum that a hash made piece by piece ends with.
+class DigestSink implements Sink<Digest> {
+  late Digest value;
+
+  @override
+  void add(Digest data) => value = data;
+
+  @override
+  void close() {}
 }
 
 /// What is thrown for a file that can't be unpacked.
