@@ -957,6 +957,30 @@ class DesktopController extends ChangeNotifier {
     );
   }
 
+  /// Makes a floating window at least [size], from where it is and as far as
+  /// the work area allows. False when that changes nothing.
+  bool grow(WindowId id, Size size) {
+    final window = getWindow(id);
+    if (window == null ||
+        window.placement != Placement.floating ||
+        !window.resizable ||
+        !size.isFinite) {
+      return false;
+    }
+    // Not for the room an on-screen keyboard leaves, which it has for now.
+    final now = window._floating;
+    final next = Bounds(
+      now.x,
+      now.y,
+      math.max(now.width, size.width),
+      math.max(now.height, size.height),
+    ).fit(fullWorkArea);
+    if (next == now) return false;
+    window._update(window.record.withBounds(next));
+    _updateCovering();
+    return true;
+  }
+
   /// Centres a floating window over [over], as a dialog over the window
   /// it belongs to, inside the work area.
   void centreOver(WindowId id, WindowId over) {

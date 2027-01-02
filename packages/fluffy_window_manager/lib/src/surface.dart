@@ -233,6 +233,11 @@ abstract interface class WindowActions {
   /// Maximizes the window, or with [maximized] false, lets it float again.
   void maximize({bool maximized = true});
 
+  /// Makes the window large enough for the content to be [content], if it
+  /// floats and as far as the desktop has room: for content that chose a
+  /// larger size itself. False when the window stays as it is.
+  bool grow(Size content);
+
   /// Opens the window's menu where the pointer last went down in it.
   void showMenu();
 }

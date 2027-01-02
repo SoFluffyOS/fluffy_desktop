@@ -158,6 +158,9 @@ class _FrameState extends State<_Frame> {
 
   bool _finalResize = false;
 
+  /// What the window adds to its content's size: the title bar and gaps.
+  Size _around = Size.zero;
+
   /// The fixed content size the window was last fitted to, so it's fitted
   /// once per change and not against a keyboard that squeezes it.
   (WindowSurface, Size)? _fitted;
@@ -254,6 +257,7 @@ class _FrameState extends State<_Frame> {
     // content sits in one island, the gap in from the window's edges.
     final island = look.islands && !(surface?.islands ?? false) && !frameless;
     final inset = island ? look.spacing : 0.0;
+    _around = Size(inset * 2, caption + inset);
     _limit(surface, caption, inset);
     _fit(surface, caption, inset);
     final ratio = MediaQuery.devicePixelRatioOf(context);
@@ -428,6 +432,17 @@ class _FrameActions implements WindowActions {
   void maximize({bool maximized = true}) => maximized
       ? frame.controller.maximize(frame.window.id)
       : frame.controller.restore(frame.window.id);
+
+  @override
+  bool grow(Size content) =>
+      frame.mounted &&
+      frame.controller.grow(
+        frame.window.id,
+        Size(
+          content.width + frame._around.width,
+          content.height + frame._around.height,
+        ),
+      );
 
   @override
   void showMenu() {
