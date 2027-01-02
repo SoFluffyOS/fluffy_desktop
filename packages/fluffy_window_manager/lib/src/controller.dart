@@ -36,6 +36,9 @@ class DesktopWindow extends ChangeNotifier {
   DesktopWindow? get owner => _owner;
   DesktopWindow? _owner;
 
+  /// Which of it and its dialogs was in use when they were minimized.
+  DesktopWindow? _used;
+
   /// Whether it belongs to [other], or to a window that does.
   bool belongsTo(DesktopWindow other) {
     for (var at = _owner; at != null; at = at._owner) {
@@ -606,9 +609,19 @@ class DesktopController extends ChangeNotifier {
 
   /// Brings [id] to the front, from another desktop too: that desktop
   /// shows.
+  ///
+  /// One that was minimized comes back with its dialogs, and the one of
+  /// them that was in use is again.
   void activate(WindowId id) {
-    final window = getWindow(id);
+    var window = getWindow(id);
     if (window == null) return;
+    if (window.minimized) {
+      final used = window._used;
+      window._used = null;
+      if (used != null && !used._closed && used.belongsTo(window)) {
+        window = used;
+      }
+    }
     if (!window.onCurrentDesktop) _setDesktop(window.desktop);
     for (final one in _familyOf(window)) {
       if (one.minimized) {
@@ -680,7 +693,11 @@ class DesktopController extends ChangeNotifier {
   void minimize(WindowId id) {
     final window = getWindow(id);
     if (window == null || window.minimized) return;
-    for (final one in _familyOf(window)) {
+    final family = _familyOf(window), used = active;
+    for (final one in family) {
+      one._used = used != null && used.belongsTo(one) ? used : null;
+    }
+    for (final one in family) {
       if (!one.minimized) one._update(one.record.withVisibility(false));
     }
     _sync();
@@ -1000,7 +1017,10 @@ class DesktopController extends ChangeNotifier {
   void restore(WindowId id) {
     final window = getWindow(id);
     if (window == null) return;
-    window._update(_joined(window, window.record.restore()));
+    // A minimized one only comes back.
+    if (!window.minimized) {
+      window._update(_joined(window, window.record.restore()));
+    }
     activate(id);
   }
 

@@ -234,8 +234,16 @@ void main() {
       ..activate(window)
       ..minimize(window);
     expect(c.active?.id, opened, reason: 'its dialogs went with it');
-    c.activate(question);
+    c.activate(window);
     expect(c.windows.every((w) => w.shown), isTrue);
+    expect(c.active?.id, window, reason: 'it was in use');
+    // Or the dialog that was.
+    c
+      ..activate(question)
+      ..minimize(window)
+      ..restore(window);
+    expect(c.active?.id, question);
+    expect(order(), [other, opened, window, dialog, question]);
     // From a dialog as well, and to another desktop.
     c
       ..minimize(dialog)
