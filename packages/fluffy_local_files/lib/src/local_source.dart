@@ -190,6 +190,16 @@ class LocalFileSource extends FileSource {
   /// What this source is writing right now.
   static final _writing = <String>{};
 
+  /// A hidden path in [parent] to write [name] at until it's whole. It is the
+  /// caller's alone, who takes it out of [_writing] again.
+  static String _takePart(String parent, String name) {
+    for (var n = 1; ; n++) {
+      final own = n == 1 ? name : '$n $name';
+      final path = p.join(parent, '.$own$_partSuffix');
+      if (_writing.add(path)) return path;
+    }
+  }
+
   /// Deletes half-written files of an earlier run, which ended before it was
   /// through: nothing shows them, and they can be large. One that changed
   /// lately may belong to another program with this source.
@@ -365,11 +375,8 @@ class LocalFileSource extends FileSource {
     Stream<List<int>> data,
     FileTransfer? transfer,
   ) async {
-    final part = File(
-      p.join(p.dirname(target), '.${p.basename(target)}$_partSuffix'),
-    );
+    final part = File(_takePart(p.dirname(target), p.basename(target)));
     IOSink? sink;
-    _writing.add(part.path);
     try {
       sink = part.openWrite();
       await for (final chunk in data) {
@@ -534,8 +541,7 @@ class LocalFileSource extends FileSource {
     final name = unpackedName(file);
     if (name == null) throw FileProblem(FileProblemKind.unsupported, id);
     // Out of sight until everything is there.
-    final part = Directory(p.join(into, '.$file$_partSuffix'));
-    _writing.add(part.path);
+    final part = Directory(_takePart(into, file));
     try {
       if (await part.exists()) await part.delete(recursive: true);
       final top = await switch (packingOf(file)!) {
@@ -548,12 +554,12 @@ class LocalFileSource extends FileSource {
       final lone = top.length == 1 ? p.join(part.path, top.single) : null;
       final from = lone ?? part.path;
       final type = await FileSystemEntity.type(from, followLinks: false);
-      final target = await _freePath(
+      final target = _settle(
+        from,
         into,
         lone == null ? safeName(name) : top.single,
-        folder: type == FileSystemEntityType.directory,
+        type,
       );
-      await _renamePath(from, target, type);
       if (lone != null) await part.delete();
       return await _statPath(target);
     } catch (_) {
@@ -580,13 +586,12 @@ class LocalFileSource extends FileSource {
       throw FileProblem(FileProblemKind.denied, root);
     }
     final safe = safeName(name);
-    final part = File('${_child(folder, '.$safe')}$_partSuffix');
-    _writing.add(part.path);
+    _child(folder, safe);
+    final part = File(_takePart(into, safe));
     try {
       await makeZip(paths, part.path, transfer: transfer);
       transfer?.check();
-      final target = await _freePath(into, safe);
-      await part.rename(target);
+      final target = _settle(part.path, into, safe, FileSystemEntityType.file);
       return await _statPath(target);
     } catch (_) {
       if (await part.exists()) await part.delete().catchError((_) => part);
@@ -595,6 +600,36 @@ class LocalFileSource extends FileSource {
       _writing.remove(part.path);
     }
   });
+
+  /// Moves what was made at [from] into [parent], as [name] or nearly so, and
+  /// says where. In one go: the name could be taken between looking and moving.
+  static String _settle(
+    String from,
+    String parent,
+    String name,
+    FileSystemEntityType type,
+  ) {
+    final folder = type == FileSystemEntityType.directory;
+    for (var n = 1; ; n++) {
+      final path = p.join(
+        parent,
+        n == 1 ? name : numberedName(name, n, folder: folder),
+      );
+      if (FileSystemEntity.typeSync(path, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+        continue;
+      }
+      switch (type) {
+        case FileSystemEntityType.directory:
+          Directory(from).renameSync(path);
+        case FileSystemEntityType.link:
+          Link(from).renameSync(path);
+        default:
+          File(from).renameSync(path);
+      }
+      return path;
+    }
+  }
 
   static Future<String> _freePath(
     String parent,

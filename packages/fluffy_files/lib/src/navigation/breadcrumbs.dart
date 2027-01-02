@@ -242,12 +242,10 @@ class _SegmentState extends State<_Segment> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final label = widget.label.length > 28
-        ? '${widget.label.substring(0, 26)}…'
-        : widget.label;
+    final label = shortened(widget.label, 28);
     Widget child = DesktopButton(
       onPressed: widget.onTap,
-      tooltip: widget.label.length > 28 ? widget.label : null,
+      tooltip: label == widget.label ? null : widget.label,
       semanticLabel: widget.label,
       background: _target ? palette.selected : null,
       radius: _crumbRadius,

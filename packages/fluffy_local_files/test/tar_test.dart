@@ -126,6 +126,34 @@ void main() {
     });
   }
 
+  test('two at once stay out of each other\'s way', () async {
+    final archive = Archive();
+    for (var i = 0; i < 300; i++) {
+      archive.add(ArchiveFile.bytes('Things/$i.bin', Uint8List(50000)));
+    }
+    File(p.join(home, 'many.tar'))
+        .writeAsBytesSync(TarEncoder().encodeBytes(archive));
+    final made = await Future.wait([
+      for (var i = 0; i < 2; i++) source.extract(at('many.tar'), source.root),
+    ]);
+    expect({for (final entry in made) entry.name}, {'Things', 'Things (2)'});
+    for (final entry in made) {
+      expect(Directory(entry.id.value).listSync(), hasLength(300));
+    }
+    final packed = await Future.wait([
+      for (final entry in made)
+        source.compress([entry.id], source.root, 'All.zip'),
+    ]);
+    expect(
+      {for (final entry in packed) entry.name},
+      {'All.zip', 'All (2).zip'},
+    );
+    expect(
+      Directory(home).listSync().where((e) => e.path.endsWith('-part')),
+      isEmpty,
+    );
+  });
+
   test('one compressed file comes out as itself', () async {
     final text = utf8.encode('a line in the log\n' * 9000);
     for (final MapEntry(key: ending, value: bytes) in {

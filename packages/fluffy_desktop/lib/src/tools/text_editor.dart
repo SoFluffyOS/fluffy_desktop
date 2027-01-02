@@ -237,9 +237,7 @@ class _DesktopTextEditorState extends State<DesktopTextEditor> {
         .split('\n')
         .map((line) => line.trim())
         .firstWhere((line) => line.isNotEmpty, orElse: () => '');
-    surface.title.value = heading.length > 60
-        ? '${heading.substring(0, 59)}…'
-        : heading;
+    surface.title.value = shortened(heading, 60);
   }
 
   @override

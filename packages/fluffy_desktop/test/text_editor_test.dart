@@ -122,6 +122,20 @@ void main() {
     expect(controller.text, startsWith('Milk\nButter\nTea'));
   });
 
+  testWidgets('a long first line names the window, its emoji whole', (t) async {
+    final start = 'a' * 58;
+    final editor = DesktopTextEditor(initialText: '$start🦦 and more');
+    final surface = WindowSurface(editor);
+    addTearDown(surface.dispose);
+    await t.pumpWidget(
+      DesktopApp(
+        home: WindowSurfaceScope(surface: surface, child: editor),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(surface.title.value, '$start…');
+  });
+
   testWidgets('a file keeps its name, its look and its tabs', (t) async {
     final kept = <String>[];
     final editor = DesktopTextEditor(
