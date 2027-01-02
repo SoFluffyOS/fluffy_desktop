@@ -268,6 +268,9 @@ class ShellLocalizationsId extends ShellLocalizations {
   String get soundMute => 'Bisukan';
 
   @override
+  String get soundChooseOutput => 'Pilih tempat suara diputar';
+
+  @override
   String get soundPlayHere => 'Putar suara di sini';
 
   @override

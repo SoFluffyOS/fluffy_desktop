@@ -66,6 +66,7 @@
   "takeScreenshot": "スクリーンショットを撮る",
   "soundVolume": "音量",
   "soundMute": "ミュート",
+  "soundChooseOutput": "音の再生先を選ぶ",
   "soundPlayHere": "ここで音を再生",
   "panelSettings": "設定"
 }

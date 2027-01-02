@@ -267,6 +267,9 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get soundMute => '음소거';
 
   @override
+  String get soundChooseOutput => '소리를 재생할 기기 선택';
+
+  @override
   String get soundPlayHere => '여기서 소리 재생';
 
   @override

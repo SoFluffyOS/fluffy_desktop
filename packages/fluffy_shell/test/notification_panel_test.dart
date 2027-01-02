@@ -345,6 +345,41 @@ void main() {
     expect(sound.volume, .5);
     expect(find.byIcon(LucideIcons.volume2), findsOne);
   });
+
+  testWidgets('a device with a list of outputs opens it while there are some', (
+    t,
+  ) async {
+    final sound = _Routed();
+    addTearDown(sound.dispose);
+    await show(t, sound: sound);
+    final choose = find.bySemanticsLabel('Choose where sound plays');
+    expect(choose, findsNothing);
+    final row = t.getRect(find.byKey(const ValueKey('sound')));
+
+    sound.plugIn();
+    await t.pump();
+    await t.tap(choose);
+    expect(sound.opened, 1);
+    expect(t.getRect(find.byKey(const ValueKey('sound'))), row);
+    // As far from its end as the speaker is from its start.
+    expect(
+      row.right - t.getRect(choose).right,
+      t.getRect(find.bySemanticsLabel('Play sound here')).left - row.left,
+    );
+  });
+}
+
+class _Routed extends MemorySound implements RoutedSound {
+  int opened = 0;
+  bool _choice = false;
+
+  void plugIn() {
+    _choice = true;
+    notifyListeners();
+  }
+
+  @override
+  VoidCallback? get chooseOutput => _choice ? () => opened++ : null;
 }
 
 class _Muted extends MemorySound implements MutableSound {

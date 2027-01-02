@@ -66,6 +66,7 @@
   "takeScreenshot": "Acquisisci schermata",
   "soundVolume": "Volume",
   "soundMute": "Disattiva audio",
+  "soundChooseOutput": "Scegli dove riprodurre l’audio",
   "soundPlayHere": "Riproduci l’audio qui",
   "panelSettings": "Impostazioni"
 }

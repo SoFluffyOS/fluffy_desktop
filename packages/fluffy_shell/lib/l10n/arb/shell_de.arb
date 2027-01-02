@@ -66,6 +66,7 @@
   "takeScreenshot": "Screenshot aufnehmen",
   "soundVolume": "Lautstärke",
   "soundMute": "Stumm",
+  "soundChooseOutput": "Auswählen, wo der Ton abgespielt wird",
   "soundPlayHere": "Ton hier abspielen",
   "panelSettings": "Einstellungen"
 }

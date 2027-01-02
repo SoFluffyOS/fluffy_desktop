@@ -66,6 +66,7 @@
   "takeScreenshot": "스크린샷 찍기",
   "soundVolume": "볼륨",
   "soundMute": "음소거",
+  "soundChooseOutput": "소리를 재생할 기기 선택",
   "soundPlayHere": "여기서 소리 재생",
   "panelSettings": "설정"
 }

@@ -66,6 +66,7 @@
   "takeScreenshot": "Зробити знімок екрана",
   "soundVolume": "Гучність",
   "soundMute": "Вимкнути звук",
+  "soundChooseOutput": "Вибрати, де відтворювати звук",
   "soundPlayHere": "Відтворювати звук тут",
   "panelSettings": "Налаштування"
 }

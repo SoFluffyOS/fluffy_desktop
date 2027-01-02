@@ -66,6 +66,7 @@
   "takeScreenshot": "Capturar a tela",
   "soundVolume": "Volume",
   "soundMute": "Silenciar",
+  "soundChooseOutput": "Escolher onde o som toca",
   "soundPlayHere": "Tocar o som aqui",
   "panelSettings": "Configurações"
 }

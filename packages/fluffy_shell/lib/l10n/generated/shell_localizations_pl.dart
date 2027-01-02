@@ -287,6 +287,9 @@ class ShellLocalizationsPl extends ShellLocalizations {
   String get soundMute => 'Wycisz';
 
   @override
+  String get soundChooseOutput => 'Wybierz, gdzie odtwarzać dźwięk';
+
+  @override
   String get soundPlayHere => 'Odtwarzaj dźwięk tutaj';
 
   @override

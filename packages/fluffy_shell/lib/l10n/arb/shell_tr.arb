@@ -66,6 +66,7 @@
   "takeScreenshot": "Ekran görüntüsü al",
   "soundVolume": "Ses düzeyi",
   "soundMute": "Sessize al",
+  "soundChooseOutput": "Sesin nerede çalacağını seç",
   "soundPlayHere": "Sesi burada çal",
   "panelSettings": "Ayarlar"
 }
