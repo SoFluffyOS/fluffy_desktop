@@ -163,6 +163,33 @@ void main() {
     expect(findTooltip('Maximize'), findsOneWidget);
   });
 
+  testWidgets('a window grows with its content, as far as there is room, '
+      'while it floats', (t) async {
+    final window = await start(t);
+    final surface = programs.surface!;
+    final before = window.bounds, area = controller.workArea;
+    final body = t.getSize(find.byKey(content));
+    expect(surface.actions!.grow(body), isFalse, reason: 'it fits');
+    expect(surface.actions!.grow(Size(body.width + 30, 50)), isTrue);
+    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(
+      window.bounds,
+      Bounds(before.x, before.y, before.width + 30, before.height),
+    );
+    expect(programs.sizes.last, Size(body.width + 30, body.height));
+
+    expect(surface.actions!.grow(const Size(9000, 9000)), isTrue);
+    expect(window.bounds, Bounds(0, 0, area.width, area.height));
+    expect(surface.actions!.grow(const Size(9000, 9000)), isFalse);
+
+    controller.snap(window.id, left: true);
+    await t.pumpAndSettle();
+    final half = window.bounds;
+    expect(surface.actions!.grow(const Size(9000, 9000)), isFalse);
+    expect(window.bounds, half);
+  });
+
   testWidgets('a window is never smaller than its content can be, and goes '
       'back to its own size when that needs less', (t) async {
     final window = await start(t);
