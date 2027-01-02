@@ -357,7 +357,7 @@ void main() {
     press(active: false);
     await settleDock(t);
     expect(controller.windows.map((w) => w.minimized), [false, false]);
-    expect(controller.windows.last.id, dialog);
+    expect(controller.active?.id, dialog, reason: 'as it was');
   });
 
   testWidgets('magnify enlarges the icon under the pointer', (t) async {
