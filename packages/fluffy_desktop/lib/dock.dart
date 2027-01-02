@@ -13,8 +13,10 @@ Widget _dock(
       ? shell.controller.provider.applications.toList()
       : <Application>[];
   final windows = <AppId, List<DesktopWindow>>{};
+  final active = shell.controller.active;
   for (final window in shell.controller.windows) {
-    (windows[window.app.id] ??= []).add(window);
+    // A dialog is at its window's icon.
+    if (window.owner == null) (windows[window.app.id] ??= []).add(window);
   }
   for (final group in windows.values) {
     group.sort((a, b) => a.id.value.compareTo(b.id.value));
@@ -29,7 +31,7 @@ Widget _dock(
             app: app,
             window: window.id,
             number: window.number,
-            active: window.active,
+            active: window.active || (active?.belongsTo(window) ?? false),
             minimized: window.minimized,
             multiple: open.length > 1,
           )

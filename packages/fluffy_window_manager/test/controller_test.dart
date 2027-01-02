@@ -233,16 +233,43 @@ void main() {
     c
       ..activate(window)
       ..minimize(window);
-    expect(c.active?.id, question);
+    expect(c.active?.id, opened, reason: 'its dialogs went with it');
+    c.activate(question);
+    expect(c.windows.every((w) => w.shown), isTrue);
+    // From a dialog as well, and to another desktop.
+    c
+      ..minimize(dialog)
+      ..activate(window)
+      ..moveToDesktop(question, 1);
+    List<int> desktops() => [
+      for (final id in [window, dialog, question, other])
+        c.getWindow(id)!.desktop,
+    ];
+    expect(desktops(), [1, 1, 1, 0]);
+    c.moveToDesktop(window, 0);
+    expect(desktops(), [0, 0, 0, 0]);
+
+    // They go by its number, so the next window has the next one.
+    List<int> numbers() => [
+      for (final id in [window, dialog, question, other, opened])
+        c.getWindow(id)!.number,
+    ];
+    expect(numbers(), [1, 1, 1, 2, 3]);
     c
       ..activate(window)
       ..close(dialog);
     expect(c.active?.id, window);
+    expect(c.getWindow(question)!.owner?.id, window);
     expect(order(), [other, opened, window, question]);
     c
       ..activate(other)
       ..activate(window);
     expect(order().last, question, reason: 'it belongs to the window now');
+
+    // Left on its own, it's a window like the others.
+    c.close(window);
+    expect(c.getWindow(question)!.owner, isNull);
+    expect(c.getWindow(question)!.number, 1);
   });
 
   testWidgets('an app that opens elsewhere gets no window', (t) async {
