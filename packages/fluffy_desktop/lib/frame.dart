@@ -177,6 +177,20 @@ class _FrameState extends State<_Frame> {
     });
   }
 
+  /// Opens the window at the size its content would rather have.
+  void _openAt(WindowSurface? surface) {
+    final size = surface?.openingSize.value;
+    if (size == null || !controller.unsized(window.id)) return;
+    final around = _around;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || window.surface != surface) return;
+      controller.openAt(
+        window.id,
+        Size(size.width + around.width, size.height + around.height),
+      );
+    });
+  }
+
   /// The smallest the window can be, as the controller was last told.
   (WindowSurface, Size)? _limited;
 
@@ -211,6 +225,7 @@ class _FrameState extends State<_Frame> {
         listenable: Listenable.merge([
           surface.frameless,
           surface.fixedSize,
+          surface.openingSize,
           surface.minimumSize,
         ]),
         builder: (context, _) => _build(context, surface.frameless.value),
@@ -259,13 +274,15 @@ class _FrameState extends State<_Frame> {
     final inset = island ? look.spacing : 0.0;
     _around = Size(inset * 2, caption + inset);
     _limit(surface, caption, inset);
+    _openAt(surface);
     _fit(surface, caption, inset);
     final ratio = MediaQuery.devicePixelRatioOf(context);
     if (surface?.onSize != null) {
       final flush = _finalResize;
       _finalResize = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && window.surface == surface) {
+        // Sized since, by the above: the next frame has the new size.
+        if (mounted && window.surface == surface && window.bounds == bounds) {
           surface!.resize(
             Size(bounds.width - inset * 2, bounds.height - caption - inset),
             ratio,

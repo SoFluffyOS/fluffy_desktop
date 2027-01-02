@@ -47,6 +47,9 @@ class DesktopWindow extends ChangeNotifier {
     return false;
   }
 
+  /// The size every window opens with, until this one got another.
+  ({double width, double height})? _opened;
+
   /// Whether the person keeps it in front of the others: see
   /// [DesktopController.keepOnTop].
   bool get onTop => _record.onTop;
@@ -485,6 +488,13 @@ class DesktopController extends ChangeNotifier {
           )
           .._normal = _launchArea
           .._current = _desktop;
+    // On a narrow screen it fills the width, whatever its content wants.
+    if (layout == null && normal.width >= 600) {
+      window._opened = (
+        width: record.bounds.width,
+        height: record.bounds.height,
+      );
+    }
     _windows.add(window);
     _chosen = null;
     return window;
@@ -956,6 +966,55 @@ class DesktopController extends ChangeNotifier {
       ).fit(_area),
     );
   }
+
+  /// Whether [id] has the size every window opens with: it floats, and
+  /// neither the person nor its content gave it another.
+  bool unsized(WindowId id) {
+    final window = getWindow(id);
+    return window != null &&
+        window.placement == Placement.floating &&
+        window._opened ==
+            (
+              width: window.record.bounds.width,
+              height: window.record.bounds.height,
+            );
+  }
+
+  /// Gives a window that is still [unsized] the [size] its content would
+  /// rather open at, with a gap to the desktop's edges: from its top-left
+  /// corner, and a dialog around its centre. False when it's left alone.
+  bool openAt(WindowId id, Size size) {
+    final window = getWindow(id);
+    if (window == null || !size.isFinite || size.isEmpty || !unsized(id)) {
+      return false;
+    }
+    window._opened = null;
+    final now = window.record.bounds, area = fullWorkArea;
+    final width = math.min(
+      math.max(size.width, Bounds.minimumWidth),
+      area.width - _edge * 2,
+    );
+    final height = math.min(
+      math.max(size.height, Bounds.minimumHeight),
+      area.height - _edge * 2,
+    );
+    final centred = window.owner != null;
+    final x = centred ? now.x + (now.width - width) / 2 : now.x;
+    final y = centred ? now.y + (now.height - height) / 2 : now.y;
+    final next = Bounds(
+      math.max(_edge, math.min(x, area.width - _edge - width)),
+      math.max(_edge, math.min(y, area.height - _edge - height)),
+      width,
+      height,
+    ).fit(area);
+    if (next == now) return false;
+    window._update(window.record.withBounds(next));
+    _updateCovering();
+    return true;
+  }
+
+  /// What a window leaves free beside it when it opens at its own size.
+  static const _edge = 16.0;
 
   /// Makes a floating window at least [size], from where it is and as far as
   /// the work area allows. False when that changes nothing.
