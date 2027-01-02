@@ -51,6 +51,7 @@
   "desktopClose": "Fechar área de trabalho {number}",
   "windowMoveToNewDesktop": "Mover para uma nova área de trabalho",
   "windowSnap": "Ajustar",
+  "windowKeepOnTop": "Manter na frente",
   "windowMoveTo": "Mover para",
   "settingsLanguage": "Idioma",
   "settingsLanguageSystem": "Sistema",

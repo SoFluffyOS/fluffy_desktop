@@ -172,6 +172,9 @@ class DesktopLocalizationsEs extends DesktopLocalizations {
   String get windowSnap => 'Ajustar';
 
   @override
+  String get windowKeepOnTop => 'Mantener encima';
+
+  @override
   String get windowMoveTo => 'Mover a';
 
   @override

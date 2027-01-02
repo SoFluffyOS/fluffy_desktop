@@ -51,6 +51,7 @@
   "desktopClose": "데스크톱 {number} 닫기",
   "windowMoveToNewDesktop": "새 데스크톱으로 이동",
   "windowSnap": "맞추기",
+  "windowKeepOnTop": "항상 위에 표시",
   "windowMoveTo": "이동",
   "settingsLanguage": "언어",
   "settingsLanguageSystem": "시스템",

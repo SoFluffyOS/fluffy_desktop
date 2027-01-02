@@ -172,6 +172,9 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get windowSnap => 'สแนป';
 
   @override
+  String get windowKeepOnTop => 'ให้อยู่หน้าสุดเสมอ';
+
+  @override
   String get windowMoveTo => 'ย้ายไปที่';
 
   @override

@@ -40,6 +40,60 @@ class Elsewhere extends Provider {
 }
 
 void main() {
+  testWidgets('a window kept on top stays in front of the one in use', (
+    t,
+  ) async {
+    final store = Store();
+    final c = DesktopController(Provider(), store: store);
+    addTearDown(c.dispose);
+    c.viewport(const Size(1200, 800));
+    final [a, b, video] = [
+      for (var i = 0; i < 3; i++) c.open(const AppId('b'))!,
+    ];
+    List<WindowId> stack() => [for (final window in c.windows) window.id];
+    List<WindowId> recent() => [for (final w in c.recentWindows) w.id];
+
+    c
+      ..keepOnTop(video, on: true)
+      ..activate(a);
+    expect(stack(), [b, a, video]);
+    expect(c.active!.id, a);
+    // Switching goes by use: back to the one before, over the video.
+    expect(recent(), [a, video, b]);
+
+    // A new window opens under it, and its dialog comes up over it.
+    final dialog = c.open(const AppId('p'))!;
+    expect(stack().last, video);
+    expect(c.active!.id, dialog);
+    c.belong(dialog, to: video);
+    expect(stack().last, dialog);
+    c.close(dialog);
+    expect(c.active!.id, a);
+
+    // Maximized, it would hide the others for good.
+    c
+      ..maximize(video)
+      ..activate(a);
+    expect(stack().last, a);
+    c
+      ..restore(video)
+      ..activate(a);
+    expect(stack().last, video);
+
+    // It comes back that way, and the one in use as well.
+    c.saveLayout();
+    final later = DesktopController(Provider(), store: store);
+    addTearDown(later.dispose);
+    later
+      ..viewport(const Size(1200, 800))
+      ..restoreLayout();
+    expect(later.windows.last.onTop, isTrue);
+    expect(later.active!.onTop, isFalse);
+
+    c.keepOnTop(video, on: false);
+    expect(stack(), [b, video, a]);
+  });
+
   testWidgets('windows side by side share the edge between them', (t) async {
     final store = Store();
     final c = DesktopController(Provider(), store: store);

@@ -51,6 +51,7 @@
   "desktopClose": "Закрити робочий стіл {number}",
   "windowMoveToNewDesktop": "Перемістити на новий робочий стіл",
   "windowSnap": "Прикріпити",
+  "windowKeepOnTop": "Поверх інших вікон",
   "windowMoveTo": "Перемістити на",
   "settingsLanguage": "Мова",
   "settingsLanguageSystem": "Системна",

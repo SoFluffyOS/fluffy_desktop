@@ -172,6 +172,9 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get windowSnap => 'Aggancia';
 
   @override
+  String get windowKeepOnTop => 'Tieni in primo piano';
+
+  @override
   String get windowMoveTo => 'Sposta in';
 
   @override

@@ -38,6 +38,15 @@ class DesktopWindow extends ChangeNotifier {
     return false;
   }
 
+  /// Whether the person keeps it in front of the others: see
+  /// [DesktopController.keepOnTop].
+  bool get onTop => _record.onTop;
+
+  /// Whether it is in front of the others now, itself or along with the
+  /// window it belongs to. A maximized one would hide them all for good.
+  bool get _above =>
+      onTop && placement != Placement.maximized || (_owner?._above ?? false);
+
   /// The controller's current virtual desktop.
   int _current = 0;
   WindowSurface? _surface;
@@ -131,6 +140,8 @@ class DesktopController extends ChangeNotifier {
   final ApplicationProvider provider;
   final LayoutStore? store;
   final ValueChanged<WindowEvent>? onEvent;
+
+  /// The window used last is at the end.
   final _windows = <DesktopWindow>[];
   final _nextSlot = <AppId, int>{};
   final _recent = <AppId>[];
@@ -148,11 +159,19 @@ class DesktopController extends ChangeNotifier {
 
   /// Ordered from back to front, including minimized windows and those on
   /// other desktops.
-  List<DesktopWindow> get windows => List.unmodifiable(_windows);
+  List<DesktopWindow> get windows => List.unmodifiable(_stack);
+
+  /// The same windows, the one used last first. Only windows kept on top
+  /// make this another order than [windows].
+  List<DesktopWindow> get recentWindows => List.unmodifiable(_windows.reversed);
+
+  Iterable<DesktopWindow> get _stack => _windows
+      .where((window) => !window._above)
+      .followedBy(_windows.where((window) => window._above));
   List<AppId> get recentApps => List.unmodifiable(_recent);
 
-  /// The front window of the current desktop that isn't minimized, or the
-  /// one chosen last, when only windows that belong to it are in front.
+  /// The window of the current desktop used last that isn't minimized, or
+  /// the one chosen last, when only windows that belong to it came after.
   DesktopWindow? get active {
     final chosen = _chosen;
     for (final window in _windows.reversed) {
@@ -224,9 +243,9 @@ class DesktopController extends ChangeNotifier {
   /// stop drawing, as a minimized one's does.
   bool _covered(DesktopWindow window) {
     final behind = window.bounds;
-    final index = _windows.indexOf(window);
-    return _windows
-        .skip(index + 1)
+    return _stack
+        .skipWhile((other) => other != window)
+        .skip(1)
         .any((front) => front.shown && front.bounds.covers(behind));
   }
 
@@ -452,6 +471,7 @@ class DesktopController extends ChangeNotifier {
       beforeMaximize: layout?.beforeMaximize ?? Placement.floating,
       desktop: desktop,
       seams: layout?.seams ?? const {},
+      onTop: layout?.onTop ?? false,
     );
     final taken = {
       for (final other in _windows)
@@ -582,6 +602,15 @@ class DesktopController extends ChangeNotifier {
     _windows
       ..remove(window)
       ..insert(_windows.indexOf(owner) + 1, window);
+    _sync();
+  }
+
+  /// Keeps [id] in front of the other windows, whichever has the keyboard,
+  /// or lets them cover it again. Maximized, it gives way to them.
+  void keepOnTop(WindowId id, {required bool on}) {
+    final window = getWindow(id);
+    if (window == null || window.onTop == on) return;
+    window._update(window.record.keptOnTop(on));
     _sync();
   }
 
@@ -991,6 +1020,7 @@ class DesktopController extends ChangeNotifier {
           beforeMaximize: record.beforeMaximize,
           desktop: record.desktop,
           seams: record.seams,
+          onTop: record.onTop,
         ),
       );
     }
@@ -1023,6 +1053,7 @@ class DesktopController extends ChangeNotifier {
           beforeMaximize: place.beforeMaximize,
           desktop: now.desktop,
           seams: place.seams,
+          onTop: now.onTop,
         ),
       );
     }

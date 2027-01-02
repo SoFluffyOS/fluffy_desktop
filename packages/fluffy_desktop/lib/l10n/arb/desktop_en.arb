@@ -163,6 +163,10 @@
   },
   "windowMoveToNewDesktop": "Move to a new desktop",
   "windowSnap": "Snap",
+  "windowKeepOnTop": "Keep on top",
+  "@windowKeepOnTop": {
+    "description": "In a window's menu, with a check mark while on: the window stays in front of the others"
+  },
   "windowMoveTo": "Move to",
   "@windowSnap": {
     "description": "Window submenu: snapping the window to a half or a quarter of the screen"

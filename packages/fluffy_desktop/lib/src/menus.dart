@@ -282,6 +282,15 @@ void _windowMenu(
               action(third.label, LucideIcons.columns3, third),
           ],
         ]),
+      if (window.placement != Placement.maximized)
+        _choice(
+          desktopL10n().windowKeepOnTop,
+          LucideIcons.pin,
+          () => controller.keepOnTop(window.id, on: !window.onTop),
+          null,
+          null,
+          window.onTop,
+        ),
       _submenu(desktopL10n().windowMoveTo, LucideIcons.monitorUp, [
         for (var index = 0; index < controller.desktops; index++)
           if (index != window.desktop)
@@ -485,7 +494,7 @@ Widget _launcherPanel(BuildContext context, _DesktopState shell) {
           AppLauncher<WindowId>(
             apps: shell.controller.provider.applications.toList(),
             windows: [
-              for (final window in shell.controller.windows.reversed)
+              for (final window in shell.controller.recentWindows)
                 LauncherWindow(
                   id: window.id,
                   app: window.app,

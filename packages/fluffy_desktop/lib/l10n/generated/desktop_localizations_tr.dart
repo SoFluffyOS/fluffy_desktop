@@ -172,6 +172,9 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get windowSnap => 'Yasla';
 
   @override
+  String get windowKeepOnTop => 'Hep üstte tut';
+
+  @override
   String get windowMoveTo => 'Şuraya taşı';
 
   @override

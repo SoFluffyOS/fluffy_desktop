@@ -172,6 +172,9 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get windowSnap => 'Uitlijnen';
 
   @override
+  String get windowKeepOnTop => 'Op voorgrond houden';
+
+  @override
   String get windowMoveTo => 'Verplaatsen naar';
 
   @override

@@ -51,6 +51,7 @@
   "desktopClose": "Desktop {number} schließen",
   "windowMoveToNewDesktop": "Auf einen neuen Desktop verschieben",
   "windowSnap": "Andocken",
+  "windowKeepOnTop": "Im Vordergrund halten",
   "windowMoveTo": "Verschieben nach",
   "settingsLanguage": "Sprache",
   "settingsLanguageSystem": "System",

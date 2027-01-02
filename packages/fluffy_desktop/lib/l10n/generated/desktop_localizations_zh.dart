@@ -172,6 +172,9 @@ class DesktopLocalizationsZh extends DesktopLocalizations {
   String get windowSnap => '贴靠';
 
   @override
+  String get windowKeepOnTop => '保持在最前';
+
+  @override
   String get windowMoveTo => '移动到';
 
   @override
@@ -1038,6 +1041,9 @@ class DesktopLocalizationsZhHant extends DesktopLocalizationsZh {
 
   @override
   String get windowSnap => '貼齊';
+
+  @override
+  String get windowKeepOnTop => '保持在最上層';
 
   @override
   String get windowMoveTo => '移至';

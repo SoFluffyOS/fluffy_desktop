@@ -172,6 +172,9 @@ class DesktopLocalizationsFr extends DesktopLocalizations {
   String get windowSnap => 'Ancrer';
 
   @override
+  String get windowKeepOnTop => 'Garder au premier plan';
+
+  @override
   String get windowMoveTo => 'Déplacer vers';
 
   @override

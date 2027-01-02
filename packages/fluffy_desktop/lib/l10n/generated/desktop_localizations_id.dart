@@ -172,6 +172,9 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get windowSnap => 'Tempel';
 
   @override
+  String get windowKeepOnTop => 'Selalu di depan';
+
+  @override
   String get windowMoveTo => 'Pindahkan ke';
 
   @override
