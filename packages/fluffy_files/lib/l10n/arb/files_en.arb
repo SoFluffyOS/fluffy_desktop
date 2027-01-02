@@ -531,7 +531,7 @@
   "filesProblemBusyItem": "This item is in use. Close it and try again.",
   "filesProblemUnsupported": "This place doesn't support that.",
   "filesProblemUnreadable": "This file is damaged, or packed in a way Files can't open.",
-  "filesProblemLocked": "This ZIP file has a password.",
+  "filesProblemLocked": "This archive has a password.",
   "filesProblemWrongPassword": "That password isn't right.",
   "filesPasswordTitle": "Password for \"{name}\"",
   "@filesPasswordTitle": {

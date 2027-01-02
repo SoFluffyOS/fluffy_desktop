@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "Questo elemento è in uso. Chiudilo e riprova.",
   "filesProblemUnsupported": "Questa posizione non lo supporta.",
   "filesProblemUnreadable": "Questo file è danneggiato, o è compresso in un modo che qui non si può aprire.",
-  "filesProblemLocked": "Questo file ZIP ha una password.",
+  "filesProblemLocked": "Questo archivio ha una password.",
   "filesProblemWrongPassword": "La password non è corretta.",
   "filesPasswordTitle": "Password di \"{name}\"",
   "filesPassword": "Password",

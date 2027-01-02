@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "Este item está em uso. Feche-o e tente novamente.",
   "filesProblemUnsupported": "Este local não permite isso.",
   "filesProblemUnreadable": "Este arquivo está danificado ou compactado de um jeito que não pode ser aberto aqui.",
-  "filesProblemLocked": "Este arquivo ZIP tem senha.",
+  "filesProblemLocked": "Este arquivo compactado tem senha.",
   "filesProblemWrongPassword": "A senha está incorreta.",
   "filesPasswordTitle": "Senha de \"{name}\"",
   "filesPassword": "Senha",

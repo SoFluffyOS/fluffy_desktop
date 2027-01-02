@@ -454,7 +454,7 @@ class FilesLocalizationsZh extends FilesLocalizations {
   String get filesProblemUnreadable => '此文件已损坏，或是用这里打不开的方式压缩的。';
 
   @override
-  String get filesProblemLocked => '此 ZIP 文件有密码。';
+  String get filesProblemLocked => '此压缩文件有密码。';
 
   @override
   String get filesProblemWrongPassword => '密码不对。';
@@ -1683,7 +1683,7 @@ class FilesLocalizationsZhHant extends FilesLocalizationsZh {
   String get filesProblemUnreadable => '這個檔案已損毀，或是用這裡無法打開的方式壓縮的。';
 
   @override
-  String get filesProblemLocked => '這個 ZIP 檔案有密碼。';
+  String get filesProblemLocked => '這個壓縮檔有密碼。';
 
   @override
   String get filesProblemWrongPassword => '密碼不對。';

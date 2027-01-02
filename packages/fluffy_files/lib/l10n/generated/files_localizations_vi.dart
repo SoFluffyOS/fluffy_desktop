@@ -450,7 +450,7 @@ class FilesLocalizationsVi extends FilesLocalizations {
       'Tệp này bị hỏng, hoặc được nén theo kiểu chưa mở được ở đây.';
 
   @override
-  String get filesProblemLocked => 'Tệp ZIP này có mật khẩu.';
+  String get filesProblemLocked => 'Tệp nén này có mật khẩu.';
 
   @override
   String get filesProblemWrongPassword => 'Mật khẩu chưa đúng.';

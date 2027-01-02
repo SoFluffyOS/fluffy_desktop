@@ -458,7 +458,7 @@ class FilesLocalizationsTh extends FilesLocalizations {
       'ไฟล์นี้เสียหาย หรือถูกบีบอัดในแบบที่เปิดที่นี่ไม่ได้';
 
   @override
-  String get filesProblemLocked => 'ไฟล์ ZIP นี้มีรหัสผ่าน';
+  String get filesProblemLocked => 'ไฟล์บีบอัดนี้มีรหัสผ่าน';
 
   @override
   String get filesProblemWrongPassword => 'รหัสผ่านไม่ถูกต้อง';

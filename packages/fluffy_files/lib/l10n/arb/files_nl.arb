@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "Dit item is in gebruik. Sluit het en probeer het opnieuw.",
   "filesProblemUnsupported": "Deze locatie ondersteunt dat niet.",
   "filesProblemUnreadable": "Dit bestand is beschadigd, of ingepakt op een manier die hier niet geopend kan worden.",
-  "filesProblemLocked": "Dit zipbestand heeft een wachtwoord.",
+  "filesProblemLocked": "Dit archief heeft een wachtwoord.",
   "filesProblemWrongPassword": "Dat wachtwoord klopt niet.",
   "filesPasswordTitle": "Wachtwoord voor \"{name}\"",
   "filesPassword": "Wachtwoord",

@@ -110,7 +110,7 @@
   "filesProblemBusyItem": "Cet élément est en cours d’utilisation. Fermez-le et réessayez.",
   "filesProblemUnsupported": "Cet emplacement ne permet pas cela.",
   "filesProblemUnreadable": "Ce fichier est endommagé, ou compressé d’une façon qui ne peut pas être ouverte ici.",
-  "filesProblemLocked": "Ce fichier ZIP a un mot de passe.",
+  "filesProblemLocked": "Cette archive a un mot de passe.",
   "filesProblemWrongPassword": "Ce mot de passe n’est pas le bon.",
   "filesPasswordTitle": "Mot de passe de « {name} »",
   "filesPassword": "Mot de passe",

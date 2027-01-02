@@ -451,7 +451,7 @@ void main() {
   testWidgets('archives for Linux open like ZIP files', (t) async {
     phone = MemorySource(
       'Phone',
-      tree: {'tool.tar.xz': 'run', 'log.txt.gz': 'a', 'other.7z': 'a'},
+      tree: {'tool.tar.xz': 'run', 'log.txt.gz': 'a', 'other.rar': 'a'},
     );
     workspace.dispose();
     workspace = FileWorkspace(sources: [phone]);
@@ -463,7 +463,7 @@ void main() {
 
     // Nothing here opens this one, so nothing offers to.
     await t.tap(
-      item('other.7z'),
+      item('other.rar'),
       buttons: kSecondaryButton,
       kind: PointerDeviceKind.mouse,
     );

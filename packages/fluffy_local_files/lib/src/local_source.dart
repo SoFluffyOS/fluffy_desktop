@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'errors.dart';
 import 'search.dart';
 import 'trash.dart';
+import 'seven_zip.dart';
 import 'tar.dart';
 import 'unpacking.dart';
 import 'zip.dart';
@@ -547,6 +548,12 @@ class LocalFileSource extends FileSource {
       if (await part.exists()) await part.delete(recursive: true);
       final top = await switch (packingOf(file)!) {
         Packing.zip => extractZip(
+          zip,
+          part.path,
+          password: password,
+          transfer: transfer,
+        ),
+        Packing.sevenZip => extractSevenZip(
           zip,
           part.path,
           password: password,

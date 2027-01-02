@@ -458,7 +458,7 @@ class FilesLocalizationsTr extends FilesLocalizations {
       'Bu dosya bozuk ya da burada açılamayan bir biçimde sıkıştırılmış.';
 
   @override
-  String get filesProblemLocked => 'Bu ZIP dosyası parolalı.';
+  String get filesProblemLocked => 'Bu arşiv parolalı.';
 
   @override
   String get filesProblemWrongPassword => 'Parola doğru değil.';

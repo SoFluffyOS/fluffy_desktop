@@ -783,7 +783,7 @@ abstract class FilesLocalizations {
   /// No description provided for @filesProblemLocked.
   ///
   /// In en, this message translates to:
-  /// **'This ZIP file has a password.'**
+  /// **'This archive has a password.'**
   String get filesProblemLocked;
 
   /// No description provided for @filesProblemWrongPassword.

@@ -481,7 +481,7 @@ class FilesLocalizationsPl extends FilesLocalizations {
       'Ten plik jest uszkodzony albo spakowany w sposób, którego nie można tu otworzyć.';
 
   @override
-  String get filesProblemLocked => 'Ten plik ZIP ma hasło.';
+  String get filesProblemLocked => 'To archiwum ma hasło.';
 
   @override
   String get filesProblemWrongPassword => 'To hasło jest nieprawidłowe.';

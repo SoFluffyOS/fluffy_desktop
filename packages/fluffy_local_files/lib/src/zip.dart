@@ -477,7 +477,7 @@ class _AesLock implements _Lock {
   final int _length;
   late final AesCtr _aes;
   late final ByteConversionSink _sum;
-  final _digest = _DigestSink();
+  final _digest = DigestSink();
 
   @override
   int get around => _length ~/ 2 + 2 + _sumLength;
@@ -496,16 +496,6 @@ class _AesLock implements _Lock {
       if (byte != _digest.value.bytes[i]) throw broken;
     }
   }
-}
-
-class _DigestSink implements Sink<Digest> {
-  late Digest value;
-
-  @override
-  void add(Digest data) => value = data;
-
-  @override
-  void close() {}
 }
 
 /// One file, folder or link on its way into a ZIP file.
