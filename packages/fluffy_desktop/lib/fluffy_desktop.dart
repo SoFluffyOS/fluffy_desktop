@@ -609,8 +609,10 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
           !_interactive) {
         return;
       }
-      final target = controller.active?.focus ?? _focus;
-      if (!target.hasFocus && target.context != null) target.requestFocus();
+      final window = controller.active, target = window?.focus ?? _focus;
+      if (!target.hasFocus && target.context != null) {
+        window == null ? _focus.requestFocus() : window.takeFocus();
+      }
       if (returns && !_keyboardWasOpen && controller.active == known) {
         _hideKeyboard();
       }

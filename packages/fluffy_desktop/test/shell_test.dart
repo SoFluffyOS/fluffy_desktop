@@ -13,6 +13,7 @@ const app = AppId('draft');
 class FakeApps implements ApplicationProvider {
   int builds = 0;
   bool fail = false;
+  Widget? content;
   @override
   Iterable<Application> get applications => const [
     Application(app, 'Draft', multiple: true),
@@ -24,7 +25,7 @@ class FakeApps implements ApplicationProvider {
       Builder(
         builder: (_) {
           if (window.value == 1) builds++;
-          return InputText(key: ValueKey(window.value));
+          return content ?? InputText(key: ValueKey(window.value));
         },
       ),
     );
@@ -167,6 +168,52 @@ void main() {
     await t.pumpAndSettle();
     expect(typing(), isTrue);
   });
+  for (final text in [true, false]) {
+    testWidgets('a window that was minimized from the start can be typed in '
+        'once it shows: ${text ? 'a text field' : 'a terminal'}', (t) async {
+      final node = FocusNode(), other = FocusNode();
+      final typed = TextEditingController();
+      addTearDown(node.dispose);
+      addTearDown(other.dispose);
+      addTearDown(typed.dispose);
+      apps.content = Column(
+        children: [
+          Focus(focusNode: other, child: const SizedBox(height: 10)),
+          if (text)
+            EditableText(
+              controller: typed,
+              focusNode: node,
+              autofocus: true,
+              style: const TextStyle(),
+              cursorColor: const Color(0xff000000),
+              backgroundCursorColor: const Color(0xff000000),
+            )
+          else
+            Focus(
+              focusNode: node,
+              autofocus: true,
+              child: const SizedBox(height: 10),
+            ),
+        ],
+      );
+      final id = c.open(app)!;
+      c.minimize(id);
+      await boot(t);
+      expect(node.hasFocus, isFalse);
+      c.activate(id);
+      await t.pumpAndSettle();
+      expect(node.hasFocus, isTrue);
+
+      // What has the focus later keeps it.
+      other.requestFocus();
+      await t.pumpAndSettle();
+      c.minimize(id);
+      await t.pumpAndSettle();
+      c.activate(id);
+      await t.pumpAndSettle();
+      expect(other.hasFocus, isTrue);
+    });
+  }
   testWidgets('after a touch, the keyboard waits for a tap in the text', (
     t,
   ) async {
