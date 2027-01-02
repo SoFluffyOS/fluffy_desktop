@@ -10,15 +10,19 @@ import 'surface.dart';
 
 /// One window's observable state. Geometry changes notify only this window.
 class DesktopWindow extends ChangeNotifier {
-  DesktopWindow._(this.id, this.app, this._record, this._area, this.number);
+  DesktopWindow._(this.id, this._app, this._record, this._area, this._number);
 
   final WindowId id;
-  final Application app;
+
+  /// The app it's listed under: see [DesktopController.giveTo].
+  Application get app => _app;
+  Application _app;
 
   /// The window's number among its app's open windows, from 1: the
   /// lowest that none of them had when it opened. Labels tell an app's
   /// windows apart by it.
-  final int number;
+  int get number => _number;
+  int _number;
   final focus = FocusScopeNode();
   LayoutRecord _record;
   WorkArea _area;
@@ -450,15 +454,6 @@ class DesktopController extends ChangeNotifier {
   }) {
     final offset = (_windows.length % 5) * 32.0;
     final normal = fullWorkArea;
-    int? slot;
-    if (app.multiple) {
-      final next = _nextSlot[app.id] ?? 0;
-      slot = layout?.slot ?? next;
-      if (_windows.any((w) => w.app.id == app.id && w.record.slot == slot)) {
-        slot = next;
-      }
-      if (slot >= next) _nextSlot[app.id] = slot + 1;
-    }
     final record = LayoutRecord(
       app.id,
       layout?.bounds ??
@@ -467,12 +462,41 @@ class DesktopController extends ChangeNotifier {
               : Bounds(28 + offset, 24 + offset, 600, 440)),
       layout?.placement ?? Placement.floating,
       layout?.minimized ?? false,
-      slot: slot,
+      slot: _slotFor(app, layout?.slot),
       beforeMaximize: layout?.beforeMaximize ?? Placement.floating,
       desktop: desktop,
       seams: layout?.seams ?? const {},
       onTop: layout?.onTop ?? false,
     );
+    final window =
+        DesktopWindow._(
+            WindowId(++_sequence),
+            app,
+            record,
+            _area,
+            _numberFor(app),
+          )
+          .._normal = _launchArea
+          .._current = _desktop;
+    _windows.add(window);
+    _chosen = null;
+    return window;
+  }
+
+  /// The layout slot for one more window of [app]: [wanted] if it's free.
+  int? _slotFor(Application app, [int? wanted]) {
+    if (!app.multiple) return null;
+    final next = _nextSlot[app.id] ?? 0;
+    var slot = wanted ?? next;
+    if (_windows.any((w) => w.app.id == app.id && w.record.slot == slot)) {
+      slot = next;
+    }
+    if (slot >= next) _nextSlot[app.id] = slot + 1;
+    return slot;
+  }
+
+  /// The lowest number no window of [app] has.
+  int _numberFor(Application app) {
     final taken = {
       for (final other in _windows)
         if (other.app.id == app.id) other.number,
@@ -481,13 +505,7 @@ class DesktopController extends ChangeNotifier {
     while (taken.contains(number)) {
       number++;
     }
-    final window =
-        DesktopWindow._(WindowId(++_sequence), app, record, _area, number)
-          .._normal = _launchArea
-          .._current = _desktop;
-    _windows.add(window);
-    _chosen = null;
-    return window;
+    return number;
   }
 
   void _start(DesktopWindow window) {
@@ -564,6 +582,20 @@ class DesktopController extends ChangeNotifier {
       target.focus.requestFocus();
     }
     notifyListeners();
+  }
+
+  /// Lists [id] under [app] from now on: its icon and name, its place in the
+  /// dock. Its content stays. For a host that learns only after a window
+  /// opened which program it belongs to.
+  void giveTo(WindowId id, AppId app) {
+    final window = getWindow(id), next = _resolve(app);
+    if (window == null || next == null || window.app.id == app) return;
+    final slot = _slotFor(next), number = _numberFor(next);
+    window
+      .._app = next
+      .._number = number
+      .._update(window.record.givenTo(app, slot: slot));
+    _sync();
   }
 
   /// Brings [id] to the front, from another desktop too: that desktop

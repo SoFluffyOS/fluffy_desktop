@@ -40,6 +40,27 @@ class Elsewhere extends Provider {
 }
 
 void main() {
+  testWidgets('a window goes to another app where it is', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.viewport(const Size(1200, 800));
+    final first = c.open(const AppId('b'))!, moved = c.open(const AppId('p'))!;
+    final window = c.getWindow(moved)!, bounds = window.bounds;
+
+    c.giveTo(moved, const AppId('b'));
+    expect(window.app.title, 'B');
+    expect(window.bounds, bounds);
+    expect(c.active, window);
+    expect((c.getWindow(first)!.number, window.number), (1, 2));
+    expect(window.record.app, const AppId('b'));
+    expect(window.record.slot, isNot(c.getWindow(first)!.record.slot));
+    expect(c.recentApps.first, const AppId('b'));
+
+    // An app there isn't leaves it as it was.
+    c.giveTo(moved, const AppId('gone'));
+    expect(window.app.title, 'B');
+  });
+
   testWidgets('a window kept on top stays in front of the one in use', (
     t,
   ) async {

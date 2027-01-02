@@ -9,6 +9,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 🔑 **ZIP files with a password** open in Files once you type it, the old kind and AES alike.
 - 📸 **Take a screenshot** of the desktop from the notification panel or with Ctrl + Shift + F5, where the host keeps the picture (`FluffyDesktop.onScreenshot`).
 - 📌 **Keep on top** in a window's menu leaves it in front while you work in another, such as a video or a calculator. A host can put a window in the corner for it (`DesktopController.tuck`).
+- 🏷️ A host that learns later which program a window belongs to can move it there (`DesktopController.giveTo`): it gets that app's icon, name and place in the dock.
 - 🔇 A host whose sound always plays where it is can let the speaker in the notification panel mute it (`MutableSound`), and a button beside the volume can open the device's own list of speakers and headphones (`RoutedSound`).
 - 📦 **7z files** open in Files too, with a password or without. What they hold comes out as 7-Zip packs it by default and at its strongest. Rare ways to pack, such as PPMd, don't open.
 - 🪟 Windows that move, resize, snap to halves, quarters and thirds, share the line between them when you drag it, maximize and minimize, as rounded islands on glass, with several windows per app. A window minimized, or covered all over by another, tells its content to stop drawing.
