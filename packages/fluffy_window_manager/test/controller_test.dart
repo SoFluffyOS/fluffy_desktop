@@ -358,6 +358,27 @@ void main() {
     expect(bounds.y + 100, owner.y + owner.height / 2);
     expect(c.active!.id, dialog, reason: 'still in front');
   });
+  testWidgets('a video that plays along sits small in the corner', (t) async {
+    final c = DesktopController(Provider());
+    addTearDown(c.dispose);
+    c.viewport(const Size(1600, 900));
+    final id = c.open(const AppId('b'))!;
+    c.tuck(id);
+    final window = c.getWindow(id)!;
+    expect(window.bounds, const Bounds(1184, 659, 400, 225));
+
+    // On a phone it is as small as a window gets, and inside.
+    c
+      ..viewport(const Size(390, 760))
+      ..tuck(id);
+    expect(window.bounds.x + window.bounds.width, closeTo(390 - 16, .01));
+    expect(window.bounds.y + window.bounds.height, closeTo(760 - 16, .01));
+    expect(window.bounds.height, closeTo(Bounds.minimumHeight, .01));
+
+    c.maximize(id);
+    c.tuck(id);
+    expect(window.placement, Placement.maximized);
+  });
   testWidgets('a saved layout leaves out windows that aren\'t restored', (
     t,
   ) async {
