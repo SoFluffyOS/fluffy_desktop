@@ -6,6 +6,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 
 - 🎮 **Touch games with a keyboard**: a new package, `fluffy_game_controls`, puts keys over a game's own buttons, and W, A, S and D on its stick. A host shows its layer over the game and sends the fingers on. A window can now claim keys that would be a shortcut of the desktop, so a game gets them while you play. For shooters, a key takes the mouse to turn the view, its buttons fire, and Escape gives it back. A key can open the game's chat, and keys write there until Enter. A game's controls can be saved as a file and opened from one.
 - 🍎 **Menus as on a Mac**: the row under the pointer or the keys fills with the accent, and choices sit in submenus: the wallpaper's **View** (icon sizes, show icons), **Arrange** and **Desktops**, and a window's **Snap** (halves, corners and thirds) and **Move to**.
+- 🖱️ A menu closes as you press outside it, also when the mouse moves a little before you let go.
 - 🔑 **ZIP files with a password** open in Files once you type it, the old kind and AES alike.
 - 📸 **Take a screenshot** of the desktop from the notification panel or with Ctrl + Shift + F5, where the host keeps the picture (`FluffyDesktop.onScreenshot`).
 - 📌 **Keep on top** in a window's menu leaves it in front while you work in another, such as a video or a calculator. A host can put a window in the corner for it (`DesktopController.tuck`).
