@@ -87,6 +87,7 @@ class FluffyDesktop extends StatefulWidget {
     this.launcherSectionChanges,
     this.wallpaper,
     this.wallpaperStore,
+    this.secondWallpaperStore,
     this.chooseWallpaper,
     this.showClock = true,
     this.allowSnap = true,
@@ -125,6 +126,10 @@ class FluffyDesktop extends StatefulWidget {
   /// Keeps a picture the person takes as the wallpaper, from Files or
   /// Settings. Without one, only the built-in wallpapers are offered.
   final WallpaperStore? wallpaperStore;
+
+  /// Keeps the picture of a second screen, while
+  /// [DesktopPreferences.secondWallpaper] says the desktop is on one.
+  final WallpaperStore? secondWallpaperStore;
 
   /// Asks the person for a picture, such as with the system's photo picker,
   /// and gives its bytes, or null when they chose none. Settings offers it
@@ -1218,9 +1223,14 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
     );
   }
 
+  /// Keeps the picture of the screen the desktop is on.
+  WallpaperStore? get _pictures => preferences.secondWallpaper
+      ? widget.secondWallpaperStore
+      : widget.wallpaperStore;
+
   /// Takes [bytes] as the wallpaper: stores them, then shows them.
   Future<bool> _usePicture(Uint8List bytes) async {
-    final store = widget.wallpaperStore;
+    final store = _pictures;
     if (store == null || await pictureSize(bytes) == null) return false;
     await store.write(bytes);
     if (!mounted) return true;
@@ -1236,12 +1246,12 @@ class _DesktopState extends State<FluffyDesktop> with WidgetsBindingObserver {
 
   /// Deletes the picture, so no copy of it stays behind.
   Future<void> _removePicture() async {
-    await widget.wallpaperStore?.delete();
+    await _pictures?.delete();
     if (mounted) preferences.forgetPicture();
   }
 
   Widget _withPictures(Widget child) {
-    final store = widget.wallpaperStore;
+    final store = _pictures;
     if (store == null) return child;
     return WallpaperScope(
       store: store,

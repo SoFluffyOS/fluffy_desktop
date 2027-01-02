@@ -68,6 +68,42 @@ void main() {
       expect(prefs.showPicture, isFalse, reason: 'there is no picture');
     });
 
+    test('a second screen has a wallpaper of its own', () {
+      final prefs = DesktopPreferences()
+        ..wallpaper = DesktopWallpaper.builtIn[1]
+        ..usePicture('1');
+      addTearDown(prefs.dispose);
+      var told = 0;
+      prefs.addListener(() => told++);
+      prefs.secondWallpaper = true;
+      expect(told, 1);
+      expect(prefs.showPicture, isFalse, reason: 'the picture is the first\'s');
+      expect(prefs.wallpaper, DesktopWallpaper.builtIn[1]);
+      expect(prefs.encode(), isNot(contains('second_wallpaper')));
+
+      prefs
+        ..usePicture('2')
+        ..pictureFit = WallpaperFit.fit;
+      final loaded = DesktopPreferences(snapshot: prefs.encode());
+      addTearDown(loaded.dispose);
+      expect(loaded.secondWallpaper, isFalse, reason: 'the host says so');
+      expect(loaded.picture, '1');
+      expect(loaded.showPicture, isTrue);
+      expect(loaded.pictureFit, WallpaperFit.fill);
+      loaded.secondWallpaper = true;
+      expect(loaded.picture, '2');
+      expect(loaded.pictureFit, WallpaperFit.fit);
+
+      loaded.wallpaper = DesktopWallpaper.builtIn[2];
+      expect(loaded.showPicture, isFalse);
+      loaded
+        ..forgetPicture()
+        ..secondWallpaper = false;
+      expect(loaded.wallpaper, DesktopWallpaper.builtIn[1]);
+      expect(loaded.picture, '1');
+      expect(loaded.showPicture, isTrue);
+    });
+
     test('a picture from another part of the host applies in place', () {
       final prefs = DesktopPreferences();
       addTearDown(prefs.dispose);
@@ -107,13 +143,18 @@ void main() {
       prefs.dispose();
     });
 
-    Future<void> mount(WidgetTester t, {WallpaperStore? pictures}) async {
+    Future<void> mount(
+      WidgetTester t, {
+      WallpaperStore? pictures,
+      WallpaperStore? second,
+    }) async {
       await t.pumpWidget(
         DesktopApp(
           home: FluffyDesktop(
             controller: controller,
             preferences: prefs,
             wallpaperStore: pictures,
+            secondWallpaperStore: second,
           ),
         ),
       );
@@ -145,6 +186,39 @@ void main() {
       prefs.usePicture('1');
       await mount(t, pictures: store);
       expect(find.byKey(ownWallpaperKey), findsOneWidget);
+    });
+
+    testWidgets('a second screen keeps its picture in its own store', (
+      t,
+    ) async {
+      await store.write(onePixelPng);
+      prefs.usePicture('1');
+      final second = MemoryWallpaperStore();
+      await mount(t, pictures: store, second: second);
+      prefs.secondWallpaper = true;
+      await settleEngine(t);
+      expect(find.byKey(ownWallpaperKey), findsOneWidget);
+
+      final scope = t.widget<WallpaperScope>(find.byType(WallpaperScope));
+      expect(scope.store, second);
+      await t.runAsync(() => scope.use(onePixelPng));
+      await settleEngine(t);
+      expect(find.byKey(ownWallpaperKey), findsNothing);
+      expect(
+        t.widget<PictureWallpaper>(find.byType(PictureWallpaper)).store,
+        second,
+      );
+      await t.runAsync(scope.remove!);
+      await settleEngine(t);
+      expect(await second.read(), isNull);
+
+      prefs.secondWallpaper = false;
+      await settleEngine(t);
+      expect(
+        t.widget<PictureWallpaper>(find.byType(PictureWallpaper)).store,
+        store,
+      );
+      expect(await store.read(), isNotNull);
     });
 
     testWidgets('without a store, a saved picture shows nothing', (t) async {
