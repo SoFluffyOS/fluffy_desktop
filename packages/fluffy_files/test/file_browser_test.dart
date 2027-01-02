@@ -4,6 +4,7 @@ import 'package:fluffy_design/fluffy_design.dart';
 import 'package:fluffy_files/fluffy_files.dart';
 import 'package:fluffy_window_manager/fluffy_window_manager.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1142,6 +1143,26 @@ void main() {
 
     await press(t, 'Places');
     expect(find.text('Laptop'), findsWidgets);
+  });
+
+  testWidgets('a name on two lines shows whole under its icon', (t) async {
+    const name = 'Screenshot_20270102-102823.png';
+    await phone.write(phone.root, name, const Stream.empty());
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final density in FluffyDensity.values) {
+      for (final scale in [1.0, 1.3, 2.0]) {
+        t.platformDispatcher.textScaleFactorTestValue = scale;
+        await mount(t, density: density);
+        final text = t.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(name), matching: find.byType(RichText)),
+        );
+        expect(
+          text.size.height,
+          greaterThanOrEqualTo(text.getMaxIntrinsicHeight(text.size.width)),
+          reason: '$density, text at $scale',
+        );
+      }
+    }
   });
 
   testWidgets('with islands, the sidebar and the folder sit apart', (t) async {

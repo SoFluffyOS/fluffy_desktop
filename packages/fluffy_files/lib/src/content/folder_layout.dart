@@ -36,7 +36,8 @@ class FolderLayout {
         final columns = math.max(1, inner ~/ ((touch ? 104 : 112) + grow * 2));
         return FolderLayout(
           columns: columns,
-          rowHeight: (touch ? 116 : 112) + grow * 2,
+          // The name's two lines are 1.25 of its type high.
+          rowHeight: 116 + grow * 2.5,
           tileWidth: inner / columns,
           top: padding,
         );
