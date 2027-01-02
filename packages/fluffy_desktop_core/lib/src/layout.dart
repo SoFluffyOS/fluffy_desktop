@@ -41,6 +41,19 @@ class LayoutRecord {
   /// Whether the window stays in front of the others.
   final bool onTop;
 
+  /// The same window, of another [app].
+  LayoutRecord givenTo(AppId app, {int? slot}) => LayoutRecord(
+    app,
+    bounds,
+    placement,
+    minimized,
+    slot: slot,
+    beforeMaximize: beforeMaximize,
+    desktop: desktop,
+    seams: seams,
+    onTop: onTop,
+  );
+
   LayoutRecord _with({
     Bounds? bounds,
     bool? minimized,
