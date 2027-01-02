@@ -163,6 +163,46 @@ void main() {
     expect(findTooltip('Maximize'), findsOneWidget);
   });
 
+  testWidgets('a window opens at the size its content wants, once', (t) async {
+    final window = await start(t);
+    final surface = programs.surface!;
+    final before = window.bounds, area = controller.workArea;
+    programs.sizes.clear();
+    surface.openingSize.value = const Size(402, 316);
+    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(window.bounds, Bounds(before.x, before.y, 402, 316));
+    expect(programs.sizes, [const Size(402, 316)], reason: 'told once');
+    surface.openingSize.value = const Size(500, 300);
+    await t.pumpAndSettle();
+    expect(window.bounds.width, 402, reason: 'it has opened');
+
+    // One that wants more than there is leaves a gap all around.
+    controller
+      ..close(window.id)
+      ..open(program);
+    await t.pumpAndSettle();
+    programs.surface!.openingSize.value = const Size(9000, 9000);
+    await t.pumpAndSettle();
+    expect(
+      controller.windows.last.bounds,
+      Bounds(16, 16, area.width - 32, area.height - 32),
+    );
+
+    // Nor does it change one the person sized or snapped meanwhile.
+    controller
+      ..close(controller.windows.last.id)
+      ..open(program);
+    await t.pumpAndSettle();
+    final third = controller.windows.last;
+    controller.snap(third.id, left: true);
+    await t.pumpAndSettle();
+    final half = third.bounds;
+    programs.surface!.openingSize.value = const Size(402, 316);
+    await t.pumpAndSettle();
+    expect(third.bounds, half);
+  });
+
   testWidgets('a window grows with its content, as far as there is room, '
       'while it floats', (t) async {
     final window = await start(t);

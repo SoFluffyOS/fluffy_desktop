@@ -10,6 +10,7 @@ Fluffy Desktop has no releases yet: hosts pin a commit. This lists what the firs
 - 📸 **Take a screenshot** of the desktop from the notification panel or with Ctrl + Shift + F5, where the host keeps the picture (`FluffyDesktop.onScreenshot`).
 - 📌 **Keep on top** in a window's menu leaves it in front while you work in another, such as a video or a calculator. A host can put a window in the corner for it (`DesktopController.tuck`).
 - 💬 **A dialog goes with its window**: they share an icon in the dock, and minimize, come back and move to another desktop together.
+- 📐 Content that knows how large it wants to be opens its window at that size (`WindowSurface.openingSize`), as far as there is room.
 - ↗️ Content that chooses a larger size itself can have its window grow with it (`WindowActions.grow`), as far as there is room.
 - 🏷️ A host that learns later which program a window belongs to can move it there (`DesktopController.giveTo`): it gets that app's icon, name and place in the dock.
 - 🔇 A host whose sound always plays where it is can let the speaker in the notification panel mute it (`MutableSound`), and a button beside the volume can open the device's own list of speakers and headphones (`RoutedSound`).

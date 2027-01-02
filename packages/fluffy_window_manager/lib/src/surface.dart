@@ -48,6 +48,11 @@ class WindowSurface {
   /// when [content] needs less.
   final ValueNotifier<Size> minimumSize = ValueNotifier(Size.zero);
 
+  /// The size in points [content] would rather open at, as a program that
+  /// remembers how large it was, or null. The window takes it once, as far
+  /// as the desktop has room: see [DesktopController.openAt].
+  final ValueNotifier<Size?> openingSize = ValueNotifier(null);
+
   /// What [content] can do to its window while it shows: set by the
   /// desktop, null before then.
   WindowActions? actions;
