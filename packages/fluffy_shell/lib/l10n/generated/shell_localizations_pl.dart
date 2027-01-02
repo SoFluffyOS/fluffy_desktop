@@ -278,6 +278,9 @@ class ShellLocalizationsPl extends ShellLocalizations {
   String get mediaUnknownTitle => 'Nieznany tytuł';
 
   @override
+  String get takeScreenshot => 'Zrób zrzut ekranu';
+
+  @override
   String get soundVolume => 'Głośność';
 
   @override

@@ -213,6 +213,9 @@ class DesktopLocalizationsEs extends DesktopLocalizations {
   String get clipboardClear => 'Borrar historial';
 
   @override
+  String get shortcutsScreenshot => 'Hacer una captura de pantalla';
+
+  @override
   String get shortcutsNextWindow => 'Ventana siguiente';
 
   @override

@@ -63,6 +63,7 @@
   "notificationProgress": "{percent}% klaar",
   "notificationInProgress": "Bezig",
   "mediaUnknownTitle": "Onbekende titel",
+  "takeScreenshot": "Schermafbeelding maken",
   "soundVolume": "Volume",
   "soundMute": "Dempen",
   "soundPlayHere": "Geluid hier afspelen",

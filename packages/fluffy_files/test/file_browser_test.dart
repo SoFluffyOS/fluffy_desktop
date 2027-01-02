@@ -50,6 +50,7 @@ void main() {
     DesktopKeymap? keymap,
     String language = 'system',
     FileBrowserSession? session,
+    FilesRoute? route,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -57,6 +58,7 @@ void main() {
     Widget browser = DesktopFileBrowser(
       workspace: workspace,
       session: session,
+      route: route,
       onEditCopy: onEditCopy,
       onOpenFile: onOpenFile,
       programs: programs,
@@ -280,6 +282,32 @@ void main() {
       expect(item('Notes.txt'), findsOneWidget, reason: snapshot);
       await t.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('is taken to a file from elsewhere', (t) async {
+    final route = FilesRoute();
+    addTearDown(route.dispose);
+    final folder = const ResourceId('/Documents');
+    void show(String name) =>
+        route.show(phone.id, folder, item: ResourceId('/Documents/$name'));
+    void expectChosen(String name) =>
+        expect(t.getSemantics(item(name)), isSemantics(isSelected: true));
+
+    // Asked before it opens, in place of the first folder.
+    show('Plan.txt');
+    await mount(t, route: route);
+    expectChosen('Plan.txt');
+
+    // Open elsewhere, it gets a tab, and finds it again the next time.
+    await press(t, 'Up one level (Alt+Up)');
+    show('Letter.txt');
+    await settle(t);
+    expectChosen('Letter.txt');
+    show('Plan.txt');
+    await settle(t);
+    expectChosen('Plan.txt');
+    expect(t.getSemantics(item('Letter.txt')), isSemantics(isSelected: false));
+    expect(find.bySemanticsLabel(RegExp(r'tab \d of 2$')), findsNWidgets(2));
   });
 
   testWidgets('keys follow the keymap a person set', (t) async {

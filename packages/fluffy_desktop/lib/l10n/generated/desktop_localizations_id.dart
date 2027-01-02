@@ -213,6 +213,9 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get clipboardClear => 'Hapus riwayat';
 
   @override
+  String get shortcutsScreenshot => 'Ambil tangkapan layar';
+
+  @override
   String get shortcutsNextWindow => 'Jendela berikutnya';
 
   @override

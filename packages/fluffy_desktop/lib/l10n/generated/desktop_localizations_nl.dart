@@ -213,6 +213,9 @@ class DesktopLocalizationsNl extends DesktopLocalizations {
   String get clipboardClear => 'Geschiedenis wissen';
 
   @override
+  String get shortcutsScreenshot => 'Schermafbeelding maken';
+
+  @override
   String get shortcutsNextWindow => 'Volgend venster';
 
   @override

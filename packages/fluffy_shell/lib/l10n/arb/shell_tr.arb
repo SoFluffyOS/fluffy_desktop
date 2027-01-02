@@ -63,6 +63,7 @@
   "notificationProgress": "%{percent} tamamlandı",
   "notificationInProgress": "Sürüyor",
   "mediaUnknownTitle": "Bilinmeyen başlık",
+  "takeScreenshot": "Ekran görüntüsü al",
   "soundVolume": "Ses düzeyi",
   "soundMute": "Sessize al",
   "soundPlayHere": "Sesi burada çal",

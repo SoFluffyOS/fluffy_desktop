@@ -259,6 +259,9 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get mediaUnknownTitle => 'Không rõ tên';
 
   @override
+  String get takeScreenshot => 'Chụp màn hình';
+
+  @override
   String get soundVolume => 'Âm lượng';
 
   @override

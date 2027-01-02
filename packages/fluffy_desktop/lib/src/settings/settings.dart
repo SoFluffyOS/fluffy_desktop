@@ -105,6 +105,7 @@ class DesktopSettings extends StatefulWidget {
     this.allowStartupRestore = false,
     this.allowNotifications = false,
     this.allowClipboard = false,
+    this.allowScreenshots = false,
     this.allowMedia = false,
     this.allowLanguage = true,
     this.sections = const [],
@@ -124,6 +125,10 @@ class DesktopSettings extends StatefulWidget {
 
   /// Whether the desktop has a clipboard history, so its shortcut shows.
   final bool allowClipboard;
+
+  /// Lists the shortcut for a picture of the desktop, where the host keeps
+  /// them.
+  final bool allowScreenshots;
 
   /// Enable when the desktop has a media provider, to offer its controls on
   /// the wallpaper.
@@ -684,6 +689,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       include: (command) =>
           (!command.isSnap || widget.allowSnap) &&
           (command != DesktopCommand.clipboard || widget.allowClipboard) &&
+          (command != DesktopCommand.screenshot || widget.allowScreenshots) &&
           (command != DesktopCommand.notifications ||
               widget.allowNotifications),
     );
@@ -706,6 +712,8 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         for (final command in section.commands)
           if ((!command.isSnap || widget.allowSnap) &&
               (command != DesktopCommand.clipboard || widget.allowClipboard) &&
+              (command != DesktopCommand.screenshot ||
+                  widget.allowScreenshots) &&
               (command != DesktopCommand.notifications ||
                   widget.allowNotifications))
             command,

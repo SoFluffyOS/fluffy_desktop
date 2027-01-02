@@ -213,6 +213,9 @@ class DesktopLocalizationsIt extends DesktopLocalizations {
   String get clipboardClear => 'Cancella cronologia';
 
   @override
+  String get shortcutsScreenshot => 'Acquisisci schermata';
+
+  @override
   String get shortcutsNextWindow => 'Finestra successiva';
 
   @override

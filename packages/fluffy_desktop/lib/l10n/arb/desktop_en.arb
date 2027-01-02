@@ -220,6 +220,10 @@
   "@clipboardClear": {
     "description": "In that list: forget all of it (verb)"
   },
+  "shortcutsScreenshot": "Take a screenshot",
+  "@shortcutsScreenshot": {
+    "description": "A command: takes a picture of the whole desktop"
+  },
   "shortcutsNextWindow": "Next window",
   "@shortcutsNextWindow": {
     "description": "A desktop command: switch to the next window"

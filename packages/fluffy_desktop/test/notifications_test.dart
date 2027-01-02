@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -99,6 +100,7 @@ void main() {
     MediaProvider? media,
     SoundOutput? sound,
     AppId? settingsId,
+    ValueChanged<ui.Image>? onScreenshot,
   }) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = size;
@@ -114,6 +116,7 @@ void main() {
           media: media,
           sound: sound,
           settingsId: settingsId,
+          onScreenshot: onScreenshot,
         ),
       ),
     );
@@ -133,6 +136,46 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
   }
+
+  testWidgets('a picture of the desktop, from the panel or by its keys', (
+    t,
+  ) async {
+    await start(t);
+    await tap(t, findTooltip('Notifications'));
+    expect(find.bySemanticsLabel('Take a screenshot'), findsNothing);
+    await tap(t, findTooltip('Notifications'));
+
+    final taken = <ui.Image>[];
+    await start(t, onScreenshot: taken.add);
+    // A scale that Android has for 224 dpi, where 720 rows don't divide evenly.
+    t.view
+      ..physicalSize = const Size(1280, 720)
+      ..devicePixelRatio = 1.399999976158142;
+    await t.pumpAndSettle();
+    Future<ui.Image> next(Future<void> Function() ask) async {
+      await t.runAsync(() async {
+        await ask();
+        for (var i = 0; taken.isEmpty && i < 100; i++) {
+          await t.pump();
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await t.pumpAndSettle();
+      return taken.removeLast();
+    }
+
+    await tap(t, findTooltip('Notifications'));
+    final image = await next(
+      () => t.tap(find.bySemanticsLabel('Take a screenshot')),
+    );
+    expect((image.width, image.height), (1280, 720), reason: 'every pixel');
+    image.dispose();
+    // The panel isn't in it.
+    expect(find.text('No notifications'), findsNothing);
+
+    final again = await next(() => chord(t, LogicalKeyboardKey.f5));
+    again.dispose();
+  });
 
   testWidgets('the dock shows a bell only for a host with notifications', (
     t,

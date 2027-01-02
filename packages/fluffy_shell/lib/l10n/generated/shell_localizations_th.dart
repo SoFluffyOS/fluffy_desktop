@@ -259,6 +259,9 @@ class ShellLocalizationsTh extends ShellLocalizations {
   String get mediaUnknownTitle => 'ไม่ทราบชื่อ';
 
   @override
+  String get takeScreenshot => 'จับภาพหน้าจอ';
+
+  @override
   String get soundVolume => 'ระดับเสียง';
 
   @override

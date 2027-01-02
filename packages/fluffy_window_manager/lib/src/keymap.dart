@@ -17,6 +17,10 @@ enum DesktopCommand {
   /// The texts copied last. Ctrl + Shift + V pastes in terminals, and
   /// Ctrl + Alt with a letter types on keyboards that have AltGr.
   clipboard('ctrl+alt+space', 'ctrl+alt+space'),
+
+  /// A picture of the desktop, with the key Chrome OS has for it. Programs
+  /// save under another name with Ctrl + Shift + S.
+  screenshot('ctrl+shift+f5', 'ctrl+shift+f5'),
   cycle('Y', 'ctrl+alt+pagedown'),
   previous('E', 'ctrl+alt+pageup'),
   close('K', 'K'),

@@ -29,6 +29,7 @@ What a person can do on a Fluffy Desktop, and its default keys. Try each of thes
 | Launcher | Ctrl + Shift + L | Ctrl + Shift + Space |
 | Notifications | Ctrl + Shift + O | Ctrl + Shift + O |
 | What you copied before, where the host keeps it | Ctrl + Alt + Space | Same |
+| Take a screenshot, where the host keeps it | Ctrl + Shift + F5 | Same |
 | Next or previous window | Ctrl + Shift + Y or E | Ctrl + Alt + Page Down or Page Up |
 | Close | Ctrl + Shift + K | Ctrl + Shift + K |
 | Minimize | Ctrl + Shift + 2 | Ctrl + Alt + Down |

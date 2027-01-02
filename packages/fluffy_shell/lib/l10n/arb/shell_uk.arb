@@ -63,6 +63,7 @@
   "notificationProgress": "Виконано {percent} %",
   "notificationInProgress": "Виконується",
   "mediaUnknownTitle": "Невідома назва",
+  "takeScreenshot": "Зробити знімок екрана",
   "soundVolume": "Гучність",
   "soundMute": "Вимкнути звук",
   "soundPlayHere": "Відтворювати звук тут",

@@ -213,6 +213,9 @@ class DesktopLocalizationsVi extends DesktopLocalizations {
   String get clipboardClear => 'Xóa lịch sử';
 
   @override
+  String get shortcutsScreenshot => 'Chụp màn hình';
+
+  @override
   String get shortcutsNextWindow => 'Cửa sổ tiếp theo';
 
   @override

@@ -498,6 +498,12 @@ abstract class ShellLocalizations {
   /// **'Unknown title'**
   String get mediaUnknownTitle;
 
+  /// A button in the notification panel, and a shortcut: takes a picture of the whole desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Take a screenshot'**
+  String get takeScreenshot;
+
   /// No description provided for @soundVolume.
   ///
   /// In en, this message translates to:

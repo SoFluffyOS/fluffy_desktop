@@ -278,6 +278,9 @@ class ShellLocalizationsUk extends ShellLocalizations {
   String get mediaUnknownTitle => 'Невідома назва';
 
   @override
+  String get takeScreenshot => 'Зробити знімок екрана';
+
+  @override
   String get soundVolume => 'Гучність';
 
   @override

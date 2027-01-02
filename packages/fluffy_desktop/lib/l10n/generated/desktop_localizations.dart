@@ -507,6 +507,12 @@ abstract class DesktopLocalizations {
   /// **'Clear history'**
   String get clipboardClear;
 
+  /// A command: takes a picture of the whole desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Take a screenshot'**
+  String get shortcutsScreenshot;
+
   /// A desktop command: switch to the next window
   ///
   /// In en, this message translates to:

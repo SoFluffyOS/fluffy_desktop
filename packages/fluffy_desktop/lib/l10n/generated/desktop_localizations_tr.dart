@@ -213,6 +213,9 @@ class DesktopLocalizationsTr extends DesktopLocalizations {
   String get clipboardClear => 'Geçmişi temizle';
 
   @override
+  String get shortcutsScreenshot => 'Ekran görüntüsü al';
+
+  @override
   String get shortcutsNextWindow => 'Sonraki pencere';
 
   @override

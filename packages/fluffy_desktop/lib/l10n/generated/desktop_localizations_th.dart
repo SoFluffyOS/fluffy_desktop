@@ -213,6 +213,9 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get clipboardClear => 'ล้างประวัติ';
 
   @override
+  String get shortcutsScreenshot => 'จับภาพหน้าจอ';
+
+  @override
   String get shortcutsNextWindow => 'หน้าต่างถัดไป';
 
   @override

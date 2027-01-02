@@ -63,6 +63,7 @@
   "notificationProgress": "{percent}% completato",
   "notificationInProgress": "In corso",
   "mediaUnknownTitle": "Titolo sconosciuto",
+  "takeScreenshot": "Acquisisci schermata",
   "soundVolume": "Volume",
   "soundMute": "Disattiva audio",
   "soundPlayHere": "Riproduci l’audio qui",

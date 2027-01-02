@@ -63,6 +63,7 @@
   "notificationProgress": "Выполнено {percent} %",
   "notificationInProgress": "Выполняется",
   "mediaUnknownTitle": "Неизвестное название",
+  "takeScreenshot": "Сделать снимок экрана",
   "soundVolume": "Громкость",
   "soundMute": "Выключить звук",
   "soundPlayHere": "Воспроизводить звук здесь",
