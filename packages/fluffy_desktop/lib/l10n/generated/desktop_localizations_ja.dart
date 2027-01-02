@@ -337,6 +337,32 @@ class DesktopLocalizationsJa extends DesktopLocalizations {
   String get editorFindClose => '検索を閉じる';
 
   @override
+  String get editorFindReplace => '検索と置き換え';
+
+  @override
+  String get editorReplaceWith => '置き換え後の文字';
+
+  @override
+  String get editorReplace => '置き換え';
+
+  @override
+  String get editorReplaceAll => 'すべて置き換え';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件を置き換えました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => '文字サイズ';
 
   @override

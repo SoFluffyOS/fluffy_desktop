@@ -7,6 +7,11 @@ import 'package:flutter/widgets.dart';
 
 import 'support.dart';
 
+Future<void> tapFind(WidgetTester t) async {
+  await t.tap(findTooltip('Find'));
+  await t.pumpAndSettle();
+}
+
 void main() {
   Future<void> mount(
     WidgetTester t, {
@@ -210,6 +215,90 @@ void main() {
     await t.pumpAndSettle();
     expect(t.widget<EditableText>(field.first).controller.text, 'High');
     expect(find.text('1 of 1'), findsOneWidget);
+  });
+
+  testWidgets('puts other words in the place of those it finds', (t) async {
+    await mount(t, initial: r'Port 80, port 81, PORT 82');
+    final field = find.byType(EditableText);
+    final text = t.widget<EditableText>(field).controller;
+    String selected() => text.selection.textInside(text.text);
+    bool focused(Finder finder) =>
+        t.widget<EditableText>(finder).focusNode.hasFocus;
+    Future<void> tap(String label) async {
+      await t.tap(findTooltip(label));
+      await t.pumpAndSettle();
+    }
+
+    await t.showKeyboard(field);
+    text.selection = const TextSelection(baseOffset: 9, extentOffset: 13);
+    await t.pump(const Duration(seconds: 1));
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyH);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await t.pumpAndSettle();
+    expect(field, findsNWidgets(3));
+    expect(find.text('2 of 3'), findsOneWidget);
+    expect(focused(field.at(1)), isTrue, reason: 'the word is there already');
+
+    // What means something in a pattern is only text here.
+    await t.enterText(field.at(1), r'$1 port');
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(text.text, r'Port 80, $1 port 81, PORT 82');
+    expect(selected(), 'PORT', reason: 'not the one it just wrote');
+    expect(find.text('3 of 3'), findsOneWidget);
+    expect(focused(field.at(1)), isTrue);
+    await t.pump(const Duration(seconds: 1));
+
+    await t.enterText(field.at(1), 'x');
+    await tap('Replace all');
+    expect(text.text, r'x 80, $1 x 81, x 82');
+    expect(find.text('3 replaced'), findsOneWidget);
+    await t.pump(const Duration(seconds: 1));
+    await t.enterText(field.first, 'nothing');
+    await t.pumpAndSettle();
+    expect(find.text('No matches'), findsOneWidget);
+
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(field, findsOneWidget);
+    await tap('Undo');
+    expect(text.text, r'Port 80, $1 port 81, PORT 82', reason: 'all at once');
+
+    // The search opens without it, and a button brings it.
+    await tap('Find');
+    expect(field, findsNWidgets(2));
+    await tap('Find and replace');
+    expect(field, findsNWidgets(3));
+    expect(focused(field.at(1)), isTrue);
+    await tap('Find and replace');
+    expect(field, findsNWidgets(2));
+    expect(focused(field.first), isTrue);
+  });
+
+  testWidgets('replacing fits a small window', (t) async {
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await mount(t, initial: 'one two one');
+    await tapFind(t);
+    await t.tap(findTooltip('Find and replace'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(EditableText).first, 'one');
+    for (final size in const [
+      Size(700, 400),
+      Size(340, 120),
+      Size(339, 300),
+      Size(400, 90),
+    ]) {
+      await t.binding.setSurfaceSize(size);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull, reason: '$size');
+      final room = size.width >= 340 && size.height >= 120;
+      expect(
+        find.byType(EditableText),
+        findsNWidgets(room ? 3 : 2),
+        reason: '$size',
+      );
+    }
   });
 
   testWidgets('a host can keep the text, say so and add buttons', (t) async {

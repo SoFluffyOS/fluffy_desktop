@@ -729,6 +729,36 @@ abstract class DesktopLocalizations {
   /// **'Close search'**
   String get editorFindClose;
 
+  /// Button: shows or hides the field for the words to put in place of those found
+  ///
+  /// In en, this message translates to:
+  /// **'Find and replace'**
+  String get editorFindReplace;
+
+  /// Hint in the field for the new words
+  ///
+  /// In en, this message translates to:
+  /// **'Replace with'**
+  String get editorReplaceWith;
+
+  /// Button (verb): puts the new words in place of the match that is shown
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get editorReplace;
+
+  /// Button (verb): puts the new words in place of every match
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all'**
+  String get editorReplaceAll;
+
+  /// How many matches got the new words, where the number of matches stood
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 replaced} other{{count} replaced}}'**
+  String editorReplaced(int count);
+
   /// No description provided for @editorTextSize.
   ///
   /// In en, this message translates to:

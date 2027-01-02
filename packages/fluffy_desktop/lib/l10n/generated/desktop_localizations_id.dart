@@ -340,6 +340,32 @@ class DesktopLocalizationsId extends DesktopLocalizations {
   String get editorFindClose => 'Tutup pencarian';
 
   @override
+  String get editorFindReplace => 'Cari dan ganti';
+
+  @override
+  String get editorReplaceWith => 'Ganti dengan';
+
+  @override
+  String get editorReplace => 'Ganti';
+
+  @override
+  String get editorReplaceAll => 'Ganti semua';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString diganti',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => 'Ukuran teks';
 
   @override

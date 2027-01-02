@@ -338,6 +338,32 @@ class DesktopLocalizationsTh extends DesktopLocalizations {
   String get editorFindClose => 'ปิดการค้นหา';
 
   @override
+  String get editorFindReplace => 'ค้นหาและแทนที่';
+
+  @override
+  String get editorReplaceWith => 'แทนที่ด้วย';
+
+  @override
+  String get editorReplace => 'แทนที่';
+
+  @override
+  String get editorReplaceAll => 'แทนที่ทั้งหมด';
+
+  @override
+  String editorReplaced(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'แทนที่แล้ว $countString รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get editorTextSize => 'ขนาดตัวอักษร';
 
   @override
